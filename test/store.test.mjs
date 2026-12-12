@@ -28,7 +28,7 @@ test('grava e le de volta', async () => {
     const state = { version: 2, progress: { q3: { stage: 1, hits: 1, misses: 0, nextDue: '2026-12-10' } }, cards: [], last: null };
     await store.write(state);
     const read = await store.read();
-    assert.equal(read.version, 3);
+    assert.equal(read.version, 4);
     assert.equal(read.progress.q3.nextDue, '2026-12-10');
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
@@ -184,7 +184,7 @@ test('arquivo de versão futura preserva cartões ao gravar', async () => {
       deleted: [],
     });
     const state = await store.read();
-    assert.equal(state.version, 3);
+    assert.equal(state.version, 4);
     assert.equal(state.cards.length, 1);
     assert.equal(state.progress.q3.stage, 2);
   } finally {

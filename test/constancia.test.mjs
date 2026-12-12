@@ -87,7 +87,7 @@ test('a migração da versão 2 preenche o mapa pelo último dia respondido', ()
     themes: {},
   };
   const estado = normalizeState(antigo);
-  assert.equal(estado.version, 3);
+  assert.equal(estado.version, 4);
   assert.deepEqual(estado.daily, { '2026-12-08': ['q27'], [HOJE]: ['q3'] });
   assert.deepEqual(dailyFromProgress(antigo.progress), estado.daily);
 });

@@ -978,3 +978,122 @@ test('413 é reconhecido como corpo grande e 500 não é', () => {
   assert.equal(outro.tooLarge, false);
   assert.equal(T.pushErrorInfo({ status: 400 }, null).tooLarge, false);
 });
+
+test('responder com explicação grava o texto e o retrato da semana', () => {
+  const base = T.migrateState({
+    version: 4,
+    progress: {},
+    cards: [{ id: 'c1', tag: 'Área - assunto', pergunta: 'p', resposta: 'r' }],
+    deleted: [],
+    themes: { 'area-assunto': { label: 'Área - assunto', level: 3, hits: 4, misses: 1, at: 't0' } },
+  });
+  const depois = T.answerState(
+    base, base.cards[0], true, '2026-12-09', '2026-12-09T10:00:00.000Z', '',
+    '  somei os dois triângulos  ',
+  );
+  assert.equal(depois.explicacoes.c1.texto, 'somei os dois triângulos');
+  assert.equal(depois.explicacoes.c1.at, '2026-12-09T10:00:00.000Z');
+  const semana = T.semanaDe('2026-12-09');
+  assert.deepEqual(depois.semanas[semana].temas['area-assunto'], { h: 4, m: 1 });
+});
+
+test('responder sem escrever não apaga a explicação da revisão anterior', () => {
+  const base = T.migrateState({
+    version: 4,
+    progress: {},
+    cards: [{ id: 'c1', tag: 'Área - assunto', pergunta: 'p', resposta: 'r' }],
+    deleted: [],
+    explicacoes: { c1: { texto: 'o que eu já tinha escrito', at: '2026-12-01T10:00:00.000Z' } },
+  });
+  const depois = T.answerState(base, base.cards[0], true, '2026-12-09', 'at2', '', '   ');
+  assert.equal(depois.explicacoes.c1.texto, 'o que eu já tinha escrito');
+});
+
+test('o destravar no chat manda o que eu escrevi e não pede de novo', () => {
+  const card = { numero: 'Q3', materia: 'Matemática', tema: 'Combinatória', pergunta: 'p', resposta: 'r' };
+  const comTexto = T.montarPromptDestravar({
+    card, motivo: 'conta', erros: [], explicacao: { texto: 'travei na fração', at: 't1' },
+  });
+  assert.match(comTexto, /travei na fração/);
+  assert.match(comTexto, /Já contei o que escrevi/);
+  assert.doesNotMatch(comTexto, /Comece me perguntando/);
+
+  const semTexto = T.montarPromptDestravar({ card, motivo: '', erros: [] });
+  assert.match(semTexto, /Comece me perguntando/);
+  assert.doesNotMatch(semTexto, /Já contei o que escrevi/);
+});
+
+test('o marcador [[...]] separa texto e lacuna', () => {
+  assert.deepEqual(T.dividirLacunas('A área é [[fórmula]].'), [
+    { tipo: 'texto', valor: 'A área é ' },
+    { tipo: 'lacuna', valor: 'fórmula' },
+    { tipo: 'texto', valor: '.' },
+  ]);
+  assert.deepEqual(T.dividirLacunas('sem marcador'), [{ tipo: 'texto', valor: 'sem marcador' }]);
+  assert.deepEqual(T.dividirLacunas('[[um]] e [[dois]]'), [
+    { tipo: 'lacuna', valor: 'um' },
+    { tipo: 'texto', valor: ' e ' },
+    { tipo: 'lacuna', valor: 'dois' },
+  ]);
+  assert.equal(T.quantasLacunas('[[um]] e [[dois]]'), 2);
+  assert.equal(T.quantasLacunas('nada'), 0);
+});
+
+test('marcador sem fechamento e marcador vazio continuam texto', () => {
+  assert.deepEqual(T.dividirLacunas('abre [[sem fim'), [{ tipo: 'texto', valor: 'abre [[sem fim' }]);
+  assert.deepEqual(T.dividirLacunas('[[]] vazio'), [{ tipo: 'texto', valor: '[[]] vazio' }]);
+});
+
+test('a lacuna aceita fórmula sem comer o cifrão', () => {
+  const partes = T.dividirLacunas('A área é [[$\\frac{(B+b)h}{2}$]].');
+  assert.equal(partes[1].tipo, 'lacuna');
+  assert.equal(partes[1].valor, '$\\frac{(B+b)h}{2}$');
+  assert.equal(partes[2].valor, '.');
+});
+
+test('a diferença em dias entre duas datas não escorrega no fuso', () => {
+  assert.equal(T.diasEntre('2026-12-12', '2026-12-13'), 1);
+  assert.equal(T.diasEntre('2026-12-12', '2026-12-12'), 0);
+  assert.equal(T.diasEntre('2026-12-12', '2026-12-10'), -2);
+  assert.equal(T.diasEntre('2026-12-12', '2027-04-30'), 139);
+  assert.equal(T.diasEntre('2026-02-28', '2026-03-01'), 1);
+  assert.equal(T.diasEntre('', '2026-12-12'), null);
+  assert.equal(T.diasEntre('2026-02-30', '2026-03-01'), null);
+});
+
+test('o campo de CSV escapa aspas, vírgula e quebra de linha', () => {
+  assert.equal(T.campoCsv('simples'), 'simples');
+  assert.equal(T.campoCsv('com, vírgula'), '"com, vírgula"');
+  assert.equal(T.campoCsv('com "aspas"'), '"com ""aspas"""');
+  assert.equal(T.campoCsv('linha 1\nlinha 2'), '"linha 1\nlinha 2"');
+  assert.equal(T.campoCsv('ponto; e vírgula'), 'ponto; e vírgula');
+  assert.equal(T.campoCsv(null), '');
+  assert.equal(T.campoCsv(7), '7');
+});
+
+test('o CSV de cartões traz BOM, cabeçalho e o progresso', () => {
+  const csv = T.csvDeCartoes([
+    {
+      id: 'c1', numero: 'Chat 1', materia: 'Matemática', tema: 'Porcentagem',
+      tag: 'Matemática - Porcentagem', pergunta: 'Quanto é "20%" de 150?',
+      resposta: '30', dica: 'Divida por 5.', dica2: '',
+    },
+    {
+      id: 'c2', numero: 'Q3', materia: 'Matemática', tema: 'Combinatória',
+      tag: 'Análise combinatória - princípio multiplicativo',
+      pergunta: 'Senha\ncom 3 letras?', resposta: 'x', dica: '', dica2: '',
+    },
+  ], {
+    c1: { stage: 2, hits: 3, misses: 1, nextDue: '2026-12-20', streak: 0 },
+  }, { c2: { at: 't1', oculto: true } });
+
+  assert.ok(csv.startsWith('\ufeff'), 'falta o BOM para o Excel');
+  assert.match(csv.slice(1), /^numero,materia,tema,tag,pergunta,resposta,dica,dica2,degrau,acertos,erros,proxima_revisao,sequencia_erros,arquivado/);
+  assert.match(csv, /Chat 1,Matemática,Porcentagem,Matemática - Porcentagem,"Quanto é ""20%"" de 150\?",30,Divida por 5\.,,2,3,1,2026-12-20,0,nao/);
+  assert.match(csv, /"Senha\ncom 3 letras\?"/);
+  const linhas = csv.split('\r\n').filter(Boolean);
+  assert.equal(linhas.length, 3);
+  assert.ok(linhas[2].startsWith('Q3,Matemática,Combinatória'));
+  assert.ok(linhas[2].endsWith(',0,sim'));
+  assert.ok(csv.endsWith('\r\n'));
+});

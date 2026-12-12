@@ -34,7 +34,7 @@ Lacuna teórica é o erro que mais pesa, porque é o que pede estudo de novo. De
 
 ### Teto por dia
 
-No máximo 8 revisões aparecem por dia. O número é ajustável no painel, de 4 a 20, e fica gravado no servidor.
+No máximo 8 revisões aparecem por dia. O painel oferece de 4 a 20, e fica gravado no servidor. O arquivo aceita de 1 a 50: quando o valor gravado está fora dos botões, o painel mostra um botão extra com ele, para nunca parecer que não há teto.
 
 O que passa do teto não é remarcado: continua vencido e entra nos próximos dias, antes dos cartões novos. Assim, cadastrar uma prova inteira de dezenas de questões não vira uma parede de revisão no dia seguinte. Quando o teto acaba e ainda há cartão vencido, o painel mostra o bloco "Teto do dia atingido" com o número de pendentes e um botão "Liberar mais 5 hoje", que vale só para aquele dia.
 
@@ -66,6 +66,24 @@ Cada questão tem duas camadas de pista, feitas para forçar a recuperação ati
 No cartão do dia, **Ver dicas** mostra as duas camadas de uma vez: o caminho sem o gabarito e, logo abaixo, o primeiro passo, a fórmula ou o conceito-chave. O botão só aparece enquanto as pistas estão escondidas. **Mostrar resposta** continua separado, e ao revelar as duas pistas permanecem na tela, com os rótulos "Pista 1" e "Pista 2", para comparar o seu raciocínio.
 
 As 11 questões da prova 2026 têm as duas camadas escritas a partir do enunciado real da prova. Cartões novos recebem as pistas do agente quando a dificuldade é registrada pela conversa, ou de você no formulário. Cartão com uma camada só continua funcionando, e o botão aparece no singular, **Ver dica**.
+
+## Escrever como você resolveu
+
+Depois de revelar a resposta, o cartão oferece o campo **Como eu resolvi (opcional)**. Uma frase basta: o caminho que você usou, ou onde travou. Ela é gravada junto com a resposta, numa gravação só, e não é obrigatória.
+
+Na próxima revisão do mesmo cartão, depois de revelar, aparece **Na última vez você escreveu**, para comparar o raciocínio de antes com o de agora. A frase do mesmo dia não aparece, para não reler o que acabou de escrever.
+
+O botão **Destravar no chat** passa a mandar essa frase e deixa de pedir que você conte tudo de novo. O texto fica no arquivo de progresso, no seu computador, e tem limite de 600 caracteres. Responder sem escrever não apaga o que já estava guardado.
+
+## Modo lacuna
+
+Para treinar a reconstrução de uma fórmula, esconda um trecho do enunciado entre `[[` e `]]`:
+
+> A área do trapézio é [[$\frac{(B+b)h}{2}$]] de altura h.
+
+Antes de responder, o trecho vira uma caixa tracejada e o cartão mostra o botão **Mostrar lacuna** (ou **Mostrar lacunas**). Depois do botão, ou depois de revelar a resposta, o texto aparece inteiro. O marcador funciona dentro e fora de `$...$`, então dá para esconder a fórmula inteira.
+
+Regras: não existe lacuna dentro de lacuna, lacuna vazia e marcador sem fechamento continuam texto normal, e o modo vale no cartão do dia e no mini-simulado. Para criar a lacuna, escreva o marcador no enunciado, no formulário ou na edição do cartão.
 
 ## Matemática nos cartões
 
@@ -196,6 +214,15 @@ O botão **Mini-simulado** monta uma bateria cronometrada com os erros acumulado
 A bateria vive na memória da tela: recarregar a página no meio a perde, mas a agenda do que já foi respondido fica.
 
 
+## Rumo à prova
+
+Com a **Data da prova** preenchida na página de configurações, o painel mostra no cabeçalho quantos dias faltam, e um bloco **Rumo à prova** abaixo do cartão do dia com:
+
+- os cartões pendentes (vencidos) e o ritmo por dia para zerar até a prova;
+- a carga dos próximos sete dias, em barras, contando o que já está agendado. O dia de hoje soma o que está atrasado.
+
+Sem data, nada disso aparece. A data é só informativa: ela não muda a agenda dos cartões nem o teto diário.
+
 ## Constância
 
 Uma faixa enxuta no topo mostra os últimos 30 dias, ou 60 no alternador, com uma célula por dia colorida pelo número de cartões revisados. Ao lado ficam o total de revisões da janela e a sequência ativa: quantos dias seguidos tiveram pelo menos uma revisão.
@@ -230,6 +257,16 @@ Quando a conversa pede uma variação, a ferramenta recebe também o id do cart�
 O motivo enviado pela conversa entra na distribuição do tema, mas não custa um degrau do nível: quem já pagou o preço foi o erro na prova, não o cadastro do cartão.
 
 O cartão entra na fila do dia e aparece no painel em até dez segundos. Ele fica na lista "Dificuldades extras" e pode ser removido como qualquer erro próprio.
+
+### Consultar o painel pelo chat
+
+Além de registrar, o agente agora lê o painel. Em qualquer conversa da pasta de estudos ele pode chamar `consultar_flashcards` e responder, com os números do painel:
+
+- "o que vence hoje?" (a fila do dia, o teto e o que ficou para depois);
+- "como está Óptica?" (nível, acertos, erros, motivos, cartões vencendo e cartões empacotados daquele tema);
+- "qual matéria está mais fraca?" (a taxa de acerto por matéria, a mesma da dashboard).
+
+A leitura continua funcionando com o envio desligado: o interruptor governa a escrita, não a consulta. O agente recebe a instrução de não inventar número quando não chamou a ferramenta.
 
 ### Resultados de questões fora do painel
 
@@ -272,6 +309,12 @@ Toda tentativa barrada entra numa lista no disco, por domínio, com o endereço 
 ## Recursos do painel
 
 - Um cartão por vez, com a resolução escondida.
+- Leitura do painel pelo agente: `consultar_flashcards` responde o que vence hoje, como está um tema e qual matéria está mais fraca.
+- Modo lacuna: esconda uma fórmula ou um trecho no enunciado com `[[...]]` e abra no botão na hora de responder.
+- Campo opcional **Como eu resolvi**, relido na próxima revisão do mesmo cartão e enviado junto no destravar pelo chat.
+- Data da prova com contagem regressiva, ritmo para zerar os pendentes e carga dos próximos sete dias.
+- Evolução semanal do placar: cada tema mostra a semana passada, e a faixa de constância mostra esta semana.
+- Exportar cartões em CSV, com o progresso de cada um, para abrir no Excel.
 - Etiqueta com a tag do tema no cartão do dia.
 - Dashboard de temas com barra de 0 a 5, acertos, erros e motivos por tema.
 - Dica por questão em duas camadas, mostradas juntas no botão "Ver dicas" antes da resposta.
@@ -297,6 +340,7 @@ Toda tentativa barrada entra numa lista no disco, por domínio, com o endereço 
 - Três interruptores na página **Configurações do plugin**: envio pelas conversas, trava de fontes e pedido de liberação.
 - Pasta de estudos configurável, com seletor de pasta e campo manual.
 - Nome do vestibular configurável, exibido no topo do painel.
+- Data da prova configurável, com contagem regressiva, ritmo dos pendentes e carga dos próximos sete dias.
 - Backup manual: exporta o progresso em um arquivo JSON e importa de volta, também na página **Configurações do plugin**.
 - Backup automático: retrato diário rotativo e cópia antes de migrar o formato do arquivo.
 - Progresso no disco: o painel grava em um arquivo no computador, com o navegador como cópia de segurança.
@@ -317,17 +361,23 @@ Cada troca é gravada na hora, sem botão de salvar. Logo abaixo fica a **Pasta 
 
 Em **Nome do vestibular**, digite o nome que aparece no topo do painel, depois de "Revisão de erros do vestibular". Deixe vazio para usar só "vestibular".
 
-No mesmo lugar ficam **Exportar progresso** e **Importar**, que guardam e restauram cartões, progresso, temas e constância em um arquivo JSON.
+Em **Data da prova**, escolha o dia no seletor de data. Deixe vazio para esconder a contagem regressiva e o bloco de ritmo.
+
+No mesmo lugar ficam **Exportar progresso** e **Importar**, que guardam e restauram cartões, progresso, temas e constância em um arquivo JSON, e **Exportar cartões (CSV)**, que baixa uma linha por cartão com matéria, tema, tag, enunciado, resolução, dicas, degrau, acertos, erros, próxima revisão, sequência de erros e se está arquivado. O CSV sai em UTF-8 com BOM, para abrir certo no Excel, e não substitui o backup: ele é para ler e conferir, não para voltar atrás.
 
 A atualização do plugin aparece quando o DSH oferece uma versão mais nova; como este plugin está instalado por link da pasta local, hoje o DSH não tem versão para oferecer e o botão de atualizar não aparece. Para atualizar manualmente, use o Git na pasta do projeto e recarregue a página.
 
-![Seção de configurações do plugin na página do bundle, com os três interruptores, a pasta de estudos, o nome do vestibular e o backup](docs/verificacao-2.1.2-configuracoes.png)
+![Seção de configurações do plugin na página do bundle, com os três interruptores, a pasta de estudos, o nome do vestibular e o backup. Captura da 2.1.2, antes do campo de data e do botão de CSV.](docs/verificacao-2.1.2-configuracoes.png)
 
 ## Como os dados são guardados
 
 O host do plugin grava o progresso em `~/.dsh/storages/dsh-flashcards/state.json` e as preferências em `~/.dsh/storages/dsh-flashcards/settings.json`. As tentativas barradas pela lista de fontes ficam em `~/.dsh/storages/dsh-flashcards/sources-blocked.json`. O navegador mantém uma cópia na chave `dsh-flashcards:v2`, usada quando o host não responde.
 
-Cada cartão no progresso guarda o degrau, os acertos, os erros, a data da próxima revisão, a sequência de erros seguidos, os motivos contados e o dia da última resposta. O mesmo arquivo guarda o mapa de temas, com nível, acertos, erros e motivos por tag, as trocas de nome de tema, as lápides dos nomes antigos, as edições de texto por cartão, o mapa de cartões arquivados e o mapa de constância, que guarda os cartões revisados em cada dia. Quando o arquivo vem de uma versão anterior, sem esse mapa, o painel monta os temas a partir das tags e do progresso dos cartões na primeira abertura, e a partir daí o nível gravado manda.
+Cada cartão no progresso guarda o degrau, os acertos, os erros, a data da próxima revisão, a sequência de erros seguidos, os motivos contados e o dia da última resposta. O mesmo arquivo guarda o mapa de temas, com nível, acertos, erros e motivos por tag, as trocas de nome de tema, as lápides dos nomes antigos, as edições de texto por cartão, o mapa de cartões arquivados, o mapa de constância, que guarda os cartões revisados em cada dia, a **explicação escrita** de cada cartão e o **retrato semanal** do placar dos temas.
+
+O retrato semanal é tirado na primeira gravação de cada semana e guarda o placar daquele momento. Comparar a semana passada com a de agora é o que alimenta a linha de evolução no painel. Ficam as 12 semanas mais recentes. Na fusão entre computador e celular, a mesma semana fica com o retrato mais antigo, que é a base mais honesta.
+
+A migração da versão 3 para a 4 só acrescenta esses dois mapas vazios. Quem abrir um arquivo antigo não perde nada, e a evolução semanal começa a contar dali. Quando o arquivo vem de uma versão anterior, sem esse mapa, o painel monta os temas a partir das tags e do progresso dos cartões na primeira abertura, e a partir daí o nível gravado manda.
 
 Na primeira abertura depois da renomeação, o progresso antigo de `~/.dsh/storages/revisor-de-erros/state.json` é copiado para a pasta nova. A pasta antiga não é apagada.
 
@@ -415,7 +465,7 @@ Depois de alterar o `client.js`, recarregue a página. Depois de alterar o `inde
 npm test
 ```
 
-Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, sequência de erros, teto diário e ordem da fila, com variação pendente na frente), a migração do formato antigo, a reescrita dos vencimentos, o backup manual e automático (retrato diário, rotação em 7, pré-migração, leitura que migra e falha de backup que não trava a gravação), a fusão entre aparelhos, a paridade entre as duas metades, a recuperação de arquivo quebrado, a trava entre processos, a autenticação da rota, o fuso horário, os identificadores, o modo de envio, o teto de revisões, as ferramentas do agente, o comando de linha, as dicas mostradas juntas num toque, a variação isomorfa (herança de tag, recusa de variação de variação e de pai inexistente), os construtores de prompt, a ponte com o chat com serviços falsos, a edição e o arquivamento por camada, a mescla de temas, os filtros e a busca, a divisão de LaTeX, as imagens (tipo por bytes, sha256, limites e rotas), o diagnóstico por matéria (inclusive resultado relatado sem cartão), o adiantamento de uma revisão (que pula cartão já respondido hoje), o desfazer que vence a fusão, o 413 sem nova tentativa, a restauração de backup, o foco visível, a constância (mapa diário, união entre aparelhos, sequência, janelas 30/60 e migração pelo último dia respondido), o mini-simulado (mistura, semente, relógio, resumo, filtros por área, matéria e foco, e treino livre sem gravar), a tela renderizada e os temas (chave canônica, subida e descida do nível, motivos, semente, fusão, ranking, tag no cartão, troca de nome com nível preservado e as duas ferramentas).
+Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, sequência de erros, teto diário e ordem da fila, com variação pendente na frente), a migração do formato antigo, a reescrita dos vencimentos, o backup manual e automático (retrato diário, rotação em 7, pré-migração, leitura que migra e falha de backup que não trava a gravação), a fusão entre aparelhos, a paridade entre as duas metades, a recuperação de arquivo quebrado, a trava entre processos, a autenticação da rota, o fuso horário, os identificadores, o modo de envio, o teto de revisões, as ferramentas do agente, o comando de linha, as dicas mostradas juntas num toque, a variação isomorfa (herança de tag, recusa de variação de variação e de pai inexistente), os construtores de prompt, a ponte com o chat com serviços falsos, a edição e o arquivamento por camada, a mescla de temas, os filtros e a busca, a divisão de LaTeX, as imagens (tipo por bytes, sha256, limites e rotas), o diagnóstico por matéria (inclusive resultado relatado sem cartão), o adiantamento de uma revisão (que pula cartão já respondido hoje), o desfazer que vence a fusão, o 413 sem nova tentativa, a restauração de backup, o foco visível, a constância (mapa diário, união entre aparelhos, sequência, janelas 30/60 e migração pelo último dia respondido), o mini-simulado (mistura, semente, relógio, resumo, filtros por área, matéria e foco, e treino livre sem gravar), a tela renderizada e os temas (chave canônica, subida e descida do nível, motivos, semente, fusão, ranking, tag no cartão, troca de nome com nível preservado e as duas ferramentas), a consulta do painel (resumo, fila, tema exato e aproximado, diagnóstico, limite de linhas e nenhuma gravação), o modo lacuna (divisão do enunciado, marcador vazio, sem fechamento, fórmula entre cifrões e o botão no cartão do dia), a explicação escrita (limite, texto vazio, fusão pela mais nova, presença no destravar e migração), o retrato semanal (semana ISO na virada do ano, uma gravação por semana, doze semanas, fusão pelo carimbo mais antigo e a conta da evolução), a data da prova (validação, contagem no cabeçalho, ritmo e carga dos sete dias) e o CSV (BOM, escape de aspas, vírgula e quebra de linha).
 
 ## Limitações
 
@@ -435,6 +485,14 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - A faixa usa o alternador 30/60 só para a sessão aberta; recarregar volta para 30 dias.
 - Os filtros do mini-simulado valem só para a sessão aberta e não ficam gravados no disco.
 - O agente no chat não envia imagem: a imagem entra pelo formulário ou pela edição.
+- A explicação guarda só a última frase escrita de cada cartão, não o histórico de todas as revisões.
+- Desfazer uma resposta devolve a agenda e o placar, mas não apaga a explicação nem o retrato da semana, pela mesma razão que a constância é aditiva.
+- O retrato semanal começa na versão 2.2.0: as semanas anteriores a ela não existem e não são reconstruídas.
+- A consulta pelo chat depende de o agente chamar a ferramenta. Se a chamada não acontecer, ele não inventa número, mas também não responde.
+- O CSV é só de saída. Para restaurar, o caminho continua sendo o backup em JSON.
+- A data da prova é informativa: ela não remarca cartões nem muda o teto diário.
+- A lacuna é manual. O plugin não escolhe sozinho o que esconder, e o trecho escondido continua na resolução.
+- A carga dos próximos sete dias usa os vencimentos gravados. Responder, adiantar ou adiar muda a carga na próxima leitura.
 - O KaTeX cobre LaTeX de vestibular, mas não é um renderizador de markdown completo. Listas, tabelas e links no cartão continuam texto simples.
 - O simulado não fica salvo no estado; recarregar a página no meio perde a bateria.
 - O simulado não tem cronômetro global da prova nem correção da resposta escrita.

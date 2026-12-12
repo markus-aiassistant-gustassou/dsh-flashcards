@@ -240,7 +240,7 @@ test('respread --dry-run mostra a mudança sem gravar', async () => {
     // A leitura normaliza o arquivo para a versão nova (e cria o backup de
     // pré-migração), mas não aplica a reescrita: o nextDue continua o mesmo.
     const depois = JSON.parse(await fs.readFile(file, 'utf8'));
-    assert.equal(depois.version, 3);
+    assert.equal(depois.version, 4);
     assert.equal(depois.progress.q27.nextDue, JSON.parse(antes).progress.q27.nextDue);
 
     const real = JSON.parse(runCli(dir, ['respread']));

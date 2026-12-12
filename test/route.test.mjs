@@ -545,3 +545,20 @@ test('settings grava o nome do vestibular e recusa texto inválido', async () =>
     assert.match(res.json.error.message, /quebra/);
   });
 });
+
+test('settings grava a data da prova e recusa data inválida', async () => {
+  await withStore(async (handler, _store, _dir, settings) => {
+    const salvo = await run(handler, makeReq('POST', PREFIX + '/settings', { examDate: '2027-04-30' }));
+    assert.equal(salvo.statusCode, 200);
+    assert.equal(salvo.json.settings.examDate, '2027-04-30');
+    assert.equal(settings.examDate, '2027-04-30');
+
+    const invalido = await run(handler, makeReq('POST', PREFIX + '/settings', { examDate: '2026-02-30' }));
+    assert.equal(invalido.statusCode, 400);
+    assert.equal(settings.examDate, '2027-04-30');
+
+    const limpo = await run(handler, makeReq('POST', PREFIX + '/settings', { examDate: '' }));
+    assert.equal(limpo.statusCode, 200);
+    assert.equal(limpo.json.settings.examDate, '');
+  });
+});

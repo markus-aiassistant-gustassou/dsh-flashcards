@@ -739,3 +739,46 @@ A dica serve para destravar o raciocínio antes da resposta, não para alongar a
 ### O que fica
 
 - Regenerar as capturas de tela antigas, que ainda mostram os botões "Ver dica" e "Mais uma pista".
+
+## Atualização 2.2.0 (2026-12-12)
+
+Esta versão fecha as lacunas que o mercado de plugins de estudo mostrava, sem trocar a escada de revisão nem o jeito de responder um cartão. Foram cinco entregas.
+
+#### Por que o agente passou a ler o painel
+
+Até a 2.1.2 o agente só escrevia: para saber o que vence hoje ele precisaria rodar o comando de linha, e nada no prompt dizia que o comando existia. Os plugins de estudo mais instalados do market expõem leitura. A ferramenta `consultar_flashcards` lê o resumo, a fila do dia, um tema e o diagnóstico por matéria, e é só leitura. Ela fica fora do interruptor de envio porque consultar não grava nada, e o interruptor existe para a escrita.
+
+#### Por que a data da prova virou configuração
+
+A contagem regressiva é o número que organiza o ritmo de estudo, e ele só faz sentido se for o dia da prova de quem usa. `examDate` entrou em `settings.json`, com validação de data real, e o painel mostra dias restantes, pendentes, ritmo para zerar e a carga dos próximos sete dias. A data é informativa de propósito: remarcar cartões por causa dela esconderia o atraso em vez de mostrar.
+
+#### Por que a lacuna é escrita à mão
+
+Gerar a lacuna automaticamente exigiria o modelo decidir o que esconder, e o que ele esconderia nem sempre é o que precisa ser reconstruído. O marcador `[[...]]` deixa a decisão com quem estuda. A regra de fechamento é simples, não aninha, e o que não fecha continua texto, para um `[[` perdido no enunciado não quebrar o cartão. O marcador também funciona entre cifrões, então dá para esconder a fórmula inteira.
+
+#### Por que a explicação fica no estado
+
+Escrever o raciocínio é a parte que fixa, e o painel até aqui mandava escrever no papel sem guardar nada. A explicação é opcional, entra na mesma gravação da resposta e volta na próxima revisão do cartão, depois de revelar. Ela também alimenta o destravar no chat, que deixa de perguntar o que a pessoa respondeu quando a resposta já está escrita. O formato é uma frase por cartão, não um histórico: guardar todas as tentativas faria o arquivo crescer sem ganho de revisão.
+
+#### Por que o retrato é semanal, e não diário
+
+A pergunta que faltava era "estou melhorando?". O mapa de constância guarda revisões por dia, mas não acertos e erros. Guardar o resultado de cada cartão por dia dobraria o tamanho do estado e criaria conflito na fusão entre aparelhos. O retrato semanal do placar resolve com dois números por tema: ele é tirado na primeira gravação da semana, e a diferença contra o retrato anterior dá a evolução. Na fusão, a mesma semana fica com o carimbo mais antigo, que é a base mais próxima do começo. São 12 semanas, o mesmo espírito do retrato diário de backup.
+
+#### Por que a versão do estado subiu para 4
+
+As duas chaves novas são mapas pequenos e de fusão determinística. A migração só acrescenta mapas vazios, e a cópia de pré-migração continua sendo feita antes. O teste de paridade ganhou casos para explicação e semana, porque a metade do painel repete a mesma lógica da metade do host.
+
+#### Por que o teto diário ganhou um chip extra
+
+O README dizia de 4 a 20, o host aceita de 1 a 50 e o painel só desenhava os valores 4, 6, 8, 10, 12, 15 e 20. Um teto gravado em 5, pelo comando de linha, não aparecia selecionado. Agora o valor fora da lista ganha um chip próprio, e o texto do README diz a faixa real.
+
+#### Por que existe exportação em CSV
+
+O backup em JSON serve para voltar atrás, não para ler. O CSV é para conferir no Excel e para levar os cartões para fora sem depender do formato interno. Ele sai com BOM, para o Excel reconhecer o acento, e a instrução é clara: CSV é saída, não restauração.
+
+### O que fica
+
+- Histórico de explicações por cartão, se a comparação entre tentativas se mostrar útil.
+- Peso por matéria no diagnóstico e no simulado, agora que existe a data da prova.
+- Importar uma prova inteira em uma chamada, em vez de um cartão por ferramenta.
+- Levar a data da prova para o prompt do agente, para ele puxar o assunto sem ser perguntado.

@@ -98,8 +98,8 @@ test('a ferramenta só aparece na pasta configurada e obedece o modo', async () 
     const ctx = makeCtx([dentro, fora]);
     apply(ctx, { workspaceRoots: ['/estudos'] });
 
-    assert.equal(dentro.tools.length, 3);
-    assert.equal(dentro.sections.length, 2);
+    assert.equal(dentro.tools.length, 4);
+    assert.equal(dentro.sections.length, 3);
     assert.equal(dentro.guards.length, 1);
     assert.equal(dentro.listeners.length, 1);
     assert.equal(fora.tools.length, 0);
@@ -261,13 +261,15 @@ test('com o modo desligado, as duas ferramentas de cartão recusam a chamada', a
     await handler(makeReq('POST', '/dsh-flashcards/settings', { submitFromChats: false }), res);
     assert.equal(res.statusCode, 200);
 
-    const deCartao = dentro.tools.filter((entry) => entry.definition.name !== 'liberar_fonte');
+    const deCartao = dentro.tools.filter((entry) => entry.definition.name === 'registrar_dificuldade'
+      || entry.definition.name === 'registrar_resultado');
     assert.equal(deCartao.length, 2);
     for (const entry of deCartao) {
       assert.equal(entry.options.when(), false);
     }
-    // A trava de fontes é independente do envio de cartões.
+    // A trava de fontes e a consulta são independentes do envio de cartões.
     assert.equal(toolNamed(dentro.tools, 'liberar_fonte').options.when(), true);
+    assert.equal(toolNamed(dentro.tools, 'consultar_flashcards').options.when(), true);
     await assert.rejects(() => toolNamed(dentro.tools, 'registrar_dificuldade').definition.execute({
       materia: 'Física',
       tema: 'Espelho',
@@ -453,8 +455,8 @@ test('a pasta salva nas configurações vence o padrão do patch', async () => {
     const ctx = makeCtx([dentro, fora]);
     apply(ctx, { workspaceRoots: ['/estudos'] });
 
-    assert.equal(dentro.tools.length, 3);
-    assert.equal(dentro.sections.length, 2);
+    assert.equal(dentro.tools.length, 4);
+    assert.equal(dentro.sections.length, 3);
     assert.equal(fora.tools.length, 0);
     assert.equal(fora.sections.length, 0);
   } finally {
@@ -463,4 +465,62 @@ test('a pasta salva nas configurações vence o padrão do patch', async () => {
     await fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
     await fs.rm(estudo, { recursive: true, force: true });
   }
+});
+
+test('consultar_flashcards lê o painel sem gravar e responde por tipo', async () => {
+  await withHarness(async (dentro, ctx, dir) => {
+    const tool = toolNamed(dentro.tools, 'consultar_flashcards');
+    assert.ok(tool, 'falta a ferramenta de consulta');
+    assert.equal(tool.definition.parameters.additionalProperties, false);
+
+    const semEstado = await fs.readFile(path.join(dir, 'state.json'), 'utf8').catch(() => '');
+    const resumo = await tool.definition.execute({ tipo: 'resumo', limite: 3 });
+    assert.equal(resumo.ok, true);
+    assert.equal(resumo.tipo, 'resumo');
+    assert.match(resumo.texto, /Painel de flashcards em \d{4}-\d{2}-\d{2}/);
+    assert.match(resumo.texto, /Cartões: 11/);
+    assert.match(resumo.texto, /vencendo hoje: 11/);
+    const depois = await fs.readFile(path.join(dir, 'state.json'), 'utf8').catch(() => '');
+    assert.equal(depois, semEstado, 'a consulta não pode gravar o estado');
+
+    await toolNamed(dentro.tools, 'registrar_dificuldade').definition.execute({
+      materia: 'Química',
+      tema: 'Função oxigenada',
+      tag: 'Química orgânica - funções oxigenadas',
+      pergunta: 'Qual é a função oxigenada?',
+      resposta: 'Ácido carboxílico.',
+    });
+
+    const hoje = await tool.definition.execute({ tipo: 'hoje', limite: 20 });
+    assert.match(hoje.texto, /Fila de hoje:/);
+    assert.match(hoje.texto, /Chat 1 · Química · Função oxigenada/);
+    assert.match(hoje.texto, /12 vencidos, 8 na fila, teto de 8/);
+
+    const tema = await tool.definition.execute({ tipo: 'tema', tag: 'quimica organica funcoes oxigenadas' });
+    assert.equal(tema.encontrado, true);
+    assert.match(tema.texto, /Tema Química orgânica - funções oxigenadas: nível 0 de 5/);
+
+    const temaAproximado = await tool.definition.execute({ tipo: 'tema', tag: 'funções oxigenadas' });
+    assert.equal(temaAproximado.encontrado, true);
+
+    const inexistente = await tool.definition.execute({ tipo: 'tema', tag: 'astrofísica quântica' });
+    assert.equal(inexistente.encontrado, false);
+    assert.match(inexistente.texto, /Não encontrei esse tema/);
+
+    const diag = await tool.definition.execute({ tipo: 'diagnostico', limite: 2 });
+    assert.match(diag.texto, /Acerto por matéria/);
+    const linhas = diag.texto.split('\n').filter((linha) => linha.startsWith('- '));
+    assert.ok(linhas.length <= 2, 'o limite de linhas deveria valer: ' + linhas.length);
+  });
+});
+
+test('consultar_flashcards aceita um tipo desconhecido como resumo', async () => {
+  await withHarness(async (dentro) => {
+    const tool = toolNamed(dentro.tools, 'consultar_flashcards');
+    const semTipo = await tool.definition.execute({});
+    assert.equal(semTipo.tipo, 'resumo');
+    const estranho = await tool.definition.execute({ tipo: 'planilha' });
+    assert.equal(estranho.tipo, 'resumo');
+    assert.equal(typeof estranho.texto, 'string');
+  });
 });

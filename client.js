@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     const HOST_IMAGE = '/dsh-flashcards/image';
     const KATEX_CSS = '/dsh-flashcards/vendor/katex/katex.min.css';
     const KATEX_JS = '/dsh-flashcards/vendor/katex/katex.min.js';
-    const VERSION = '2.1.2';
+    const VERSION = '2.2.0';
     // Escada do acerto. Quem acerta sobe um degrau e volta no intervalo daquele
     // degrau, com um desvio pequeno e deterministico. O primeiro acerto cai em
     // 3 ou 4 dias, que e o que separa o acerto do erro.
@@ -40,11 +40,13 @@ window.__ModuleLoader__.load({
     const DAILY_LIMIT_OPTIONS = [4, 6, 8, 10, 12, 15, 20];
     const EXTRA_STEP = 5;
     // Versao do estado que este painel entende. O mapa de constancia nasceu na
-    // 3; a loja do host grava o backup de pre-migracao antes de trocar o
-    // formato de um arquivo 2.
-    const STATE_VERSION = 3;
+    // 3; a explicacao escrita e o retrato semanal nasceram na 4. A loja do host
+    // grava o backup de pre-migracao antes de trocar o formato de um arquivo 2.
+    const STATE_VERSION = 4;
     const DAILY_HISTORY_DAYS = 90;
     const DAILY_MAX_IDS = 200;
+    const EXPLICACAO_MAX = 600;
+    const SEMANAS_MAX = 12;
     const CONSTANCIA_DIAS = 30;
     const CONSTANCIA_OPCOES = [30, 60];
     // Areas do vestibular, usadas no filtro do mini-simulado. A comparacao
@@ -151,6 +153,28 @@ window.__ModuleLoader__.load({
       const mm = String(dt.getMonth() + 1).padStart(2, '0');
       const dd = String(dt.getDate()).padStart(2, '0');
       return dt.getFullYear() + '-' + mm + '-' + dd;
+    }
+
+    function plural(quantidade, singular, pluralForm) {
+      return quantidade + ' ' + (quantidade === 1 ? singular : pluralForm);
+    }
+
+    // Diferença em dias entre duas datas AAAA-MM-DD. Negativo quando a segunda
+    // já passou. Devolve null quando uma das datas não existe.
+    function diasEntre(deISO, ateISO) {
+      const data = (iso) => {
+        if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+        const [ano, mes, dia] = iso.split('-').map(Number);
+        const valor = Date.UTC(ano, mes - 1, dia);
+        const conferido = new Date(valor);
+        if (conferido.getUTCFullYear() !== ano || conferido.getUTCMonth() !== mes - 1
+          || conferido.getUTCDate() !== dia) return null;
+        return valor;
+      };
+      const a = data(deISO);
+      const b = data(ateISO);
+      if (a === null || b === null) return null;
+      return Math.round((b - a) / 86400000);
     }
 
     function fmtDate(iso, today) {
@@ -269,6 +293,213 @@ window.__ModuleLoader__.load({
         out[dia].push(id);
       }
       return normalizeDaily(out);
+    }
+
+    // ---------------- explicacao do aluno e retrato semanal ----------------
+    //
+    // A explicacao e uma por cartao, e a mais nova vence. O retrato da semana e
+    // o placar dos temas no primeiro dia da semana; para a mesma semana vale o
+    // carimbo mais antigo, porque ele e a base da comparacao. As duas camadas
+    // sao mapas pequenos e de fusao deterministica, e o teste de paridade
+    // compara o comportamento com o do host.
+
+    function limparExplicacao(value) {
+      if (typeof value !== 'string') return '';
+      return value
+        .replace(/\r\n?/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+        .slice(0, EXPLICACAO_MAX)
+        .trim();
+    }
+
+    function normalizeExplicacao(value) {
+      if (!value || typeof value !== 'object') return null;
+      const texto = limparExplicacao(value.texto);
+      if (texto === '') return null;
+      return { texto, at: typeof value.at === 'string' ? value.at : '' };
+    }
+
+    function normalizeExplicacoes(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      for (const key of Object.keys(raw)) {
+        if (key === '' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+        const value = normalizeExplicacao(raw[key]);
+        if (value) out[key] = value;
+      }
+      return out;
+    }
+
+    function mergeExplicacoes(local, remote) {
+      const a = normalizeExplicacoes(local);
+      const b = normalizeExplicacoes(remote);
+      const out = {};
+      for (const key of new Set(Object.keys(a).concat(Object.keys(b)))) {
+        const left = a[key];
+        const right = b[key];
+        if (!left) {
+          out[key] = right;
+          continue;
+        }
+        if (!right) {
+          out[key] = left;
+          continue;
+        }
+        if (left.at !== right.at) {
+          out[key] = left.at > right.at ? left : right;
+        } else {
+          out[key] = left.texto >= right.texto ? left : right;
+        }
+      }
+      return out;
+    }
+
+    // Texto vazio nao apaga a explicacao anterior.
+    function comExplicacao(explicacoes, cardId, texto, at) {
+      const base = normalizeExplicacoes(explicacoes);
+      const limpo = limparExplicacao(texto);
+      if (typeof cardId !== 'string' || cardId === '') return base;
+      if (cardId === '__proto__' || cardId === 'constructor' || cardId === 'prototype') return base;
+      if (limpo === '') return base;
+      return normalizeExplicacoes({ ...base, [cardId]: { texto: limpo, at: typeof at === 'string' ? at : '' } });
+    }
+
+    function semanaDe(dateISO) {
+      if (typeof dateISO !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return '';
+      const [ano, mes, dia] = dateISO.split('-').map(Number);
+      const data = new Date(Date.UTC(ano, mes - 1, dia));
+      if (data.getUTCFullYear() !== ano || data.getUTCMonth() !== mes - 1 || data.getUTCDate() !== dia) return '';
+      const diaDaSemana = data.getUTCDay() || 7;
+      data.setUTCDate(data.getUTCDate() + 4 - diaDaSemana);
+      const anoISO = data.getUTCFullYear();
+      const inicioDoAno = Date.UTC(anoISO, 0, 1);
+      const semana = Math.ceil(((data.getTime() - inicioDoAno) / 86400000 + 1) / 7);
+      return anoISO + '-W' + String(semana).padStart(2, '0');
+    }
+
+    function temaContagens(themes) {
+      const map = normalizeThemes(themes);
+      const out = {};
+      for (const key of Object.keys(map)) {
+        const item = map[key] || {};
+        const h = Math.max(0, Math.floor(Number(item.hits) || 0));
+        const m = Math.max(0, Math.floor(Number(item.misses) || 0));
+        if (h === 0 && m === 0) continue;
+        out[key] = { h, m };
+      }
+      return out;
+    }
+
+    function normalizeSemanas(raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+      const semChave = /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/;
+      const chaves = Object.keys(raw).filter((key) => semChave.test(key)).sort().slice(-SEMANAS_MAX);
+      const out = {};
+      for (const chave of chaves) {
+        const value = raw[chave];
+        if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+        const temas = {};
+        const origens = value.temas;
+        if (origens && typeof origens === 'object' && !Array.isArray(origens)) {
+          for (const tema of Object.keys(origens)) {
+            if (tema === '' || tema === '__proto__' || tema === 'constructor' || tema === 'prototype') continue;
+            const conta = origens[tema];
+            if (!conta || typeof conta !== 'object') continue;
+            const h = Math.max(0, Math.floor(Number(conta.h) || 0));
+            const m = Math.max(0, Math.floor(Number(conta.m) || 0));
+            if (h === 0 && m === 0) continue;
+            temas[tema] = { h, m };
+          }
+        }
+        out[chave] = { at: typeof value.at === 'string' ? value.at : '', temas };
+      }
+      return out;
+    }
+
+    function mergeSemanas(local, remote) {
+      const a = normalizeSemanas(local);
+      const b = normalizeSemanas(remote);
+      const out = {};
+      for (const chave of new Set(Object.keys(a).concat(Object.keys(b)))) {
+        const left = a[chave];
+        const right = b[chave];
+        if (!left) {
+          out[chave] = right;
+          continue;
+        }
+        if (!right) {
+          out[chave] = left;
+          continue;
+        }
+        if (left.at < right.at) {
+          out[chave] = left;
+          continue;
+        }
+        if (right.at < left.at) {
+          out[chave] = right;
+          continue;
+        }
+        const temas = {};
+        for (const tema of new Set(Object.keys(left.temas).concat(Object.keys(right.temas)))) {
+          const l = left.temas[tema] || { h: 0, m: 0 };
+          const r = right.temas[tema] || { h: 0, m: 0 };
+          temas[tema] = { h: Math.max(l.h, r.h), m: Math.max(l.m, r.m) };
+        }
+        out[chave] = { at: left.at, temas };
+      }
+      return normalizeSemanas(out);
+    }
+
+    function comRetratoSemanal(semanas, today, themes, at) {
+      const base = normalizeSemanas(semanas);
+      const chave = semanaDe(today);
+      if (chave === '' || base[chave]) return base;
+      return normalizeSemanas({
+        ...base,
+        [chave]: { at: typeof at === 'string' ? at : '', temas: temaContagens(themes) },
+      });
+    }
+
+    // Diferenca entre a semana passada e esta. Tema que sumiu fica de fora para
+    // a conta nunca ficar negativa.
+    function evolucaoSemanal(semanas, today, themes) {
+      const base = normalizeSemanas(semanas);
+      const chaveAtual = semanaDe(today);
+      const chaveAnterior = semanaDe(addDays(today, -7));
+      const atual = base[chaveAtual] || null;
+      const anterior = base[chaveAnterior] || null;
+      const contagens = temaContagens(themes);
+      const estaSemana = { h: 0, m: 0 };
+      if (atual) {
+        for (const tema of Object.keys(contagens)) {
+          const agora = contagens[tema];
+          const antes = atual.temas[tema] || { h: 0, m: 0 };
+          estaSemana.h += Math.max(0, agora.h - antes.h);
+          estaSemana.m += Math.max(0, agora.m - antes.m);
+        }
+      }
+      const semanaAnterior = { h: 0, m: 0 };
+      const porTemaSemanaPassada = {};
+      if (atual && anterior) {
+        for (const tema of Object.keys(atual.temas)) {
+          const fim = atual.temas[tema];
+          const inicio = anterior.temas[tema] || { h: 0, m: 0 };
+          const h = Math.max(0, fim.h - inicio.h);
+          const m = Math.max(0, fim.m - inicio.m);
+          if (h === 0 && m === 0) continue;
+          porTemaSemanaPassada[tema] = { h, m };
+          semanaAnterior.h += h;
+          semanaAnterior.m += m;
+        }
+      }
+      return {
+        temAtual: Boolean(atual),
+        temAnterior: Boolean(atual && anterior),
+        estaSemana,
+        semanaAnterior,
+        porTemaSemanaPassada,
+      };
     }
 
     function semAcento(texto) {
@@ -805,7 +1036,7 @@ window.__ModuleLoader__.load({
       return linhas.join('\n');
     }
 
-    function montarPromptDestravar({ card, tema, motivo, erros }) {
+    function montarPromptDestravar({ card, tema, motivo, erros, explicacao }) {
       const linhas = [
         'Estou revisando no painel de flashcards e errei este cartão. Quero destravar a dúvida no conceito, não receber a resposta inteira.',
         '',
@@ -813,6 +1044,10 @@ window.__ModuleLoader__.load({
         'Resolução esperada: ' + card.resposta,
         'Motivo que eu marquei: ' + (CAUSA_TITLES[motivo] || 'não marquei o motivo'),
       ];
+      const escrito = normalizeExplicacao(explicacao);
+      if (escrito) {
+        linhas.push('O que eu escrevi na tentativa: ' + escrito.texto);
+      }
       if (tema) {
         linhas.push('Tema: ' + tema.label + ' (nível ' + tema.level + ' de 5, ' + tema.hits + ' acertos e ' + tema.misses + ' erros).');
       }
@@ -825,7 +1060,9 @@ window.__ModuleLoader__.load({
       }
       linhas.push(
         '',
-        'Comece me perguntando, em uma frase, o que eu respondi e onde travei. Depois explique só o ponto que me faltou, com um exemplo pequeno, e termine com uma pergunta para eu refazer o passo no papel. Não entregue a resolução completa de uma vez.',
+        escrito
+          ? 'Já contei o que escrevi acima. Não peça de novo essa parte: pergunte só onde o raciocínio começou a sair do caminho. Depois explique só o ponto que me faltou, com um exemplo pequeno, e termine com uma pergunta para eu refazer o passo no papel. Não entregue a resolução completa de uma vez.'
+          : 'Comece me perguntando, em uma frase, o que eu respondi e onde travei. Depois explique só o ponto que me faltou, com um exemplo pequeno, e termine com uma pergunta para eu refazer o passo no papel. Não entregue a resolução completa de uma vez.',
       );
       return linhas.join('\n');
     }
@@ -1032,6 +1269,78 @@ window.__ModuleLoader__.load({
     }
 
     /** Monta os nós de React do texto, renderizando as fórmulas quando há KaTeX. */
+    // ---------------- lacunas do enunciado ----------------
+    //
+    // O marcador [[...]] esconde um trecho ate a hora de responder. Serve para
+    // treinar a reconstrucao de uma formula sem apagar o enunciado inteiro.
+    // Sem aninhamento: o que nao fecha ou fica vazio continua texto normal.
+
+    function dividirLacunas(texto) {
+      const fonte = typeof texto === 'string' ? texto : '';
+      const partes = [];
+      let atual = '';
+      let i = 0;
+      while (i < fonte.length) {
+        const abre = fonte.indexOf('[[', i);
+        if (abre < 0) {
+          atual += fonte.slice(i);
+          break;
+        }
+        atual += fonte.slice(i, abre);
+        const fecha = fonte.indexOf(']]', abre + 2);
+        const conteudo = fecha < 0 ? '' : fonte.slice(abre + 2, fecha);
+        if (fecha < 0) {
+          atual += fonte.slice(abre);
+          break;
+        }
+        if (conteudo.includes('[[') || conteudo.trim() === '') {
+          atual += '[[';
+          i = abre + 2;
+          continue;
+        }
+        if (atual !== '') {
+          partes.push({ tipo: 'texto', valor: atual });
+          atual = '';
+        }
+        partes.push({ tipo: 'lacuna', valor: conteudo });
+        i = fecha + 2;
+      }
+      if (atual !== '') partes.push({ tipo: 'texto', valor: atual });
+      return partes;
+    }
+
+    function quantasLacunas(texto) {
+      return dividirLacunas(texto).filter((parte) => parte.tipo === 'lacuna').length;
+    }
+
+    /** Enunciado com as lacunas escondidas ou abertas, preservando o KaTeX. */
+    function trechosDoEnunciado(texto, katex, mostrar, prefixo) {
+      const saida = [];
+      dividirLacunas(texto).forEach((parte, indice) => {
+        const chave = (prefixo || 'texto') + '-' + indice;
+        if (parte.tipo === 'texto') {
+          const trechos = renderizarTexto(parte.valor, katex);
+          trechos.forEach((trecho, posicao) => {
+            saida.push(typeof trecho === 'string'
+              ? trecho
+              : { ...trecho, key: chave + '-t' + posicao });
+          });
+          return;
+        }
+        if (mostrar) {
+          const trechos = renderizarTexto(parte.valor, katex);
+          saida.push(h('span', { key: chave, style: estilos.lacunaCheia }, ...trechos));
+          return;
+        }
+        saida.push(h('span', {
+          key: chave,
+          'aria-label': 'lacuna escondida',
+          style: estilos.lacuna,
+        }, '⋯'));
+      });
+      return saida;
+    }
+
     function renderizarTexto(texto, katex) {
       const partes = dividirMatematica(texto);
       if (!katex || typeof katex.renderToString !== 'function') {
@@ -1623,7 +1932,9 @@ window.__ModuleLoader__.load({
 
     // Resposta de um cartão, incluindo o placar do tema. Fica pura para o
     // teste cobrir a descida de 5 para 4 sem precisar desenhar a tela.
-    function answerState(base, card, ok, today, at, causa) {
+    // A explicação escrita entra na mesma gravação. O retrato da semana é lido
+    // do placar antes desta resposta, para a base da semana ser o começo dela.
+    function answerState(base, card, ok, today, at, causa, explicacao) {
       const anterior = base.progress[card.id] ? { ...base.progress[card.id] } : null;
       const rec = nextRecord(anterior, { ok, causa, cardId: card.id, today, at });
       const tag = card.tag || defaultTag(card.materia, card.tema);
@@ -1633,6 +1944,8 @@ window.__ModuleLoader__.load({
         // A marca de constância é aditiva: desfazer a resposta não a apaga,
         // porque a revisão aconteceu.
         daily: comRevisao(base.daily, today, card.id),
+        explicacoes: comExplicacao(base.explicacoes, card.id, explicacao, at),
+        semanas: comRetratoSemanal(base.semanas, today, base.themes, at),
         themes: applyThemeResult(base.themes, {
           tag,
           acertos: ok ? 1 : 0,
@@ -1710,6 +2023,8 @@ window.__ModuleLoader__.load({
         edits: {},
         ocultos: {},
         daily: {},
+        explicacoes: {},
+        semanas: {},
         last: null,
       };
     }
@@ -1978,6 +2293,8 @@ window.__ModuleLoader__.load({
           edits: normalizeEdits(raw.edits),
           ocultos: normalizeHidden(raw.ocultos),
           daily,
+          explicacoes: normalizeExplicacoes(raw.explicacoes),
+          semanas: normalizeSemanas(raw.semanas),
           last,
         };
       }
@@ -1993,6 +2310,8 @@ window.__ModuleLoader__.load({
         edits: {},
         ocultos: {},
         daily: dailyFromProgress(progressoAntigo),
+        explicacoes: {},
+        semanas: {},
         last: null,
       };
     }
@@ -2019,7 +2338,46 @@ window.__ModuleLoader__.load({
         edits: normalizeEdits(state.edits),
         ocultos: normalizeHidden(state.ocultos),
         daily: normalizeDaily(state.daily),
+        explicacoes: normalizeExplicacoes(state.explicacoes),
+        semanas: normalizeSemanas(state.semanas),
       };
+    }
+
+    // Uma linha por cartão, com o progresso. Serve para abrir no Excel e para
+    // guardar fora do plugin sem depender do JSON interno. O BOM faz o Excel
+    // reconhecer o acento.
+    function campoCsv(valor) {
+      const texto = String(valor === undefined || valor === null ? '' : valor);
+      return /[",\r\n]/.test(texto) ? '"' + texto.replace(/"/g, '""') + '"' : texto;
+    }
+
+    function csvDeCartoes(cards, progress, ocultos) {
+      const colunas = [
+        'numero', 'materia', 'tema', 'tag', 'pergunta', 'resposta', 'dica', 'dica2',
+        'degrau', 'acertos', 'erros', 'proxima_revisao', 'sequencia_erros', 'arquivado',
+      ];
+      const linhas = [colunas.join(',')];
+      for (const card of Array.isArray(cards) ? cards : []) {
+        if (!card || typeof card.id !== 'string') continue;
+        const rec = normalizeRecord((progress || {})[card.id]);
+        linhas.push([
+          card.numero,
+          card.materia,
+          card.tema,
+          card.tag || defaultTag(card.materia, card.tema),
+          card.pergunta,
+          card.resposta,
+          card.dica || '',
+          card.dica2 || '',
+          rec.stage,
+          rec.hits,
+          rec.misses,
+          rec.nextDue || '',
+          rec.streak,
+          isHidden(ocultos, card.id) ? 'sim' : 'nao',
+        ].map(campoCsv).join(','));
+      }
+      return '\ufeff' + linhas.join('\r\n') + '\r\n';
     }
 
     function parseBackup(text) {
@@ -2071,6 +2429,8 @@ window.__ModuleLoader__.load({
           edits: normalizeEdits(data.edits),
           ocultos: normalizeHidden(data.ocultos),
           daily: mergeDaily(normalizeDaily(data.daily), dailyFromProgress(progress)),
+          explicacoes: normalizeExplicacoes(data.explicacoes),
+          semanas: normalizeSemanas(data.semanas),
           last: null,
         },
       };
@@ -2103,6 +2463,8 @@ window.__ModuleLoader__.load({
         deleted: mergeDeleted(imported.deleted, tombstones),
         themes: mergeThemes(atual.themes, imported.themes),
         daily: mergeDaily(atual.daily, imported.daily),
+        explicacoes: mergeExplicacoes(atual.explicacoes, imported.explicacoes),
+        semanas: mergeSemanas(atual.semanas, imported.semanas),
         last: null,
       };
     }
@@ -2160,6 +2522,8 @@ window.__ModuleLoader__.load({
         edits: normalizeEdits(state.edits),
         ocultos: normalizeHidden(state.ocultos),
         daily: normalizeDaily(state.daily),
+        explicacoes: normalizeExplicacoes(state.explicacoes),
+        semanas: normalizeSemanas(state.semanas),
         last: null,
       };
     }
@@ -2308,6 +2672,8 @@ window.__ModuleLoader__.load({
         edits: semRestos(mergeEdits(a.edits, b.edits)),
         ocultos: semRestos(mergeHidden(a.ocultos, b.ocultos)),
         daily: mergeDaily(a.daily, b.daily),
+        explicacoes: semRestos(mergeExplicacoes(a.explicacoes, b.explicacoes)),
+        semanas: mergeSemanas(a.semanas, b.semanas),
         last: a.last || null,
       };
     }
@@ -2368,8 +2734,19 @@ window.__ModuleLoader__.load({
         .sort()
         .map((day) => day + '=' + daily[day].join(','))
         .join(';');
+      const explicacoes = normalizeExplicacoes(value.explicacoes);
+      const explicacoesKey = Object.keys(explicacoes)
+        .sort()
+        .map((id) => id + '=' + JSON.stringify(explicacoes[id]))
+        .join(';');
+      const semanas = normalizeSemanas(value.semanas);
+      const semanasKey = Object.keys(semanas)
+        .sort()
+        .map((chave) => chave + '=' + JSON.stringify(semanas[chave]))
+        .join(';');
       return progressKey + '|' + cardsKey + '|' + deletedKey + '|' + themesKey + '|' + tagsKey
-        + '|' + themeDeletedKey + '|' + editsKey + '|' + ocultosKey + '|' + dailyKey;
+        + '|' + themeDeletedKey + '|' + editsKey + '|' + ocultosKey + '|' + dailyKey
+        + '|' + explicacoesKey + '|' + semanasKey;
     }
 
     // ---------------- tela ----------------
@@ -2431,6 +2808,24 @@ window.__ModuleLoader__.load({
       muted: { color: MUTED, fontSize: '12px' },
       meta: { fontSize: '13px', marginBottom: '10px' },
       pergunta: { fontSize: '14px', lineHeight: 1.5, marginBottom: '12px', whiteSpace: 'pre-wrap' },
+      lacuna: {
+        display: 'inline-block',
+        minWidth: '2.6em',
+        padding: '0 8px',
+        margin: '0 2px',
+        border: '1px dashed ' + MUTED,
+        borderRadius: '6px',
+        color: MUTED,
+        textAlign: 'center',
+        fontWeight: 600,
+      },
+      lacunaCheia: {
+        display: 'inline-block',
+        padding: '0 6px',
+        margin: '0 2px',
+        borderRadius: '6px',
+        background: 'rgba(37,99,235,0.10)',
+      },
       dica: { fontSize: '13px', lineHeight: 1.5, background: FUNDO_SUAVE, borderLeft: '3px solid #f59e0b', borderRadius: '8px', padding: '10px 12px', marginBottom: '12px', whiteSpace: 'pre-wrap' },
       resposta: { fontSize: '14px', lineHeight: 1.5, background: FUNDO_SUAVE, borderRadius: '8px', padding: '12px', marginBottom: '12px', whiteSpace: 'pre-wrap' },
       linha: { display: 'flex', gap: '10px', flexWrap: 'wrap' },
@@ -2609,8 +3004,16 @@ window.__ModuleLoader__.load({
     function Cabecalho(props) {
       const {
         today, pendentes, naFila, feitasHoje, limiteHoje, simulado,
-        saved, localSaveOk, cartoes, hits, misses, onOpenSettings, examName,
+        saved, localSaveOk, cartoes, hits, misses, onOpenSettings, examName, examDate,
       } = props;
+      const faltamProva = diasEntre(today, examDate);
+      const rotuloProva = examDate === '' || faltamProva === null
+        ? ''
+        : faltamProva > 0
+          ? ' · faltam ' + plural(faltamProva, 'dia', 'dias') + ' para a prova'
+          : faltamProva === 0
+            ? ' · a prova é hoje'
+            : ' · a prova passou há ' + plural(-faltamProva, 'dia', 'dias');
       const savedLabel = saved === 'disk'
         ? 'salvo no disco'
         : saved === 'local'
@@ -2651,14 +3054,15 @@ window.__ModuleLoader__.load({
               padding: '5px 10px',
             },
           }, 'Configurações do plugin')),
-        h('div', { style: estilos.muted }, 'Revisão de erros do vestibular' + (examName ? ' ' + examName : '') + ' · ' + today + ' · ' + resumoFila),
+        h('div', { style: estilos.muted }, 'Revisão de erros do vestibular' + (examName ? ' ' + examName : '') + ' · ' + today
+          + ' · ' + resumoFila + rotuloProva),
         h('div', { title: savedTitle, style: { ...estilos.muted, marginTop: '4px' } },
           cartoes + ' cartões · ' + hits + (hits === 1 ? ' acerto' : ' acertos') + ' · ' + misses + (misses === 1 ? ' erro' : ' erros') + ' · ' + savedLabel + ' · v' + VERSION)
       );
     }
 
     function Constancia(props) {
-      const { faixaConstancia, faixaDias, setFaixaDias, today } = props;
+      const { faixaConstancia, faixaDias, setFaixaDias, today, evolucao } = props;
       const maiorDia = faixaConstancia.dias.reduce((maior, dia) => (dia.count > maior ? dia.count : maior), 0);
       const rotuloSequencia = faixaConstancia.sequencia > 0
         ? 'sequência de ' + faixaConstancia.sequencia + (faixaConstancia.sequencia === 1 ? ' dia' : ' dias')
@@ -2691,8 +3095,7 @@ window.__ModuleLoader__.load({
               role: 'img',
               'aria-label': resumoConstancia,
               style: { display: 'flex', gap: '2px', marginTop: '6px' },
-            },
-              faixaConstancia.dias.map((dia) => h('div', {
+            },              faixaConstancia.dias.map((dia) => h('div', {
                 key: 'dia-' + dia.date,
                 title: fmtDate(dia.date, today) + ': ' + dia.count + (dia.count === 1 ? ' revisão' : ' revisões'),
                 style: {
@@ -2704,7 +3107,62 @@ window.__ModuleLoader__.load({
                   outline: dia.date === today ? '1px solid ' + AZUL : 'none',
                   outlineOffset: '-1px',
                 },
-              }))));
+              }))),
+        evolucao && evolucao.temAtual
+          ? h('div', { style: { ...estilos.muted, marginTop: '5px' } },
+              'Esta semana: +' + evolucao.estaSemana.h + (evolucao.estaSemana.h === 1 ? ' acerto' : ' acertos')
+              + ', +' + evolucao.estaSemana.m + (evolucao.estaSemana.m === 1 ? ' erro' : ' erros')
+              + (evolucao.temAnterior
+                ? ' · semana passada: +' + evolucao.semanaAnterior.h + ' e +' + evolucao.semanaAnterior.m
+                : ''))
+          : null);
+    }
+
+    // Rumo à prova: quantos dias faltam, quantos cartões estão pendentes, o
+    // ritmo necessário e a carga dos próximos sete dias. Sem data, não aparece.
+    function RumoProva(props) {
+      const { faltam, carga, pendentes, ritmo, hoje } = props;
+      if (faltam === null) return null;
+      const maior = carga.reduce((maiorAte, dia) => Math.max(maiorAte, dia.count), 0);
+      const titulo = faltam > 0
+        ? 'Rumo à prova · faltam ' + plural(faltam, 'dia', 'dias')
+        : faltam === 0
+          ? 'Rumo à prova · hoje'
+          : 'Rumo à prova · a prova passou há ' + plural(-faltam, 'dia', 'dias');
+      const resumo = pendentes === 0
+        ? 'Nenhum cartão pendente. Dá para usar o dia para uma revisão adiantada ou um simulado.'
+        : pendentes + (pendentes === 1 ? ' cartão pendente' : ' cartões pendentes')
+          + (ritmo ? ' · ritmo de ' + ritmo + (ritmo === 1 ? ' por dia' : ' por dia') + ' para zerar até lá' : '');
+
+      return h('div', { style: estilos.caixa },
+        h('div', { style: estilos.subtitulo }, titulo),
+        h('div', { style: estilos.meta }, resumo),
+        carga.length > 0 && maior > 0
+          ? h('div', { style: { marginTop: '4px' } },
+              h('div', { style: { ...estilos.muted, marginBottom: '4px' } }, 'Carga dos próximos 7 dias'),
+              h('div', {
+                role: 'img',
+                'aria-label': 'Carga dos próximos sete dias: '
+                  + carga.map((dia) => fmtDate(dia.dia, hoje) + ': ' + dia.count).join(', ') + '.',
+                style: { display: 'flex', alignItems: 'flex-end', gap: '6px', height: '46px' },
+              },
+                carga.map((dia) => h('div', {
+                  key: 'carga-' + dia.dia,
+                  title: fmtDate(dia.dia, hoje) + ': '
+                    + dia.count + (dia.count === 1 ? ' cartão' : ' cartões'),
+                  style: { flex: '1 1 0', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%', gap: '2px' },
+                },
+                  h('div', {
+                    style: {
+                      height: maior > 0 ? Math.max(3, Math.round((dia.count / maior) * 34)) : 3,
+                      borderRadius: '3px',
+                      background: dia.dia === hoje ? AZUL : 'rgba(37,99,235,0.45)',
+                    },
+                  }),
+                  h('div', { style: { fontSize: '10px', color: MUTED, textAlign: 'center' } },
+                    fmtDate(dia.dia, hoje))))))
+          : h('div', { style: { ...estilos.muted, marginTop: '4px' } },
+              'Nenhuma revisão marcada para os próximos sete dias.'));
     }
 
     function BlocoResultado(props) {
@@ -2760,7 +3218,7 @@ window.__ModuleLoader__.load({
         setDestinoMescla, salvarMescla, mostrarArquivados, setMostrarArquivados,
         editandoCartao, editDraft, setEditDraft, salvarEdicao, abrirEdicao,
         arquivarCartao, revisarAgora, enviandoImagem, escolherImagem,
-        removerImagem, colarImagem,
+        removerImagem, colarImagem, evolucao,
       } = props;
 
       const barra = (nivel) => h('span', {
@@ -2894,6 +3352,11 @@ window.__ModuleLoader__.load({
           h('span', { style: estilos.muted }, item.cards + (item.cards === 1 ? ' cartão' : ' cartões')),
           item.due > 0 ? h('span', { style: { ...estilos.muted, color: AZUL } }, item.due + ' para hoje') : null),
         motivos ? h('div', { style: { ...estilos.muted, marginTop: '3px' } }, 'motivos: ' + motivos) : null,
+        evolucao && evolucao.porTemaSemanaPassada && evolucao.porTemaSemanaPassada[item.key]
+          ? h('div', { style: { ...estilos.muted, marginTop: '3px' } },
+              'semana passada: +' + evolucao.porTemaSemanaPassada[item.key].h + ' acertos, +'
+              + evolucao.porTemaSemanaPassada[item.key].m + ' erros')
+          : null,
         detalhando
           ? h('div', { style: { marginTop: '6px', paddingLeft: '2px' } },
               doTema.length === 0
@@ -3017,7 +3480,8 @@ window.__ModuleLoader__.load({
         current, pendentes, feitasHoje, limiteHoje, upcoming, today,
         extraToday, setExtraToday, setNotice, adiantarUma, setCaixaSimulado,
         progress, cards, katex, hint, setHint, revealed, setRevealed,
-        answer, snooze, startSmallCard,
+        answer, snooze, startSmallCard, explicacoes, explicacaoRef, zone,
+        lacunasVisiveis, setLacunasVisiveis,
       } = props;
 
       let corpo;
@@ -3051,6 +3515,7 @@ window.__ModuleLoader__.load({
       } else {
         const dica = cardDica(current);
         const dica2 = cardDica2(current);
+        const lacunasNaPergunta = quantasLacunas(current.pergunta);
         // Um toque em "Ver dicas" mostra as duas camadas juntas. A escada
         // antiga ("Mais uma pista") escondia a segunda pista justamente na
         // hora de revelar a resposta.
@@ -3084,9 +3549,31 @@ window.__ModuleLoader__.load({
                 botaoClaro('Criar um cartão menor', () => startSmallCard(current))))
           : null;
 
+        // A explicação da última revisão só aparece depois de revelar, e nunca
+        // a de hoje: quem acabou de escrever não precisa reler a própria frase.
+        const ultimaExplicacao = normalizeExplicacao(explicacoes ? explicacoes[current.id] : null);
+        const quando = ultimaExplicacao && typeof ultimaExplicacao.at === 'string' ? Date.parse(ultimaExplicacao.at) : NaN;
+        const diaDaExplicacao = Number.isFinite(quando) ? todayISO(zone, new Date(quando)) : '';
+        const explicacaoAnterior = ultimaExplicacao && diaDaExplicacao !== today ? ultimaExplicacao : null;
+
         const acoes = revealed
           ? h('div', {},
               h('div', { style: estilos.resposta }, ...renderizarTexto(current.resposta, katex)),
+              explicacaoAnterior
+                ? h('div', { style: estilos.dica },
+                    h('div', { style: { fontWeight: 600, marginBottom: '4px' } }, 'Na última vez você escreveu'),
+                    h('div', { style: { whiteSpace: 'pre-wrap' } }, explicacaoAnterior.texto))
+                : null,
+              h('label', { style: { display: 'block', margin: '10px 0 0' } },
+                h('div', { style: { ...estilos.muted, marginBottom: '4px' } },
+                  'Como eu resolvi (opcional, aparece na próxima revisão)'),
+                h('textarea', {
+                  ref: explicacaoRef,
+                  rows: 2,
+                  maxLength: EXPLICACAO_MAX,
+                  placeholder: 'Uma frase sobre o caminho que você usou, ou onde travou.',
+                  style: { ...estilos.entrada, resize: 'vertical', fontFamily: 'inherit' },
+                })),
               h('div', { style: estilos.linha },
                 botao('Acertei', '#16a34a', () => answer(true)),
                 botaoClaro('Adiar para amanhã', snooze)),
@@ -3102,6 +3589,9 @@ window.__ModuleLoader__.load({
           : h('div', { style: estilos.linha },
               hint < 1 && (dica !== '' || dica2 !== '')
                 ? botaoClaro(dica !== '' && dica2 !== '' ? 'Ver dicas' : 'Ver dica', () => setHint(1))
+                : null,
+              lacunasNaPergunta > 0 && !lacunasVisiveis
+                ? botaoClaro('Mostrar ' + (lacunasNaPergunta === 1 ? 'lacuna' : 'lacunas'), () => setLacunasVisiveis(true))
                 : null,
               botao('Mostrar resposta', AZUL, () => setRevealed(true)),
               botaoClaro('Adiar para amanhã', snooze));
@@ -3120,7 +3610,8 @@ window.__ModuleLoader__.load({
                   .join(', '))
             : null,
           avisoEmpacado,
-          h('div', { style: estilos.pergunta }, 'Escreva no papel: ', ...renderizarTexto(current.pergunta, katex)),
+          h('div', { style: estilos.pergunta }, 'Escreva no papel: ',
+            ...trechosDoEnunciado(current.pergunta, katex, lacunasVisiveis || revealed, 'dia')),
           blocoDica,
           blocoDica2,
           acoes);
@@ -3198,6 +3689,7 @@ window.__ModuleLoader__.load({
         setSimuladoQtd, simuladoSegundos, setSimuladoSegundos, areasComErro,
         materiasComErro, iniciarSimulado, fecharSimulado, katex,
         revelarSimulado, pularSimulado, proximaSimulado, marcarSimulado,
+        lacunasVisiveis, setLacunasVisiveis,
       } = props;
 
       // ---------------- mini-simulado na tela ----------------
@@ -3323,9 +3815,14 @@ window.__ModuleLoader__.load({
               h('div', { style: estilos.meta }, cardSimulado.materia + ' · ' + cardSimulado.numero),
               h('div', { style: estilos.tag }, cardSimulado.tag || defaultTag(cardSimulado.materia, cardSimulado.tema)),
               h(ImagemDoCartao, { imagem: cardSimulado.imagem }),
-              h('div', { style: estilos.pergunta }, ...renderizarTexto(cardSimulado.pergunta, katex)),
+              h('div', { style: estilos.pergunta },
+                ...trechosDoEnunciado(cardSimulado.pergunta, katex, lacunasVisiveis || simulado.fase !== 'pergunta', 'simulado')),
               simulado.fase === 'pergunta'
                 ? h('div', { style: estilos.linha },
+                    quantasLacunas(cardSimulado.pergunta) > 0 && !lacunasVisiveis
+                      ? botaoClaro('Mostrar ' + (quantasLacunas(cardSimulado.pergunta) === 1 ? 'lacuna' : 'lacunas'),
+                          () => setLacunasVisiveis(true))
+                      : null,
                     botao('Mostrar resposta', AZUL, revelarSimulado),
                     botaoClaro('Pular', pularSimulado))
                 : h('div', {},
@@ -3364,6 +3861,11 @@ window.__ModuleLoader__.load({
 
     function Modo(props) {
       const { mode, modeLoaded, dailyLimit, changeLimit } = props;
+      // Um teto gravado fora dos chips (pelo comando de linha, por exemplo)
+      // ganha um chip próprio, para a tela não parecer sem limite escolhido.
+      const opcoes = DAILY_LIMIT_OPTIONS.includes(dailyLimit)
+        ? DAILY_LIMIT_OPTIONS
+        : DAILY_LIMIT_OPTIONS.concat([dailyLimit]);
       return h('div', { style: { ...estilos.caixa, marginTop: '12px' } },
         h('div', { style: { ...estilos.muted } },
           modeLoaded
@@ -3374,7 +3876,7 @@ window.__ModuleLoader__.load({
         h('div', { style: { ...estilos.muted, marginTop: '12px', paddingTop: '10px', borderTop: BORDA } },
           'Revisões por dia'),
         h('div', { style: { ...estilos.linha, marginTop: '6px' } },
-          DAILY_LIMIT_OPTIONS.map((valor) => h('button', {
+          opcoes.map((valor) => h('button', {
             key: valor,
             type: 'button',
             onClick: () => changeLimit(valor),
@@ -3486,6 +3988,7 @@ window.__ModuleLoader__.load({
       });
       const [pasta, setPasta] = React.useState('');
       const [nome, setNome] = React.useState('');
+      const [diaProva, setDiaProva] = React.useState('');
       const [loaded, setLoaded] = React.useState(false);
       const [falhou, setFalhou] = React.useState(false);
       const [salvando, setSalvando] = React.useState('');
@@ -3499,6 +4002,8 @@ window.__ModuleLoader__.load({
       };
 
       const nomeDe = (settings) => (settings && typeof settings.examName === 'string' ? settings.examName : '');
+
+      const dataDe = (settings) => (settings && typeof settings.examDate === 'string' ? settings.examDate : '');
 
       const aplicarAjustes = (data) => {
         if (!data || !data.settings) return;
@@ -3530,6 +4035,7 @@ window.__ModuleLoader__.load({
             aplicarAjustes(data);
             setPasta(pastaDe(data.settings));
             setNome(nomeDe(data.settings));
+            setDiaProva(dataDe(data.settings));
             setLoaded(true);
           })
           .catch(() => {
@@ -3598,6 +4104,14 @@ window.__ModuleLoader__.load({
         );
       };
 
+      const salvarDataProva = () => {
+        enviar(
+          { examDate: diaProva.trim() },
+          diaProva.trim() === '' ? 'Data da prova apagada.' : 'Data da prova salva.',
+          (data) => setDiaProva(dataDe(data.settings)),
+        );
+      };
+
       const escolherPasta = async () => {
         const uiWorkspace = appCtx && typeof appCtx.get === 'function' ? appCtx.get('uiWorkspace') : null;
         if (!uiWorkspace || typeof uiWorkspace.pickDirectory !== 'function') {
@@ -3645,6 +4159,41 @@ window.__ModuleLoader__.load({
           setAviso('Backup baixado.');
         }).catch(() => {
           setAviso('Não consegui baixar o backup agora.');
+        }).finally(() => setOcupado(''));
+      };
+
+      const exportarCartoes = () => {
+        if (typeof fetch !== 'function') {
+          setAviso('Este navegador não consegue falar com o servidor. A lista não pode ser montada.');
+          return;
+        }
+        setOcupado('csv');
+        setAviso('');
+        Promise.all([
+          fetch(HOST_SETTINGS, { headers: { accept: 'application/json' } }),
+          fetch(HOST_STATE, { headers: { accept: 'application/json' } }),
+        ]).then(async ([configResp, stateResp]) => {
+          if (!configResp.ok || !stateResp.ok) throw new Error('http');
+          const config = await configResp.json();
+          const data = await stateResp.json();
+          if (!data || !data.state) throw new Error('sem estado');
+          const zone = config && config.settings && isValidTimeZone(config.settings.timeZone)
+            ? config.settings.timeZone
+            : DEFAULT_TIME_ZONE;
+          const hoje = todayISO(zone);
+          const estado = migrateState(data.state);
+          const cards = applyEdits(withTagOverrides(CARDS.concat(estado.cards || []), estado.tags), estado.edits);
+          const texto = csvDeCartoes(cards, estado.progress, estado.ocultos);
+          const blob = new Blob([texto], { type: 'text/csv;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'flashcards-cartoes-' + hoje + '.csv';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setAviso(plural(cards.length, 'cartão baixado', 'cartões baixados') + ' em CSV.');
+        }).catch(() => {
+          setAviso('Não consegui baixar a lista agora.');
         }).finally(() => setOcupado(''));
       };
 
@@ -3758,6 +4307,21 @@ window.__ModuleLoader__.load({
               ? 'Sem pasta, nenhuma conversa recebe as ferramentas. O painel continua funcionando.'
               : 'Deixe o campo vazio e salve para desligar as ferramentas nas próximas conversas.')),
         h('div', { style: { padding: '14px 0', borderBottom: BORDA } },
+          h('div', { style: { fontSize: '14px', fontWeight: 600 } }, 'Data da prova'),
+          h('div', { style: { ...estilos.muted, marginTop: '4px' } },
+            'Com a data, o painel mostra quantos dias faltam e o ritmo de revisões para zerar os pendentes até lá. Deixe vazio para esconder a contagem.'),
+          h('div', { style: { ...estilos.linha, marginTop: '10px', alignItems: 'center' } },
+            h('input', {
+              type: 'date',
+              value: diaProva,
+              onChange: (event) => setDiaProva(event.target.value),
+              'aria-label': 'Data da prova',
+              disabled: travado,
+              style: { ...estilos.entrada, width: 'auto', flex: '0 0 auto' },
+            }),
+            h('button', { type: 'button', disabled: botoesTravados, onClick: salvarDataProva, style: estiloBotao },
+              'Salvar data'))),
+        h('div', { style: { padding: '14px 0', borderBottom: BORDA } },
           h('div', { style: { fontSize: '14px', fontWeight: 600 } }, 'Nome do vestibular'),
           h('div', { style: { ...estilos.muted, marginTop: '4px' } },
             'Aparece no topo do painel. Deixe vazio para usar só "vestibular".'),
@@ -3780,6 +4344,8 @@ window.__ModuleLoader__.load({
           h('div', { style: { ...estilos.linha, marginTop: '10px' } },
             h('button', { type: 'button', disabled: botoesTravados, onClick: exportar, style: estiloBotao },
               ocupado === 'exportar' ? 'Preparando...' : 'Exportar progresso'),
+            h('button', { type: 'button', disabled: botoesTravados, onClick: exportarCartoes, style: estiloBotao },
+              ocupado === 'csv' ? 'Montando...' : 'Exportar cartões (CSV)'),
             h('button', {
               type: 'button',
               disabled: botoesTravados,
@@ -3884,11 +4450,16 @@ window.__ModuleLoader__.load({
       const [sourcesBlocked, setSourcesBlocked] = React.useState([]);
       const [domainDraft, setDomainDraft] = React.useState('');
       const [examName, setExamName] = React.useState('');
+      // Lacunas do enunciado: escondidas até o botão do cartão. Fica no fim da
+      // lista de estados pelo mesmo motivo dos filtros do simulado.
+      const [lacunasVisiveis, setLacunasVisiveis] = React.useState(false);
+      const [examDate, setExamDate] = React.useState('');
       const stateRef = React.useRef(state);
       const hostRef = React.useRef({ ok: false, savedAt: '' });
       const pushRef = React.useRef({ running: false, dirty: false, blocked: false });
       const formRef = React.useRef(null);
       const imagemRef = React.useRef(null);
+      const explicacaoRef = React.useRef(null);
       const raizRef = React.useRef(null);
       const simuladoRef = React.useRef(null);
 
@@ -4018,6 +4589,13 @@ window.__ModuleLoader__.load({
         [state.daily, today, faixaDias],
       );
 
+      // Retrato semanal do placar dos temas: só existe depois da primeira
+      // resposta gravada nesta versão, então pode vir vazio.
+      const evolucao = React.useMemo(
+        () => evolucaoSemanal(state.semanas, today, state.themes),
+        [state.semanas, today, state.themes],
+      );
+
       const filtrosAtivos = statusFiltro !== 'todos' || materiaFiltro !== '' || busca !== '';
       const limparFiltros = () => {
         setStatusFiltro('todos');
@@ -4105,6 +4683,11 @@ window.__ModuleLoader__.load({
         const pastas = Array.isArray(data.settings.workspaceRoots) ? data.settings.workspaceRoots : [];
         setWorkspaceRoot(typeof pastas[0] === 'string' ? pastas[0] : '');
         if (typeof data.settings.examName === 'string') setExamName(data.settings.examName);
+        if (typeof data.settings.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.settings.examDate)) {
+          setExamDate(data.settings.examDate);
+        } else {
+          setExamDate('');
+        }
         if (typeof data.settings.sourcesEnabled === 'boolean') setSourcesEnabled(data.settings.sourcesEnabled);
         if (typeof data.settings.allowSourceRequests === 'boolean') setAllowSourceRequests(data.settings.allowSourceRequests);
         if (Array.isArray(data.settings.allowedDomains)) {
@@ -4382,6 +4965,7 @@ window.__ModuleLoader__.load({
             tema,
             motivo: resultado.causa,
             erros: errosDoTema(cards, state.progress, tag, 3),
+            explicacao: state.explicacoes ? state.explicacoes[alvo.id] : null,
           });
         setEnviando(tipo);
         setNotice(tipo === 'variacao'
@@ -4400,11 +4984,14 @@ window.__ModuleLoader__.load({
         if (!current) return;
         const base = stateRef.current;
         const motivo = ok ? '' : normalizeCause(causa);
-        const next = answerState(base, current, ok, today, new Date().toISOString(), motivo);
+        const escrito = explicacaoRef.current ? explicacaoRef.current.value : '';
+        const next = answerState(base, current, ok, today, new Date().toISOString(), motivo, escrito);
+        if (explicacaoRef.current) explicacaoRef.current.value = '';
         commit(next);
         const rec = next.progress[current.id];
         setRevealed(false);
         setHint(0);
+        setLacunasVisiveis(false);
         setResultado({ card: current, ok, causa: motivo, nextDue: rec.nextDue });
         const volta = ' Volta em ' + fmtDate(rec.nextDue, today) + '.';
         setNotice(ok
@@ -4417,6 +5004,7 @@ window.__ModuleLoader__.load({
         commit(snoozeState(stateRef.current, current, today, new Date().toISOString()));
         setRevealed(false);
         setHint(0);
+        setLacunasVisiveis(false);
         setNotice('Adiado para amanhã.');
       };
 
@@ -4625,6 +5213,7 @@ window.__ModuleLoader__.load({
         });
         setCaixaSimulado(false);
         setResultado(null);
+        setLacunasVisiveis(false);
         if (raizRef.current && typeof raizRef.current.scrollTo === 'function') {
           raizRef.current.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -4688,6 +5277,7 @@ window.__ModuleLoader__.load({
           setSimulado({ ...atual, fase: 'resumo' });
           return;
         }
+        setLacunasVisiveis(false);
         setSimulado({
           ...atual,
           indice: atual.indice + 1,
@@ -4906,10 +5496,31 @@ window.__ModuleLoader__.load({
       const pendentes = todasVencidas.length;
       const naFila = due.length;
       const feitasHoje = respondidasHoje;
+
+      // Rumo à prova. A carga dos próximos sete dias conta os vencimentos já
+      // gravados; o dia de hoje soma o que está atrasado.
+      const quedaProva = (() => {
+        const faltam = diasEntre(today, examDate);
+        if (examDate === '' || faltam === null) return null;
+        const carga = [];
+        for (let i = 0; i < 7; i += 1) {
+          const dia = addDays(today, i);
+          let total = 0;
+          for (const card of cards) {
+            const rec = normalizeRecord(state.progress[card.id]);
+            if (!rec.nextDue) continue;
+            if (i === 0 ? rec.nextDue <= dia : rec.nextDue === dia) total += 1;
+          }
+          carga.push({ dia, count: total });
+        }
+        const ritmo = faltam > 0 && pendentes > 0 ? Math.ceil(pendentes / faltam) : null;
+        return { faltam, carga, pendentes, ritmo, hoje: today };
+      })();
+
       const cabecalho = Cabecalho({
         today, pendentes, naFila, feitasHoje, limiteHoje, simulado,
         saved, localSaveOk, cartoes: cards.length, hits, misses,
-        onOpenSettings: abrirConfiguracoes, examName,
+        onOpenSettings: abrirConfiguracoes, examName, examDate,
       });
 
       const aviso = h('div', {
@@ -4920,7 +5531,7 @@ window.__ModuleLoader__.load({
 
       const avisoLocal = AvisoLocal({ saved, localSaveOk });
 
-      const faixa = Constancia({ faixaConstancia, faixaDias, setFaixaDias, today });
+      const faixa = Constancia({ faixaConstancia, faixaDias, setFaixaDias, today, evolucao });
 
       const modo = Modo({ mode, modeLoaded, dailyLimit, changeLimit });
 
@@ -4939,6 +5550,8 @@ window.__ModuleLoader__.load({
         extraToday, setExtraToday, setNotice, adiantarUma, setCaixaSimulado,
         progress: state.progress, cards, katex, hint, setHint, revealed,
         setRevealed, answer, snooze, startSmallCard,
+        explicacoes: state.explicacoes, explicacaoRef, zone,
+        lacunasVisiveis, setLacunasVisiveis,
       });
 
       // Bloco do resultado: fica na tela depois da resposta, porque é o momento
@@ -4993,6 +5606,7 @@ window.__ModuleLoader__.load({
         setSimuladoQtd, simuladoSegundos, setSimuladoSegundos, areasComErro,
         materiasComErro, iniciarSimulado, fecharSimulado, katex,
         revelarSimulado, pularSimulado, proximaSimulado, marcarSimulado,
+        lacunasVisiveis, setLacunasVisiveis,
       });
 
       const blocoEmpacados = leeches.length
@@ -5040,7 +5654,7 @@ window.__ModuleLoader__.load({
         setDestinoMescla, salvarMescla, mostrarArquivados, setMostrarArquivados,
         editandoCartao, editDraft, setEditDraft, salvarEdicao, abrirEdicao,
         arquivarCartao, revisarAgora, enviandoImagem, escolherImagem,
-        removerImagem, colarImagem,
+        removerImagem, colarImagem, evolucao,
       });
 
       return h('div', { ref: raizRef, 'data-flashcards-panel': '', style: estilos.raiz },
@@ -5051,6 +5665,7 @@ window.__ModuleLoader__.load({
         faixa,
         simulado ? null : blocoResultado,
         simulado ? simuladoView.bloco : corpo,
+        simulado || !quedaProva ? null : RumoProva(quedaProva),
         modo,
         fontes,
         blocoVariacoes,
@@ -5130,7 +5745,10 @@ window.__ModuleLoader__.load({
         themeRanking,
         DEFAULT_TIME_ZONE,
         addDays,
+        diasEntre,
         todayISO,
+        Cabecalho,
+        RumoProva,
         isValidTimeZone,
         newId,
         nextNumero,
@@ -5150,6 +5768,18 @@ window.__ModuleLoader__.load({
         comRevisao,
         dailyFromProgress,
         constancia,
+        EXPLICACAO_MAX,
+        SEMANAS_MAX,
+        normalizeExplicacao,
+        normalizeExplicacoes,
+        mergeExplicacoes,
+        comExplicacao,
+        semanaDe,
+        temaContagens,
+        normalizeSemanas,
+        mergeSemanas,
+        comRetratoSemanal,
+        evolucaoSemanal,
         AREAS,
         areaDaMateria,
         materiasDaArea,
@@ -5165,6 +5795,8 @@ window.__ModuleLoader__.load({
         migrateState,
         buildBackup,
         parseBackup,
+        campoCsv,
+        csvDeCartoes,
         montarBackup,
         montarImportacao,
         mergeStates,
@@ -5194,6 +5826,9 @@ window.__ModuleLoader__.load({
         formatarSegundos,
         normalizeImage,
         dividirMatematica,
+        dividirLacunas,
+        quantasLacunas,
+        trechosDoEnunciado,
         renderizarTexto,
         mergeThemeInto,
         mergeThemesInState,

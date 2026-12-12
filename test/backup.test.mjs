@@ -23,7 +23,7 @@ test('a primeira gravação deixa o retrato do dia', async () => {
     const copias = await listBackups(dir);
     assert.deepEqual(copias.daily, ['diario-2026-12-09.json']);
     const salvo = JSON.parse(await fs.readFile(path.join(copias.dir, copias.daily[0]), 'utf8'));
-    assert.equal(salvo.version, 3);
+    assert.equal(salvo.version, 4);
     assert.equal(salvo.progress.q3.nextDue, '2026-12-12');
     assert.equal(typeof salvo.savedAt, 'string');
   } finally {
@@ -101,7 +101,7 @@ test('gravar sobre um arquivo versão 2 guarda o texto antigo antes da migraçã
     assert.equal(guardado, textoAntigo);
 
     const principal = JSON.parse(await fs.readFile(path.join(dir, 'state.json'), 'utf8'));
-    assert.equal(principal.version, 3);
+    assert.equal(principal.version, 4);
     assert.deepEqual(principal.daily, { '2026-12-09': ['q3'] });
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
@@ -124,7 +124,7 @@ test('a leitura de um arquivo versão 2 já migra e cria o backup', async () => 
 
     const store = createStore(dir, { now: relogio(9) });
     const estado = await store.read();
-    assert.equal(estado.version, 3);
+    assert.equal(estado.version, 4);
     assert.deepEqual(estado.daily, { '2026-12-08': ['q27'] });
 
     const copias = await listBackups(dir);
@@ -168,10 +168,10 @@ test('falha do backup não impede a gravação do estado', async () => {
       console.warn = avisoOriginal;
     }
     assert.ok(avisos.some((linha) => linha.includes('backup diario')), 'deveria avisar do backup');
-    assert.equal(salvo.version, 3);
+    assert.equal(salvo.version, 4);
     const principal = JSON.parse(await fs.readFile(path.join(dir, 'state.json'), 'utf8'));
     assert.equal(principal.progress.q3.stage, 2);
-    assert.equal(principal.version, 3);
+    assert.equal(principal.version, 4);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }

@@ -316,3 +316,44 @@ test('o nome do vestibular recusa texto longo ou com quebra de linha', async () 
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
+
+test('a data da prova aceita vazio ou uma data real', async () => {
+  const dir = await tempDir();
+  try {
+    const settings = createSettings(dir);
+    assert.equal(settings.examDate, '');
+    await settings.setExamDate('2027-04-30');
+    assert.equal(settings.examDate, '2027-04-30');
+    assert.equal((await settings.load()).examDate, '2027-04-30');
+    await settings.setExamDate('');
+    assert.equal(settings.examDate, '');
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a data da prova recusa data impossível e texto solto', async () => {
+  const dir = await tempDir();
+  try {
+    const settings = createSettings(dir);
+    await assert.rejects(() => settings.setExamDate('2026-02-30'), /data/);
+    await assert.rejects(() => settings.setExamDate('30/04/2027'), /data/);
+    await assert.rejects(() => settings.setExamDate(20270430), /texto/);
+    assert.equal(settings.examDate, '');
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('data de prova estragada no arquivo não derruba o padrão', async () => {
+  const dir = await tempDir();
+  try {
+    await fs.writeFile(path.join(dir, 'settings.json'), JSON.stringify({ examDate: '2026-13-01' }), 'utf8');
+    const settings = createSettings(dir);
+    assert.equal(settings.examDate, '');
+    await settings.load();
+    assert.equal(settings.examDate, '');
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});

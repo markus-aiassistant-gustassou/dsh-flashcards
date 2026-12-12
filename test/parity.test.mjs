@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { mergeStates, contentKey, normalizeState } from '../lib/merge.js';
+import { comExplicacao, evolucaoSemanal, semanaDe } from '../lib/anotacoes.js';
 import { allCards, nextRecord, queueForToday, snoozeRecord } from '../lib/logic.js';
 import { applyThemeResult, applyThemeTombstones, renameTheme, themeKey } from '../lib/themes.js';
 import { todayISO } from '../lib/logic.js';
@@ -153,6 +154,26 @@ const CORPUS = [
       daily: { '2026-12-09': ['q27'] },
     },
   ],
+  // Versão 4: a explicação escrita entra na chave e a mais nova vence.
+  [
+    { version: 4, progress: {}, cards: [], deleted: [], explicacoes: { q3: { texto: 'pensei em 4!', at: 't1' } } },
+    { version: 4, progress: {}, cards: [], deleted: [], explicacoes: { q3: { texto: 'dividi por 2', at: 't2' } } },
+  ],
+  // Versão 4: o retrato da semana entra na chave, e o mais antigo vence.
+  [
+    { version: 4, progress: {}, cards: [], deleted: [], semanas: { '2026-W49': { at: 't1', temas: { 'area-um': { h: 2, m: 1 } } } } },
+    { version: 4, progress: {}, cards: [], deleted: [], semanas: { '2026-W49': { at: 't2', temas: { 'area-um': { h: 5, m: 3 } } } } },
+  ],
+  // Versão 4: no mesmo carimbo da semana, cada contador fica com o maior.
+  [
+    { version: 4, progress: {}, cards: [], deleted: [], semanas: { '2026-W49': { at: 't1', temas: { 'area-um': { h: 4, m: 1 } } } } },
+    { version: 4, progress: {}, cards: [], deleted: [], semanas: { '2026-W49': { at: 't1', temas: { 'area-um': { h: 2, m: 3 }, 'area-dois': { h: 1, m: 0 } } } } },
+  ],
+  // Versão 4: a explicação de um cartão removido de vez some das duas metades.
+  [
+    { version: 4, progress: {}, cards: [], deleted: [{ id: 'c1', at: 't2' }], explicacoes: { c1: { texto: 'some', at: 't1' } } },
+    { version: 4, progress: {}, cards: [], deleted: [], explicacoes: { c1: { texto: 'some', at: 't1' } } },
+  ],
 ];
 
 test('a fusão do painel e a do servidor chegam ao mesmo conteúdo', () => {
@@ -172,6 +193,28 @@ test('a fusão é simétrica também no empate de horário', () => {
     const panelRight = client.mergeStates(client.migrateState(b), client.migrateState(a));
     assert.equal(client.contentKey(panelLeft), client.contentKey(panelRight));
   }
+});
+
+test('a semana e a evolução são as mesmas nas duas metades', () => {
+  for (const dia of ['2026-01-01', '2026-01-04', '2026-12-12', '2026-12-31', '2027-01-01', '2024-12-30']) {
+    assert.equal(semanaDe(dia), client.semanaDe(dia), 'semana divergiu em ' + dia);
+  }
+  const semanas = {
+    '2026-W49': { at: 'b', temas: { tema: { h: 2, m: 1 } } },
+    '2026-W50': { at: 'c', temas: { tema: { h: 5, m: 2 } } },
+  };
+  const temas = { tema: { label: 'Tema', level: 3, hits: 8, misses: 4, at: 'x' } };
+  assert.deepEqual(
+    evolucaoSemanal(semanas, '2026-12-12', temas),
+    client.evolucaoSemanal(semanas, '2026-12-12', temas),
+  );
+});
+
+test('a explicação tem o mesmo limite e o mesmo corte nas duas metades', () => {
+  const longo = 'x'.repeat(900);
+  assert.deepEqual(comExplicacao({}, 'q3', longo, 't1'), client.comExplicacao({}, 'q3', longo, 't1'));
+  const antes = { q3: { texto: 'antes', at: 't1' } };
+  assert.deepEqual(comExplicacao(antes, 'q3', '', 't2'), client.comExplicacao(antes, 'q3', '', 't2'));
 });
 
 test('versão do painel bate com a do pacote', () => {
