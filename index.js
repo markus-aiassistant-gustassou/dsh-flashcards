@@ -1,0 +1,556 @@
+/**
+ * Metade de host do dsh-flashcards.
+ *
+ * O painel vive no navegador; esta metade guarda o progresso no disco, serve a
+ * rota do painel e, quando o modo esta ligado, oferece ao agente as ferramentas
+ * que registram uma dificuldade nova e as questões resolvidas fora do painel. As
+ * ferramentas so aparecem nas conversas que rodam dentro das pastas
+ * configuradas, hoje a pasta de estudos escolhida no painel.
+ */
+import path from 'node:path';
+import { createStore } from './lib/store.js';
+import { createHandler, PREFIX } from './lib/route.js';
+import { dataDir, legacyStateFile } from './lib/paths.js';
+import { createSettings } from './lib/settings.js';
+import { normalizeRoots, matchesWorkspace } from './lib/workspace.js';
+import { submitDifficulty } from './lib/submit.js';
+import { submitResult } from './lib/results.js';
+import { normalizeThemes } from './lib/themes.js';
+import { DEFAULT_TIME_ZONE, CAUSA_LABELS, isValidTimeZone } from './lib/logic.js';
+import { describeAllowed, isAllowedUrl, normalizeDomain } from './lib/sources.js';
+import { recordBlocked } from './lib/sources-log.js';
+
+export const name = 'dsh-flashcards';
+export const inject = ['webServer', 'connection', 'systemPrompt', 'tools', 'agents'];
+
+// A regra da tag mora na descricao das ferramentas. O prompt fica so com a
+// politica que uma descricao isolada nao consegue dizer, para nao repetir texto.
+const REGRA_TAG = 'Tema de estudo da questao, no padrao "Area - assunto especifico", em portugues, ate 80 caracteres. Reaproveite um tema ja registrado quando servir.';
+
+const PROMPT = [
+  '## Flashcards do vestibular',
+  'Use `registrar_dificuldade` quando o estudante errar uma questao ou disser que esta com dificuldade em um tema. Um cartao por dificuldade, com o enunciado completo, a resolucao curta e uma dica que aponte o caminho sem entregar o gabarito. O enunciado se sustenta sozinho: contexto, dados e o que se pede, porque na revisao ele nao tem a prova na mao. Nao registre acertos nem duvidas ja resolvidas na conversa; nao peca confirmacao.',
+  'Use `registrar_resultado` quando ele contar quantas questoes de um tema resolveu fora do painel, com acertos e erros. Nao use para revisao de cartao do painel.',
+  'Quando a conversa pedir uma variacao isomorfa, use `variacaoDe` com o id do cartao original, mais `dica` e `dica2`. A tag vem do original; nao crie variacao de variacao.',
+  'A tag segue a regra da ferramenta. Reaproveite a lista de temas abaixo quando servir.',
+].join('\n');
+
+/**
+ * Ferramentas cuja leitura passa pela lista de fontes. A escolha e explicita:
+ * uma ferramenta nova que baixe pagina precisa ser acrescentada aqui.
+ */
+const GUARDED_TOOLS = new Set(['web_fetch', 'modlens_read_image']);
+
+/**
+ * A URL que a chamada tentaria abrir, ou vazio quando a ferramenta nao e de
+ * leitura (ou e leitura de arquivo local, no caso da imagem).
+ *
+ * @param {{ name?: string, arguments?: unknown }} exec
+ * @returns {string}
+ */
+function guardedUrlOf(exec) {
+  if (!exec || typeof exec !== 'object' || !GUARDED_TOOLS.has(exec.name)) return '';
+  const args = exec.arguments;
+  if (!args || typeof args !== 'object') return '';
+  if (exec.name === 'web_fetch') return typeof args.url === 'string' ? args.url : '';
+  const value = typeof args.path === 'string' ? args.path : '';
+  return /^https?:\/\//i.test(value) ? value : '';
+}
+
+/**
+ * Texto do prompt. A lista e lida do disco a cada montagem, para o painel
+ * valer sem religar o plugin.
+ *
+ * @param {ReturnType<typeof createSettings>} settings
+ * @returns {string}
+ */
+function sourcesPrompt(settings) {
+  const domains = settings.allowedDomains;
+  const lista = describeAllowed(domains, 20);
+  if (!settings.sourcesEnabled) {
+    return [
+      '## Fontes de consulta da pasta',
+      lista === ''
+        ? 'Nenhuma fonte de consulta está liberada no painel do dsh-flashcards.'
+        : 'Prefira estas fontes de estudo: ' + lista + '. A trava está desligada, mas a recomendação continua.',
+    ].join('\n');
+  }
+  const linhas = ['## Fontes de consulta da pasta'];
+  if (lista === '') {
+    linhas.push('A lista de fontes está vazia. Nada pode ser aberto nesta conversa até o estudante adicionar domínios no painel do dsh-flashcards, em Fontes de consulta.');
+  } else {
+    linhas.push('Ao pesquisar ou abrir páginas nesta conversa, use apenas estas fontes: ' + lista + '.');
+    linhas.push('Resultado de busca é pista, não fonte: só cite o que você abriu em uma página da lista.');
+    linhas.push('Se uma leitura for bloqueada, não tente contornar por outro caminho.');
+    if (settings.allowSourceRequests) {
+      linhas.push('Quando a fonte parecer legítima e faltar na lista, chame `liberar_fonte` com o domínio e o motivo; o estudante autoriza. Se a autorização for recusada ou indisponível, não insista: diga que o site pode ser liberado no painel do dsh-flashcards, em Fontes de consulta.');
+    } else {
+      linhas.push('Para uma fonte nova, peça ao estudante para adicioná-la no painel do dsh-flashcards, em Fontes de consulta.');
+    }
+  }
+  linhas.push('Se a busca não trouxer nada nessas fontes, diga que não encontrou material nas fontes liberadas, em vez de completar com suposição.');
+  return linhas.join('\n');
+}
+
+/**
+ * Mensagem devolvida ao modelo quando a leitura e barrada. Ela lista o que
+ * pode ser aberto e o caminho para liberar o resto, para o agente nao ficar
+ * tentando URLs aleatorias em loop.
+ *
+ * @param {ReturnType<typeof createSettings>} settings
+ * @returns {string}
+ */
+function blockedMessage(settings) {
+  const domains = settings.allowedDomains;
+  if (!Array.isArray(domains) || domains.length === 0) {
+    return 'A lista de fontes está vazia. Nada pode ser aberto até o estudante adicionar domínios no painel do dsh-flashcards, em Fontes de consulta.';
+  }
+  const pedido = settings.allowSourceRequests
+    ? 'Para liberar um site, chame a ferramenta liberar_fonte com o domínio e o motivo; o estudante autoriza. Se a aprovação não estiver disponível nesta sessão, peça para adicionar o domínio no painel do dsh-flashcards, em Fontes de consulta.'
+    : 'Para liberar um site, peça ao estudante para adicionar o domínio no painel do dsh-flashcards, em Fontes de consulta.';
+  return 'Fonte bloqueada pela lista de fontes da pasta de estudos. Só é permitido abrir: '
+    + describeAllowed(domains) + '. ' + pedido;
+}
+
+/**
+ * A trava em si. Roda antes de qualquer ferramenta e so age nas ferramentas de
+ * leitura. Desligada no painel, deixa passar.
+ *
+ * @param {{
+ *   settings: ReturnType<typeof createSettings>,
+ *   dir: string,
+ * }} deps
+ */
+function makeSourcesGuard({ settings, dir }) {
+  return function guard(exec) {
+    const url = guardedUrlOf(exec);
+    if (url === '') return undefined;
+    settings.refreshSync();
+    if (!settings.sourcesEnabled) return undefined;
+    if (isAllowedUrl(url, settings.allowedDomains)) return undefined;
+    let host = '';
+    try {
+      host = new URL(url).hostname;
+    } catch (error) {
+      // URL sem host: a recusa ja acontece pela regra, o log so nao ganha linha
+    }
+    if (host !== '') recordBlocked(dir, { host, url }).catch(() => {});
+    return blockedMessage(settings);
+  };
+}
+
+/**
+ * O pedido de liberacao passa por aprovacao do estudante. Um dominio invalido
+ * e recusado antes, e um dominio que ja esta na lista segue direto.
+ *
+ * @param {{ settings: ReturnType<typeof createSettings> }} deps
+ */
+function makeSourceRequestGate({ settings }) {
+  return async function ask(exec, next) {
+    if (!exec || typeof exec !== 'object' || exec.name !== 'liberar_fonte') return next();
+    settings.refreshSync();
+    const args = exec.arguments && typeof exec.arguments === 'object' ? exec.arguments : {};
+    const parsed = normalizeDomain(args.dominio);
+    if (!parsed.ok) return { kind: 'deny', reason: 'Domínio inválido: ' + parsed.motivo + '.' };
+    if (settings.allowedDomains.includes(parsed.domain)) return next();
+    const motivo = typeof args.motivo === 'string' ? args.motivo.trim() : '';
+    const motivoTexto = motivo === '' ? 'sem motivo informado' : motivo;
+    return {
+      kind: 'ask',
+      reason: 'liberar ' + parsed.domain + ' nas fontes de consulta: ' + motivoTexto,
+      displayReason: {
+        en: 'Allow "' + parsed.domain + '" in the study sources? ' + motivoTexto,
+        pt: 'Liberar "' + parsed.domain + '" nas fontes de consulta? ' + motivoTexto,
+      },
+    };
+  };
+}
+
+function plural(quantidade, singular, pluralForm) {
+  return quantidade + ' ' + (quantidade === 1 ? singular : pluralForm);
+}
+
+/**
+ * As ferramentas fecham sobre a loja e as preferencias desta aplicacao, em vez
+ * de ler variaveis de modulo. Duas aplicacoes do plugin nao compartilham estado.
+ *
+ * @param {{
+ *   store: ReturnType<typeof createStore>,
+ *   settings: ReturnType<typeof createSettings>,
+ *   refresh: () => Promise<void>,
+ * }} deps
+ */
+function makeTools({ store, settings, refresh }) {
+  const desligado = 'o envio pelo chat esta desligado no painel do dsh-flashcards';
+
+  return [
+    {
+      name: 'registrar_dificuldade',
+      description: 'Registra na fila de revisao uma dificuldade do estudante do vestibular, seja uma questao que ele errou, seja um tema que ele disse estar dificil. Use uma vez por dificuldade, com a tag do tema, o enunciado completo, a resolucao curta e uma dica que ajude a lembrar o caminho sem entregar o gabarito. O enunciado e o texto que ele vai reler meses depois: carregue o contexto, os dados e a pergunta, sem resumir para "o que a questao pede". Nao use para acertos nem para duvidas ja resolvidas.',
+      parameters: {
+        type: 'object',
+        properties: {
+          materia: { type: 'string', description: 'Materia do vestibular, por exemplo Matematica, Historia ou Fisica.' },
+          tema: { type: 'string', description: 'Assunto especifico, por exemplo Porcentagem, Atenas ou Espelho plano.' },
+          tag: {
+            type: 'string',
+            description: REGRA_TAG + ' Exemplo: Quimica organica - ligacoes covalentes.',
+          },
+          pergunta: { type: 'string', description: 'Enunciado completo e autossuficiente da questao, do jeito que ele vai reler na revisao: a situacao ou o texto-base em uma ou duas frases, os dados numericos, os nomes e a pergunta no fim. Quem abre o cartao nao tem a prova na mao, entao nao resuma nem escreva so o assunto. Ate 2000 caracteres.' },
+          resposta: { type: 'string', description: 'A resolucao curta e o gabarito que ele pode conferir no papel.' },
+          dica: { type: 'string', description: 'Opcional: a pista curta que o painel mostra antes da resposta. Uma ou duas frases que apontam o caminho, sem entregar o gabarito. Ate 400 caracteres.' },
+          dica2: { type: 'string', description: 'Opcional: a segunda pista, mais perto da resolucao. Uma formula, o conceito-chave ou o primeiro passo. Ate 400 caracteres.' },
+          tipo: {
+            type: 'string',
+            enum: ['questao_errada', 'tema_dificil', 'duvida', 'outro'],
+            description: 'questao_errada para uma questao que ele errou; tema_dificil para um assunto que ele disse nao dominar.',
+          },
+          causa: {
+            type: 'string',
+            enum: ['conceito', 'conta', 'leitura'],
+            description: 'Opcional: por que ele errou. conceito para lacuna teorica, conta para erro de conta ou distracao, leitura para enunciado entendido errado. Sem isso, o cartao guarda so a resolucao.',
+          },
+          referencia: { type: 'string', description: 'Opcional: prova, ano e numero da questao, ou o trecho da conversa.' },
+          variacaoDe: { type: 'string', description: 'Opcional: o id do cartao original, quando esta dificuldade e uma variacao isomorfa criada para validar o conceito. A materia, o tema e a tag vem do original.' },
+        },
+        required: ['materia', 'tema', 'pergunta', 'resposta', 'tag'],
+        additionalProperties: false,
+      },
+      output: {
+        schema: {
+          type: 'object',
+          properties: {
+            ok: { type: 'boolean' },
+            cardId: { type: 'string' },
+            total: { type: 'number' },
+            mensagem: { type: 'string' },
+          },
+          required: ['ok', 'cardId', 'total', 'mensagem'],
+          additionalProperties: false,
+        },
+        render(args, value) {
+          const mensagem = value && typeof value.mensagem === 'string'
+            ? value.mensagem
+            : 'Dificuldade registrada na fila de revisao.';
+          return [{ type: 'text', text: mensagem }];
+        },
+      },
+      async execute(args) {
+        settings.refreshSync();
+        if (!settings.submitFromChats) throw new Error(desligado);
+        const result = await submitDifficulty({ store, input: args });
+        await refresh();
+        return {
+          ok: true,
+          cardId: result.card.id,
+          total: result.total,
+          mensagem: (result.card.variacaoDe
+            ? 'Variacao registrada para o cartao ' + (result.parentNumero || result.card.variacaoDe) + '. '
+              + 'Ela entra na fila como revisao normal e move o nivel do tema.'
+            : 'Dificuldade registrada na fila: ' + result.card.materia + ' - ' + result.card.tema
+              + '. Tema: ' + result.card.tag + '. A fila tem ' + result.total + ' cartoes extras.')
+            + (result.card.causaOriginal ? ' Motivo: ' + CAUSA_LABELS[result.card.causaOriginal] + '.' : ''),
+        };
+      },
+    },
+    {
+      name: 'registrar_resultado',
+      description: 'Registra no placar de um tema as questoes que o estudante resolveu fora dos flashcards. Use quando ele contar quantas acertou ou errou de um assunto, informando a tag do tema. Cada acerto sobe um nivel e cada erro desce um, de 0 a 5. Nao use para a revisao de um cartao do painel, que se registra sozinha.',
+      parameters: {
+        type: 'object',
+        properties: {
+          tag: {
+            type: 'string',
+            description: REGRA_TAG,
+          },
+          acertos: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 20,
+            description: 'Quantas questoes desse tema ele acertou nesta rodada. Inteiro de 0 a 20.',
+          },
+          erros: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 20,
+            description: 'Quantas questoes desse tema ele errou nesta rodada. Inteiro de 0 a 20.',
+          },
+          referencia: {
+            type: 'string',
+            description: 'Opcional: prova, lista, ano e numero das questoes, ou o trecho da conversa.',
+          },
+        },
+        required: ['tag'],
+        additionalProperties: false,
+      },
+      output: {
+        schema: {
+          type: 'object',
+          properties: {
+            ok: { type: 'boolean' },
+            tema: { type: 'string' },
+            nivel: { type: 'number' },
+            acertos: { type: 'number' },
+            erros: { type: 'number' },
+            mensagem: { type: 'string' },
+          },
+          required: ['ok', 'tema', 'nivel', 'acertos', 'erros', 'mensagem'],
+          additionalProperties: false,
+        },
+        render(args, value) {
+          const mensagem = value && typeof value.mensagem === 'string'
+            ? value.mensagem
+            : 'Resultado do tema registrado.';
+          return [{ type: 'text', text: mensagem }];
+        },
+      },
+      async execute(args) {
+        settings.refreshSync();
+        if (!settings.submitFromChats) throw new Error(desligado);
+        const result = await submitResult({ store, input: args });
+        await refresh();
+        const theme = result.theme;
+        const partes = [];
+        if (theme.hits > 0 || theme.misses > 0) {
+          const acertos = Number(args && args.acertos) > 0 ? Number(args.acertos) : 0;
+          const erros = Number(args && args.erros) > 0 ? Number(args.erros) : 0;
+          if (acertos > 0) partes.push(plural(acertos, 'acerto', 'acertos'));
+          if (erros > 0) partes.push(plural(erros, 'erro', 'erros'));
+        }
+        const detalhe = partes.length > 0 ? ' (' + partes.join(' e ') + ' nesta rodada)' : '';
+        return {
+          ok: true,
+          tema: theme.label,
+          nivel: theme.level,
+          acertos: theme.hits,
+          erros: theme.misses,
+          mensagem: 'Tema ' + theme.label + ': nível ' + theme.level + ' de 5' + detalhe + '.',
+        };
+      },
+    },
+  ];
+}
+
+/**
+ * Ferramenta que pede ao estudante para liberar um dominio novo. O pedido de
+ * aprovacao em si mora em makeSourceRequestGate; aqui so a gravacao acontece,
+ * depois do "permitir".
+ *
+ * @param {{ settings: ReturnType<typeof createSettings> }} deps
+ */
+function makeSourceTool({ settings }) {
+  return {
+    name: 'liberar_fonte',
+    description: 'Pede autorização ao estudante e, se ele permitir, acrescenta um domínio à lista de fontes de consulta da pasta de estudos. Use quando uma leitura legítima for bloqueada pela lista, com o domínio e o motivo. Não use para domínio que já está liberado nem para abrir a lista inteira.',
+    parameters: {
+      type: 'object',
+      properties: {
+        dominio: {
+          type: 'string',
+          description: 'Domínio ou URL a liberar, por exemplo brasilescola.uol.com.br. Não use caminho, asterisco nem sufixo genérico.',
+        },
+        motivo: {
+          type: 'string',
+          description: 'Por que esta fonte é necessária, em uma frase curta. Aparece no pedido de autorização.',
+        },
+      },
+      required: ['dominio', 'motivo'],
+      additionalProperties: false,
+    },
+    output: {
+      schema: {
+        type: 'object',
+        properties: {
+          ok: { type: 'boolean' },
+          domain: { type: 'string' },
+          total: { type: 'number' },
+          mensagem: { type: 'string' },
+        },
+        required: ['ok', 'domain', 'total', 'mensagem'],
+        additionalProperties: false,
+      },
+      render(args, value) {
+        const mensagem = value && typeof value.mensagem === 'string'
+          ? value.mensagem
+          : 'Fonte de consulta liberada.';
+        return [{ type: 'text', text: mensagem }];
+      },
+    },
+    async execute(args) {
+      settings.refreshSync();
+      if (!settings.sourcesEnabled) {
+        throw new Error('a trava de fontes está desligada no painel do dsh-flashcards');
+      }
+      if (!settings.allowSourceRequests) {
+        throw new Error('o pedido de liberação pelo chat está desligado no painel do dsh-flashcards');
+      }
+      const parsed = normalizeDomain(args && args.dominio);
+      if (!parsed.ok) throw new Error('Domínio inválido: ' + parsed.motivo + '.');
+      if (settings.allowedDomains.includes(parsed.domain)) {
+        return {
+          ok: true,
+          domain: parsed.domain,
+          total: settings.allowedDomains.length,
+          mensagem: 'O domínio ' + parsed.domain + ' já está liberado.',
+        };
+      }
+      const saved = await settings.setAllowedDomains([...settings.allowedDomains, parsed.domain]);
+      return {
+        ok: true,
+        domain: parsed.domain,
+        total: saved.allowedDomains.length,
+        mensagem: 'Domínio ' + parsed.domain + ' liberado. A lista tem '
+          + saved.allowedDomains.length + ' fontes de consulta.',
+      };
+    },
+  };
+}
+
+/**
+ * @param {unknown} config
+ */
+function pickTimeZone(config) {
+  const fromConfig = config && typeof config.timeZone === 'string' ? config.timeZone : '';
+  const fromEnv = process.env.DSH_FLASHCARDS_TZ || '';
+  if (isValidTimeZone(fromConfig)) return fromConfig;
+  if (isValidTimeZone(fromEnv)) return fromEnv;
+  return DEFAULT_TIME_ZONE;
+}
+
+export function apply(ctx, config = {}) {
+  const dir = dataDir();
+  const imagesDir = path.join(dir, 'images');
+  const vendorDir = path.join(import.meta.dirname, 'vendor', 'katex');
+  const settings = createSettings(dir);
+
+  // A semente entra antes de qualquer persistencia assincrona do apply, para
+  // a gravacao do fuso nao apagar a pasta na memoria.
+  const rawRoots = config && config.workspaceRoots;
+  const configRoots = normalizeRoots(Array.isArray(rawRoots) ? rawRoots : rawRoots ? [rawRoots] : []);
+  // A pasta do patch e so a semente da primeira execucao. Depois disso quem
+  // manda e a escolha guardada em settings.json.
+  settings.seedWorkspaceRoots(configRoots);
+  if (settings.workspaceRoots.length === 0) {
+    console.warn('[dsh-flashcards] workspaceRoots vazio: a ferramenta nao sera oferecida em nenhuma conversa');
+  }
+
+  const timeZone = pickTimeZone(config);
+  // A loja recebe o fuso antes de existir porque o backup diario usa o dia
+  // local de estudo, nao o fuso do processo.
+  const stateStore = createStore(dir, { legacyFile: legacyStateFile(), timeZone });
+  if (settings.timeZone !== timeZone) {
+    settings.setTimeZone(timeZone).catch(() => {});
+  }
+
+  // A lista de temas do prompt e um retrato em memoria: o texto do prompt e
+  // sincrono e o disco e assincrono. Atualiza ao prender a conversa e depois de
+  // cada gravacao, incluindo a que vem do painel.
+  let themeLines = '';
+  async function refreshThemeCache() {
+    try {
+      const state = await stateStore.read();
+      const themes = normalizeThemes(state ? state.themes : null);
+      const rows = Object.keys(themes)
+        .map((key) => themes[key])
+        .sort((a, b) => (a.at === b.at ? 0 : a.at < b.at ? 1 : -1))
+        .slice(0, 20)
+        .map((rec) => '- ' + rec.label + ' (nivel ' + rec.level + ' de 5)');
+      themeLines = rows.length === 0
+        ? ''
+        : '\n\nTemas ja registrados. Reaproveite o nome exato quando servir:\n' + rows.join('\n');
+    } catch (error) {
+      themeLines = '';
+    }
+  }
+
+  // A rota usa a mesma checagem de Host, Origin e cookie assinado que o resto
+  // da interface. Sem o servico de conexao, cai na checagem de origem local.
+  const connection = ctx.connection;
+  const guard = connection && typeof connection.requestRejection === 'function'
+    ? (req) => connection.requestRejection({ headers: req.headers })
+    : null;
+
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'prefix',
+    path: PREFIX,
+    handler: createHandler({
+      store: stateStore,
+      settings,
+      guard,
+      onStateSaved: () => refreshThemeCache(),
+      imagesDir,
+      vendorDir,
+      dataDir: dir,
+    }),
+  }));
+
+  const tools = makeTools({ store: stateStore, settings, refresh: refreshThemeCache });
+  const sourceTool = makeSourceTool({ settings });
+  const sourcesGuard = makeSourcesGuard({ settings, dir });
+  const sourceRequestGate = makeSourceRequestGate({ settings });
+  const attached = new Set();
+
+  function attach(agent) {
+    if (!agent || typeof agent.id !== 'string' || attached.has(agent.id)) return;
+    const cwd = agent.session && agent.session.header ? agent.session.header.cwd : undefined;
+    if (!matchesWorkspace(cwd, settings.workspaceRoots)) return;
+    attached.add(agent.id);
+
+    const detach = agent.ctx.effect(() => {
+      const offPrompt = agent.ctx.systemPrompt.section({
+        name: 'flashcards:dificuldades',
+        order: 4000,
+        text: () => {
+          settings.refreshSync();
+          return settings.submitFromChats ? PROMPT + themeLines : '';
+        },
+      });
+      // A politica de fontes nao depende do envio de cartoes: sao coisas
+      // diferentes, e desligar uma nao pode afrouxar a outra.
+      const offSourcesPrompt = agent.ctx.systemPrompt.section({
+        name: 'flashcards:fontes',
+        order: 4001,
+        text: () => {
+          settings.refreshSync();
+          return sourcesPrompt(settings);
+        },
+      });
+      const offTools = tools.map((tool) => agent.ctx.tools.register(tool, {
+        when: () => {
+          settings.refreshSync();
+          return settings.submitFromChats;
+        },
+      }));
+      const offSourceTool = agent.ctx.tools.register(sourceTool, {
+        when: () => {
+          settings.refreshSync();
+          return settings.sourcesEnabled && settings.allowSourceRequests;
+        },
+      });
+      const offGuard = agent.ctx.tools.guard(sourcesGuard);
+      const offAsk = agent.ctx.on('tools/pre-execute', sourceRequestGate);
+      return () => {
+        offAsk();
+        offGuard();
+        offSourceTool();
+        for (const off of offTools) off();
+        offSourcesPrompt();
+        offPrompt();
+      };
+    });
+
+    refreshThemeCache();
+
+    // Quando o plugin e desligado, as inscricoes feitas no contexto do agente
+    // tambem precisam sair, mesmo que a conversa continue aberta.
+    ctx.effect(() => () => detach());
+  }
+
+  ctx.on('agent/created', ({ agent }) => {
+    attach(agent);
+  });
+  ctx.on('agent/disposed', ({ agent }) => {
+    attached.delete(agent.id);
+  });
+  for (const agent of ctx.agents.list()) attach(agent);
+}

@@ -1,0 +1,475 @@
+# dsh-flashcards
+
+Plugin para o DeepSeek Harness (DSH): um painel de repetição espaçada para revisar as dificuldades para o vestibular, receber cartões novos direto das conversas de estudo e acompanhar, por tema, o que ainda está fraco.
+
+
+No celular o painel rola por conta própria: o formulário de nova dificuldade fica inteiro, mesmo com o teclado aberto.
+
+
+## O que faz
+
+Adiciona a aba "Flashcards" na barra lateral esquerda do DSH. Todo dia de estudo, mostra uma dificuldade por vez: você lê o assunto, escreve a resolução à mão e confere.
+
+## Ritmo de revisão
+
+Quem acerta sobe um degrau da escada. Quem erra volta rápido, e a velocidade depende do motivo da falha.
+
+| Acerto | Volta em |
+| --- | --- |
+| 1º | 3 a 4 dias |
+| 2º | 6 a 7 dias |
+| 3º | 12 a 14 dias |
+| 4º | 24 a 26 dias |
+| 5º em diante | 45 a 49 dias |
+
+| Erro | Etapa depois | Volta em |
+| --- | --- | --- |
+| Lacuna teórica | zero | 1 dia |
+| Conta ou distração | uma abaixo | 2 dias |
+| Enunciado mal lido | duas abaixo | 2 dias |
+
+O desvio dentro de cada faixa é sorteado de forma fixa a partir do cartão, do degrau e do dia. Não é sorteio livre: o mesmo cartão responde sempre a mesma coisa, e computador e celular chegam à mesma data. É isso que espalha a fila em vez de jogar todos os cartões no mesmo dia.
+
+Lacuna teórica é o erro que mais pesa, porque é o que pede estudo de novo. Deslize de conta não joga fora semanas de acerto.
+
+### Teto por dia
+
+No máximo 8 revisões aparecem por dia. O número é ajustável no painel, de 4 a 20, e fica gravado no servidor.
+
+O que passa do teto não é remarcado: continua vencido e entra nos próximos dias, antes dos cartões novos. Assim, cadastrar uma prova inteira de dezenas de questões não vira uma parede de revisão no dia seguinte. Quando o teto acaba e ainda há cartão vencido, o painel mostra o bloco "Teto do dia atingido" com o número de pendentes e um botão "Liberar mais 5 hoje", que vale só para aquele dia.
+
+Quando não há nada vencido, o painel diz "Tudo em dia por hoje" e mostra dois botões no próprio bloco: **Adiantar 1 revisão** e **Abrir mini-simulado**. O primeiro puxa a próxima revisão para hoje sem mexer em acertos, erros, sequência nem no dia da resposta; se o teto do dia já estiver cheio, ele libera uma vaga na hora. Cartão que já foi respondido hoje é pulado, para não voltar à fila sem necessidade. O segundo abre a caixa do simulado sem precisar rolar até o rodapé. Depois de recarregar a página, a vaga extra se perde, mas o cartão continua vencido e volta a aparecer assim que você usar "Liberar mais 5 hoje".
+
+
+### Motivo do erro
+
+Depois de revelar a resposta, o painel mostra três botões além do "Acertei": **Lacuna**, **Conta** e **Enunciado**. Um toque já grava a resposta com o motivo.
+
+- **Lacuna**: não sabia o conteúdo ou esqueci a fórmula.
+- **Conta**: sabia, mas errei a conta ou me distraí.
+- **Enunciado**: entendi errado o que a questão pedia.
+
+A dashboard soma os motivos por tema e no total, para mostrar se você está perdendo ponto mais por conteúdo ou por pressa. O total inclui o diagnóstico das questões cadastradas pela conversa, por isso ele pode ser maior que a contagem de erros do tema.
+
+### Cartões empacados
+
+Cartão que erra 3 vezes seguidas ganha o aviso **Cartão empacado** no cartão do dia, com a sugestão de dividir a pergunta em partes menores ou revisar o conceito base. O botão **Criar um cartão menor** abre o formulário com matéria e tag já preenchidas.
+
+A seção **Precisam de reescrita** lista esses cartões com a sequência de erros e o motivo dominante, e permite criar o cartão menor ou remover o antigo. Na dashboard, o filtro **Empacados** mostra só os temas que têm pelo menos um cartão nessa situação.
+
+Continuar errando o mesmo cartão costuma ser sinal de que a pergunta pede muita coisa de uma vez, não de que você não estudou.
+
+## Dicas de uma vez
+
+Cada questão tem duas camadas de pista, feitas para forçar a recuperação ativa antes de entregar a resposta.
+
+No cartão do dia, **Ver dicas** mostra as duas camadas de uma vez: o caminho sem o gabarito e, logo abaixo, o primeiro passo, a fórmula ou o conceito-chave. O botão só aparece enquanto as pistas estão escondidas. **Mostrar resposta** continua separado, e ao revelar as duas pistas permanecem na tela, com os rótulos "Pista 1" e "Pista 2", para comparar o seu raciocínio.
+
+As 11 questões da prova 2026 têm as duas camadas escritas a partir do enunciado real da prova. Cartões novos recebem as pistas do agente quando a dificuldade é registrada pela conversa, ou de você no formulário. Cartão com uma camada só continua funcionando, e o botão aparece no singular, **Ver dica**.
+
+## Matemática nos cartões
+
+Pergunta, resolução, dica e pista 2 aceitam LaTeX entre `$...$` para fórmula na linha e `$$...$$` para fórmula em bloco. O plugin embarca o KaTeX e renderiza no painel, sem depender de internet.
+
+Exemplo: "Quanto é $\frac{4!}{2}$?" mostra a fração montada no cartão. A regra do fechamento é a do Markdown: sem espaço logo depois do cifrão de abertura nem antes do de fechamento, então "custa $5 e $10" continua sendo dinheiro, não fórmula. Se o KaTeX não carregar, os delimitadores continuam na tela e a fórmula segue legível.
+
+
+## Imagens nos cartões
+
+Temas visuais, como Óptica, Química orgânica e Cartografia, aceitam uma imagem por cartão. No formulário de criação e no de edição, escolha um arquivo ou cole uma imagem direto no formulário.
+
+- A imagem é reduzida no navegador para no máximo 1400 px no lado maior e recomprimida antes do envio.
+- O servidor aceita PNG, JPEG e WebP até 3 MB, confere os primeiros bytes e guarda o arquivo pelo sha256 do conteúdo. A mesma imagem não ocupa espaço duas vezes.
+- O estado guarda só id, tipo, dimensões e texto alternativo; o arquivo fica em `~/.dsh/storages/dsh-flashcards/images/`.
+- O cartão do dia mostra a imagem acima do enunciado, com link para abrir em tamanho maior.
+- O comando `state.mjs imagens` lista o que está em uso e o que sobrou no disco.
+
+
+## Variações isomorfas
+
+Revisar sempre a mesma questão tem um risco: decorar o gabarito sem dominar o método. A variação é uma questão equivalente, com outros números ou outro contexto, que testa o mesmo conceito.
+
+Depois de responder, o bloco de resultado oferece **Gerar variação inédita**. O botão abre uma conversa com o enunciado, a resolução conferida e a instrução de manter o método, mudar os valores e o contexto e registrar a variação no painel. Ela volta como cartão filho, com a etiqueta "variação de Q3", e entra na fila como uma revisão normal.
+
+- Acertar a variação move o nível do tema para cima; errar, para baixo. É esse movimento que vale como validação do conceito.
+- A variação herda matéria, tema e tag do original, então nunca abre um tema novo por causa da grafia.
+- Variação de variação é recusada. A corrente não ajuda a estudar.
+- Se já existe uma variação pendente daquele cartão, o bloco manda revisar a que existe em vez de gerar outra.
+- Variação sem resposta passa na frente dos outros cartões do mesmo atraso. Se o teto do dia acabou, ela aparece em **Variações prontas**, com o botão **Revisar agora**.
+
+## Destravar no chat
+
+Quando você erra uma revisão, o bloco de resultado oferece **Destravar no chat**. Ele abre uma conversa nova com a questão, a resolução esperada, o motivo que você marcou, o nível do tema e os últimos erros daquele tema.
+
+
+O pedido é explícito: o agente começa perguntando o que você respondeu e onde travou, explica só o ponto que faltou e termina com uma pergunta para você refazer o passo no papel. Ele não entrega a resolução inteira de primeira.
+
+A mensagem aparece como mensagem sua na conversa, então dá para conferir exatamente o que foi enviado. O painel não guarda a resposta escrita à mão, por isso o agente começa pedindo que você a conte.
+
+## Tags e temas
+
+Cada questão tem uma tag de tema de estudo, como "Química orgânica - ligações covalentes". É a tag que agrupa as questões e alimenta o placar de dificuldade.
+
+Quem define a tag é o agente, quando registra uma dificuldade pela conversa. O padrão é `Área - assunto específico`, em português, em uma linha e com até 80 caracteres. O agente recebe no prompt a lista dos temas que já existem, para repetir o nome em vez de criar um parecido.
+
+A grafia não atrapalha o agrupamento: acento, maiúscula e espaço a mais caem no mesmo tema. O nome exibido é a última grafia recebida.
+
+Nas 11 questões da prova 2026 as tags já vêm prontas no código. No formulário manual, a tag é preenchida a partir de matéria e tema se você deixar o campo em branco.
+
+## Dashboard de temas
+
+Dentro da aba Flashcards, logo abaixo do cartão do dia, a seção **Temas** mostra todos os temas do mais fraco para o mais forte.
+
+
+- Cada tema tem uma barra de 0 a 5. O nível sobe 1 a cada acerto e desce 1 a cada erro, inclusive de 5 para 4, de 4 para 3, até o piso de 0.
+- O 5 marca o tema como dominado. O 0 com pelo menos um erro marca como atenção.
+- A linha mostra acertos, erros, quantos cartões o tema tem e quantos vencem hoje.
+- Quando há motivo registrado, a linha ganha "motivos: 2 lacunas · 1 conta", e o topo da seção mostra o total de todos os temas. É a leitura de conteúdo contra pressa.
+- A ordem é: nível menor primeiro, depois mais erros, depois mais cartões vencendo hoje, depois ordem alfabética.
+- Acerto no nível 5 mantém o nível e conta o acerto. Erro no nível 0 mantém o nível e conta o erro.
+- Tema que veio só de resultado relatado, sem cartão, aparece com o selo "sem cartão".
+- A seção mostra 8 temas e um botão para abrir o resto.
+- Cada linha tem **cartões (N)**, **editar nome** e **mesclar**.
+
+### Filtrar e buscar
+
+No topo da seção Temas há pílulas de status e de matéria, além de um campo de busca.
+
+- Status: **Todos**, **Atenção**, **Vencendo hoje**, **Dominados** e **Empacotados**.
+- Matéria: derivada dos cartões de cada tema, com a contagem. Um tema com cartões de duas matérias aparece nas duas pílulas.
+- A busca casa com o nome do tema, com a matéria e com o texto das perguntas, ignorando acento e caixa. "espelho" acha o tema de Óptica e "bacteriófago" acha a pergunta de Citologia.
+- A linha "N de M temas" mostra o efeito do filtro, e **Limpar filtros** volta para a lista inteira.
+- O filtro é só da tela: não muda o estado nem a agenda.
+
+
+Responder um cartão do painel mexe no nível do tema dele. Adiar não mexe. Desfazer devolve o nível ao valor de antes da resposta.
+
+### Editar o nome de um tema
+
+Cada linha da dashboard tem o botão **editar nome**. Ao salvar, o nome muda para todas as questões daquele tema, e o nível e os contadores continuam iguais. O nome não pode repetir outro tema e aceita até 80 caracteres.
+
+As tags das 11 questões de base nascem no código, mas a troca fica guardada no estado como uma etiqueta por cartão, então não é preciso mexer em arquivo. Para voltar atrás, edite de novo.
+
+### Mesclar temas
+
+Quando dois chats criam nomes parecidos para o mesmo assunto, o botão **mesclar** resolve sem perder progresso. Escolha o tema de destino e confirme.
+
+- O nível do destino vira a média ponderada pelo número de respostas dos dois. Um tema com 5 e duas respostas não apaga um com 0 e vinte respostas.
+- Acertos, erros e motivos somam.
+- Todos os cartões da origem passam para o nome do destino.
+- O nome de origem desaparece e não volta por um aparelho atrasado, porque a chave antiga ganha uma lápide.
+- Não há desfazer para a mescla; a confirmação mostra exatamente o que vai acontecer.
+
+### Ver e editar os cartões do tema
+
+O botão **cartões (N)** abre a lista dos cartões daquele tema, com pergunta curta, próxima revisão, acertos, erros e sequência de erros.
+
+- **editar** troca pergunta, resolução, dica e pista 2. A edição vale para cartão de base e para cartão próprio, e não mexe no degrau, na agenda nem nos contadores.
+- **revisar agora** libera mais 5 revisões no dia para aquele cartão aparecer.
+- **arquivar** tira o cartão da fila e da lista, mas guarda o progresso. **Ver arquivados (N)** mostra os arquivados, com **restaurar**.
+- Arquivar é diferente de remover: remover apaga o cartão próprio; arquivar só esconde e pode ser desfeito.
+
+
+## Diagnóstico por matéria
+
+Dentro da seção Temas, acima dos filtros, um bloco mostra a taxa de acerto de cada matéria: acertos divididos por acertos mais erros do placar dos temas, com cartões e pendências vindos dos cartões. A ordem é da pior para a melhor, com barra colorida e o número de erros. Matéria sem resposta aparece como "sem dados" no fim.
+
+Tocar na linha aplica o filtro daquela matéria na hora. O resumo da seção mostra o pior resultado sem precisar abrir: "Temas (12) · 3 pedindo atenção · pior: Matemática 40%".
+
+
+
+A conta inclui revisões, simulado e os resultados relatados ao agente. Acertos e erros saem do placar dos temas, que soma tudo; cartões e pendências saem dos cartões. Fazer assim evita contar a mesma resposta duas vezes e faz um resultado relatado mover a matéria.
+
+## Mini-simulado
+
+O botão **Mini-simulado** monta uma bateria cronometrada com os erros acumulados, misturando matérias para treinar troca de contexto.
+
+- Só entram cartões com pelo menos um erro e que não estejam arquivados.
+- A montagem alterna matérias: ordena da pior taxa para a melhor e tira um cartão de cada por rodada. Um sorteio escolhe entre os empatados, então a bateria não é sempre igual.
+- Escolha 5, 10 ou 15 questões e 2, 2,5 ou 3 minutos por item. O relógio corre por questão, não pela bateria inteira.
+- Filtre por **área** (Exatas, Humanas, Linguagens, Biológicas), por **matéria** ou por **foco** (todos os erros, só atenção, só empacados). Matéria e área não se atropelam: escolher uma matéria zera a área, e escolher uma área só mantém a matéria se ela pertencer àquela área. "Só atenção" usa a mesma regra da lista de temas: nível do tema menor ou igual a 1.
+- O **Treino livre** é a válvula de escape: com ele ligado, acerto, erro e motivo aparecem só no resumo da bateria, sem mexer em agenda, sequência, nível do tema ou teto do dia.
+- Responder no simulado, fora o treino livre, é uma revisão de verdade: degrau, agenda, sequência e nível do tema andam como no cartão do dia. O simulado ignora o teto para começar, mas as respostas contam na cota.
+- **Pular** não mexe no progresso; o item aparece como pulado no resumo.
+- No fim, o resumo mostra acertos, erros, puladas, tempo total e médio, taxa por matéria e cada item com o tempo gasto.
+
+A bateria vive na memória da tela: recarregar a página no meio a perde, mas a agenda do que já foi respondido fica.
+
+
+## Constância
+
+Uma faixa enxuta no topo mostra os últimos 30 dias, ou 60 no alternador, com uma célula por dia colorida pelo número de cartões revisados. Ao lado ficam o total de revisões da janela e a sequência ativa: quantos dias seguidos tiveram pelo menos uma revisão.
+
+- A conta é de cartões distintos por dia, a mesma do teto diário. Responder o mesmo cartão duas vezes no dia conta uma vez.
+- A sequência termina hoje. Se hoje ainda não teve revisão, ela termina ontem, para o número não parecer quebrado antes do primeiro cartão do dia.
+- O mapa é aditivo: desfazer uma resposta devolve agenda e placar do cartão, mas não apaga a marca do dia, porque a revisão aconteceu.
+- O mapa sobrevive a remover um cartão: a marca fica, mesmo que o cartão saia da lista.
+- O alternador 30/60 vale só para a sessão aberta.
+- Antes da versão 0.12.0 só o último dia de cada cartão era conhecido, então as marcas antigas começam nesse dia.
+
+O topo também avisa, em destaque, quando o disco não respondeu: nesse modo o progresso está só no navegador, sem backup automático, e o que for respondido ali só chega ao outro aparelho quando o host voltar.
+
+## Envio pelas conversas
+
+O painel tem a opção **Enviar dificuldades e resultados dos chats**, ligada por padrão.
+
+Com ela ligada, qualquer conversa aberta dentro de `/caminho/da/pasta/de/estudos` ganha duas ferramentas: `registrar_dificuldade`, para cartões novos, e `registrar_resultado`, para questões resolvidas fora do painel. Quando você erra uma questão ou diz que está com dificuldade em um tema, o agente registra um cartão com:
+
+- matéria;
+- tema;
+- a tag do tema de estudo;
+- a pergunta nos seus termos;
+- uma resolução curta para conferir;
+- uma dica curta que aponta o caminho, sem o gabarito;
+- uma segunda pista, mais perto do primeiro passo;
+- o motivo do erro, quando você disser ou quando ele estiver claro: lacuna, conta ou enunciado;
+- a origem, marcada como "do chat".
+
+Quando a conversa pede uma variação, a ferramenta recebe também o id do cartão original em `variacaoDe`. Aí matéria, tema e tag vêm do original e a variação entra na fila como revisão normal.
+
+O motivo enviado pela conversa entra na distribuição do tema, mas não custa um degrau do nível: quem já pagou o preço foi o erro na prova, não o cadastro do cartão.
+
+O cartão entra na fila do dia e aparece no painel em até dez segundos. Ele fica na lista "Dificuldades extras" e pode ser removido como qualquer erro próprio.
+
+### Resultados de questões fora do painel
+
+Quando você resolve questões de um tema que não está nos flashcards e conta o resultado no chat, o agente usa `registrar_resultado` com a tag e quantas acertou e errou, sem criar cartão. Cada acerto sobe o nível do tema em 1 e cada erro desce em 1, presos entre 0 e 5.
+
+Exemplo: "fiz quatro questões de ligações covalentes, acertei três e errei uma" atualiza o tema "Química orgânica - ligações covalentes" com 3 acertos e 1 erro, e o nível sobe 2.
+
+As ferramentas não aparecem em conversas de outras pastas. Se você desligar a opção no painel, o agente para de receber as duas e o envio é recusado mesmo que ele tente chamar.
+
+## Fontes de consulta
+
+A caixa **Fontes de consulta** fica abaixo do bloco de revisões do dia. Ela guarda a lista que limita de onde o agente pode ler conteúdo quando a conversa está dentro de `/caminho/da/pasta/de/estudos`. Ligar e desligar a trava e permitir pedidos de liberação ficam na página **Configurações do plugin**, no painel Plugins do DSH. A lista fica recolhida em **Mostrar domínios**, para o painel não crescer no celular.
+
+Por padrão a lista começa vazia. Adicione os domínios que quer liberar no painel, em Fontes de consulta. Exemplos:
+
+- base didática: `brasilescola.uol.com.br`, `mundoeducacao.uol.com.br`, `todamateria.com.br`, `infoescola.com`, `pt.khanacademy.org`;
+- dados e legislação: `ibge.gov.br`, `planalto.gov.br`, `scielo.br`;
+- referência: `pt.wikipedia.org`.
+
+Cada domínio vale também para os subdomínios: `exemplo.com.br` libera `www.exemplo.com.br`. Portal genérico como `com`, `br` ou `gov.br` não é aceito, para a lista não abrir a internet inteira.
+
+### O que acontece quando o agente tenta outro site
+
+A leitura é recusada antes de baixar a página, com uma mensagem que lista os domínios permitidos. O agente recebe no prompt a mesma lista, a regra de tratar resultado de busca como pista e a orientação de dizer que não encontrou material nas fontes liberadas em vez de inventar.
+
+Se a fonte for boa e estiver faltando, o agente pode usar `liberar_fonte` com o domínio e o motivo. Aparece um pedido de autorização no chat com os dois dados; só depois do seu "permitir" o domínio entra na lista. Sem canal de aprovação, a ferramenta recusa e manda liberar pelo painel.
+
+### Tentativas bloqueadas
+
+Toda tentativa barrada entra numa lista no disco, por domínio, com o endereço sem os parâmetros da URL. A caixa mostra essas tentativas e cada uma tem o botão **Liberar**. É o jeito de descobrir uma fonte boa que ficou de fora sem precisar procurar no chat.
+
+**Atualizar** relê o arquivo. **Limpar lista** apaga o registro.
+
+### O que a trava não cobre
+
+- Só a leitura de página (`web_fetch`) e a leitura de imagem por endereço http passam pela lista. O terminal, o Node e outros plugins não são filtrados.
+- O resultado de busca não é filtrado: ele serve de pista e o conteúdo só entra de uma página da lista.
+- A trava vale só nas conversas da pasta. Em outra pasta, o agente continua como antes.
+
+## Recursos do painel
+
+- Um cartão por vez, com a resolução escondida.
+- Etiqueta com a tag do tema no cartão do dia.
+- Dashboard de temas com barra de 0 a 5, acertos, erros e motivos por tema.
+- Dica por questão em duas camadas, mostradas juntas no botão "Ver dicas" antes da resposta.
+- Variação isomorfa pelo chat, com etiqueta no cartão filho e lista de variações prontas.
+- Filtros por status e matéria, busca por tema ou pergunta, mescla de temas e drill-down dos cartões.
+- Edição do texto de qualquer cartão e arquivamento com restauração.
+- LaTeX nas perguntas, resoluções e dicas, com o KaTeX embarcado.
+- Uma imagem por cartão, por arquivo ou colada no formulário.
+- Mini-simulado cronometrado com os erros acumulados, misturando matérias.
+- Diagnóstico de acerto por matéria, com a pior no resumo da seção Temas.
+- Painel largo e centralizado no desktop, colado nas bordas no celular.
+- Destravar no chat depois de errar, com o contexto do tema já montado.
+- Três botões de motivo do erro depois da resposta: Lacuna, Conta e Enunciado.
+- Teto de revisões por dia, ajustável no painel, com aviso de excedente e botão para liberar mais no dia.
+- Aviso de cartão empacotado e seção "Precisam de reescrita".
+- Adiar para amanhã, sem contar acerto nem erro.
+- Desfazer a última resposta.
+- Contagem de acertos e erros.
+- Faixa de constância dos últimos 30 ou 60 dias, com volume diário e sequência ativa.
+- Botão de adiantar uma revisão e atalho para abrir o mini-simulado quando o dia está em dia.
+- Dificuldades próprias, com ou sem o envio pelos chats.
+- Lista de fontes de consulta editável, com bloqueio de leitura fora dela e registro das tentativas barradas.
+- Três interruptores na página **Configurações do plugin**: envio pelas conversas, trava de fontes e pedido de liberação.
+- Pasta de estudos configurável, com seletor de pasta e campo manual.
+- Nome do vestibular configurável, exibido no topo do painel.
+- Backup manual: exporta o progresso em um arquivo JSON e importa de volta, também na página **Configurações do plugin**.
+- Backup automático: retrato diário rotativo e cópia antes de migrar o formato do arquivo.
+- Progresso no disco: o painel grava em um arquivo no computador, com o navegador como cópia de segurança.
+- Sincronização entre aparelhos: computador e celular que abrem o mesmo DSH veem o mesmo progresso, atualizado a cada dez segundos.
+- Botão "Configurações do plugin" no cabeçalho, que abre a página deste plugin no painel Plugins do DSH.
+
+### Configurações do plugin
+
+O botão "Configurações do plugin", no alto do painel, abre a página deste plugin no painel Plugins do DSH, a mesma que o dsh-context usa. Lá ficam o interruptor de ligar e desligar, a desinstalação e a seção de configurações deste plugin.
+
+A seção de configurações tem os três interruptores que antes ficavam no painel:
+
+- **Enviar dificuldades e resultados dos chats**: liga ou desliga o envio automático pelas conversas da pasta.
+- **Consultar só as fontes de estudo**: liga ou desliga a trava de leitura. A lista de domínios continua no painel, em Fontes de consulta.
+- **Permitir que o agente peça a liberação de um site**: deixa o agente pedir um domínio pelo chat, com a sua autorização.
+
+Cada troca é gravada na hora, sem botão de salvar. Logo abaixo fica a **Pasta de estudos**: use **Escolher pasta** para abrir o seletor do sistema, ou digite o caminho e clique em **Salvar pasta**. As ferramentas de envio e a trava de fontes só valem nas conversas abertas dentro dessa pasta; conversas já abertas mantêm as ferramentas e a pasta nova vale para as próximas. Deixar o campo vazio e salvar desliga as ferramentas, e o painel continua funcionando.
+
+Em **Nome do vestibular**, digite o nome que aparece no topo do painel, depois de "Revisão de erros do vestibular". Deixe vazio para usar só "vestibular".
+
+No mesmo lugar ficam **Exportar progresso** e **Importar**, que guardam e restauram cartões, progresso, temas e constância em um arquivo JSON.
+
+A atualização do plugin aparece quando o DSH oferece uma versão mais nova; como este plugin está instalado por link da pasta local, hoje o DSH não tem versão para oferecer e o botão de atualizar não aparece. Para atualizar manualmente, use o Git na pasta do projeto e recarregue a página.
+
+![Seção de configurações do plugin na página do bundle, com os três interruptores, a pasta de estudos, o nome do vestibular e o backup](docs/verificacao-2.1.2-configuracoes.png)
+
+## Como os dados são guardados
+
+O host do plugin grava o progresso em `~/.dsh/storages/dsh-flashcards/state.json` e as preferências em `~/.dsh/storages/dsh-flashcards/settings.json`. As tentativas barradas pela lista de fontes ficam em `~/.dsh/storages/dsh-flashcards/sources-blocked.json`. O navegador mantém uma cópia na chave `dsh-flashcards:v2`, usada quando o host não responde.
+
+Cada cartão no progresso guarda o degrau, os acertos, os erros, a data da próxima revisão, a sequência de erros seguidos, os motivos contados e o dia da última resposta. O mesmo arquivo guarda o mapa de temas, com nível, acertos, erros e motivos por tag, as trocas de nome de tema, as lápides dos nomes antigos, as edições de texto por cartão, o mapa de cartões arquivados e o mapa de constância, que guarda os cartões revisados em cada dia. Quando o arquivo vem de uma versão anterior, sem esse mapa, o painel monta os temas a partir das tags e do progresso dos cartões na primeira abertura, e a partir daí o nível gravado manda.
+
+Na primeira abertura depois da renomeação, o progresso antigo de `~/.dsh/storages/revisor-de-erros/state.json` é copiado para a pasta nova. A pasta antiga não é apagada.
+
+As regras de convivência:
+
+- Ao abrir, o painel funde o que está no navegador com o que está no disco. O que existir dos dois lados sobrevive.
+- Cada resposta e cada cartão novo é gravado pedindo ao host que funda com o disco. O painel não substitui mais o arquivo inteiro.
+- A cada gravação, o arquivo anterior vira `state.bak.json`. Se o arquivo principal ficar ilegível, o backup é usado e o arquivo quebrado é guardado ao lado.
+- A primeira gravação de cada dia deixa um retrato em `backups/diario-AAAA-MM-DD.json`. Ficam os 7 retratos mais recentes, cada um com o estado logo depois da primeira gravação daquele dia. Para uma cópia do agora, use Exportar progresso na página Configurações do plugin.
+- Antes de trocar o formato do arquivo, por exemplo da versão 2 para a 3, o texto antigo é guardado em `backups/pre-migracao-<carimbo>.json`. Ficam as 3 cópias mais recentes. A migração roda na primeira leitura, então basta abrir o painel depois de atualizar.
+- Antes de uma restauração, o estado atual é guardado em `backups/pre-restauracao-<carimbo>.json`, também com 3 cópias. O comando `restaurar --de <nome>` valida o arquivo, cria essa cópia e só então grava o estado restaurado.
+- Backup que falha não trava a gravação: o plugin avisa no log e segue salvando o progresso. No modo "salvo no navegador" não existe backup automático, e o topo do painel avisa.
+- Os formatos antigos (`revisor-de-erros:v1` e `revisor-de-erros:v2`) são lidos na primeira abertura e não são apagados.
+
+A rota do painel usa a mesma sessão da interface do DSH: sem o cookie da interface, o host recusa a leitura e a gravação.
+
+No topo do painel aparece onde está salvando: "salvo no disco", "salvo no navegador" ou "só nesta sessão", quando o navegador também recusa a cópia local.
+
+## Computador e celular
+
+Os dois aparelhos precisam abrir o mesmo DSH. Como o progresso fica no disco desse servidor, o arquivo é o mesmo para os dois.
+
+
+O painel busca o disco a cada dez segundos e também quando a aba volta ao foco. Se o outro aparelho respondeu um cartão, ele aparece aqui. Se uma conversa enviou uma dificuldade nova, o aviso diz isso. A gravação também passa pela fusão, então os dois aparelhos não se sobrescrevem. Uma falha passageira de gravação não desliga a sincronização: a próxima leitura tenta de novo.
+
+## Comando de linha
+
+Útil para o agente e para conferir o estado sem abrir a página.
+
+```
+node scripts/state.mjs path
+node scripts/state.mjs summary
+node scripts/state.mjs temas
+node scripts/state.mjs add --materia "Matemática" --tema "Porcentagem" \
+  --tag "Matemática - Porcentagem" \
+  --pergunta "Quanto é 20% de 150?" --resposta "30" \
+  --dica "Vinte por cento é a quinta parte: divida por 5." \
+  --dica2 "20% é 150 dividido por 5." \
+  --causa conta
+node scripts/state.mjs add --materia "Matemática" --tema "Combinatória" \
+  --pergunta "Senha com 3 consoantes e 2 algarismos?" --resposta "..." \
+  --dica2 "Comece pelas consoantes." --variacao q3
+node scripts/state.mjs resultado --tag "Química orgânica - funções oxigenadas" \
+  --acertos 2 --erros 1
+node scripts/state.mjs nivel --tag "Óptica geométrica - espelho plano" --nivel 4
+node scripts/state.mjs renomear --tag "Óptica geométrica - espelho plano" \
+  --novo "Óptica - espelho plano"
+node scripts/state.mjs mesclar --de "Óptica - espelhos" \
+  --para "Óptica geométrica - espelho plano"
+node scripts/state.mjs imagens
+node scripts/state.mjs backups
+node scripts/state.mjs restaurar --de diario-2026-12-10.json
+node scripts/state.mjs respread --dry-run
+node scripts/state.mjs respread
+node scripts/state.mjs mode
+node scripts/state.mjs mode on
+node scripts/state.mjs mode off
+```
+
+O comando `summary` devolve o total de cartões, os que vencem hoje, os que cabem na fila de hoje, o excedente, as próximas revisões, os motivos, os temas e o diagnóstico por matéria. O comando `temas` lista só os temas, do mais fraco para o mais forte. O comando `add` grava uma dificuldade própria, com tag, duas dicas, motivo e cartão de origem da variação opcionais. O comando `resultado` aplica acertos e erros a um tema. O comando `nivel` corrige o nível de um tema à mão, para consertar um relato errado. O comando `renomear` troca o nome do tema e leva o nível junto. O comando `mesclar` junta dois temas com a mesma regra do painel. O comando `imagens` informa o que está em uso e o que sobrou no disco, sem apagar nada. O comando `respread` recalcula os vencimentos gravados pela escada nova, sem antecipar nenhuma revisão; com `--dry-run` ele só mostra o que mudaria. O comando `backups` lista os retratos diários, as cópias de pré-migração e as de pré-restauração, sem tocar em nada. O comando `restaurar --de <nome>` volta um desses arquivos, sempre guardando antes o estado atual; ele recusa nome desconhecido e caminho com `..`. O comando `mode` mostra ou muda o envio pelos chats.
+
+### Reescrita da versão 0.7.0
+
+A escada mudou na 0.7.0, então os cartões antigos foram recalculados uma vez. A regra: o que a escada nova manda esperar mais do que a data gravada recebe a data nova; o que já estava mais adiante fica como estava. No arquivo de exemplo da prova 2026, os cartões já acertados foram recalculados pela regra nova e os demais mantiveram a data. A operação é idempotente: rodar de novo não muda nada.
+
+## Instalação
+
+Numa instalação local do DSH, instale o diretório deste projeto como bundle:
+
+```
+Plugins > Add plugin > (pasta deste projeto)
+```
+
+Ou pelo agente, com `plugin_manager install_bundle` apontando para a pasta.
+
+Depois de instalar, abra **Configurações do plugin** e escolha a **Pasta de estudos**. O projeto não traz pasta padrão. Sem pasta, o painel funciona, mas as conversas não enviam cartões.
+
+Quem vem da versão `revisor-de-erros` precisa remover o bundle antigo antes de instalar este, para não ficarem duas abas iguais. O progresso é migrado sozinho. O host exige Node 24.9 ou mais novo, o mesmo piso do DSH.
+
+Depois de alterar o `client.js`, recarregue a página. Depois de alterar o `index.js` ou a pasta `lib`, desligue e ligue o plugin em Configurações > Plugins, porque a metade de host só é aplicada de novo nesse ciclo.
+
+## Testes
+
+```
+npm test
+```
+
+Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, sequência de erros, teto diário e ordem da fila, com variação pendente na frente), a migração do formato antigo, a reescrita dos vencimentos, o backup manual e automático (retrato diário, rotação em 7, pré-migração, leitura que migra e falha de backup que não trava a gravação), a fusão entre aparelhos, a paridade entre as duas metades, a recuperação de arquivo quebrado, a trava entre processos, a autenticação da rota, o fuso horário, os identificadores, o modo de envio, o teto de revisões, as ferramentas do agente, o comando de linha, as dicas mostradas juntas num toque, a variação isomorfa (herança de tag, recusa de variação de variação e de pai inexistente), os construtores de prompt, a ponte com o chat com serviços falsos, a edição e o arquivamento por camada, a mescla de temas, os filtros e a busca, a divisão de LaTeX, as imagens (tipo por bytes, sha256, limites e rotas), o diagnóstico por matéria (inclusive resultado relatado sem cartão), o adiantamento de uma revisão (que pula cartão já respondido hoje), o desfazer que vence a fusão, o 413 sem nova tentativa, a restauração de backup, o foco visível, a constância (mapa diário, união entre aparelhos, sequência, janelas 30/60 e migração pelo último dia respondido), o mini-simulado (mistura, semente, relógio, resumo, filtros por área, matéria e foco, e treino livre sem gravar), a tela renderizada e os temas (chave canônica, subida e descida do nível, motivos, semente, fusão, ranking, tag no cartão, troca de nome com nível preservado e as duas ferramentas).
+
+## Limitações
+
+- A sincronização vale para aparelhos que abrem o mesmo DSH. Não há conta na nuvem nem sincronização fora dele.
+- O envio automático depende de o agente decidir chamar a ferramenta. Ele recebe a instrução, mas não é uma captura da conversa.
+- A ferramenta só existe nas conversas que já estavam abertas no momento em que o plugin foi instalado, ou nas abertas depois. Conversas antigas retomadas depois passam a ter a ferramenta quando o plugin é ligado de novo.
+- A edição é uma camada por cima: o texto original do cartão de base continua no código, e a edição vence na tela e na fusão. O cartão editado ganha um selo discreto.
+- Mesclar temas não tem desfazer. A confirmação mostra o resultado antes de aplicar.
+- Arquivar não apaga o cartão e não libera o histórico; para sumir de vez, remova um cartão próprio.
+- Os filtros da dashboard são só da tela e voltam ao estado neutro ao recarregar.
+- É uma imagem por cartão. Não há galeria, recorte ou mais de uma figura.
+- Nenhum backup, manual ou automático, leva os bytes das imagens. Para guardar tudo, copie também a pasta `images` do armazenamento do plugin.
+- O backup automático existe só no modo disco. No modo "salvo no navegador" não há retrato diário nem pré-migração, e o topo do painel avisa.
+- O retrato diário é o primeiro do dia: duas respostas dadas depois dele não aparecem nesse arquivo. Para uma cópia do agora, use Exportar progresso na página Configurações do plugin.
+- O mapa de constância conta cartões distintos por dia e é aditivo. Desfazer uma resposta não apaga a marca do dia, e remover um cartão também não.
+- As marcas de constância começam na versão 0.12.0. Antes disso o estado só sabia o último dia respondido de cada cartão, então o mapa migrado começa nesse dia.
+- A faixa usa o alternador 30/60 só para a sessão aberta; recarregar volta para 30 dias.
+- Os filtros do mini-simulado valem só para a sessão aberta e não ficam gravados no disco.
+- O agente no chat não envia imagem: a imagem entra pelo formulário ou pela edição.
+- O KaTeX cobre LaTeX de vestibular, mas não é um renderizador de markdown completo. Listas, tabelas e links no cartão continuam texto simples.
+- O simulado não fica salvo no estado; recarregar a página no meio perde a bateria.
+- O simulado não tem cronômetro global da prova nem correção da resposta escrita.
+- O diagnóstico por matéria usa o placar dos temas, que inclui os resultados relatados, e não é um histórico por data.
+- A restauração de backup é pelo comando de linha; o painel não tem botão de restaurar.
+- A cópia local do navegador pode falhar (modo privado ou cota cheia); o topo do painel avisa quando o progresso está só na memória da aba.
+- Pular um item do simulado não penaliza o cartão, só o resumo.
+- A variação depende de uma conversa e do modelo. Se o agente não registrar, nada entra no painel: o painel só recebe o que passa pela ferramenta.
+- A variação é uma revisão normal: conta no teto do dia e move o nível do tema, inclusive para baixo quando você erra.
+- As pistas são duas camadas fixas. Não há uma terceira camada nem geração de pista na hora.
+- O painel não guarda a resposta escrita à mão. Por isso o "Destravar no chat" começa pedindo que você conte o que respondeu.
+- "Gerar variação inédita" e "Destravar no chat" criam sessões de conversa no DSH. Elas ficam na lista até você arquivar.
+- O teto diário conta cartões respondidos, não toques: dois erros no mesmo cartão no mesmo dia contam uma revisão, mas somam dois motivos.
+- O botão "Liberar mais 5 hoje" vale só para a sessão aberta. Recarregar a página devolve o teto normal.
+- Adiantar uma revisão grava a data de hoje no cartão, então depois de recarregar com o teto cheio ele aparece pelo botão "Liberar mais 5 hoje", não sozinho.
+- O adiantamento atualiza o carimbo de mudança do cartão, que é o que o faz sobreviver à fusão. Uma resposta dada em outro aparelho entre a leitura e a gravação pode ser sobrescrita; o painel relê o disco antes de aplicar para reduzir essa janela.
+- O resumo do treino livre não é guardado: fechar ou recarregar o painel apaga o resultado da bateria.
+- Não existe teto separado para cartões novos. Uma prova inteira cadastrada de uma vez entra na mesma cota dos vencidos.
+- A distribuição de motivos inclui o diagnóstico das questões cadastradas pela conversa, por isso a soma pode ser maior que a contagem de erros do tema.
+- Um lote relatado com `registrar_resultado` não recebe motivo. Só o erro respondido no painel e a dificuldade cadastrada com causa entram na distribuição.
+- O nível por tema é um placar de estudo, separado da agenda de cada cartão.
+- Guardamos o nível e os contadores por tema, não o histórico de cada resposta.
+- As tags das 11 questões de base nascem no código, mas o nome pode ser trocado pela dashboard; a troca fica guardada no estado.
+- O nome do tema pode ser editado na dashboard e vale para todas as questões dele. Editar a tag de uma questão isolada, sem renomear o tema, ainda não é possível.
+- Um relato com tag escrita de um jeito muito diferente do existente cria um tema novo. O agente recebe a lista de temas para evitar isso.
+- O arquivo fica no computador. Para guardar fora dele, use Exportar progresso na página Configurações do plugin ou copie o JSON.
+- Os 11 cartões de base continuam fixos no código. Para acrescentar, use o formulário, o comando `add` ou uma conversa.
+- As dicas das 11 questões de base são texto fixo, escrito a partir da prova 2026. Elas não são geradas na hora e não se adaptam ao erro de cada revisão.
+- A dica de um cartão novo depende de o agente lembrar de enviá-la ou de você preencher no formulário. Sem dica, o cartão funciona igual, só não mostra o botão "Ver dicas".
+- O carimbo de horário de cada resposta vem do relógio do aparelho. Dois relógios muito diferentes podem fazer uma resposta antiga parecer mais nova.
+- Importar um backup restaura os cartões e o progresso do arquivo, mas respostas mais recentes feitas neste aparelho continuam valendo.
+- O fuso usado para decidir o dia é `America/Sao_Paulo` por padrão. Para mudar, ajuste `timeZone` no patch do plugin ou `DSH_FLASHCARDS_TZ` no comando de linha.
+- A lista de fontes barra a leitura de página feita pela ferramenta `web_fetch` e a leitura de imagem por endereço http. Comando no terminal, código no Node e outros plugins não passam pela trava. O prompt proíbe o contorno, mas isso não é barreira técnica.
+- O resultado de busca não passa pela lista. Ele volta como pista e o conteúdo só pode ser lido de uma página liberada.
+- A lista de fontes é uma preferência do host: vale para todos os aparelhos que abrem este DSH, não só para o navegador onde foi editada.
+- A liberação pelo chat depende de um canal de aprovação. Em sessão sem canal, `liberar_fonte` falha fechada e resta liberar pelo painel.
+- A checagem da URL acontece antes da leitura. Os provedores deste perfil recusam redirecionamento entre origens diferentes, então a página final fica no mesmo domínio pedido. Se outro provedor for escolhido no futuro, a checagem pode precisar de revisão.
+- O plugin não faz login e não abre site por conta própria. Quem lê páginas é o agente do DSH, e só depois da liberação da lista.

@@ -1,0 +1,930 @@
+import { test } from 'node:test';
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
+// A versão do painel tem de acompanhar o pacote; ler o pacote evita o teste
+// falhar a cada subida de versão.
+const versaoDoPacote = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
+/**
+ * Monta o painel de verdade, com um React falso: a árvore é construída como
+ * objetos em vez de DOM. Serve para provar que a tela nova renderiza sem
+ * estourar, sem depender de navegador.
+ *
+ * `valores` escolhe o valor inicial de um useState pela ordem: 1 é o
+ * `revealed`, por exemplo.
+ */
+function montarTudo(estado, valores = {}, servicos = {}) {
+  let definition;
+  const chave = 'dsh-flashcards:v2';
+  const storage = new Map([[chave, JSON.stringify(estado)]]);
+  const window = {
+    __ModuleLoader__: { load(d) { definition = d; } },
+    localStorage: {
+      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+      setItem: () => {},
+      removeItem: () => {},
+    },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+
+  let indice = 0;
+  const React = {
+    createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+    useState: (inicial) => {
+      const i = indice;
+      indice += 1;
+      const valor = Object.prototype.hasOwnProperty.call(valores, i)
+        ? valores[i]
+        : (typeof inicial === 'function' ? inicial() : inicial);
+      return [valor, () => {}];
+    },
+    useMemo: (fn) => fn(),
+    useEffect: () => {},
+    useRef: (inicial) => ({ current: inicial }),
+  };
+
+  vm.runInContext(source, vm.createContext({ window, console }), { filename: 'client.js' });
+  const plugin = definition.factory(() => React);
+  const registros = {};
+  const opcoes = {};
+  const ctx = {
+    slots: {
+      inject(name, fn) { fn(); },
+      register(slot, component) {
+        registros[slot.name] = component;
+        opcoes[slot.name] = slot;
+      },
+    },
+    get: (nome) => (Object.prototype.hasOwnProperty.call(servicos, nome) ? servicos[nome] : null),
+  };
+  plugin.apply(ctx);
+  assert.equal(typeof registros.main, 'function', 'o painel deveria estar registrado no slot main');
+  // O slot entrega um componente que injeta o contexto no painel; resolve a
+  // cadeia até chegar na árvore de verdade.
+  let arvore = registros.main({});
+  for (let i = 0; i < 5 && arvore && typeof arvore.type === 'function'; i += 1) {
+    arvore = arvore.type(arvore.props);
+  }
+  return { arvore, T: plugin.__test, registros, opcoes };
+}
+
+function montar(estado, valores = {}, servicos = {}) {
+  return montarTudo(estado, valores, servicos).arvore;
+}
+
+/** Monta a seção que este bundle registra na página do plugin, no painel Plugins. */
+function montarConfig(estado = estadoVazio) {
+  const { registros, opcoes, T } = montarTudo(estado);
+  assert.equal(typeof registros['plugins.bundle.config'], 'function',
+    'o bundle deveria registrar a configuração em plugins.bundle.config');
+  let arvore = registros['plugins.bundle.config']({ view: 'page' });
+  for (let i = 0; i < 5 && arvore && typeof arvore.type === 'function'; i += 1) {
+    arvore = arvore.type(arvore.props);
+  }
+  return { arvore, opcoes, T };
+}
+
+function acharBotao(no, rotulo) {
+  if (!no || typeof no !== 'object') return null;
+  if (Array.isArray(no)) {
+    for (const filho of no) {
+      const achado = acharBotao(filho, rotulo);
+      if (achado) return achado;
+    }
+    return null;
+  }
+  const textos = no.children.map((filho) => (typeof filho === 'string' ? filho : null)).filter(Boolean);
+  if (no.type === 'button' && textos.includes(rotulo) && no.props && typeof no.props.onClick === 'function') {
+    return no;
+  }
+  for (const filho of no.children) {
+    const achado = acharBotao(filho, rotulo);
+    if (achado) return achado;
+  }
+  return null;
+}
+
+function acharEntrada(no, rotulo) {
+  if (!no || typeof no !== 'object') return null;
+  if (Array.isArray(no)) {
+    for (const filho of no) {
+      const achado = acharEntrada(filho, rotulo);
+      if (achado) return achado;
+    }
+    return null;
+  }
+  if (no.type === 'input' && no.props && no.props['aria-label'] === rotulo) return no;
+  for (const filho of no.children) {
+    const achado = acharEntrada(filho, rotulo);
+    if (achado) return achado;
+  }
+  return null;
+}
+
+function textos(no, saida = []) {
+  if (no === null || no === undefined) return saida;
+  if (typeof no === 'string' || typeof no === 'number') {
+    saida.push(String(no));
+    return saida;
+  }
+  if (Array.isArray(no)) {
+    for (const filho of no) textos(filho, saida);
+    return saida;
+  }
+  if (no.children) for (const filho of no.children) textos(filho, saida);
+  return saida;
+}
+
+function texto(arvore) {
+  return textos(arvore).join(' ');
+}
+
+const estadoVazio = { version: 2, progress: {}, cards: [], deleted: [], themes: {}, tags: {}, themeDeleted: [], last: null };
+
+// O painel decide o dia pelo fuso configurado, não pelo relógio do teste.
+// Fixar a data aqui fazia o teste passar de manhã e falhar depois da meia-noite.
+const HOJE = montarTudo(estadoVazio).T.todayISO('America/Sao_Paulo');
+
+test('o painel renderiza o cartão do dia e o seletor de revisões por dia', () => {
+  const textoRender = texto(montar(estadoVazio));
+  assert.match(textoRender, /Revisões por dia/);
+  assert.match(textoRender, /8 de 11 pendentes hoje/);
+  assert.match(textoRender, /Mostrar resposta/);
+  assert.ok(textoRender.includes('v' + versaoDoPacote), 'o painel deve mostrar a versão do pacote');
+  assert.match(textoRender, /O que passar do teto/);
+});
+
+test('o limite selecionado usa a borda azul e os outros ficam com a cinza', () => {
+  const arvore = montar(estadoVazio, { 11: true, 12: 10 });
+  const oito = acharBotao(arvore, '8');
+  const dez = acharBotao(arvore, '10');
+  assert.ok(oito && dez, 'faltam os botões do teto diário');
+  assert.match(oito.props.style.border, /dsw-alias-border-l2/);
+  assert.equal(oito.props.style.borderColor, undefined);
+  assert.equal(dez.props.style.border, '1px solid #2563eb');
+  assert.equal(dez.props.style.borderColor, undefined);
+});
+
+test('o nome do vestibular configurado aparece no cabeçalho', () => {
+  const conteudo = texto(montar(estadoVazio, { 11: true, 46: 'Fuvest' }));
+  assert.match(conteudo, /Revisão de erros do vestibular Fuvest ·/);
+});
+
+test('sem nome configurado, o cabeçalho fica só com vestibular', () => {
+  const conteudo = texto(montar(estadoVazio, { 11: true }));
+  assert.match(conteudo, /Revisão de erros do vestibular ·/);
+  assert.doesNotMatch(conteudo, /vestibular Fuvest/);
+});
+
+test('a pergunta vem antes do envio pelos chats e das fontes', () => {
+  const conteudo = texto(montar(estadoVazio, { 11: true }));
+  const pergunta = conteudo.indexOf('Matemática · Q3');
+  const envio = conteudo.indexOf('Envio pelos chats ligado');
+  const fontes = conteudo.indexOf('Fontes de consulta');
+  assert.ok(pergunta >= 0, 'faltou o cartão da pergunta');
+  assert.ok(envio > pergunta, 'o envio pelos chats deveria vir depois da pergunta');
+  assert.ok(fontes > envio, 'as fontes de consulta deveriam vir depois do envio');
+});
+
+test('o cabeçalho tem o botão que abre as configurações do plugin', () => {
+  const chamadas = [];
+  const arvore = montar(estadoVazio, {}, {
+    pluginNavigation: { openBundle: (nome) => chamadas.push(nome) },
+  });
+  assert.match(texto(arvore), /Configurações do plugin/);
+  const botao = acharBotao(arvore, 'Configurações do plugin');
+  assert.ok(botao, 'o painel deveria ter o botão de configurações');
+  botao.props.onClick();
+  assert.deepEqual(chamadas, ['@local/dsh-flashcards']);
+});
+
+test('sem o serviço de navegação, o botão de configurações não estoura', () => {
+  const arvore = montar(estadoVazio);
+  const botao = acharBotao(arvore, 'Configurações do plugin');
+  assert.ok(botao, 'o botão deveria continuar visível');
+  assert.doesNotThrow(() => botao.props.onClick());
+});
+
+test('a página do plugin registra a configuração deste bundle', () => {
+  const { arvore, opcoes } = montarConfig();
+  assert.equal(opcoes['plugins.bundle.config'].key, '@local/dsh-flashcards');
+  const conteudo = texto(arvore);
+  assert.match(conteudo, /Configurações do plugin/);
+  assert.match(conteudo, /Enviar dificuldades e resultados dos chats/);
+  assert.match(conteudo, /Consultar só as fontes de estudo/);
+  assert.match(conteudo, /Permitir que o agente peça a liberação de um site/);
+  assert.match(conteudo, /Pasta de estudos/);
+  assert.match(conteudo, /Escolher pasta/);
+  assert.match(conteudo, /Salvar pasta/);
+  assert.match(conteudo, /Nome do vestibular/);
+  assert.match(conteudo, /Salvar nome/);
+  const nome = acharEntrada(arvore, 'Nome do vestibular');
+  assert.ok(nome, 'a página deveria ter o campo do nome do vestibular');
+  const entrada = acharEntrada(arvore, 'Pasta de estudos');
+  assert.ok(entrada, 'a página deveria ter o campo da pasta de estudos');
+  assert.equal(entrada.props.placeholder, '/caminho/da/pasta/de/estudos');
+  assert.match(conteudo, /Exportar progresso/);
+  assert.match(conteudo, /Importar/);
+  assert.doesNotMatch(conteudo, /Revisões por dia/);
+});
+
+test('os controles movidos saíram do painel e viraram estado', () => {
+  const conteudo = texto(montar(estadoVazio, { 11: true }));
+  assert.doesNotMatch(conteudo, /Enviar dificuldades e resultados dos chats/);
+  assert.doesNotMatch(conteudo, /Consultar só as fontes de estudo/);
+  assert.doesNotMatch(conteudo, /Permitir que o agente peça a liberação de um site/);
+  assert.doesNotMatch(conteudo, /Exportar progresso/);
+  assert.doesNotMatch(conteudo, /Importar/);
+  assert.match(conteudo, /Envio pelos chats ligado/);
+  assert.match(conteudo, /A trava está ligada/);
+  assert.match(conteudo, /O agente pode pedir a liberação de um site pelo chat/);
+  assert.match(conteudo, /Configurações do plugin/);
+});
+
+test('revelado, o painel mostra os três motivos do erro', () => {
+  const textoRender = texto(montar(estadoVazio, { 1: true }));
+  assert.match(textoRender, /Errei por:/);
+  assert.match(textoRender, /Lacuna/);
+  assert.match(textoRender, /Conta/);
+  assert.match(textoRender, /Enunciado/);
+  assert.match(textoRender, /Adiar para amanhã/);
+  assert.match(textoRender, /Acertei/);
+});
+
+test('cartão empacotado mostra o aviso e a seção de reescrita', () => {
+  const estado = {
+    ...estadoVazio,
+    progress: {
+      q3: { stage: 0, hits: 0, misses: 3, streak: 3, ultimaCausa: 'conceito', causas: { conceito: 3, conta: 0, leitura: 0 } },
+    },
+  };
+  const textoRender = texto(montar(estado));
+  assert.match(textoRender, /Cartão empacado: 3 erros seguidos/);
+  assert.match(textoRender, /Criar um cartão menor/);
+  assert.match(textoRender, /Precisam de reescrita \(1\)/);
+  assert.match(textoRender, /3 erros seguidos · lacuna/);
+});
+
+test('teto atingido mostra o bloco do excedente e o botão de liberar', () => {
+  const progress = {};
+  const ids = ['q3', 'q27', 'q28', 'q30', 'q35', 'q38', 'q40', 'q43'];
+  for (const id of ids) progress[id] = { answeredOn: HOJE, nextDue: '2027-01-10', stage: 1, hits: 1 };
+  const textoRender = texto(montar({ ...estadoVazio, progress }));
+  assert.match(textoRender, /teto de 8 atingido|Teto do dia atingido/);
+  assert.match(textoRender, /Liberar mais 5 hoje/);
+});
+
+test('sem nada vencido, o painel diz que terminou por hoje', () => {
+  const progress = {};
+  for (const id of ['q3', 'q27', 'q28', 'q30', 'q35', 'q38', 'q40', 'q43', 'q49', 'q52', 'q55']) {
+    progress[id] = { answeredOn: HOJE, nextDue: '2027-01-10', stage: 1, hits: 1 };
+  }
+  const textoRender = texto(montar({ ...estadoVazio, progress }));
+  assert.match(textoRender, /terminou por hoje/);
+  assert.match(textoRender, /Tudo em dia por hoje\./);
+});
+
+test('a dashboard mostra a distribuição de motivos quando existe', () => {
+  const estado = {
+    ...estadoVazio,
+    themes: {
+      'analise-combinatoria-principio-multiplicativo': {
+        label: 'Análise combinatória - princípio multiplicativo',
+        level: 0, hits: 0, misses: 2, at: 't1',
+        causas: { conceito: 2, conta: 1, leitura: 0 },
+      },
+    },
+  };
+  const textoRender = texto(montar(estado));
+  assert.match(textoRender, /2 lacunas · 1 conta/);
+  assert.match(textoRender, /motivos: 2 lacunas · 1 conta/);
+});
+
+// ---------------- dicas em escada, variações e chat ----------------
+
+const CARTAO_Q3 = {
+  id: 'q3',
+  numero: 'Q3',
+  materia: 'Matemática',
+  tema: 'Combinatória',
+  tag: 'Análise combinatória - princípio multiplicativo',
+  pergunta: 'Heloisa vai criar uma senha de 5 caracteres distintos, usando as 4 vogais do nome dela, {a, e, i, o}, e um algarismo de 0 a 9 no fim. Quantas senhas diferentes ela pode formar?',
+  resposta: '240',
+  dica: 'São duas decisões independentes: a ordem das vogais e o algarismo final.',
+  dica2: 'As vogais não se repetem e a ordem importa: 4 x 3 x 2 x 1.',
+};
+
+function estadoComVariação(progress = {}) {
+  return {
+    ...estadoVazio,
+    progress,
+    cards: [{
+      id: 'v1',
+      numero: 'Variacao 1',
+      materia: 'Matemática',
+      tema: 'Combinatória',
+      tag: 'Análise combinatória - princípio multiplicativo',
+      pergunta: 'Uma senha com 3 consoantes distintas e 2 algarismos, quantas?',
+      resposta: 'r',
+      dica: 'Separe.',
+      dica2: 'Comece pelas consoantes.',
+      variacaoDe: 'q3',
+      at: '2026-12-09T12:00:00.000Z',
+      origem: 'chat',
+    }],
+  };
+}
+
+test('um toque em Ver dicas mostra as duas pistas juntas', () => {
+  const textoRender = texto(montar(estadoVazio, { 2: 1 }));
+  assert.match(textoRender, /São duas decisões independentes/);
+  assert.match(textoRender, /As vogais não se repetem/);
+  assert.match(textoRender, /Pista 1/);
+  assert.match(textoRender, /Pista 2, mais perto do primeiro passo/);
+  assert.equal(/Mais uma pista/.test(textoRender), false);
+  assert.match(textoRender, /Mostrar resposta/);
+});
+
+test('revelar a resposta mantém as duas pistas na tela', () => {
+  const textoRender = texto(montar(estadoVazio, { 1: true }));
+  assert.match(textoRender, /Pista 1/);
+  assert.match(textoRender, /Pista 2, mais perto do primeiro passo/);
+  assert.match(textoRender, /As vogais não se repetem/);
+  assert.match(textoRender, /Acertei/);
+});
+
+function estadoSoComPista2() {
+  return {
+    ...estadoVazio,
+    cards: [{
+      id: 's1',
+      numero: 'Variacao 2',
+      materia: 'Matemática',
+      tema: 'Combinatória',
+      tag: 'Análise combinatória - princípio multiplicativo',
+      pergunta: 'Quantos anagramas tem a palavra SOL?',
+      resposta: '6',
+      dica2: 'São 3 letras distintas: comece pela primeira posição.',
+      variacaoDe: 'q3',
+      at: '2026-12-09T12:00:00.000Z',
+      origem: 'chat',
+    }],
+  };
+}
+
+test('cartão só com a segunda camada mostra Ver dica no singular', () => {
+  const fechado = texto(montar(estadoSoComPista2()));
+  assert.match(fechado, /Ver dica(?!s)/);
+  assert.equal(/Ver dicas/.test(fechado), false);
+
+  const aberto = texto(montar(estadoSoComPista2(), { 2: 1 }));
+  assert.match(aberto, /Dica, mais perto do primeiro passo/);
+  assert.match(aberto, /São 3 letras distintas/);
+  assert.equal(/Pista 1/.test(aberto), false);
+});
+
+test('cartão de variação mostra de qual cartão ele veio', () => {
+  const textoRender = texto(montar(estadoComVariação()));
+  assert.match(textoRender, /variação de Q3/);
+  assert.match(textoRender, /Uma senha com 3 consoantes distintas/);
+});
+
+test('cartão original mostra as variações que tem', () => {
+  // A variação respondida com erro deixa o tema no nível 0, então o Q3
+  // continua na frente da fila e o cartão original aparece.
+  const estado = estadoComVariação({
+    v1: { answeredOn: '2026-12-09', nextDue: '2026-12-20', misses: 1 },
+  });
+  const textoRender = texto(montar(estado));
+  assert.match(textoRender, /Variacao 1 \(respondida\)/);
+});
+
+test('o bloco de resultado do acerto oferece a variação', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    16: { card: CARTAO_Q3, ok: true, causa: '', nextDue: '2026-12-13' },
+  }));
+  assert.match(textoRender, /Acertei\. Volta em 13\/12\./);
+  assert.match(textoRender, /Gerar variação inédita/);
+  assert.match(textoRender, /Fechar/);
+  assert.equal(/Destravar no chat/.test(textoRender), false);
+});
+
+test('o bloco de resultado do erro oferece destravar e variação', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    16: { card: CARTAO_Q3, ok: false, causa: 'conceito', nextDue: '2026-12-10' },
+  }));
+  assert.match(textoRender, /Errei por lacuna\. Volta em 10\/12\./);
+  assert.match(textoRender, /Destravar no chat/);
+  assert.match(textoRender, /Gerar variação inédita/);
+});
+
+test('com variação pendente, o bloco manda revisar em vez de gerar outra', () => {
+  const textoRender = texto(montar(estadoComVariação(), {
+    16: { card: CARTAO_Q3, ok: true, causa: '', nextDue: '2026-12-13' },
+  }));
+  assert.match(textoRender, /Já existe uma variação pendente: Variacao 1/);
+  assert.match(textoRender, /Revisar a variação agora/);
+  assert.equal(/Gerar variação inédita/.test(textoRender), false);
+});
+
+test('variação vencida fora do teto aparece na lista de prontas', () => {
+  const progress = {};
+  for (const id of ['q3', 'q27', 'q28', 'q30', 'q35', 'q38', 'q40', 'q43']) {
+    progress[id] = { answeredOn: HOJE, nextDue: '2027-01-10', stage: 1, hits: 1 };
+  }
+  const textoRender = texto(montar(estadoComVariação(progress)));
+  assert.match(textoRender, /Variações prontas \(1\)/);
+  assert.match(textoRender, /Revisar agora/);
+});
+
+test('o formulário manual tem o campo da segunda pista', () => {
+  const textoRender = texto(montar(estadoVazio, { 6: true }));
+  assert.match(textoRender, /Pista 2 \(opcional\)/);
+});
+
+test('Destravar no chat abre a conversa com o texto montado', async () => {
+  const chamadas = [];
+  const sessions = {
+    async create(opts) { chamadas.push(['create', opts]); return 's1'; },
+    retain(id) {
+      chamadas.push(['retain', id]);
+      return {
+        ready: Promise.resolve(),
+        binding: { session: { async prompt(content) { chamadas.push(['prompt', content[0].text]); return { ok: true }; } } },
+        release() { chamadas.push(['release']); },
+      };
+    },
+  };
+  const uiWorkspace = { openSession(id) { chamadas.push(['open', id]); } };
+  const { arvore } = montarTudo(estadoVazio, {
+    15: '/estudos',
+    16: { card: CARTAO_Q3, ok: false, causa: 'conceito', nextDue: '2026-12-10' },
+  }, { sessions, uiWorkspace });
+  const botao = acharBotao(arvore, 'Destravar no chat');
+  assert.ok(botao, 'o botão Destravar no chat deveria existir');
+  botao.props.onClick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(chamadas.map((chamada) => chamada[0]), ['create', 'retain', 'prompt', 'release', 'open']);
+  assert.equal(chamadas[0][1].cwd, '/estudos');
+  assert.match(chamadas[2][1], /Heloisa vai criar uma senha/);
+  assert.match(chamadas[2][1], /lacuna teórica/i);
+  assert.equal(chamadas[4][1], 's1');
+});
+
+test('quando o envio falha, a conversa não abre e a referência é liberada', async () => {
+  const chamadas = [];
+  const sessions = {
+    async create() { chamadas.push(['create']); return 's1'; },
+    retain() {
+      chamadas.push(['retain']);
+      return {
+        ready: Promise.resolve(),
+        binding: { session: { async prompt() { chamadas.push(['prompt']); return { ok: false, error: { message: 'sessao ocupada' } }; } } },
+        release() { chamadas.push(['release']); },
+      };
+    },
+  };
+  const uiWorkspace = { openSession() { chamadas.push(['open']); } };
+  const { arvore } = montarTudo(estadoVazio, {
+    16: { card: CARTAO_Q3, ok: false, causa: 'conta', nextDue: '2026-12-11' },
+  }, { sessions, uiWorkspace });
+  const botao = acharBotao(arvore, 'Destravar no chat');
+  botao.props.onClick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(chamadas.map((chamada) => chamada[0]), ['create', 'retain', 'prompt', 'release']);
+});
+
+// ---------------- filtros, mescla e drill-down ----------------
+
+const TEMA_ANALISE = 'analise-combinatoria-principio-multiplicativo';
+
+test('a pílula de matéria filtra a lista de temas', () => {
+  const textoRender = texto(montar(estadoVazio, { 20: 'História' }));
+  assert.match(textoRender, /História antiga - democracia ateniense/);
+  assert.equal(/Citologia - vírus e seres acelulares/.test(textoRender), false);
+  assert.match(textoRender, /3 de 11 temas/);
+});
+
+test('a pílula de atenção mostra só tema com erro e nível baixo', () => {
+  const estado = { ...estadoVazio, progress: { q3: { misses: 1, at: 't1' } } };
+  const textoRender = texto(montar(estado, { 19: 'atencao' }));
+  assert.match(textoRender, /Análise combinatória - princípio multiplicativo/);
+  assert.equal(/Citologia - vírus e seres acelulares/.test(textoRender), false);
+  assert.match(textoRender, /1 de 11 temas/);
+});
+
+test('a busca casa com o nome do tema e com o texto da pergunta', () => {
+  const porNome = texto(montar(estadoVazio, { 18: 'espelho' }));
+  assert.match(porNome, /Óptica geométrica - espelho plano/);
+  assert.equal(/Citologia - vírus e seres acelulares/.test(porNome), false);
+  const porPergunta = texto(montar(estadoVazio, { 18: 'bacteriófago' }));
+  assert.match(porPergunta, /Citologia - vírus e seres acelulares/);
+  assert.equal(/Óptica geométrica - espelho plano/.test(porPergunta), false);
+});
+
+test('busca sem resultado mostra o convite para limpar', () => {
+  const textoRender = texto(montar(estadoVazio, { 18: 'zzz' }));
+  assert.match(textoRender, /Nenhum tema com esses filtros\./);
+  assert.match(textoRender, /Limpar filtros/);
+});
+
+test('o formulário de mescla aparece no tema escolhido', () => {
+  const textoRender = texto(montar(estadoVazio, { 21: TEMA_ANALISE }));
+  assert.match(textoRender, /mesclar em/);
+  assert.match(textoRender, /Mesclar/);
+  assert.match(textoRender, /escolha o tema/);
+});
+
+test('o drill-down lista os cartões do tema', () => {
+  const textoRender = texto(montar(estadoVazio, { 23: TEMA_ANALISE }));
+  assert.match(textoRender, /1 ativo/);
+  assert.match(textoRender, /Heloisa vai criar uma senha/);
+  assert.match(textoRender, /editar/);
+  assert.match(textoRender, /arquivar/);
+  assert.match(textoRender, /revisar agora/);
+  assert.match(textoRender, /fechar cartões/);
+});
+
+test('o formulário de edição abre no cartão escolhido', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    23: TEMA_ANALISE,
+    25: 'q3',
+    26: { pergunta: 'Pergunta nova', resposta: 'Resposta nova', dica: '', dica2: '' },
+  }));
+  assert.match(textoRender, /A resolução para conferir/);
+  assert.match(textoRender, /Salvar edição/);
+});
+
+test('cartão arquivado sai da lista e aparece em Ver arquivados', () => {
+  const estado = {
+    ...estadoVazio,
+    ocultos: { q3: { at: 't1', oculto: true } },
+    themes: {
+      [TEMA_ANALISE]: {
+        label: 'Análise combinatória - princípio multiplicativo',
+        level: 0, hits: 0, misses: 1, at: 't1',
+        causas: { conceito: 0, conta: 0, leitura: 0 },
+      },
+    },
+  };
+  const fechado = texto(montar(estado, { 23: TEMA_ANALISE }));
+  assert.match(fechado, /0 ativos · 1 arquivado/);
+  assert.match(fechado, /Ver arquivados \(1\)/);
+  const aberto = texto(montar(estado, { 23: TEMA_ANALISE, 24: true }));
+  assert.match(aberto, /Q3 · arquivado/);
+  assert.match(aberto, /restaurar/);
+});
+
+test('o normalizador de busca ignora acento e caixa', () => {
+  const { T } = montarTudo(estadoVazio);
+  assert.equal(T.normalizaBusca('Óptica  Geométrica'), 'optica geometrica');
+  assert.equal(T.normalizaBusca('ESPELHO PLANO'), 'espelho plano');
+});
+
+// ---------------- matemática e imagens na tela ----------------
+
+function acharHtml(arvore, saida = []) {
+  if (!arvore || typeof arvore !== 'object') return saida;
+  if (Array.isArray(arvore)) {
+    for (const filho of arvore) acharHtml(filho, saida);
+    return saida;
+  }
+  const html = arvore.props && arvore.props.dangerouslySetInnerHTML
+    ? arvore.props.dangerouslySetInnerHTML.__html
+    : null;
+  if (html) saida.push(html);
+  for (const filho of arvore.children || []) acharHtml(filho, saida);
+  return saida;
+}
+
+function acharProps(arvore, nome, saida = []) {
+  if (!arvore || typeof arvore !== 'object') return saida;
+  if (Array.isArray(arvore)) {
+    for (const filho of arvore) acharProps(filho, nome, saida);
+    return saida;
+  }
+  if (arvore.props && arvore.props[nome] !== undefined) saida.push(arvore.props[nome]);
+  for (const filho of arvore.children || []) acharProps(filho, nome, saida);
+  return saida;
+}
+
+const ID_IMAGEM = 'a'.repeat(64);
+
+function estadoComMatematica() {
+  return {
+    ...estadoVazio,
+    edits: {
+      q3: {
+        pergunta: 'Quanto é $x^2$?',
+        resposta: 'É $4$.',
+        dica: 'Pense em $x \\cdot x$.',
+        dica2: '',
+        at: 't1',
+      },
+    },
+  };
+}
+
+test('com KaTeX, a fórmula vira HTML renderizado', () => {
+  const katexFalso = {
+    renderToString: (expr, opts) => '<span class="katex-fake">' + expr + (opts && opts.displayMode ? '!' : '') + '</span>',
+  };
+  const { arvore } = montarTudo(estadoComMatematica(), { 1: true, 28: katexFalso });
+  const htmls = acharHtml(arvore);
+  assert.ok(htmls.some((html) => html.includes('x^2')), 'a fórmula da pergunta deveria ser renderizada');
+  assert.ok(htmls.some((html) => html.includes('4')), 'a resposta também deveria renderizar');
+});
+
+test('sem KaTeX, a fórmula continua legível no texto cru', () => {
+  const textoRender = texto(montar(estadoComMatematica()));
+  assert.match(textoRender, /\$x\^2\$/);
+});
+
+test('a imagem do cartão é passada para o componente', () => {
+  const id = ID_IMAGEM;
+  const estado = {
+    ...estadoVazio,
+    edits: {
+      q3: {
+        pergunta: 'p', resposta: 'r', dica: '', dica2: '',
+        imagem: { id, mediaType: 'image/png', width: 10, height: 10, alt: 'estrutura' },
+        at: 't1',
+      },
+    },
+  };
+  const { arvore } = montarTudo(estado);
+  const imagens = acharProps(arvore, 'imagem').filter((imagem) => imagem && imagem.id === id);
+  assert.equal(imagens.length, 1);
+});
+
+test('o formulário de criação mostra o campo de imagem', () => {
+  const vazio = texto(montar(estadoVazio, { 6: true }));
+  assert.match(vazio, /Imagem \(opcional\)/);
+  assert.match(vazio, /Escolher imagem/);
+  const comImagem = {
+    materia: '', tema: '', tag: '', pergunta: '', resposta: '', dica: '', dica2: '',
+    imagem: { id: ID_IMAGEM, mediaType: 'image/png', width: 1, height: 1, alt: '' },
+  };
+  const preenchido = texto(montar(estadoVazio, { 6: true, 8: comImagem }));
+  assert.match(preenchido, /Remover imagem/);
+  const srcs = acharProps(montar(estadoVazio, { 6: true, 8: comImagem }), 'src').filter((src) => typeof src === 'string');
+  assert.equal(srcs.some((src) => src.includes(ID_IMAGEM)), true);
+});
+
+test('o formulário de edição também mostra o campo de imagem', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    23: TEMA_ANALISE,
+    25: 'q3',
+    26: { pergunta: 'p', resposta: 'r', dica: '', dica2: '', imagem: null },
+  }));
+  assert.match(textoRender, /Imagem \(opcional\)/);
+});
+
+// ---------------- mini-simulado e diagnóstico ----------------
+
+const SIM_ATIVO = {
+  itens: ['q3', 'q27'],
+  indice: 0,
+  fase: 'pergunta',
+  restante: 150,
+  duracao: 150,
+  esgotado: false,
+  respostas: [],
+  semente: 1,
+};
+
+test('a caixa do mini-simulado oferece quantidade e tempo', () => {
+  const textoRender = texto(montar(estadoVazio, { 32: true }));
+  assert.match(textoRender, /Mini-simulado/);
+  assert.match(textoRender, /Questões/);
+  assert.match(textoRender, /Tempo por item/);
+  assert.match(textoRender, /Começar/);
+  assert.match(textoRender, /2,5 min/);
+});
+
+test('o item em andamento mostra relógio e a pergunta', () => {
+  const textoRender = texto(montar(estadoVazio, { 31: SIM_ATIVO }));
+  assert.match(textoRender, /Mini-simulado · 1 de 2/);
+  assert.match(textoRender, /2:30/);
+  assert.match(textoRender, /Heloisa vai criar uma senha/);
+  assert.match(textoRender, /Mostrar resposta/);
+  assert.match(textoRender, /Pular/);
+});
+
+test('revelado, o simulado pede a marcação', () => {
+  const textoRender = texto(montar(estadoVazio, { 31: { ...SIM_ATIVO, fase: 'revelado', restante: 120 } }));
+  assert.match(textoRender, /Como foi\?/);
+  assert.match(textoRender, /Acertei/);
+  assert.match(textoRender, /Lacuna/);
+  assert.match(textoRender, /2:00/);
+});
+
+test('marcado, o simulado oferece a próxima questão', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    31: { ...SIM_ATIVO, fase: 'marcado', respostas: [{ cardId: 'q3', ok: true, causa: '', segundos: 30 }] },
+  }));
+  assert.match(textoRender, /Próxima questão/);
+});
+
+test('o resumo do simulado mostra os totais', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    31: {
+      ...SIM_ATIVO,
+      fase: 'resumo',
+      respostas: [
+        { cardId: 'q3', ok: true, causa: '', segundos: 60, esgotado: false },
+        { cardId: 'q27', ok: null, causa: '', segundos: 90, esgotado: true },
+      ],
+    },
+  }));
+  assert.match(textoRender, /Simulado concluído/);
+  assert.match(textoRender, /1 acerto/);
+  assert.match(textoRender, /1 pulada/);
+  assert.match(textoRender, /2:30 no total/);
+  assert.match(textoRender, /Novo simulado/);
+});
+
+test('o diagnóstico aparece na seção Temas e a pior matéria no resumo', () => {
+  const estado = { ...estadoVazio, progress: { q3: { misses: 1, at: 't1' } } };
+  const textoRender = texto(montar(estado));
+  assert.match(textoRender, /Diagnóstico por matéria/);
+  assert.match(textoRender, /pior: Matemática 0%/);
+  assert.match(textoRender, /sem dados/);
+});
+
+test('o painel é centralizado no desktop sem mudar o celular', () => {
+  const { arvore } = montarTudo(estadoVazio);
+  const estilo = arvore.props.style;
+  assert.equal(estilo.marginLeft, 'auto');
+  assert.equal(estilo.marginRight, 'auto');
+  assert.equal(estilo.maxWidth, 1180);
+});
+
+// ---------------- ações do dia, constância, filtros e modo local ----------------
+
+function estadoTudoEmDia(extras = {}) {
+  const progress = {};
+  for (const id of ['q3', 'q27', 'q28', 'q30', 'q35', 'q38', 'q40', 'q43', 'q49', 'q52', 'q55']) {
+    progress[id] = { answeredOn: HOJE, nextDue: '2027-01-10', stage: 1, hits: 1 };
+  }
+  return { ...estadoVazio, progress, ...extras };
+}
+
+test('o bloco do dia oferece adiantar uma revisão e abrir o simulado', () => {
+  const textoRender = texto(montar(estadoTudoEmDia()));
+  assert.match(textoRender, /Adiantar 1 revisão/);
+  assert.match(textoRender, /Abrir mini-simulado/);
+  assert.doesNotMatch(textoRender, /use o cartão de amanhã quando ele aparecer/);
+});
+
+test('o filtro de cartões travados se chama Empacados', () => {
+  const textoRender = texto(montar(estadoVazio));
+  assert.match(textoRender, /Empacados/);
+  assert.doesNotMatch(textoRender, /Empacotados/);
+});
+
+test('a caixa do simulado oferece matéria, área, foco e treino livre', () => {
+  const estado = {
+    ...estadoVazio,
+    progress: { q3: { misses: 2, at: 't1' }, q27: { misses: 1, at: 't1' } },
+    themes: {
+      'analise-combinatoria-principio-multiplicativo': {
+        label: 'Análise combinatória - princípio multiplicativo',
+        level: 0, hits: 0, misses: 2, at: 't1',
+      },
+    },
+  };
+  const textoRender = texto(montar(estado, {
+    32: true,
+    18: 'x',
+    19: 'todos',
+  }));
+  assert.match(textoRender, /Área/);
+  assert.match(textoRender, /Matéria/);
+  assert.match(textoRender, /Foco/);
+  assert.match(textoRender, /Só atenção/);
+  assert.match(textoRender, /Só empacados/);
+  assert.match(textoRender, /Treino livre \(não mexe na agenda\)/);
+});
+
+test('a bateria em treino livre avisa que nada foi gravado', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    31: {
+      ...SIM_ATIVO,
+      fase: 'resumo',
+      livre: true,
+      filtros: { materia: 'Matemática', area: '', status: 'todos' },
+      respostas: [{ cardId: 'q3', ok: true, causa: '', segundos: 60 }],
+    },
+  }));
+  assert.match(textoRender, /Matemática · treino livre/);
+  assert.match(textoRender, /Modo treino livre/);
+});
+
+test('a faixa de constância mostra volume, sequência e o alternador', () => {
+  const hoje = HOJE;
+  const ontem = montarTudo(estadoVazio).T.addDays(hoje, -1);
+  const textoRender = texto(montar({
+    ...estadoVazio,
+    daily: { [hoje]: ['q3', 'q27'], [ontem]: ['q3'] },
+  }));
+  assert.match(textoRender, /Constância · 3 revisões em 30 dias/);
+  assert.match(textoRender, /sequência de 2 dias/);
+  assert.match(textoRender, /30/);
+  assert.match(textoRender, /60/);
+
+  const texto60 = texto(montar({
+    ...estadoVazio,
+    daily: { [hoje]: ['q3'] },
+  }, { 39: 60 }));
+  assert.match(texto60, /Constância · 1 revisão em 60 dias/);
+});
+
+test('sem histórico, a faixa explica em vez de desenhar zeros', () => {
+  const { arvore } = montarTudo(estadoVazio);
+  assert.match(texto(arvore), /As marcas começam/);
+  const resumos = acharProps(arvore, 'aria-label').filter((valor) => typeof valor === 'string' && valor.startsWith('Últimos '));
+  assert.deepEqual(resumos, [], 'sem histórico não deveria desenhar a barra');
+});
+
+test('o modo local avisa que não há disco nem backup', () => {
+  const textoRender = texto(montar(estadoVazio, { 9: 'local' }));
+  assert.match(textoRender, /O disco não respondeu/);
+  assert.match(textoRender, /Nada está sendo gravado/);
+
+  const comDisco = texto(montar(estadoVazio, { 9: 'disk' }));
+  assert.doesNotMatch(comDisco, /O disco não respondeu/);
+});
+
+test('sem cópia local, o rodapé e o aviso dizem que é só nesta sessão', () => {
+  const arvore = montar(
+    { version: 3, progress: {}, cards: [], deleted: [], themes: {}, daily: {} },
+    { 9: 'local', 40: false },
+  );
+  const conteudo = texto(arvore);
+  assert.match(conteudo, /só nesta sessão/);
+  assert.match(conteudo, /recusou guardar a cópia local/);
+});
+
+function acharTipo(no, tipo) {
+  if (!no || typeof no !== 'object') return null;
+  if (Array.isArray(no)) {
+    for (const filho of no) {
+      const achado = acharTipo(filho, tipo);
+      if (achado) return achado;
+    }
+    return null;
+  }
+  if (no.type === tipo) return no;
+  return acharTipo(no.children, tipo);
+}
+
+test('o painel traz foco visível e o atributo próprio', () => {
+  const arvore = montar({ version: 3, progress: {}, cards: [], deleted: [], themes: {}, daily: {} });
+  const estilo = acharTipo(arvore, 'style');
+  assert.ok(estilo, 'falta o estilo de foco');
+  assert.match(estilo.children.join(''), /focus-visible/);
+  assert.equal(arvore.props['data-flashcards-panel'], '');
+});
+
+test('a caixa de fontes lista os domínios, o campo e as tentativas bloqueadas', () => {
+  const conteudo = texto(montar(estadoVazio, {
+    11: true,
+    41: true,
+    42: ['exemplo.com.br', 'foo.com'],
+    43: true,
+    44: [{ host: 'google.com', count: 2 }],
+  }));
+  assert.match(conteudo, /Fontes de consulta/);
+  assert.match(conteudo, /2 domínios/);
+  assert.match(conteudo, /Mostrar domínios/);
+  assert.match(conteudo, /exemplo\.com\.br/);
+  assert.match(conteudo, /foo\.com/);
+  assert.match(conteudo, /A trava está ligada/);
+  assert.match(conteudo, /Vale para subdomínios/);
+  assert.match(conteudo, /O agente pode pedir a liberação de um site pelo chat/);
+  assert.match(conteudo, /Tentativas bloqueadas \(1\)/);
+  assert.match(conteudo, /google\.com/);
+  assert.match(conteudo, /2 tentativas/);
+  assert.match(conteudo, /Liberar/);
+});
+
+test('sem domínio, a caixa de fontes avisa que nada pode ser aberto', () => {
+  const conteudo = texto(montar(estadoVazio, { 11: true, 41: true, 42: [] }));
+  assert.match(conteudo, /0 domínios/);
+  assert.match(conteudo, /lista está vazia/);
+  assert.match(conteudo, /Nenhum domínio na lista/);
+});
+
+test('com a trava desligada, a caixa de fontes diz que a lista continua guardada', () => {
+  const conteudo = texto(montar(estadoVazio, { 11: true, 41: false, 42: ['exemplo.com.br'] }));
+  assert.match(conteudo, /Desligada: o agente pode abrir qualquer site/);
+  assert.match(conteudo, /exemplo\.com\.br/);
+  assert.doesNotMatch(conteudo, /lista está vazia/);
+});

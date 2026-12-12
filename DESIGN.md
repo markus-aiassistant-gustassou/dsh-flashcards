@@ -1,0 +1,741 @@
+# Revisor de erros: projeto do primeiro plugin
+
+Data: 2026-12-08
+
+## Para que serve
+
+Um painel no DSH que mostra, todo dia de estudo, quais erros do caderno você deve revisar naquele dia. Você escreve a resposta à mão, confere, e marca se acertou ou errou. O painel decide quando cada erro volta, usando repetição espaçada: quem você acerta some por mais dias, quem você erra volta logo.
+
+## Por que fazer
+
+Você quer um plugin útil de verdade e, ao mesmo tempo, aprender como um plugin se monta. Este projeto atende os dois. Ele ataca o seu ponto fraco declarado, que é esquecer fórmula e conteúdo, e é simples o bastante para servir de degrau de aprendizado.
+
+## O que ele faz (objetivos)
+
+- Mostra uma aba lateral no DSH com os erros do dia.
+- Cada erro vira um cartão: tema, espaço para escrever à mão, botão "mostrar resposta".
+- Depois de revelar a resposta, você marca "acertei" ou "errei".
+- A agenda segue repetição espaçada: o intervalo cresce conforme os acertos.
+- Uma lista abaixo do cartão mostra as próximas revisões.
+
+## O que ele não faz (não objetivos)
+
+- Não corrige redação.
+- Não gera a planilha nem o cronograma.
+- Não conecta em site externo nem faz login.
+
+## O que faria o projeto fracassar mesmo funcionando (anti objetivos)
+
+- Ser difícil de abrir: se você não usar no dia a dia, não serve.
+- Virar uma parede de código que te desanima a aprender.
+
+## Como vai ser construído
+
+Um plugin do DSH tem duas metades.
+
+A metade de dentro, chamada host, guarda os cartões e a agenda, e salva no disco para sobreviver a reinícios. A metade de fora, chamada cliente, desenha o painel na tela com os botões.
+
+O painel mostra um cartão por vez, com a lista de próximas revisões abaixo.
+
+## O que você já decidiu
+
+- Painel visual, não no chat.
+- Uma aba lateral, junto de Arquivos e Terminal.
+- Ritmo de aprendizado: eu construo tudo, e explico como funciona depois de pronto, sem passo a passo de código no meio.
+- Ao final, o plugin vai para o GitHub.
+
+## Decisões que eu tomei (você pode mudar)
+
+- Nome do plugin: revisor-de-erros.
+- Agenda inicial: começa com os 11 cartões de exemplo da prova 2026, que são Q3, Q27, Q28, Q30, Q35, Q38, Q40, Q43, Q49, Q52 e Q55.
+- Intervalos: quem acerta passa para 1, 3, 7, 15 e 30 dias. Quem erra volta para 1 dia.
+- A resposta de cada cartão é um texto curto da resolução, do jeito que você usa no caderno de erros.
+
+## O que ainda precisa ser confirmado na hora de construir
+
+- O nome exato do lugar, chamado slot, onde a aba lateral encaixa. Vou confirmar no DSH instalado.
+- Como guardar os cartões no disco de forma que sobrevivam a reinícios. Vou confirmar o serviço certo.
+
+## O que fica para o construtor
+
+- Desenhar o cartão com os botões e a lista de próximas revisões.
+- Escrever a regra de repetição espaçada.
+- Carregar os 11 cartões de exemplo na primeira execução.
+
+## Atualização 0.1.1 (2026-12-09)
+
+O plugin foi estudado de ponta a ponta e corrigido. O que mudou:
+
+- A escada de intervalos passou a ser de fato 1, 3, 7, 15 e 30 dias. Na versão 0.1.0 o primeiro acerto pulava direto para 3 dias, e o degrau de 1 dia só existia no erro.
+- A ordenação das próximas revisões ficou estável quando duas datas empatam.
+- Registro antigo sem contador de acerto e erro não gera mais valor inválido.
+- Entraram desfazer, adiar para amanhã, contagem de acertos e erros, formulário de erro próprio, exportar e importar.
+
+### Onde este documento deixou de valer
+
+A frase que dizia que a metade de dentro guarda os cartões e salva no disco não foi cumprida. A implementação sempre guardou no armazenamento do navegador, e a 0.1.1 mantém isso, com backup em arquivo como mitigação.
+
+O host segue vazio de propósito. Criar armazenamento no host exige uma ponte entre as duas metades, e isso ficou para uma versão futura.
+
+### O que fica para a próxima versão
+
+- Guardar o progresso no host, em arquivo, para sobreviver à limpeza do navegador.
+- Ferramentas para o agente ler o estado, sugerir cartões a partir de uma prova corrigida e montar um resumo semanal.
+- Mais cartões de Matemática, matéria que hoje tem só um.
+
+## Atualização 0.1.2 (2026-12-09)
+
+O progresso saiu do navegador e passou a morar no disco. O que mudou:
+
+- A metade de host deixou de ser vazia. Ela guarda um JSON em `~/.dsh/storages/revisor-de-erros/state.json`, mantém a versão anterior em `state.bak.json` e serve uma rota estreita em `/revisor-de-erros` para o painel ler e gravar.
+- O painel sincroniza com o host ao abrir, mostra onde está salvando e mantém o navegador como cópia de segurança.
+- Se o disco está vazio, o painel sobe o progresso local. Se o navegador tem progresso mais novo que o disco, ele vence, para uma queda do host não apagar revisão recente.
+- O comando `scripts/state.mjs` consulta o resumo e inclui erros usando a mesma loja.
+
+### Por que comando de linha e não ferramenta de modelo
+
+O host precisaria importar `@deepseek-ai/dsh-tools` para registrar ferramentas. Neste perfil esse pacote não resolve a partir da pasta real do plugin (`ERR_MODULE_NOT_FOUND`), e criar um `node_modules` paralelo seria frágil. O comando de linha entrega a mesma capacidade ao agente sem dependência nova.
+
+### O que fica
+
+- Sincronizar o progresso entre computadores.
+- Sugerir cartões automaticamente a partir de uma prova corrigida.
+- Mais cartões de Matemática, que segue com um só.
+
+## Atualização 0.1.3 (2026-12-09)
+
+Agora o computador e o celular enxergam o mesmo progresso.
+
+- Cada resposta e cada erro próprio ganham um carimbo de horário.
+- A remoção de um erro próprio vira uma lápide com horário, para o cartão não voltar pelo outro aparelho.
+- O painel busca o disco a cada dez segundos e também quando a aba volta ao foco.
+- A fusão escolhe, cartão por cartão, o registro mais recente. Responder cartões diferentes nos dois aparelhos mantém os dois.
+- A gravação só acontece quando o conteúdo muda. Sem isso, dois aparelhos abertos ficariam gravando um por causa do outro para sempre.
+
+### Por que isso basta para computador e celular
+
+Os dois aparelhos abrem o mesmo DSH, então o arquivo no disco é o ponto de encontro. Não foi preciso criar servidor nem conta.
+
+### O que fica
+
+- Sincronizar fora do mesmo DSH, com conta na nuvem.
+- Editar cartão existente em vez de remover e criar de novo.
+- Sugerir cartões a partir de uma prova corrigida.
+
+
+## Atualização 0.2.1 (2026-12-09)
+
+O plugin passou a se chamar **dsh-flashcards** e a receber dificuldades das conversas de estudo.
+
+- O bundle, o pacote, a aba e a chave do navegador foram renomeados. O progresso antigo é copiado de `~/.dsh/storages/revisor-de-erros/state.json` na primeira abertura, sem apagar a pasta antiga.
+- Entrou a opção **Enviar dificuldades dos chats**, ligada por padrão. Ela grava em `settings.json` e pode ser desligada no painel.
+- Com a opção ligada, o host registra a ferramenta `registrar_dificuldade` apenas nas conversas cuja pasta de trabalho está dentro de `/caminho/da/pasta/de/estudos`.
+- A ferramenta recebe matéria, tema, pergunta, resposta, tipo e uma referência opcional. O cartão entra na fila do dia marcado como "do chat" e aparece na lista de dificuldades extras.
+- A escolha de escopo foi feita na criação de cada agente, olhando o `cwd` da sessão. O modo desligado esconde a ferramenta e recusa a chamada, mesmo que o modelo tente.
+- O painel ganhou a chave de ligar e desligar, o aviso de dificuldade recebida e a origem de cada dificuldade extra.
+- O comando de linha ganhou `mode` e continua aceitando `DSH_FLASHCARDS_DIR` ou `REVISOR_DE_ERROS_DIR`.
+
+### Por que ferramenta e não só o comando de linha
+
+O agente já podia rodar `scripts/state.mjs add`, mas precisava saber o caminho e o formato. A ferramenta registrada no contexto do agente aparece com nome, descrição e parâmetros no passo do modelo. É a forma mais direta de qualquer conversa contribuir sem instrução manual.
+
+### O que fica
+
+- Revisar o cartão antes de ele entrar na fila, se o envio automático começar a trazer cartão fraco.
+- Editar uma dificuldade existente.
+- Sincronizar fora do mesmo DSH.
+
+## Atualização 0.3.0 (2026-12-09)
+
+Correção dos defeitos encontrados na análise sistemática do código.
+
+- A gravação passou a fundir com o disco no servidor, dentro da fila e da trava da loja. O painel não substitui mais o arquivo inteiro, então um cartão criado pela conversa ou por outro aparelho não é apagado.
+- A função que acrescenta cartão passou a consultar a pasta antiga antes de gravar, o que corrige a migração quando o primeiro acesso é a ferramenta ou o comando de linha.
+- A importação cria lápides para os cartões que não estão no arquivo e não reutiliza identificação de cartão de base.
+- Identificação de cartão usa UUID, e a numeração parte do maior número existente em vez do tamanho da lista.
+- Arquivo ilegível cai para o backup, guarda a cópia quebrada ao lado e nunca sobrescreve o backup com o arquivo quebrado.
+- Versão futura do estado é preservada em vez de virar vazio.
+- A rota usa a sessão do DSH (Host, Origin e cookie assinado) e recusa requisição sem cookie.
+- Fuso horário único e configurável, para servidor e painel concordarem sobre o dia.
+- Resoluções enviadas pela conversa mantêm as quebras de linha, e o painel as exibe.
+- Falha passageira de gravação volta a sincronizar sozinha, sem recarregar a página.
+- O escopo de conversas passa a ser fechado quando não há pasta configurada.
+- Entraram testes de fusão, paridade entre as duas metades, recuperação de arquivo quebrado, trava entre processos, autenticação da rota, fuso e identificações.
+
+## Correção 0.3.1 (2026-12-09)
+
+O painel não rolava no celular: ao abrir o formulário de nova dificuldade, o conteúdo passava do limite inferior da tela e ficava inalcançável.
+
+- A causa é a coluna do DSH: o contêiner do painel principal tem altura fixa e `overflow: hidden`. Quem precisa rolar é o componente do plugin, e a `div` do painel não tinha altura nem rolagem.
+- O painel passou a ocupar a altura disponível com rolagem própria, incluindo folga para a área segura do aparelho.
+- Ao abrir o formulário, ele é trazido para a área visível, porque no celular ele nasce abaixo da dobra.
+- Medido no navegador em 390x380 (tela de celular com teclado aberto): antes não havia rolagem e o último botão ficava em 937px, fora da tela de 380px. Depois há 602px de rolagem e o botão chega a 335px, dentro da tela.
+
+## Atualização 0.4.0 (2026-12-09)
+
+Cada questão passou a ter uma dica curta, escrita para lembrar o caminho da resolução sem entregar o gabarito.
+
+- As 11 questões de base ganharam dica escrita a partir do enunciado real da prova 2026. A seleção das questões veio do diagnóstico de erros usado no desenvolvimento, que não faz parte do repositório.
+- O painel mostra o botão "Ver dica" antes da resposta. A dica continua visível depois de revelar a resposta, para comparar o raciocínio.
+- `registrar_dificuldade` passou a aceitar uma dica opcional, de até 400 caracteres, e o prompt orienta o agente a sempre enviar uma.
+- O formulário manual e o comando `add` ganharam o campo de dica.
+- Cartões antigos, gravados sem dica, continuam iguais e apenas não mostram o botão.
+- A dica entra na chave de fusão, então computador e celular convergem também quando dois cartões com a mesma data diferem só na dica.
+- O formato do estado continua a versão 2: o campo novo é aditivo e não exige migração.
+
+### Por que dica fixa e não gerada na hora
+
+O painel não conversa com o modelo enquanto está aberto. Gerar a dica na hora exigiria um canal novo, dependência de rede a cada revisão e custo por cartão. A dica fixa funciona offline, custa zero por revisão e pode ser revisada por quem escreveu.
+
+### O que fica
+
+- Editar a dica de um cartão existente sem remover e criar de novo.
+- Mais de uma dica por questão, para quem quiser uma escada de pistas.
+
+## Atualização 0.5.0 (2026-12-09)
+
+Cada questão passou a ter uma tag de tema de estudo, e o painel ganhou uma dashboard que mostra, por tema, o que está fraco.
+
+- As 11 questões de base receberam tag no formato `Área - assunto específico`, como "Química orgânica - funções oxigenadas".
+- `registrar_dificuldade` passou a exigir a tag, e o agente que define o nome. O prompt lista os temas já registrados para o modelo repetir o nome em vez de criar parecido.
+- O formulário manual ganhou o campo de tag, preenchido a partir de matéria e tema quando fica em branco.
+- Entrou a ferramenta `registrar_resultado`, para questões que não estão nos flashcards: ela recebe a tag e quantas foram certas e erradas, e atualiza o placar sem criar cartão.
+- O estado ganhou o mapa `themes`, com nível de 0 a 5, acertos e erros por tag. O formato continua o 2, porque os campos são aditivos.
+- A dashboard fica dentro da aba Flashcards, logo abaixo do cartão do dia: lista os temas do mais fraco para o mais forte, com barra de 5 células, acertos, erros, cartões e pendentes de hoje.
+- Responder um cartão muda o nível do tema. Adiar não muda. Desfazer devolve o valor de antes.
+- Arquivo antigo, sem o mapa, semeia os temas a partir das tags e do progresso na primeira abertura.
+- A fusão entre aparelhos passou a incluir os temas, com o mesmo critério do progresso: vence o registro mais novo, e tema que só existe de um lado é mantido.
+- O comando de linha ganhou `temas`, `resultado`, `nivel` e a tag no `add`.
+
+### Por que o nível desce, e por que ele é gravado
+
+Você pediu que o nível subisse no acerto e descesse no erro, inclusive de 5 para 4. Se o nível fosse recalculado como acertos menos erros, depois que um tema batesse no teto de 5 a conta perderia a informação de quanto havia sobrado acima do teto: um tema com 20 acertos e 1 erro continuaria dando 5, em vez de cair para 4. Guardar o nível faz cada erro custar um degrau de verdade.
+
+### Por que a dashboard fica na aba, e não em uma aba nova
+
+Você escolheu a seção dentro da aba Flashcards. Um lugar só, sem clique extra, e a revisão do dia continua no topo. Se a seção ficar apertada no celular, ela é recolhível e pode virar aba depois, porque a lógica do ranking já está separada da tela.
+
+### Por que a tag é do agente
+
+Você disse que o nome da tag deve ser definido pelo agente. O padrão `Área - assunto específico` e a lista de temas no prompt dão o vocabulário comum, e a chave canônica junta acento, caixa e espaço. Para corrigir um nome ou um nível errado, existe o comando `nivel` e, no futuro, a edição de tag pela tela.
+
+### O que fica
+
+- Editar a tag de um cartão existente pela tela.
+- Histórico de cada resposta por tema, em vez de só o placar.
+- Gráficos por matéria e evolução ao longo do tempo.
+- Filtrar a fila do dia por tema.
+
+## Atualização 0.6.0 (2026-12-09)
+
+Agora dá para trocar o nome de um tema pela dashboard.
+
+- Cada linha da seção Temas ganhou o botão **editar nome**, com campo de até 80 caracteres. O nome não pode repetir outro tema.
+- A troca move o placar inteiro: nível, acertos e erros continuam os mesmos.
+- Todas as questões daquele tema passam a mostrar a tag nova. Nas questões de base isso vale por uma etiqueta guardada no estado, porque a tag original vive no código.
+- O nome antigo vira uma lápide no estado, para um aparelho atrasado não recriar o tema velho na fusão.
+- O comando de linha ganhou `renomear`.
+- O estado continua na versão 2, com os campos `tags` e `themeDeleted` aditivos.
+
+### Por que trocar o nome do tema, e não a tag de cada questão
+
+O nível e os contadores são do tema. Trocar a tag de uma questão isolada criaria um tema novo com nível 0 e deixaria o placar velho sem cartão, o que confunde justamente a leitura de dificuldade. Renomear o tema mantém o histórico coerente. Editar uma questão isolada fica para quando houver uma tela de edição de cartão.
+
+### Por que a etiqueta por cartão
+
+As 11 questões de base vivem no `client.js` e no `lib/base-cards.js`. Sem a etiqueta por cartão, trocar o nome exigiria alterar arquivo e recarregar o plugin. O mapa `tags` guarda só a troca, por cartão, e a fusão escolhe a mais nova.
+
+### O que fica
+
+- Editar a tag de uma questão isolada.
+- Histórico de cada resposta por tema.
+- Gráficos por matéria.
+
+## Atualização 0.7.0 (2026-12-09)
+
+A agenda passou a diferenciar acerto de erro, o dia ganhou teto e o erro passou a ter motivo.
+
+- A escada do acerto virou 3, 6, 12, 24 e 45 dias, com desvio de 0 a 4 dias conforme o degrau. Isso substitui a linha "quem acerta passa para 1, 3, 7, 15 e 30 dias" das decisões da primeira versão.
+- O erro ganhou três motivos: `conceito` zera a etapa e volta em 1 dia, `conta` desce um degrau e volta em 2 dias, `leitura` desce dois e volta em 2 dias. Sem motivo, vale o comportamento antigo.
+- Cada cartão guarda `streak` (erros seguidos), `causas`, `ultimaCausa` e `answeredOn`. Três erros seguidos marcam o cartão como empacotado.
+- Cada tema soma os mesmos motivos, e a dashboard mostra a distribuição por tema e no total.
+- O teto diário é 8, ajustável de 1 a 50 no painel. A fila do dia é ordenada por atraso, sequência de erros e fraqueza do tema, e o excedente continua vencido para os dias seguintes.
+- `registrar_dificuldade` passou a aceitar `causa`.
+- O painel ganhou os três botões de motivo, o aviso de cartão empacotado, a seção "Precisam de reescrita" e o seletor de revisões por dia.
+- O comando de linha ganhou `respread`, que recalculou uma vez os vencimentos gravados.
+- O estado continua na versão 2: todos os campos são aditivos e registros antigos são lidos com valores padrão.
+
+### Por que o sorteio é fixo
+
+Um sorteio com `Math.random` faria o computador e o celular chegarem a datas diferentes para a mesma resposta, e o desfazer poderia mudar a data de um cartão já respondido. O desvio vem de um hash do cartão, do degrau e do dia, então a mesma entrada dá sempre a mesma saída e os testes podem conferir a data exata.
+
+### Por que o teto sai do próprio estado
+
+Um contador separado de revisões do dia seria mais um campo para fundir entre aparelhos, e um desfazer teria de desfazê-lo também. Cada registro já guarda o dia da última resposta, então a conta sai do que existe: quantos cartões têm `answeredOn` igual a hoje. Dois aparelhos que respondem cartões diferentes no mesmo dia somam certo na fusão.
+
+O `at` não serve para isso porque adiar também o atualiza, e adiar não é revisão.
+
+### Por que o motivo muda o peso
+
+Se todo erro custasse a etapa inteira, um deslize de conta apagaria semanas de acerto e ensinaria a lição errada. A lacuna teórica é a que pede voltar ao começo. Conta e leitura custam pouco na escada e voltam em 2 dias, o suficiente para você reparar no padrão de pressa sem perder o que já sabia.
+
+### Por que reescrever os 11 cartões
+
+A escada nova só valeria a partir da próxima resposta, e a fila de exemplo continuaria misturando cartões acertados e errados, que era justamente o problema relatado. A reescrita recalcula pela regra nova usando o carimbo da última resposta e a etapa gravada, sem antecipar nenhuma data. A marca de registro antigo é `answeredOn` vazio, então a operação é idempotente e não toca no que já foi respondido depois da 0.7.0.
+
+### Por que três erros seguidos
+
+Dois erros podem ser coincidência de um dia ruim. No terceiro, o padrão já aparece, e é o momento de olhar para o cartão em vez de repetir a mesma revisão. O aviso sugere dividir a pergunta ou revisar o conceito base, e o botão de cartão menor usa o formulário existente, porque editar o texto de um cartão de base ainda não é possível.
+
+### O que fica
+
+- Histórico de cada resposta, em vez de só os contadores.
+- Teto separado para cartões novos.
+- Editar o texto de um cartão existente.
+- Gráficos por matéria e evolução ao longo do tempo.
+- Motivo em lote no `registrar_resultado`.
+
+## Atualização 0.8.0 (2026-12-09)
+
+O painel passou a usar a conversa para atacar dois riscos: decorar o gabarito e não conseguir destravar uma dúvida.
+
+- Cada cartão ganhou uma segunda camada de dica (`dica2`), mostrada no botão "Mais uma pista", entre a primeira dica e a resposta. As 11 questões de base ganharam a camada escrita à mão.
+- Entrou a variação isomorfa: o bloco de resultado oferece "Gerar variação inédita", que abre uma conversa com o enunciado, a resolução e a instrução de manter o método e mudar números e contexto.
+- A variação volta pela ferramenta `registrar_dificuldade` com `variacaoDe` igual ao id do original. Matéria, tema e tag vêm do original, para não abrir tema novo por grafia. Variação de variação é recusada.
+- Variação sem resposta vai na frente dos outros cartões do mesmo atraso, e o resumo ganhou `variacoesPendentes`. Quando o teto do dia acabou, ela aparece em "Variações prontas" com "Revisar agora".
+- Entrou o "Destravar no chat": abre uma conversa com a questão, a resolução esperada, o motivo marcado, o nível do tema e os últimos três erros, pedindo que o agente comece perguntando o que foi respondido.
+- A ponte usa `ctx.sessions.create`, `ctx.sessions.retain`, `binding.session.prompt` e `ctx.uiWorkspace.openSession`, todos verificados no código instalado do DSH. A mensagem vai como mensagem da pessoa, não como rascunho.
+- O painel registra a própria chave `main` com um componente que recebe o contexto do plugin, para os botões falarem com esses serviços sem depender de `inject` global.
+- O estado continua na versão 2: `dica2` e `variacaoDe` são aditivos.
+
+### Por que a mensagem vai enviada, e não como rascunho
+
+Rascunho exigiria um segundo passo de envio que o painel não controla, e a pessoa poderia editar sem querer o texto que o painel montou. Enviada, a mensagem aparece no histórico como qualquer outra, deixa claro o que foi pedido e o agente responde na hora.
+
+### Por que a tag vem do original
+
+O modelo poderia escrever a tag de um jeito diferente e abrir um tema novo. A variação existe para validar o mesmo conceito, então ela herda matéria, tema e tag, e o nível do tema é o sinal de que o conceito subiu ou não.
+
+### Por que o destravar pergunta o que foi respondido
+
+A resposta escrita à mão não é guardada: o painel não tem editor de resposta. Em vez de inventar a resposta errada, o prompt manda o agente perguntar em uma frase, e só então explicar o ponto que faltou.
+
+### Por que a segunda dica é fixa
+
+Gerar pista na hora exigiria uma chamada de modelo por revisão, com custo e dependência de rede. A segunda camada fixa funciona offline, pode ser revisada por quem escreveu e mantém a escada de recuperação ativa previsível.
+
+### O que fica
+
+- Terceira camada de dica ou pista gerada na hora.
+- Corrigir automaticamente a resposta dada no chat.
+- Editar o texto de um cartão de base.
+- Arquivar as sessões criadas pela ponte direto pelo painel.
+
+## Atualização 0.9.0 (2026-12-09)
+
+A dashboard passou a aguentar uma lista grande de temas e a permitir mexer nos cartões sem perder progresso.
+
+- A seção Temas ganhou pílulas de status (Todos, Atenção, Vencendo hoje, Dominados, Empacotados), pílulas de matéria derivadas dos cartões e uma busca que casa com tema, matéria e texto da pergunta, sem acento e sem caixa.
+- Entrou a mescla de temas: soma acertos, erros e motivos, usa a média ponderada para o nível, move a tag dos cartões da origem e grava lápide da chave antiga. Disponível no painel e no comando `state.mjs mesclar`.
+- O botão "cartões (N)" abre o drill-down do tema, com a pergunta curta, a próxima revisão e os contadores de cada cartão.
+- A edição de texto é uma camada `edits` por cartão, com carimbo próprio. Vale para cartão de base e próprio e não toca no progresso, na agenda nem nos contadores.
+- Arquivar usa o mapa `ocultos`, com `{ at, oculto }`: arquivar tira o cartão da fila, restaurar devolve, e a fusão escolhe o estado mais novo pelo carimbo.
+- O drill-down oferece editar, revisar agora e arquivar/restaurar, e mostra "Ver arquivados (N)".
+- O estado continua na versão 2: `edits` e `ocultos` são mapas aditivos.
+
+### Por que edição por camada, e não reescrever o cartão
+
+As 11 questões de base vivem no código. Reescrever o cartão no estado exigiria duplicar o cartão e perder a identidade do progresso, ou reservar ids de base que hoje são proibidos. A camada `edits` guarda só o texto novo, por id, e é aplicada na hora de listar. O cartão original continua ali como referência, e a fusão entre aparelhos escolhe o texto mais novo pelo carimbo da edição.
+
+### Por que média ponderada na mescla
+
+Manter o maior nível inventaria domínio: um tema com nível 5 e duas respostas somado a outro com nível 0 e vinte erros não é um tema dominado. Somar níveis estouraria o teto. A média ponderada pelo número de respostas usa toda a evidência dos dois lados, e quando um lado não tem resposta ele simplesmente não pesa.
+
+### Por que arquivar em vez de apagar
+
+O cartão arquivado guarda o histórico e pode voltar com a agenda intacta. Apagar continua sendo a lixeira do cartão próprio. O booleano com carimbo resolve o caso de um aparelho arquivar e o outro restaurar: vence a ação mais nova, como já acontece com as tags e com os temas.
+
+### Por que o filtro não vai para o estado
+
+Filtro é uma forma de olhar, não um dado de estudo. Guardar no estado faria a fusão entre aparelhos brigar por causa de uma pílula. Ele vive na tela e volta ao neutro ao recarregar.
+
+### O que fica
+
+- Editar a tag de um cartão isolado.
+- Desfazer a mescla de temas.
+- Filtro salvo por sessão.
+- LaTeX e imagens, que entram na 0.10.0.
+
+## Atualização 0.10.0 (2026-12-09)
+
+LaTeX e imagens chegaram aos cartões.
+
+- O painel renderiza `$...$` e `$$...$$` nas perguntas, resoluções e dicas com o KaTeX 0.19.1 embarcado em `vendor/katex/` (JS, CSS e 20 fontes woff2, cerca de 600 KB).
+- A rota `/dsh-flashcards/vendor/katex/<arquivo>` serve só o JS, o CSS e as fontes, com lista fechada, `nosniff` e cache imutável.
+- O carregador injeta o CSS e o script uma vez; se falhar, a fórmula aparece com os delimitadores.
+- A divisão da fórmula é uma função pura: `$$...$$` vira bloco, `$...$` vira linha, e a regra de fechamento do Markdown evita que "custa $5 e $10" vire fórmula.
+- Cada cartão aceita uma imagem (`imagem: { id, mediaType, width, height, alt }`). O painel reduz para no máximo 1400 px e envia em base64 para `POST /dsh-flashcards/image`.
+- O host confere os primeiros bytes (PNG, JPEG ou WebP), o limite de 3 MB e grava em `images/<sha256>.<ext>`. O GET serve pelo id com cache imutável.
+- A edição também carrega a imagem, então trocar ou remover a figura de um cartão de base funciona sem tocar no código.
+- O comando `state.mjs imagens` informa o uso e os órfãos.
+- O estado continua na versão 2.
+
+### Por que embarcar o KaTeX
+
+A tabela de módulos estáticos do aplicativo só expõe React, Cordis, zod, slots, primitives e dockkit; não há KaTeX nem renderizador de markdown para plugins. Um CDN quebraria o uso offline e a privacidade. Embarcar o KaTeX custa cerca de 600 KB no repositório e funciona sem rede.
+
+### Por que a imagem fica no disco, e não no estado
+
+O estado é um JSON pequeno, trafega inteiro a cada gravação e tem limite de corpo na rota. Guardar base64 ali inflaria o arquivo e a sincronização entre aparelhos. O arquivo fica no disco do plugin, endereçado pelo sha256; o estado guarda só a referência, e a mesma figura usada em dois cartões ocupa um arquivo só.
+
+### Por que a compressão acontece no navegador
+
+A foto de um celular tem vários MB e passaria do limite. Reduzir para 1400 px antes de subir economiza rede, disco e tempo, e a qualidade continua suficiente para um diagrama ou uma estrutura molecular.
+
+### Por que o tipo vem dos bytes
+
+Confiar no nome ou no tipo declarado pelo navegador deixaria passar qualquer arquivo com extensão trocada. A assinatura PNG, JPEG ou WebP é conferida no host antes de gravar.
+
+### O que fica
+
+- Mais de uma imagem por cartão.
+- Galeria e recorte.
+- Imagens no backup JSON.
+- Imagem enviada pelo agente no chat.
+- Markdown completo além de LaTeX.
+
+## Atualização 0.11.0 (2026-12-09)
+
+Entraram o mini-simulado cronometrado e o diagnóstico por matéria.
+
+- `diagnosticoPorMateria(cards, progress, today)` agrupa acertos e erros por matéria e ordena da pior taxa para a melhor. A conta usa os contadores dos cartões, então inclui revisão, simulado e resultado relatado.
+- O bloco fica dentro da seção Temas, acima dos filtros, com barra por matéria e clique que aplica o filtro. A linha de resumo da seção mostra a pior matéria.
+- `montarSimulado(cards, progress, { quantidade, semente })` usa só cartões com erro, agrupa por matéria, ordena as matérias da pior taxa para a melhor e tira um cartão de cada por rodada. O sorteio usa mulberry32 com semente.
+- O simulado tem 5, 10 ou 15 questões e 2, 2,5 ou 3 minutos por item. `ticSimulado` é puro, então o estouro do tempo é testável sem esperar.
+- A marcação usa o mesmo `answerState` da revisão; pular registra `ok: null` e não toca no progresso.
+- `resumirSimulado` devolve totais, tempo, taxa por matéria e a lista de itens.
+- O `summary` do host passou a trazer `porMateria`.
+- Nenhum campo novo no estado: a bateria vive na memória da tela.
+
+### Por que rodízio de matérias
+
+Uma bateria em ordem de erro acumulado concentraria Matemática e depois Física, que é o contrário do que a prova pede. O rodízio força a troca de contexto a cada item, que é a habilidade treinada.
+
+### Por que o relógio é por item
+
+Um cronômetro único de 25 minutos não mostra onde o tempo foi embora. O tempo por item deixa o resumo apontar qual questão comeu o relógio, e o estouro revela a resposta em vez de travar a bateria.
+
+### Por que o simulado grava no progresso
+
+Se fosse um modo de treino separado, a agenda mentiria: o cartão continuaria vencendo mesmo depois de você ter respondido. Como a marcação usa o mesmo caminho da revisão, o cartão sai da fila e o tema move junto. Pular é a única ação que não grava, porque não houve resposta.
+
+### Por que o diagnóstico não guarda histórico
+
+O objetivo é ver o gargalo de agora. Acertos e erros dos cartões já existem e mudam com qualquer resposta; um histórico por data exigiria um log novo, com custo de estado e de fusão, e ficaria para quando houver gráficos.
+
+### O que fica
+
+- Simulado salvo para continuar depois de recarregar.
+- Cronômetro global da prova e redação.
+- Histórico de simulados e evolução por data.
+- Correção automática da resposta escrita.
+
+### Atualização 0.11.2 (2026-12-09)
+
+O painel ocupava só 760 px e ficava encostado à esquerda no desktop, com uma área vazia grande à direita. Agora ele usa a largura da coluna até 1180 px e centraliza o que sobra.
+
+- `maxWidth: 1180` com `width: '100%'` e margens laterais automáticas.
+- No celular a coluna é menor que o limite, então a largura é 100% e as margens automáticas valem zero. Nenhuma media query foi necessária, e a rolagem própria do painel continua igual.
+- O valor 1180 foi escolhido para as linhas não ficarem longas demais; acima disso o texto da pergunta cansa a vista, e a barra de temas já fica confortável.
+
+### O que fica
+
+- Layout em duas colunas no desktop, com o cartão de um lado e a dashboard do outro.
+- Largura ajustável pelo usuário.
+
+### Atualização 0.11.3 (2026-12-09)
+
+O botão Mini-simulado parecia não fazer nada. A caixa de configuração abria acima da seção Temas, longe do botão; com a página rolada até a linha de ferramentas, ela nascia fora da vista.
+
+- A caixa agora abre logo abaixo do botão, e um efeito rola até ela quando necessário.
+- O botão vira "Fechar simulado" enquanto a caixa está aberta, para dar retorno imediato.
+- Ao começar a bateria, o painel volta ao topo, porque o item aparece no lugar do cartão do dia, que fica no alto.
+
+### Atualização 0.12.0 (2026-12-09)
+
+A lista de temas passou de uma dezena para mais de cinquenta em pouco tempo, e o painel começou a cobrar rolagem para tarefas que cabem numa linha. Esta versão encurta o caminho de três delas, dá um jeito de treinar sem sujar a agenda, mostra regularidade de estudo e protege meses de histórico contra uma atualização quebrada.
+
+#### Por que os botões ficam no bloco do dia
+
+O Mini-simulado vivia no rodapé, depois da lista inteira de temas. Com a lista grande, abrir uma bateria custava uma rolagem longa e uma volta ao topo. Os dois botões no bloco "Tudo em dia por hoje" resolvem isso sem tirar o botão antigo do lugar.
+
+#### Por que adiantar não é responder
+
+Adiantar puxa a próxima revisão para hoje mudando só o vencimento. Acertos, erros, sequência, motivos e o dia da resposta ficam intactos, então o mapa de constância e o diagnóstico não veem uma revisão que não houve. O carimbo `at` muda porque é ele que vence a fusão contra a cópia do disco; sem isso, o adiantamento sumiria na primeira sincronização. Antes de aplicar, o painel relê o disco e funde, para não passar por cima de uma resposta dada em outro aparelho.
+
+#### Por que o treino livre não grava
+
+A resposta do simulado mudava agenda, sequência e nível do tema. Isso é o certo quando a bateria vale como revisão, e é atrito quando o objetivo é só treinar a troca de contexto. O toggle desliga a gravação inteira: a resposta fica no resumo da bateria, que se perde ao fechar. O modo é escolhido na caixa e fica guardado no objeto da bateria, então trocar o toggle no meio não muda o que já está correndo.
+
+#### Por que o mapa de constância é um conjunto de ids por dia
+
+Contar toques infla a métrica quando você empaca e responde o mesmo cartão várias vezes. Contar cartões distintos por dia é a mesma conta do teto e diz mais sobre regularidade. O formato é `data -> [ids]`, não um número: a fusão entre computador e celular une conjuntos, então o mesmo dia respondido nos dois lados não conta duas vezes. Um contador simples teria esse problema e exigiria uma regra de qual lado vence.
+
+O mapa é aditivo de propósito. Desfazer uma resposta corrige agenda e placar, mas não apaga a marca do dia. Se o desfazer removesse o id e mandasse o estado sem ele, a fusão com o disco o traria de volta na resposta seguinte. A alternativa seria guardar lápides por `(data, cartão)`, custo grande para um ganho pequeno. Como o mapa também não depende dos cartões vivos, remover uma questão repetida não abre buracos na faixa.
+
+#### Por que a migração roda na leitura
+
+Se a migração só acontecesse na primeira gravação, atualizar o plugin e abrir o painel deixaria o arquivo na versão antiga até a primeira resposta. A leitura passou a marcar a loja para reescrever quando encontra versão anterior, e a reescrita faz o backup de pré-migração antes de trocar o formato. Sem arquivo no disco, não há cópia vazia. Se o disco estiver somente leitura, a leitura devolve o estado em memória em vez de estourar.
+
+#### Por que o backup diário é o primeiro do dia
+
+Um retrato por dia, gravado na primeira escrita, é barato e protege contra o dia inteiro. Guardar a última versão do dia exigiria reescrever o arquivo a cada resposta e perderia o começo do dia, que é justamente onde um erro de atualização costuma aparecer. Ficam os 7 mais recentes, e as cópias de migração ficam em 3.
+
+#### Por que o rótulo muda e o id fica
+
+O filtro dizia "Empacotados" e o resto da interface dizia "empacado". O rótulo virou "Empacados"; o id interno continua `empacotados`, com comentário no código. Trocar o id não muda comportamento e mexeria nos testes sem ganho.
+
+#### Por que o modo navegador ganhou aviso
+
+O uso principal é no servidor local, então não ter backup no navegador é aceitável. O perigo é fazer uma bateria no celular em modo local achando que está no disco. Um bloco âmbar no topo passa a dizer, sem rodeio, que nada está sendo gravado e que o progresso dali não chega ao outro aparelho.
+
+### O que fica
+
+- Salvar a bateria do simulado para continuar depois de recarregar.
+- Persistir o extra do teto do dia, hoje só de sessão.
+- Filtros do simulado lembrados entre sessões.
+- Sequência mais longa que os 90 dias guardados no mapa.
+
+## Atualização 0.13.0 (2026-12-10)
+
+Esta versão é a aplicação do parecer de 09/12. O foco não é recurso novo de estudo, e sim fechar promessas que o código não cumpria e deixar o painel mais fácil de manter.
+
+#### Por que o desfazer carimba de novo
+
+O painel funde por carimbo. O desfazer restaurava o registro anterior com o carimbo antigo, então a resposta já gravada no disco vencia a fusão e o cartão voltava respondido. Agora o registro restaurado recebe o carimbo do momento, e só o tema afetado é carimbado. Quando não havia registro antes, entra um registro neutro com o carimbo novo, que vence a fusão sem inventar acerto ou erro. A marca de constância continua, porque a revisão aconteceu.
+
+#### Por que o diagnóstico saiu dos cartões
+
+O README prometia que o diagnóstico por matéria incluía os resultados relatados. O placar dos temas já soma revisão, simulado e relato; os cartões não. A conta de acertos e erros passou a sair dos temas, e cartões e pendências continuam saindo dos cartões. É a única forma de incluir o relato sem contar a mesma resposta duas vezes. Tema sem cartão usa o prefixo antes de " - " para achar a matéria; sem prefixo, cai em "Geral".
+
+#### Por que o 413 para de tentar
+
+O limite de 512 KB do envio é do servidor. Quando o corpo passava, o painel mostrava "salvo no navegador" e tentava de novo a cada dez segundos, escondendo o problema. Agora o 413 vira aviso com papel de alerta, e a nova tentativa automática para até a próxima ação do usuário. A mensagem diz o limite e pede exportação.
+
+#### Por que a chave do tema passou a 80
+
+A tag é limitada a 80 caracteres, mas a chave cortava em 64. Duas tags que só diferiam depois do caractere 64 viravam o mesmo tema. A chave passou a 80. Para aparelho atrasado não ressuscitar tema renomeado, a leitura de lápides considera também a chave antiga de 64, e o tema gravado com a chave velha migra pelo rótulo.
+
+#### Por que a restauração tem cópia de segurança
+
+Ter backup sem caminho de volta é meia proteção. O comando `restaurar` valida o nome contra a lista fechada, recusa caminho e JSON inválido, guarda o estado atual em `backups/pre-restauracao-<carimbo>.json` e só então grava. Se a restauração for um erro, o estado anterior ainda está lá.
+
+#### Por que a duplicação ficou com testes diferenciais
+
+A metade de cliente é um artefato único e não importa módulo. Gerar o núcleo puro a partir de `lib/` exigiria um passo de build novo e adaptadores para funções que só existem no painel. O caminho escolhido é cobrar a paridade por teste, incluindo agenda, temas, constância, filtros e fusão. A geração automática fica registrada como recusada nesta rodada, não esquecida.
+
+#### Por que o painel foi dividido
+
+O `RevisaoPanel` passou de 1.600 para mais de 1.800 linhas com a 0.12.0. A divisão é em funções de apresentação no mesmo escopo da fábrica, chamadas diretamente pelo pai, sem contexto e sem mover hooks. O estado e os derivados continuam no pai; cada seção recebe o que precisa por props. A chamada direta mantém a árvore plana que o dublê de React dos testes percorre; a alternativa com componente React exigiria adaptar o arnês e ficaria para depois. A meta é reduzir o custo de mudança sem tocar no comportamento visível.
+
+#### Por que o Node passou a ser declarado
+
+O host usa `import.meta.dirname` e roda dentro do DSH, que exige Node 24.9 ou mais novo. O `engines` do pacote agora diz isso, e o `vendor` entrou em `files` para o KaTeX não sumir de um empacotamento.
+
+### O que fica
+
+- Geração automática do núcleo puro do cliente, se a duplicação voltar a crescer.
+- Restaurar pelo painel, sem comando de linha.
+- Persistir o extra do teto, os filtros do simulado e a bateria entre recargas.
+- Revisão independente de terceiros, se o projeto crescer.
+
+## Atualização 0.14.0 (2026-12-10)
+
+O plugin passou a valer como trava de fontes de consulta da pasta, seguindo o documento de estudo de quem usa o plugin. Não é recurso de revisão: é limite de pesquisa para o agente.
+
+#### Por que a trava fica no código, e não só no prompt
+
+Instrução no prompt funciona quase sempre e falha justamente quando o modelo empaca numa dúvida, que é quando ele mais tende a abrir qualquer site. O DSH já tem um ponto de recusa antes de cada ferramenta: o `tools.guard`. Ele roda no agente, recebe o nome e os argumentos e devolve o motivo da recusa, que chega ao modelo como erro. O prompt continua existindo, mas como política e desempate, não como barreira.
+
+#### Por que não reimplementar o web_fetch
+
+A ferramenta nativa já converte HTML em markdown, respeita o limite de tamanho e segue só redirecionamento da mesma origem. Escrever um leitor novo trocaria essa manutenção por uma lista de domínios. O guard barra a URL antes da chamada e deixa o resto com o DSH.
+
+#### Por que a liberação passa por aprovação
+
+Se a ferramenta de liberar gravasse sozinha, a lista deixaria de ser uma decisão do estudante e viraria um detalhe que o modelo resolve quando quer. O pedido de aprovação em `tools/pre-execute` faz o contrário: o cartão mostra domínio e motivo, e a gravação só acontece depois do "permitir". Sem canal de aprovação, a ferramenta falha fechada e manda ao painel.
+
+#### Por que o log guarda o caminho e não a URL inteira
+
+Tentativa barrada serve para descobrir fonte boa. Query e fragmento não ajudam nisso e podem carregar termo de busca. O registro fica com origem e caminho, sem parâmetros, somando contagem por host e limitado a 60 linhas. Um host que entra na lista desaparece da leitura da rota, então a lista não cobra decisão já tomada.
+
+#### Por que o resultado de busca não é filtrado
+
+Não existe provedor de busca neste perfil, e a ferramenta nativa não deixa reescrever a lista de resultados. Filtrar exigiria reimplementar a busca. A escolha foi separar pista de conteúdo: o resultado pode vir de qualquer lugar, mas o texto só é lido de página liberada. Quando houver provedor de busca, isso pode virar uma ferramenta própria; fica registrado como limite, não como promessa.
+
+#### Por que lista vazia é permitida
+
+Uma lista vazia é uma decisão legítima (querer fechar tudo por um tempo), e o padrão do arquivo quebrado é voltar para a lista do documento. A trava, o prompt e o painel avisam quando a lista está vazia, para o silêncio não parecer defeito.
+
+### O que fica
+
+- Ferramenta de busca filtrada pela lista, se um provedor de busca for configurado.
+- Trava para outras ferramentas de rede que venham a existir (o conjunto é explícito em `index.js`).
+- Data e hora de cada tentativa no painel, se a lista de bloqueios crescer.
+- Revisão da checagem se o provedor de leitura mudar para um que siga redirecionamento entre origens.
+
+## Atualização 0.15.0 (2026-12-10)
+
+O painel ganhou o botão "Configurações do plugin", no cabeçalho, com o mesmo destino do botão equivalente do dsh-context.
+
+#### Por que reutilizar a página de Plugins
+
+O dsh-context não desenha uma tela de ajustes própria: ele chama `pluginNavigation.openBundle('dsh-context')` e deixa o painel de Plugins do DSH mostrar a página do bundle. Essa página já concentra o interruptor de ligar e desligar, a desinstalação com confirmação, a recarga depois da mudança e as mensagens de erro. Repetir isso dentro do painel significaria duplicar chamadas ao perfil, confirmação e recarga, e ficar preso a APIs internas que podem mudar. O botão novo só navega; a gestão continua com o DSH.
+
+#### Por que o serviço é lido no clique
+
+`pluginNavigation` só existe enquanto a interface tem acesso ao gerenciador de plugins. O próprio README do gerenciador avisa que listar o serviço em `inject` deixa o plugin pendente em telas sem acesso. A leitura no clique, com `try/catch`, mantém o painel funcionando em qualquer tela: quando o serviço falta, o aviso mostra o caminho manual pela barra lateral.
+
+#### Por que o Atualizar não é nosso
+
+O plugin está instalado por link da pasta local. O DSH só marca um bundle como atualizável quando ele vem de registro npm ou de um commit Git fixado; para link não há versão oferecida, então a página mostra desinstalar e o interruptor, sem Atualizar. O controle nativo aparece sozinho se a forma de instalação mudar ou se o DSH passar a oferecer uma versão. Um `git pull` próprio mexeria no repositório por baixo das edições locais e duplicaria uma decisão que é do DSH.
+
+#### Por que o botão fica no cabeçalho
+
+É onde o dsh-context o coloca e onde a pessoa procura ajustes do plugin. No celular a faixa do título quebra a linha em vez de cortar o rótulo. O texto segue o português fixo do painel, sem passar pelo locale do DSH, como o resto da tela.
+
+### O que fica
+
+- Atualizador próprio a partir do repositório, se o link local deixar de ser o modo de instalação.
+- Levar teto diário e fontes de consulta para a página do DSH, se fizer sentido juntar tudo num lugar.
+
+## Atualização 0.15.1 (2026-12-10)
+
+O botão "Configurações do plugin" nasceu alinhado à direita da faixa, longe do título. O dsh-context o coloca logo depois do título, e era isso que o painel devia imitar. A faixa perdeu o `space-between` e virou um grupo à esquerda, com o mesmo intervalo de 10 px entre título e botão. No celular o grupo continua quebrando a linha sem cortar o rótulo.
+
+## Atualização 1.0.0 (2026-12-10)
+
+A configuração do plugin saiu do painel e foi para a página do bundle no painel Plugins, no mesmo lugar em que o dsh-context mostra a dele. O painel ficou com o conteúdo do dia a dia, e a página ficou com o que vale para o plugin inteiro e com o backup.
+
+#### Por que a página é um componente nosso, e não um Config do DSH
+
+O dsh-context declara `Config` e usa o serviço `configForms`. Aqui a configuração já mora em `settings.json`, é lida pelo host nas ferramentas e no prompt e carrega a lista de domínios e o registro de bloqueios. Migrar isso para o patch do perfil trocaria armazenamento e risco por forma, sem ganho para o estudante. O slot `plugins.bundle.config` aceita qualquer componente e a seção aparece pela chave do pacote; então a página fala com as rotas que já existem, e a preferência continua num arquivo só.
+
+#### Por que só cinco controles mudaram
+
+Os três interruptores e os dois botões de backup são preferências do plugin. Teto diário, lista de domínios, tentativas bloqueadas, mini-simulado e formulário de dificuldade continuam no painel porque são uso do dia. O painel mantém linhas de estado para o envio e para a trava, para a pessoa saber em que modo está sem abrir a outra página.
+
+#### Por que o backup foi para a página
+
+Exportar e importar mexem no progresso inteiro, não na revisão do dia. Como a página não compartilha o estado em memória do painel, o backup é montado a partir de `GET /state` e a importação faz leitura fresca, calcula as lápides e manda por `POST /state`. É a mesma fusão do servidor; a diferença é que a tela de configurações não tem estado local para mesclar antes.
+
+#### Por que os hooks do painel ficaram
+
+O teste de renderização escolhe valores de `useState` por posição. Remover `mode`, `sourcesEnabled` e `allowSourceRequests` deslocaria todos os índices seguintes e obrigaria a reescrever dezenas de testes sem ganho. Os hooks ficaram e agora alimentam só as linhas de estado.
+
+#### Por que a versão é 1.0.0
+
+A superfície visível de configuração estabilizou: painel para o dia, página do plugin para preferências e backup. Não há quebra de armazenamento nem de ferramentas; o número marca o fim dessa arrumação.
+
+### O que fica
+
+- Mover a lista de domínios para a página, se ela crescer a ponto de atrapalhar o painel.
+- Um teste de navegador para os interruptores, além do teste de renderização.
+
+## Atualização 1.2.0 (2026-12-10)
+
+A pasta de estudos saiu do `cordis.patch.yml` e virou preferência na página de configurações. Outra pessoa pode instalar o plugin e apontar para a própria pasta sem editar o patch.
+
+#### Por que a pasta vai para settings.json
+
+O patch do bundle é um valor de instalação, não uma escolha do dia a dia. A pasta precisa ser trocável sem reinstalar e sem perder o progresso. `settings.json` já guarda as preferências e é lido pelo host antes de cada conversa; a pasta entrou lá.
+
+#### Por que o patch continua com o caminho
+
+Se o caminho saísse do patch agora, a instalação de quem usa acordaria sem pasta e sem ferramentas até alguém abrir a tela e escolher. O patch fica como semente da primeira execução. Quando não há `workspaceRoots` no arquivo, o host usa o valor do patch em memória; a primeira gravação de qualquer ajuste leva a pasta para o disco. Depois disso, o arquivo manda, inclusive quando a escolha é vazio.
+
+#### Por que a tela valida existência
+
+Um caminho digitado errado desligaria as ferramentas em silêncio. O host recusa caminho relativo, arquivo, caminho inexistente e caminho acima de 1024 caracteres, com mensagem no campo. O seletor de pasta entrega um caminho que já existe, então o caso comum nem passa pela digitação.
+
+#### Por que o seletor usa o uiWorkspace
+
+O DSH já oferece `pickDirectory()` no serviço `uiWorkspace`, que abre o seletor nativo ou o navegador de pastas conforme a instalação. Não valia trazer uma dependência nova. Quando o serviço falta ou o seletor falha, o campo manual continua e o aviso explica.
+
+#### Por que só conversas novas mudam
+
+As ferramentas entram no contexto do agente em `agent/created`, com o `cwd` da sessão. Desanexar uma conversa viva quando a pasta muda exigiria guardar e revogar cada efeito por agente; a escolha foi aplicar a pasta nova nas próximas conversas e avisar isso na tela. O painel e o progresso não dependem da pasta.
+
+### O que fica
+
+- Editar mais de uma pasta pela tela, se o uso passar de uma.
+- Uma checagem no painel avisando que a pasta configurada não existe, antes de a pessoa tentar abrir uma conversa.
+
+### Atualização 1.2.1 (2026-12-10)
+
+O texto de ajuda dos subdomínios usava o domínio da banca como exemplo, o que dava a impressão de a regra valer só para a fonte principal. O exemplo passou a ser `google.com.br` liberando `www.google.com.br`; a regra continua a mesma e o aviso sobre `br` e `com` segue no fim.
+
+### Atualização 1.2.2 (2026-12-10)
+
+O campo de adicionar domínio ainda sugeria o domínio da banca como exemplo, mesmo depois de o texto de ajuda passar a usar `google.com.br`. O placeholder passou a ser `google.com.br ou https://google.com.br`, para o exemplo ser o mesmo na dica e no campo.
+
+## Atualização 1.3.0 (2026-12-10)
+
+A pergunta do dia subiu para o topo do painel, e a lista de domínios passou a ficar recolhida.
+
+#### Por que a pergunta vem primeiro
+
+A ação do dia é responder o cartão. Envio pelos chats e fontes de consulta são apoio: um liga o recebimento pelas conversas, o outro guarda a lista da trava. Quem abre o painel para revisar não devia rolar por dois blocos de configuração antes de ver a pergunta. A ordem nova é pergunta, envio com o teto de revisões e fontes.
+
+#### Por que os domínios viram um details
+
+No celular, catorze chips ocupavam várias linhas e empurravam a pergunta e o restante para baixo. O elemento nativo `details` recolhe a lista em **Mostrar domínios**, sem estado novo, sem JavaScript de abertura e com teclado e leitor de tela funcionando. O contador continua no cabeçalho da caixa, e o campo de adicionar segue visível. As tentativas bloqueadas já usavam o mesmo padrão.
+
+### O que fica
+
+- Lembrar se a lista de domínios estava aberta entre recargas, se alguém sentir falta do estado.
+
+### Atualização 1.3.1 (2026-12-10)
+
+O botão do teto diário que já tinha sido selecionado ficava com uma borda branca ao voltar para o estado normal. O estilo base do chip usa a abreviação `border`, mas o estado selecionado trocava só `borderColor`. Na troca de selecionado para normal, o React removia as partes da abreviação e o botão caía na borda padrão do navegador. Os três chips com esse padrão passaram a trocar a `border` inteira (`1px solid` com a cor), e o teste de renderização confere que o selecionado tem borda azul e o normal tem a borda cinza, sem `borderColor` misturado.
+
+## Atualização 2.0.0 (2026-12-10)
+
+O plugin deixou de ser um painel de um vestibular específico no que aparece no repositório. O nome do vestibular virou configuração local, as fontes padrão começam vazias e o caminho da pasta saiu do patch.
+
+#### Por que o nome do vestibular virou configuração
+
+O cabeçalho precisa continuar dizendo o nome da prova para quem já usa o plugin, mas o repositório não deve carregar esse nome. `examName` entrou em `settings.json` com padrão vazio; o cabeçalho monta "Revisão de erros do vestibular" mais o nome quando ele existe. A página de configurações ganhou o campo **Nome do vestibular**. A instalação de quem usa guarda o nome no arquivo local, fora do Git.
+
+#### Por que as fontes padrão começaram vazias
+
+A lista antiga era a banca e o plano de estudo de uma prova só. Uma lista padrão enviesada faria o plugin parecer de outro dono e ainda bloquearia fontes legítimas de outros vestibulares. O padrão agora é vazio; a pessoa adiciona os domínios no painel. A instalação existente mantém a lista que já está no `settings.json`.
+
+#### Por que a pasta saiu do patch
+
+O `cordis.patch.yml` não carrega mais o caminho da pasta. O caminho fica só no `settings.json` da instalação, e a tela de configurações é o lugar de trocar. Quem instala do zero começa sem pasta e escolhe a sua.
+
+#### Por que a versão é 2.0.0
+
+Mudam os padrões de instalação: lista de fontes vazia, sem pasta no patch e nome do vestibular configurável. O progresso, o formato do estado e as rotas continuam iguais, mas uma instalação nova se comporta de outro jeito; o número maior avisa isso.
+
+### O que fica
+
+- Regenerar as capturas de tela antigas, que ainda mostram o cabeçalho da instalação local.
+- Trocar os cartões de exemplo por um conjunto neutro, se o projeto for publicado para outras provas.
+
+## Atualização 2.1.2 (2026-12-10)
+
+O cartão do dia passou a mostrar as duas camadas de dica num toque só. Antes, "Ver dica" abria a primeira camada e só então aparecia "Mais uma pista". Ao revelar a resposta, as duas apareciam de repente, com a segunda numeração. Quem revisa lia a primeira pista, ia direto para "Mostrar resposta" e recebia a segunda camada junto com o gabarito, sem chance de usar a pista para pensar.
+
+#### Por que as camadas aparecem juntas
+
+A dica serve para destravar o raciocínio antes da resposta, não para alongar a tela. O botão virou **Ver dicas** (ou **Ver dica**, quando o cartão tem uma camada só) e revela as duas de uma vez, com rótulos fixos "Pista 1" e "Pista 2". Cartão sem a primeira camada e com a segunda ganhou o rótulo "Dica, mais perto do primeiro passo", para não numerar uma camada sozinha.
+
+#### O que mudou por dentro
+
+`dica2Visivel` passou a depender de `hint >= 1`, o mesmo toque que já mostrava a primeira camada. Saíram o botão "Mais uma pista" e o estado intermediário `hint === 2`. O `hint` continua inteiro e zera na troca de cartão, no acerto, no erro e ao adiar, então nada muda na agenda nem no formato do estado. O rótulo "Pista 1" deixou de depender de `revealed`, o que mantém a numeração estável entre pedir a dica e revelar a resposta.
+
+### O que fica
+
+- Regenerar as capturas de tela antigas, que ainda mostram os botões "Ver dica" e "Mais uma pista".

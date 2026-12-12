@@ -1,0 +1,13 @@
+node_modules/
+*.log
+.DS_Store
+
+# Dados locais do painel, credenciais e backups nunca entram no repositório.
+.dsh/
+.credentials.yaml
+.env
+state.json
+state.bak.json
+settings.json
+sources-blocked.json
+backups/
