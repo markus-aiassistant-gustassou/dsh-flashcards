@@ -163,10 +163,10 @@ test('o limite selecionado usa a borda azul e os outros ficam com a cinza', () =
   const oito = acharBotao(arvore, '8');
   const dez = acharBotao(arvore, '10');
   assert.ok(oito && dez, 'faltam os botões do teto diário');
-  assert.match(oito.props.style.border, /dsw-alias-border-l2/);
-  assert.equal(oito.props.style.borderColor, undefined);
-  assert.equal(dez.props.style.border, '1px solid #2563eb');
-  assert.equal(dez.props.style.borderColor, undefined);
+  assert.match(oito.props.style.borderColor, /dsw-alias-border-l2/);
+  assert.equal(oito.props.style.border, undefined);
+  assert.equal(dez.props.style.borderColor, '#2563eb');
+  assert.equal(dez.props.style.border, undefined);
 });
 
 test('o nome do vestibular configurado aparece no cabeçalho', () => {

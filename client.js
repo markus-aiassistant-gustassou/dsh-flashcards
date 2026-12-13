@@ -2882,7 +2882,9 @@ window.__ModuleLoader__.load({
         fontWeight: 600,
         color: TEXTO,
         background: 'transparent',
-        border: BORDA,
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'var(--dsw-alias-border-l2, rgba(127,127,127,0.35))',
       },
     };
 
@@ -3883,7 +3885,7 @@ window.__ModuleLoader__.load({
             'aria-pressed': dailyLimit === valor,
             title: 'Mostrar no máximo ' + valor + ' revisões por dia',
             style: dailyLimit === valor
-              ? { ...estilos.chip, border: '1px solid ' + AZUL, color: AZUL, background: 'rgba(37,99,235,0.10)' }
+              ? { ...estilos.chip, borderColor: AZUL, color: AZUL, background: 'rgba(37,99,235,0.10)' }
               : estilos.chip,
           }, String(valor)))),
         h('div', { style: { ...estilos.muted, marginTop: '6px' } },
