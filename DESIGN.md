@@ -782,3 +782,12 @@ O backup em JSON serve para voltar atrás, não para ler. O CSV é para conferir
 - Peso por matéria no diagnóstico e no simulado, agora que existe a data da prova.
 - Importar uma prova inteira em uma chamada, em vez de um cartão por ferramenta.
 - Levar a data da prova para o prompt do agente, para ele puxar o assunto sem ser perguntado.
+
+## Atualização 2.2.1 (2026-12-13)
+
+As conversas geradas por "Gerar variação inédita" e "Destravar no chat" passaram a nascer dentro da pasta escolhida em Configurações do plugin.
+
+- `abrirConversa` resolve o workspace da pasta com `workspaces.create({ path })` e cria a sessão com `workspaceId`. Antes, passava só `cwd`.
+- O `cwd` sozinho fazia o agente trabalhar na pasta, mas a sessão ficava em "Sem pasta", porque o agrupamento da barra lateral vem do workspace, não do diretório da sessão.
+- Se o registro do workspace falhar, a conversa volta a ser criada com `cwd`, para o botão não deixar de abrir a conversa.
+- Sem pasta configurada, a conversa continua indo para "Sem pasta".

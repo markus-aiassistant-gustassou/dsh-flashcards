@@ -107,7 +107,7 @@ Temas visuais, como Óptica, Química orgânica e Cartografia, aceitam uma image
 
 Revisar sempre a mesma questão tem um risco: decorar o gabarito sem dominar o método. A variação é uma questão equivalente, com outros números ou outro contexto, que testa o mesmo conceito.
 
-Depois de responder, o bloco de resultado oferece **Gerar variação inédita**. O botão abre uma conversa com o enunciado, a resolução conferida e a instrução de manter o método, mudar os valores e o contexto e registrar a variação no painel. Ela volta como cartão filho, com a etiqueta "variação de Q3", e entra na fila como uma revisão normal.
+Depois de responder, o bloco de resultado oferece **Gerar variação inédita**. O botão abre uma conversa com o enunciado, a resolução conferida e a instrução de manter o método, mudar os valores e o contexto e registrar a variação no painel. A conversa nasce dentro da **Pasta de estudos** escolhida em Configurações do plugin e fica agrupada nela na barra lateral. Ela volta como cartão filho, com a etiqueta "variação de Q3", e entra na fila como uma revisão normal.
 
 - Acertar a variação move o nível do tema para cima; errar, para baixo. É esse movimento que vale como validação do conceito.
 - A variação herda matéria, tema e tag do original, então nunca abre um tema novo por causa da grafia.
@@ -117,7 +117,7 @@ Depois de responder, o bloco de resultado oferece **Gerar variação inédita**.
 
 ## Destravar no chat
 
-Quando você erra uma revisão, o bloco de resultado oferece **Destravar no chat**. Ele abre uma conversa nova com a questão, a resolução esperada, o motivo que você marcou, o nível do tema e os últimos erros daquele tema.
+Quando você erra uma revisão, o bloco de resultado oferece **Destravar no chat**. Ele abre uma conversa nova, dentro da **Pasta de estudos** configurada, com a questão, a resolução esperada, o motivo que você marcou, o nível do tema e os últimos erros daquele tema.
 
 
 O pedido é explícito: o agente começa perguntando o que você respondeu e onde travou, explica só o ponto que faltou e termina com uma pergunta para você refazer o passo no papel. Ele não entrega a resolução inteira de primeira.
@@ -357,7 +357,7 @@ A seção de configurações tem os três interruptores que antes ficavam no pai
 - **Consultar só as fontes de estudo**: liga ou desliga a trava de leitura. A lista de domínios continua no painel, em Fontes de consulta.
 - **Permitir que o agente peça a liberação de um site**: deixa o agente pedir um domínio pelo chat, com a sua autorização.
 
-Cada troca é gravada na hora, sem botão de salvar. Logo abaixo fica a **Pasta de estudos**: use **Escolher pasta** para abrir o seletor do sistema, ou digite o caminho e clique em **Salvar pasta**. As ferramentas de envio e a trava de fontes só valem nas conversas abertas dentro dessa pasta; conversas já abertas mantêm as ferramentas e a pasta nova vale para as próximas. Deixar o campo vazio e salvar desliga as ferramentas, e o painel continua funcionando.
+Cada troca é gravada na hora, sem botão de salvar. Logo abaixo fica a **Pasta de estudos**: use **Escolher pasta** para abrir o seletor do sistema, ou digite o caminho e clique em **Salvar pasta**. As ferramentas de envio e a trava de fontes só valem nas conversas abertas dentro dessa pasta; conversas já abertas mantêm as ferramentas e a pasta nova vale para as próximas. Os botões **Gerar variação inédita** e **Destravar no chat** também abrem a conversa nova dentro dessa pasta, agrupada nela na barra lateral. Deixar o campo vazio e salvar desliga as ferramentas, e as conversas geradas passam a ficar em "Sem pasta"; o painel continua funcionando.
 
 Em **Nome do vestibular**, digite o nome que aparece no topo do painel, depois de "Revisão de erros do vestibular". Deixe vazio para usar só "vestibular".
 
@@ -504,7 +504,7 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - A variação é uma revisão normal: conta no teto do dia e move o nível do tema, inclusive para baixo quando você erra.
 - As pistas são duas camadas fixas. Não há uma terceira camada nem geração de pista na hora.
 - O painel não guarda a resposta escrita à mão. Por isso o "Destravar no chat" começa pedindo que você conte o que respondeu.
-- "Gerar variação inédita" e "Destravar no chat" criam sessões de conversa no DSH. Elas ficam na lista até você arquivar.
+- "Gerar variação inédita" e "Destravar no chat" criam sessões de conversa no DSH, dentro da Pasta de estudos configurada. Elas ficam na lista até você arquivar.
 - O teto diário conta cartões respondidos, não toques: dois erros no mesmo cartão no mesmo dia contam uma revisão, mas somam dois motivos.
 - O botão "Liberar mais 5 hoje" vale só para a sessão aberta. Recarregar a página devolve o teto normal.
 - Adiantar uma revisão grava a data de hoje no cartão, então depois de recarregar com o teto cheio ele aparece pelo botão "Liberar mais 5 hoje", não sozinho.

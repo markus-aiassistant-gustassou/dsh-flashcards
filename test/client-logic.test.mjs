@@ -640,6 +640,32 @@ test('abrirConversa cria, retém, envia, libera e abre', async () => {
   assert.equal(chamadas[4][1], 's1');
 });
 
+test('abrirConversa cria a conversa dentro do workspace da pasta', async () => {
+  const { chamadas, sessions, uiWorkspace } = servicosFalsos({ ok: true });
+  const workspaces = {
+    async create(input) {
+      chamadas.push(['workspace', input]);
+      return { workspaceId: 'w1', path: input.path };
+    },
+  };
+  const id = await T.abrirConversa({ sessions, uiWorkspace, workspaces, cwd: '/estudos', texto: 'oi' });
+  assert.equal(id, 's1');
+  assert.deepEqual(chamadas.map((chamada) => chamada[0]), ['workspace', 'create', 'retain', 'prompt', 'release', 'open']);
+  assert.deepEqual(chamadas[0][1], { path: '/estudos' });
+  assert.deepEqual(chamadas[1][1], { workspaceId: 'w1' });
+});
+
+test('abrirConversa volta ao cwd quando a pasta nao vira workspace', async () => {
+  const { chamadas, sessions, uiWorkspace } = servicosFalsos({ ok: true });
+  const workspaces = {
+    async create() {
+      throw new Error('workspace indisponivel');
+    },
+  };
+  await T.abrirConversa({ sessions, uiWorkspace, workspaces, cwd: '/estudos', texto: 'oi' });
+  assert.deepEqual(chamadas[0][1], { cwd: '/estudos' });
+});
+
 test('abrirConversa libera a referência e não abre quando o envio falha', async () => {
   const { chamadas, sessions, uiWorkspace } = servicosFalsos({ ok: false, error: { message: 'sessao ocupada' } });
   await assert.rejects(

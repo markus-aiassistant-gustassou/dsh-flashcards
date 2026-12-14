@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     const HOST_IMAGE = '/dsh-flashcards/image';
     const KATEX_CSS = '/dsh-flashcards/vendor/katex/katex.min.css';
     const KATEX_JS = '/dsh-flashcards/vendor/katex/katex.min.js';
-    const VERSION = '2.2.0';
+    const VERSION = '2.2.1';
     // Escada do acerto. Quem acerta sobe um degrau e volta no intervalo daquele
     // degrau, com um desvio pequeno e deterministico. O primeiro acerto cai em
     // 3 ou 4 dias, que e o que separa o acerto do erro.
@@ -1071,14 +1071,30 @@ window.__ModuleLoader__.load({
      * Cria a conversa, manda o texto como mensagem da pessoa e abre a Conversa.
      * A referencia e liberada sempre, inclusive quando o envio falha.
      */
-    async function abrirConversa({ sessions, uiWorkspace, cwd, texto }) {
+    async function abrirConversa({ sessions, uiWorkspace, workspaces, cwd, texto }) {
       if (!sessions || typeof sessions.create !== 'function') {
         throw new Error('este painel não encontrou o serviço de conversas');
       }
       if (!uiWorkspace || typeof uiWorkspace.openSession !== 'function') {
         throw new Error('este painel não encontrou o navegador de conversas');
       }
-      const sessionId = await sessions.create(cwd ? { cwd } : {});
+      // A conversa precisa nascer dentro da pasta escolhida nas configurações.
+      // So passar o cwd faz o agente trabalhar na pasta, mas a conversa fica
+      // listada em "Sem pasta" na barra lateral. Resolver o workspace da pasta
+      // e criar a conversa nele coloca a conversa na pasta certa.
+      let destino = cwd ? { cwd } : {};
+      if (cwd && workspaces && typeof workspaces.create === 'function') {
+        try {
+          const workspace = await workspaces.create({ path: cwd });
+          if (workspace && typeof workspace.workspaceId === 'string' && workspace.workspaceId !== '') {
+            destino = { workspaceId: workspace.workspaceId };
+          }
+        } catch (error) {
+          // Pasta fora do registro de workspaces: cwd ainda abre a conversa
+          // dentro dela, so sem o agrupamento.
+        }
+      }
+      const sessionId = await sessions.create(destino);
       let referencia;
       try {
         referencia = sessions.retain(sessionId, { source: 'gateway' });
@@ -4289,7 +4305,7 @@ window.__ModuleLoader__.load({
         h('div', { style: { padding: '14px 0', borderBottom: BORDA } },
           h('div', { style: { fontSize: '14px', fontWeight: 600 } }, 'Pasta de estudos'),
           h('div', { style: { ...estilos.muted, marginTop: '4px' } },
-            'As conversas abertas dentro desta pasta recebem as ferramentas de envio e a trava de fontes. Conversas já abertas mantêm as ferramentas; a pasta nova vale para as próximas.'),
+            'As conversas abertas dentro desta pasta recebem as ferramentas de envio, a trava de fontes e ficam agrupadas nela na barra lateral. Os botões "Gerar variação inédita" e "Destravar no chat" também abrem a conversa nova dentro desta pasta. Conversas já abertas mantêm as ferramentas; a pasta nova vale para as próximas.'),
           h('div', { style: { ...estilos.linha, marginTop: '10px', alignItems: 'center' } },
             h('input', {
               value: pasta,
@@ -4306,7 +4322,7 @@ window.__ModuleLoader__.load({
               'Salvar pasta')),
           h('div', { style: { ...estilos.muted, marginTop: '6px' } },
             pasta.trim() === ''
-              ? 'Sem pasta, nenhuma conversa recebe as ferramentas. O painel continua funcionando.'
+              ? 'Sem pasta, nenhuma conversa recebe as ferramentas e as conversas geradas ficam em "Sem pasta". O painel continua funcionando.'
               : 'Deixe o campo vazio e salve para desligar as ferramentas nas próximas conversas.')),
         h('div', { style: { padding: '14px 0', borderBottom: BORDA } },
           h('div', { style: { fontSize: '14px', fontWeight: 600 } }, 'Data da prova'),
@@ -4958,6 +4974,7 @@ window.__ModuleLoader__.load({
         if (!alvo || enviando !== '') return;
         const sessions = appCtx && typeof appCtx.get === 'function' ? appCtx.get('sessions') : null;
         const uiWorkspace = appCtx && typeof appCtx.get === 'function' ? appCtx.get('uiWorkspace') : null;
+        const workspaces = appCtx && typeof appCtx.get === 'function' ? appCtx.get('workspaces') : null;
         const tema = temaDoCartao(alvo);
         const tag = alvo.tag || defaultTag(alvo.materia, alvo.tema);
         const texto = tipo === 'variacao'
@@ -4973,7 +4990,7 @@ window.__ModuleLoader__.load({
         setNotice(tipo === 'variacao'
           ? 'Abrindo uma conversa para gerar a variação...'
           : 'Abrindo uma conversa para destravar a dúvida...');
-        abrirConversa({ sessions, uiWorkspace, cwd: workspaceRoot, texto })
+        abrirConversa({ sessions, uiWorkspace, workspaces, cwd: workspaceRoot, texto })
           .then(() => setNotice(tipo === 'variacao'
             ? 'Conversa aberta. A variação entra no painel quando o agente registrar.'
             : 'Conversa aberta para destravar a dúvida.'))
