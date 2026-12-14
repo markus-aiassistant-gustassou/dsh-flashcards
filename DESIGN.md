@@ -791,3 +791,11 @@ As conversas geradas por "Gerar variação inédita" e "Destravar no chat" passa
 - O `cwd` sozinho fazia o agente trabalhar na pasta, mas a sessão ficava em "Sem pasta", porque o agrupamento da barra lateral vem do workspace, não do diretório da sessão.
 - Se o registro do workspace falhar, a conversa volta a ser criada com `cwd`, para o botão não deixar de abrir a conversa.
 - Sem pasta configurada, a conversa continua indo para "Sem pasta".
+
+## Atualização 2.3.0 (2026-12-13)
+
+O cartão do dia ganhou **Pedir ajuda**, para abrir uma conversa de explicação antes ou depois de revelar.
+
+- O botão usa o mesmo `abrirConversa`, então a conversa nasce dentro do workspace da **Pasta de estudos** configurada.
+- O prompt leva questão, resolução, tema, últimos erros e a explicação anterior. Ele pede que o agente comece perguntando o que já foi entendido e onde travou, reconstrua o raciocínio e não entregue a resolução antes de a pessoa tentar de novo.
+- O "Pedir ajuda" não grava resposta e não mexe no nível do tema. O "Destravar no chat" continua sendo o caminho depois de errar, porque usa o motivo marcado.

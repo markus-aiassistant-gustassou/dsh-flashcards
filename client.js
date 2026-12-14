@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     const HOST_IMAGE = '/dsh-flashcards/image';
     const KATEX_CSS = '/dsh-flashcards/vendor/katex/katex.min.css';
     const KATEX_JS = '/dsh-flashcards/vendor/katex/katex.min.js';
-    const VERSION = '2.2.1';
+    const VERSION = '2.3.0';
     // Escada do acerto. Quem acerta sobe um degrau e volta no intervalo daquele
     // degrau, com um desvio pequeno e deterministico. O primeiro acerto cai em
     // 3 ou 4 dias, que e o que separa o acerto do erro.
@@ -1063,6 +1063,37 @@ window.__ModuleLoader__.load({
         escrito
           ? 'Já contei o que escrevi acima. Não peça de novo essa parte: pergunte só onde o raciocínio começou a sair do caminho. Depois explique só o ponto que me faltou, com um exemplo pequeno, e termine com uma pergunta para eu refazer o passo no papel. Não entregue a resolução completa de uma vez.'
           : 'Comece me perguntando, em uma frase, o que eu respondi e onde travei. Depois explique só o ponto que me faltou, com um exemplo pequeno, e termine com uma pergunta para eu refazer o passo no papel. Não entregue a resolução completa de uma vez.',
+      );
+      return linhas.join('\n');
+    }
+
+    function montarPromptAjuda({ card, tema, erros, explicacao }) {
+      const tag = card.tag || defaultTag(card.materia, card.tema);
+      const linhas = [
+        'Estou com dificuldade nesta questão do painel e quero que você me explique o conceito com calma, sem entregar a resposta de primeira.',
+        '',
+        'Questão: ' + card.pergunta,
+        'Resolução que eu vou conferir: ' + card.resposta,
+      ];
+      if (tema) {
+        linhas.push('Tema: ' + tema.label + ' (nível ' + tema.level + ' de 5, ' + tema.hits + ' acertos e ' + tema.misses + ' erros).');
+      } else {
+        linhas.push('Tema: ' + tag + '.');
+      }
+      if (Array.isArray(erros) && erros.length > 0) {
+        linhas.push('Meus últimos erros neste tema:');
+        for (const item of erros) {
+          const causa = item.rec.ultimaCausa ? ' (motivo: ' + CAUSA_SHORT[item.rec.ultimaCausa] + ')' : '';
+          linhas.push('- ' + item.card.numero + ': ' + item.card.pergunta + causa);
+        }
+      }
+      const escrito = normalizeExplicacao(explicacao);
+      if (escrito) {
+        linhas.push('O que eu escrevi na última tentativa: ' + escrito.texto);
+      }
+      linhas.push(
+        '',
+        'Comece me perguntando, em uma frase, o que eu já entendi e onde travei. Depois reconstrua o raciocínio passo a passo, explicando de onde vem cada ideia ou fórmula, com um exemplo pequeno ou uma figura descrita. Termine com uma pergunta para eu refazer o passo no papel. Não entregue a resolução completa antes de eu tentar de novo e não registre nada no painel.',
       );
       return linhas.join('\n');
     }
@@ -3499,7 +3530,7 @@ window.__ModuleLoader__.load({
         extraToday, setExtraToday, setNotice, adiantarUma, setCaixaSimulado,
         progress, cards, katex, hint, setHint, revealed, setRevealed,
         answer, snooze, startSmallCard, explicacoes, explicacaoRef, zone,
-        lacunasVisiveis, setLacunasVisiveis,
+        lacunasVisiveis, setLacunasVisiveis, enviando, aoPedirAjuda,
       } = props;
 
       let corpo;
@@ -3594,6 +3625,7 @@ window.__ModuleLoader__.load({
                 })),
               h('div', { style: estilos.linha },
                 botao('Acertei', '#16a34a', () => answer(true)),
+                botaoClaro(enviando === 'ajuda' ? 'Abrindo conversa...' : 'Pedir ajuda', aoPedirAjuda),
                 botaoClaro('Adiar para amanhã', snooze)),
               h('div', { style: estilos.motivo },
                 h('span', { style: estilos.muted }, 'Errei por:'),
@@ -3611,6 +3643,7 @@ window.__ModuleLoader__.load({
               lacunasNaPergunta > 0 && !lacunasVisiveis
                 ? botaoClaro('Mostrar ' + (lacunasNaPergunta === 1 ? 'lacuna' : 'lacunas'), () => setLacunasVisiveis(true))
                 : null,
+              botaoClaro(enviando === 'ajuda' ? 'Abrindo conversa...' : 'Pedir ajuda', aoPedirAjuda),
               botao('Mostrar resposta', AZUL, () => setRevealed(true)),
               botaoClaro('Adiar para amanhã', snooze));
 
@@ -4305,7 +4338,7 @@ window.__ModuleLoader__.load({
         h('div', { style: { padding: '14px 0', borderBottom: BORDA } },
           h('div', { style: { fontSize: '14px', fontWeight: 600 } }, 'Pasta de estudos'),
           h('div', { style: { ...estilos.muted, marginTop: '4px' } },
-            'As conversas abertas dentro desta pasta recebem as ferramentas de envio, a trava de fontes e ficam agrupadas nela na barra lateral. Os botões "Gerar variação inédita" e "Destravar no chat" também abrem a conversa nova dentro desta pasta. Conversas já abertas mantêm as ferramentas; a pasta nova vale para as próximas.'),
+            'As conversas abertas dentro desta pasta recebem as ferramentas de envio, a trava de fontes e ficam agrupadas nela na barra lateral. Os botões "Pedir ajuda", "Gerar variação inédita" e "Destravar no chat" também abrem a conversa nova dentro desta pasta. Conversas já abertas mantêm as ferramentas; a pasta nova vale para as próximas.'),
           h('div', { style: { ...estilos.linha, marginTop: '10px', alignItems: 'center' } },
             h('input', {
               value: pasta,
@@ -4967,10 +5000,11 @@ window.__ModuleLoader__.load({
         setNotice('Não encontrei o painel de Plugins nesta instalação. Abra Plugins na barra lateral e escolha Flashcards.');
       };
 
-      // Os dois botões abrem uma conversa com o texto já montado. A mensagem
+      // Os botões abrem uma conversa com o texto já montado. A mensagem
       // aparece como mensagem da pessoa, então dá para conferir o que foi dito.
-      const iniciarChat = (tipo) => {
-        const alvo = resultado && resultado.card;
+      // O "Pedir ajuda" parte do cartão em tela, mesmo antes da resposta.
+      const iniciarChat = (tipo, cardAlvo) => {
+        const alvo = cardAlvo || (resultado && resultado.card);
         if (!alvo || enviando !== '') return;
         const sessions = appCtx && typeof appCtx.get === 'function' ? appCtx.get('sessions') : null;
         const uiWorkspace = appCtx && typeof appCtx.get === 'function' ? appCtx.get('uiWorkspace') : null;
@@ -4979,21 +5013,32 @@ window.__ModuleLoader__.load({
         const tag = alvo.tag || defaultTag(alvo.materia, alvo.tema);
         const texto = tipo === 'variacao'
           ? montarPromptVariacao({ card: alvo, tema })
-          : montarPromptDestravar({
-            card: alvo,
-            tema,
-            motivo: resultado.causa,
-            erros: errosDoTema(cards, state.progress, tag, 3),
-            explicacao: state.explicacoes ? state.explicacoes[alvo.id] : null,
-          });
+          : tipo === 'ajuda'
+            ? montarPromptAjuda({
+              card: alvo,
+              tema,
+              erros: errosDoTema(cards, state.progress, tag, 3),
+              explicacao: state.explicacoes ? state.explicacoes[alvo.id] : null,
+            })
+            : montarPromptDestravar({
+              card: alvo,
+              tema,
+              motivo: resultado ? resultado.causa : '',
+              erros: errosDoTema(cards, state.progress, tag, 3),
+              explicacao: state.explicacoes ? state.explicacoes[alvo.id] : null,
+            });
         setEnviando(tipo);
         setNotice(tipo === 'variacao'
           ? 'Abrindo uma conversa para gerar a variação...'
-          : 'Abrindo uma conversa para destravar a dúvida...');
+          : tipo === 'ajuda'
+            ? 'Abrindo uma conversa para explicar a questão...'
+            : 'Abrindo uma conversa para destravar a dúvida...');
         abrirConversa({ sessions, uiWorkspace, workspaces, cwd: workspaceRoot, texto })
           .then(() => setNotice(tipo === 'variacao'
             ? 'Conversa aberta. A variação entra no painel quando o agente registrar.'
-            : 'Conversa aberta para destravar a dúvida.'))
+            : tipo === 'ajuda'
+              ? 'Conversa aberta para explicar a questão.'
+              : 'Conversa aberta para destravar a dúvida.'))
           .catch((error) => setNotice('Não consegui abrir a conversa: '
             + (error && error.message ? error.message : 'erro desconhecido') + '.'))
           .finally(() => setEnviando(''));
@@ -5570,7 +5615,8 @@ window.__ModuleLoader__.load({
         progress: state.progress, cards, katex, hint, setHint, revealed,
         setRevealed, answer, snooze, startSmallCard,
         explicacoes: state.explicacoes, explicacaoRef, zone,
-        lacunasVisiveis, setLacunasVisiveis,
+        lacunasVisiveis, setLacunasVisiveis, enviando,
+        aoPedirAjuda: () => iniciarChat('ajuda', current),
       });
 
       // Bloco do resultado: fica na tela depois da resposta, porque é o momento
@@ -5858,6 +5904,7 @@ window.__ModuleLoader__.load({
         errosDoTema,
         montarPromptVariacao,
         montarPromptDestravar,
+        montarPromptAjuda,
         abrirConversa,
         abrirConfiguracoesDoPlugin,
       },

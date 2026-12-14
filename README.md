@@ -73,7 +73,7 @@ Depois de revelar a resposta, o cartão oferece o campo **Como eu resolvi (opcio
 
 Na próxima revisão do mesmo cartão, depois de revelar, aparece **Na última vez você escreveu**, para comparar o raciocínio de antes com o de agora. A frase do mesmo dia não aparece, para não reler o que acabou de escrever.
 
-O botão **Destravar no chat** passa a mandar essa frase e deixa de pedir que você conte tudo de novo. O texto fica no arquivo de progresso, no seu computador, e tem limite de 600 caracteres. Responder sem escrever não apaga o que já estava guardado.
+Os botões **Pedir ajuda** e **Destravar no chat** usam essa frase quando ela existe, para não pedir que você conte tudo de novo. O texto fica no arquivo de progresso, no seu computador, e tem limite de 600 caracteres. Responder sem escrever não apaga o que já estava guardado.
 
 ## Modo lacuna
 
@@ -119,10 +119,17 @@ Depois de responder, o bloco de resultado oferece **Gerar variação inédita**.
 
 Quando você erra uma revisão, o bloco de resultado oferece **Destravar no chat**. Ele abre uma conversa nova, dentro da **Pasta de estudos** configurada, com a questão, a resolução esperada, o motivo que você marcou, o nível do tema e os últimos erros daquele tema.
 
-
 O pedido é explícito: o agente começa perguntando o que você respondeu e onde travou, explica só o ponto que faltou e termina com uma pergunta para você refazer o passo no papel. Ele não entrega a resolução inteira de primeira.
 
 A mensagem aparece como mensagem sua na conversa, então dá para conferir exatamente o que foi enviado. O painel não guarda a resposta escrita à mão, por isso o agente começa pedindo que você a conte.
+
+## Pedir ajuda
+
+No cartão do dia, o botão **Pedir ajuda** fica ao lado de **Mostrar resposta** e abre uma conversa na **Pasta de estudos** configurada, com a questão, a resolução que você vai conferir, o nível do tema, os últimos erros e o que você escreveu na tentativa anterior (quando existe).
+
+O pedido é explícito: o agente começa perguntando o que você já entendeu e onde travou, reconstrói o raciocínio passo a passo, explicando de onde vem cada ideia ou fórmula, e termina com uma pergunta para você refazer o passo no papel. Ele não entrega a resolução completa de primeira e não registra nada no painel.
+
+O botão aparece antes e depois de revelar. Use quando estiver travado sem querer marcar um erro. Para o caso de já ter errado e querer destravar a dúvida com o motivo que você marcou, o **Destravar no chat** continua no bloco de resultado.
 
 ## Tags e temas
 
@@ -326,6 +333,7 @@ Toda tentativa barrada entra numa lista no disco, por domínio, com o endereço 
 - Mini-simulado cronometrado com os erros acumulados, misturando matérias.
 - Diagnóstico de acerto por matéria, com a pior no resumo da seção Temas.
 - Painel largo e centralizado no desktop, colado nas bordas no celular.
+- Pedir ajuda antes ou depois de revelar, com a questão, o tema e os últimos erros já montados.
 - Destravar no chat depois de errar, com o contexto do tema já montado.
 - Três botões de motivo do erro depois da resposta: Lacuna, Conta e Enunciado.
 - Teto de revisões por dia, ajustável no painel, com aviso de excedente e botão para liberar mais no dia.
@@ -357,7 +365,7 @@ A seção de configurações tem os três interruptores que antes ficavam no pai
 - **Consultar só as fontes de estudo**: liga ou desliga a trava de leitura. A lista de domínios continua no painel, em Fontes de consulta.
 - **Permitir que o agente peça a liberação de um site**: deixa o agente pedir um domínio pelo chat, com a sua autorização.
 
-Cada troca é gravada na hora, sem botão de salvar. Logo abaixo fica a **Pasta de estudos**: use **Escolher pasta** para abrir o seletor do sistema, ou digite o caminho e clique em **Salvar pasta**. As ferramentas de envio e a trava de fontes só valem nas conversas abertas dentro dessa pasta; conversas já abertas mantêm as ferramentas e a pasta nova vale para as próximas. Os botões **Gerar variação inédita** e **Destravar no chat** também abrem a conversa nova dentro dessa pasta, agrupada nela na barra lateral. Deixar o campo vazio e salvar desliga as ferramentas, e as conversas geradas passam a ficar em "Sem pasta"; o painel continua funcionando.
+Cada troca é gravada na hora, sem botão de salvar. Logo abaixo fica a **Pasta de estudos**: use **Escolher pasta** para abrir o seletor do sistema, ou digite o caminho e clique em **Salvar pasta**. As ferramentas de envio e a trava de fontes só valem nas conversas abertas dentro dessa pasta; conversas já abertas mantêm as ferramentas e a pasta nova vale para as próximas. Os botões **Pedir ajuda**, **Gerar variação inédita** e **Destravar no chat** também abrem a conversa nova dentro dessa pasta, agrupada nela na barra lateral. Deixar o campo vazio e salvar desliga as ferramentas, e as conversas geradas passam a ficar em "Sem pasta"; o painel continua funcionando.
 
 Em **Nome do vestibular**, digite o nome que aparece no topo do painel, depois de "Revisão de erros do vestibular". Deixe vazio para usar só "vestibular".
 
@@ -504,7 +512,7 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - A variação é uma revisão normal: conta no teto do dia e move o nível do tema, inclusive para baixo quando você erra.
 - As pistas são duas camadas fixas. Não há uma terceira camada nem geração de pista na hora.
 - O painel não guarda a resposta escrita à mão. Por isso o "Destravar no chat" começa pedindo que você conte o que respondeu.
-- "Gerar variação inédita" e "Destravar no chat" criam sessões de conversa no DSH, dentro da Pasta de estudos configurada. Elas ficam na lista até você arquivar.
+- "Pedir ajuda", "Gerar variação inédita" e "Destravar no chat" criam sessões de conversa no DSH, dentro da Pasta de estudos configurada. Elas ficam na lista até você arquivar.
 - O teto diário conta cartões respondidos, não toques: dois erros no mesmo cartão no mesmo dia contam uma revisão, mas somam dois motivos.
 - O botão "Liberar mais 5 hoje" vale só para a sessão aberta. Recarregar a página devolve o teto normal.
 - Adiantar uma revisão grava a data de hoje no cartão, então depois de recarregar com o teto cheio ele aparece pelo botão "Liberar mais 5 hoje", não sozinho.

@@ -708,6 +708,33 @@ test('o prompt de destravar leva o motivo, o tema e os últimos erros', () => {
   assert.match(texto, /Não entregue a resolução completa/);
 });
 
+test('o pedido de ajuda leva o tema e os erros e manda explicar sem entregar', () => {
+  const card = T.CARDS[0];
+  const erros = [{ card: T.CARDS[1], rec: { ultimaCausa: 'conta' } }];
+  const texto = T.montarPromptAjuda({
+    card,
+    tema: { label: card.tag, level: 2, hits: 3, misses: 4 },
+    erros,
+  });
+  assert.match(texto, /Heloisa vai criar uma senha/);
+  assert.match(texto, /Resolução que eu vou conferir/);
+  assert.match(texto, /nível 2 de 5, 3 acertos e 4 erros/);
+  assert.match(texto, /Atenas/);
+  assert.match(texto, /motivo: conta/);
+  assert.match(texto, /o que eu já entendi e onde travei/);
+  assert.match(texto, /não registre nada no painel/);
+  assert.match(texto, /Não entregue a resolução completa/);
+});
+
+test('o pedido de ajuda usa a explicação anterior quando existe', () => {
+  const card = { numero: 'Q3', materia: 'Matemática', tema: 'Combinatória', pergunta: 'p', resposta: 'r' };
+  const texto = T.montarPromptAjuda({
+    card, erros: [], explicacao: { texto: 'travei na fração', at: 't1' },
+  });
+  assert.match(texto, /travei na fração/);
+  assert.match(texto, /Tema: Matemática - Combinatória/);
+});
+
 test('o histórico do tema junta os últimos erros e ignora outro tema', () => {
   const cards = [
     { id: 'a', tag: 'Área - assunto', numero: 'Q1', pergunta: 'pa' },

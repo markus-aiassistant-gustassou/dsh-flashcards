@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-flashcards",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "private": true,
   "description": "Painel de repetição espaçada das dificuldades do vestibular, com o enunciado completo em cada cartão, e envio automático a partir dos chats do workspace.",
   "type": "module",
