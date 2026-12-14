@@ -158,6 +158,34 @@ test('o painel renderiza o cartão do dia e o seletor de revisões por dia', () 
   assert.match(textoRender, /O que passar do teto/);
 });
 
+test('perguntas futuras aparecem com o botão de responder agora', () => {
+  const T = montarTudo(estadoVazio).T;
+  const estado = {
+    ...estadoVazio,
+    progress: { q3: { stage: 1, nextDue: T.addDays(HOJE, 5), hits: 1, misses: 0 } },
+  };
+  const arvore = montar(estado);
+  const conteudo = texto(arvore);
+  assert.match(conteudo, /Perguntas futuras \(1\)/);
+  assert.match(conteudo, /em 5 dias/);
+  assert.ok(acharBotao(arvore, 'Responder agora'), 'faltou o botão de responder agora');
+});
+
+test('pergunta futura respondida hoje não oferece responder agora', () => {
+  const T = montarTudo(estadoVazio).T;
+  const estado = {
+    ...estadoVazio,
+    progress: { q3: { stage: 1, nextDue: T.addDays(HOJE, 5), hits: 1, misses: 0, answeredOn: HOJE } },
+  };
+  const arvore = montar(estado);
+  assert.match(texto(arvore), /respondida hoje/);
+  assert.equal(acharBotao(arvore, 'Responder agora'), null);
+});
+
+test('sem perguntas futuras a seção não aparece', () => {
+  assert.doesNotMatch(texto(montar(estadoVazio)), /Perguntas futuras/);
+});
+
 test('o limite selecionado usa a borda azul e os outros ficam com a cinza', () => {
   const arvore = montar(estadoVazio, { 11: true, 12: 10 });
   const oito = acharBotao(arvore, '8');
@@ -715,6 +743,13 @@ test('o item em andamento mostra relógio e a pergunta', () => {
   assert.match(textoRender, /Heloisa vai criar uma senha/);
   assert.match(textoRender, /Mostrar resposta/);
   assert.match(textoRender, /Pular/);
+});
+
+test('a lista de perguntas futuras fica escondida no mini-simulado', () => {
+  const T = montarTudo(estadoVazio).T;
+  const estado = { ...estadoVazio, progress: { q3: { nextDue: T.addDays(HOJE, 5) } } };
+  const textoRender = texto(montar(estado, { 31: SIM_ATIVO }));
+  assert.doesNotMatch(textoRender, /Perguntas futuras/);
 });
 
 test('revelado, o simulado pede a marcação', () => {

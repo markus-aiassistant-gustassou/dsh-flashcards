@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     const HOST_IMAGE = '/dsh-flashcards/image';
     const KATEX_CSS = '/dsh-flashcards/vendor/katex/katex.min.css';
     const KATEX_JS = '/dsh-flashcards/vendor/katex/katex.min.js';
-    const VERSION = '2.3.0';
+    const VERSION = '2.4.0';
     // Escada do acerto. Quem acerta sobe um degrau e volta no intervalo daquele
     // degrau, com um desvio pequeno e deterministico. O primeiro acerto cai em
     // 3 ou 4 dias, que e o que separa o acerto do erro.
@@ -579,20 +579,26 @@ window.__ModuleLoader__.load({
     // desvio vem de um hash do cartão, do degrau e do dia, nunca de Math.random.
 
 
-    // Escolhe a primeira revisão futura que ainda não foi respondida hoje.
-    // Um cartão respondido hoje em outro aparelho tem nextDue no futuro, mas
-    // não deve voltar para a fila só porque o botão de adiantar foi tocado.
-    function primeiroAdiantavel(futuros, progress, today) {
+    // Escolhe a revisão futura que ainda não foi respondida hoje. Com
+    // `cardId`, escolhe exatamente aquela pergunta. Um cartão respondido hoje
+    // em outro aparelho tem nextDue no futuro, mas não deve voltar para a fila.
+    function alvoAdiantavel(futuros, progress, today, cardId) {
       const saved = progress && typeof progress === 'object' ? progress : {};
+      const desejado = typeof cardId === 'string' ? cardId : '';
       for (const item of Array.isArray(futuros) ? futuros : []) {
         const id = item && item.card && typeof item.card.id === 'string' ? item.card.id : '';
         if (id === '') continue;
+        if (desejado !== '' && id !== desejado) continue;
         const rec = normalizeRecord(saved[id]);
         if (!rec.nextDue || rec.nextDue <= today) continue;
         if (rec.answeredOn === today) continue;
         return item;
       }
       return null;
+    }
+
+    function primeiroAdiantavel(futuros, progress, today) {
+      return alvoAdiantavel(futuros, progress, today, '');
     }
 
     function hashSeed(text) {
@@ -3558,7 +3564,7 @@ window.__ModuleLoader__.load({
             h('div', { style: estilos.muted },
               'Dá para puxar a próxima revisão para hoje ou treinar no mini-simulado, sem descer até o rodapé.'),
             h('div', { style: { ...estilos.linha, marginTop: '10px' } },
-              botaoClaro('Adiantar 1 revisão', adiantarUma),
+              botaoClaro('Adiantar 1 revisão', () => adiantarUma()),
               botaoClaro('Abrir mini-simulado', () => setCaixaSimulado(true))));
         }
       } else {
@@ -4505,6 +4511,11 @@ window.__ModuleLoader__.load({
       // lista de estados pelo mesmo motivo dos filtros do simulado.
       const [lacunasVisiveis, setLacunasVisiveis] = React.useState(false);
       const [examDate, setExamDate] = React.useState('');
+      // Perguntas futuras: o cartão puxado para hoje e a lista expandida.
+      // Ficam no fim da lista de estados para os índices do teste de
+      // renderização que acompanham a ordem do useState não mudarem.
+      const [focoFuturo, setFocoFuturo] = React.useState('');
+      const [mostrarTodasFuturas, setMostrarTodasFuturas] = React.useState(false);
       const stateRef = React.useRef(state);
       const hostRef = React.useRef({ ok: false, savedAt: '' });
       const pushRef = React.useRef({ running: false, dirty: false, blocked: false });
@@ -4513,6 +4524,7 @@ window.__ModuleLoader__.load({
       const explicacaoRef = React.useRef(null);
       const raizRef = React.useRef(null);
       const simuladoRef = React.useRef(null);
+      const adiantandoRef = React.useRef(false);
 
       // `cartoesTodos` inclui arquivados e serve ao drill-down; `cards` é a
       // lista que alimenta fila, temas e contadores.
@@ -4542,7 +4554,10 @@ window.__ModuleLoader__.load({
       const respondidasHoje = reviewsToday(state.progress, today);
       const due = queueForToday(state.progress, cards, state.themes, today, limiteHoje);
       const upcoming = upcomingList(state.progress, cards, today);
-      const current = due[0] || null;
+      // A pergunta puxada de "Perguntas futuras" aparece na hora, mesmo que
+      // existam cartões mais atrasados na frente dela na fila.
+      const foco = focoFuturo ? cards.find((card) => card.id === focoFuturo) || null : null;
+      const current = (foco && isDue(state.progress[foco.id], today) ? foco : null) || due[0] || null;
       const temas = React.useMemo(
         () => themeRanking(state.themes, cards, state.progress, today),
         [state.themes, cards, state.progress, today],
@@ -4985,7 +5000,17 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         setRevealed(false);
         setHint(0);
+        setLacunasVisiveis(false);
+        if (explicacaoRef.current) explicacaoRef.current.value = '';
       }, [currentId]);
+
+      // Se a pergunta em foco sair da lista, for arquivada ou deixar de estar
+      // vencida (por uma resposta vinda de outro aparelho), o foco cai.
+      React.useEffect(() => {
+        if (!focoFuturo) return;
+        const cartao = cards.find((card) => card.id === focoFuturo);
+        if (!cartao || !isDue(state.progress[focoFuturo], today)) setFocoFuturo('');
+      }, [focoFuturo, cards, state.progress, today]);
 
       const temaDoCartao = (card) => {
         const label = card ? (card.tag || defaultTag(card.materia, card.tema)) : '';
@@ -5056,6 +5081,7 @@ window.__ModuleLoader__.load({
         setRevealed(false);
         setHint(0);
         setLacunasVisiveis(false);
+        setFocoFuturo('');
         setResultado({ card: current, ok, causa: motivo, nextDue: rec.nextDue });
         const volta = ' Volta em ' + fmtDate(rec.nextDue, today) + '.';
         setNotice(ok
@@ -5069,6 +5095,7 @@ window.__ModuleLoader__.load({
         setRevealed(false);
         setHint(0);
         setLacunasVisiveis(false);
+        setFocoFuturo('');
         setNotice('Adiado para amanhã.');
       };
 
@@ -5195,10 +5222,9 @@ window.__ModuleLoader__.load({
         setNotice('Mais ' + EXTRA_STEP + ' revisões liberadas para hoje.');
       };
 
-      // Puxa a próxima revisão para hoje. Antes de mexer, relê o disco e funde,
-      // para o adiantamento não passar por cima de uma resposta dada em outro
-      // aparelho. O registro muda só em `nextDue` e `at`.
-      const adiantarUma = async () => {
+      // Relê o disco e funde antes de adiantar, para não passar por cima de
+      // uma resposta dada em outro aparelho.
+      const lerBaseAtualizada = async () => {
         let base = stateRef.current;
         if (typeof fetch === 'function') {
           try {
@@ -5214,23 +5240,70 @@ window.__ModuleLoader__.load({
             // segue com a cópia local
           }
         }
-        const alvo = primeiroAdiantavel(upcomingList(base.progress, cards, today), base.progress, today);
-        if (!alvo) {
-          setNotice('Não há revisão futura para adiantar que não tenha sido respondida hoje.');
-          return;
+        return base;
+      };
+
+      // Puxa uma revisão futura para hoje. Sem `cardId`, usa a próxima; com
+      // `cardId`, usa exatamente a pergunta escolhida na lista. O registro
+      // muda só em `nextDue` e `at`.
+      const adiantarUma = async (cardId = '') => {
+        if (adiantandoRef.current) return;
+        adiantandoRef.current = true;
+        try {
+          const base = await lerBaseAtualizada();
+          const pedido = typeof cardId === 'string' ? cardId : '';
+          const alvo = alvoAdiantavel(
+            upcomingList(base.progress, cards, today),
+            base.progress,
+            today,
+            pedido,
+          );
+          if (!alvo) {
+            if (pedido !== '') {
+              const atual = normalizeRecord(base.progress[pedido]);
+              if (atual.answeredOn === today) {
+                setNotice('Essa pergunta já foi respondida hoje em outro aparelho.');
+              } else if (atual.nextDue && atual.nextDue <= today) {
+                setFocoFuturo(pedido);
+                setNotice('Essa pergunta já está na fila de hoje.');
+              } else {
+                setNotice('Essa pergunta não está mais disponível.');
+              }
+            } else {
+              setNotice('Não há revisão futura para adiantar que não tenha sido respondida hoje.');
+            }
+            return;
+          }
+          const atual = normalizeRecord(base.progress[alvo.card.id]);
+          if (!atual.nextDue || atual.nextDue <= today) {
+            setFocoFuturo(alvo.card.id);
+            setNotice('Esse cartão já está na fila de hoje.');
+            return;
+          }
+          const respondidas = reviewsToday(base.progress, today);
+          const precisaVaga = respondidas >= limiteHoje;
+          // Sem vaga no teto do dia, o cartão puxado não apareceria. Libera o
+          // que falta, como o botão de liberar mais faz. A função usa o valor
+          // mais recente para dois cliques rápidos não descontarem a mesma vaga.
+          setExtraToday((atualExtra) => {
+            const limite = toLimit(dailyLimit) + atualExtra;
+            const faltando = Math.max(0, respondidas - limite + 1);
+            return faltando > 0 ? atualExtra + faltando : atualExtra;
+          });
+          const rec = adiantarRecord(atual, today, new Date().toISOString());
+          commit({ ...base, progress: { ...base.progress, [alvo.card.id]: rec } });
+          setResultado(null);
+          setFocoFuturo(alvo.card.id);
+          setRevealed(false);
+          setHint(0);
+          setLacunasVisiveis(false);
+          if (explicacaoRef.current) explicacaoRef.current.value = '';
+          setNotice('Puxado para hoje: ' + alvo.card.materia + ' · ' + alvo.card.numero + ' · '
+            + (alvo.card.tag || alvo.card.tema) + '.'
+            + (precisaVaga ? ' Vaga extra liberada no teto.' : ''));
+        } finally {
+          adiantandoRef.current = false;
         }
-        const atual = normalizeRecord(base.progress[alvo.card.id]);
-        if (!atual.nextDue || atual.nextDue <= today) {
-          setNotice('Esse cartão já está na fila de hoje.');
-          return;
-        }
-        // Sem vaga no teto do dia, o cartão puxado não apareceria. Libera o
-        // que falta, como o botão de liberar mais faz.
-        const faltando = feitasHoje - limiteHoje + 1;
-        if (faltando > 0) setExtraToday(extraToday + faltando);
-        const rec = adiantarRecord(atual, today, new Date().toISOString());
-        commit({ ...base, progress: { ...base.progress, [alvo.card.id]: rec } });
-        setNotice('Adiantado: ' + alvo.card.materia + ' · ' + (alvo.card.tag || alvo.card.tema) + '.');
       };
 
       // Escolher matéria zera a área; escolher área só mantém a matéria se ela
@@ -5653,14 +5726,41 @@ window.__ModuleLoader__.load({
               }))))
         : null;
 
+      const futurasVisiveis = mostrarTodasFuturas ? upcoming : upcoming.slice(0, 24);
       const proximas = upcoming.length
         ? h('details', { style: { marginTop: '14px' } },
             h('summary', { style: { cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: TEXTO } },
-              'Próximas revisões (' + upcoming.length + ')'),
-            upcoming.slice(0, 24).map((item) => h('div', {
-              key: item.card.id,
-              style: { fontSize: '13px', marginTop: '6px' },
-            }, fmtDate(item.nextDue, today) + ' · ' + item.card.materia + ' · ' + item.card.numero + ' ' + item.card.tema)))
+              'Perguntas futuras (' + upcoming.length + ')'),
+            h('div', { style: { ...estilos.muted, marginTop: '6px' } },
+              'Estas ainda não venceram. "Responder agora" puxa a pergunta para a fila de hoje.'),
+            futurasVisiveis.map((item) => {
+              const rec = normalizeRecord(state.progress[item.card.id]);
+              const respondidaHoje = rec.answeredOn === today;
+              const dias = diasEntre(today, item.nextDue);
+              const quando = Number.isFinite(dias) && dias > 0
+                ? fmtDate(item.nextDue, today) + ' (em ' + plural(dias, 'dia', 'dias') + ')'
+                : fmtDate(item.nextDue, today);
+              return h('div', {
+                key: item.card.id,
+                style: {
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                  gap: '10px', padding: '8px 0', borderBottom: BORDA, flexWrap: 'wrap',
+                },
+              },
+                h('div', { style: { fontSize: '13px' } },
+                  quando + ' · ' + item.card.materia + ' · ' + item.card.numero + ' '
+                  + (item.card.tag || item.card.tema)),
+                respondidaHoje
+                  ? h('span', { style: { ...estilos.muted, fontSize: '12px' } }, 'respondida hoje')
+                  : botaoClaro('Responder agora', () => adiantarUma(item.card.id)));
+            }),
+            upcoming.length > 24
+              ? h('div', { style: { marginTop: '8px' } },
+                  botaoClaro(
+                    mostrarTodasFuturas ? 'Mostrar menos' : 'Ver todas (' + upcoming.length + ')',
+                    () => setMostrarTodasFuturas(!mostrarTodasFuturas),
+                  ))
+              : null)
         : null;
 
       // ---------------- mini-simulado na tela ----------------
@@ -5730,13 +5830,13 @@ window.__ModuleLoader__.load({
         faixa,
         simulado ? null : blocoResultado,
         simulado ? simuladoView.bloco : corpo,
+        simulado ? null : proximas,
         simulado || !quedaProva ? null : RumoProva(quedaProva),
         modo,
         fontes,
         blocoVariacoes,
         blocoEmpacados,
         blocoTemas,
-        proximas,
         ferramentas,
         simuladoView.caixa,
         formulario,
@@ -5898,6 +5998,7 @@ window.__ModuleLoader__.load({
         mergeThemeInto,
         mergeThemesInState,
         primeiroAdiantavel,
+        alvoAdiantavel,
         cardPai,
         variacoesDoCartao,
         variacaoPendenteDe,

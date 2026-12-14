@@ -1023,6 +1023,22 @@ test('adiantar escolhe a próxima revisão que não foi respondida hoje', () => 
   assert.equal(T.primeiroAdiantavel([{ card: { id: 'd' } }], { d: { nextDue: '2026-12-25' } }, '2026-12-09').card.id, 'd');
 });
 
+test('alvoAdiantavel escolhe a pergunta pelo id e recusa o que não pode voltar', () => {
+  const futuros = [{ card: { id: 'a' } }, { card: { id: 'b' } }];
+  const progress = {
+    a: { nextDue: '2026-12-20', answeredOn: '2026-12-09' },
+    b: { nextDue: '2026-12-21', answeredOn: '2026-12-01' },
+    c: { nextDue: '2026-12-22', answeredOn: '2026-12-01' },
+    d: { nextDue: '2026-12-09', answeredOn: '2026-12-01' },
+  };
+  assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', 'b').card.id, 'b');
+  assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', 'a'), null);
+  assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', 'c'), null);
+  assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', 'd'), null);
+  assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', 'zzz'), null);
+  assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', '').card.id, 'b');
+});
+
 test('413 é reconhecido como corpo grande e 500 não é', () => {
   const grande = T.pushErrorInfo({ status: 413 }, { error: { code: 'body-too-large', message: 'corpo acima' } });
   assert.equal(grande.tooLarge, true);

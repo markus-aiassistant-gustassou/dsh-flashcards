@@ -131,6 +131,16 @@ O pedido é explícito: o agente começa perguntando o que você já entendeu e 
 
 O botão aparece antes e depois de revelar. Use quando estiver travado sem querer marcar um erro. Para o caso de já ter errado e querer destravar a dúvida com o motivo que você marcou, o **Destravar no chat** continua no bloco de resultado.
 
+## Perguntas futuras
+
+Logo abaixo do cartão do dia fica a lista **Perguntas futuras**. Ela mostra as questões que ainda não venceram, em ordem de data, com a data, há quantos dias voltam, matéria, número e tema.
+
+Cada linha tem **Responder agora**. O botão puxa aquela pergunta específica para a fila de hoje e já mostra o enunciado completo. A resposta vale como uma revisão normal: o próximo intervalo é calculado a partir de hoje, e o tema, os contadores e a constância são atualizados como sempre.
+
+Se o teto do dia já estiver cheio, o painel libera uma vaga automaticamente, do mesmo jeito que o botão **Adiantar 1 revisão**. A pergunta escolhida sai da lista de futuras e entra na fila do dia.
+
+A lista mostra até 24 perguntas e ganha **Ver todas** quando houver mais. Se uma pergunta já foi respondida hoje em outro aparelho, ela aparece como **respondida hoje** e não oferece o botão. Durante o mini-simulado, a lista fica escondida.
+
 ## Tags e temas
 
 Cada questão tem uma tag de tema de estudo, como "Química orgânica - ligações covalentes". É a tag que agrupa as questões e alimenta o placar de dificuldade.
@@ -342,6 +352,7 @@ Toda tentativa barrada entra numa lista no disco, por domínio, com o endereço 
 - Desfazer a última resposta.
 - Contagem de acertos e erros.
 - Faixa de constância dos últimos 30 ou 60 dias, com volume diário e sequência ativa.
+- Lista de perguntas futuras com botão para puxar uma específica para hoje.
 - Botão de adiantar uma revisão e atalho para abrir o mini-simulado quando o dia está em dia.
 - Dificuldades próprias, com ou sem o envio pelos chats.
 - Lista de fontes de consulta editável, com bloqueio de leitura fora dela e registro das tentativas barradas.
@@ -516,6 +527,7 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - O teto diário conta cartões respondidos, não toques: dois erros no mesmo cartão no mesmo dia contam uma revisão, mas somam dois motivos.
 - O botão "Liberar mais 5 hoje" vale só para a sessão aberta. Recarregar a página devolve o teto normal.
 - Adiantar uma revisão grava a data de hoje no cartão, então depois de recarregar com o teto cheio ele aparece pelo botão "Liberar mais 5 hoje", não sozinho.
+- "Responder agora" em Perguntas futuras muda a data daquela pergunta para hoje. Responder ou adiar depois segue a regra normal; não existe um modo de apenas ler sem mexer na agenda.
 - O adiantamento atualiza o carimbo de mudança do cartão, que é o que o faz sobreviver à fusão. Uma resposta dada em outro aparelho entre a leitura e a gravação pode ser sobrescrita; o painel relê o disco antes de aplicar para reduzir essa janela.
 - O resumo do treino livre não é guardado: fechar ou recarregar o painel apaga o resultado da bateria.
 - Não existe teto separado para cartões novos. Uma prova inteira cadastrada de uma vez entra na mesma cota dos vencidos.

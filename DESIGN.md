@@ -799,3 +799,15 @@ O cartão do dia ganhou **Pedir ajuda**, para abrir uma conversa de explicação
 - O botão usa o mesmo `abrirConversa`, então a conversa nasce dentro do workspace da **Pasta de estudos** configurada.
 - O prompt leva questão, resolução, tema, últimos erros e a explicação anterior. Ele pede que o agente comece perguntando o que já foi entendido e onde travou, reconstrua o raciocínio e não entregue a resolução antes de a pessoa tentar de novo.
 - O "Pedir ajuda" não grava resposta e não mexe no nível do tema. O "Destravar no chat" continua sendo o caminho depois de errar, porque usa o motivo marcado.
+
+## Atualização 2.4.0 (2026-12-13)
+
+O painel passou a deixar você puxar uma pergunta específica de "Perguntas futuras" para responder hoje.
+
+- A lista antiga "Próximas revisões" era só leitura e ficava no fim do painel. Agora ela se chama "Perguntas futuras", fica logo abaixo do cartão e cada linha tem "Responder agora".
+- O adiantamento continua sendo `adiantarRecord`, que muda só `nextDue` e `at`. A etapa, os acertos e os erros ficam intactos, e a resposta recalcula o próximo intervalo a partir de hoje.
+- `alvoAdiantavel` aceita um id: sem id escolhe a próxima, com id escolhe a pergunta certa. Os dois botões, o antigo "Adiantar 1 revisão" e o novo "Responder agora", compartilham a mesma regra.
+- A pergunta puxada precisa aparecer na frente mesmo quando há cartões mais atrasados. Por isso o painel guarda um foco de sessão, que cai quando a pergunta é respondida, adiada, arquivada ou deixa de estar vencida.
+- O teto do dia não bloqueia o acesso: se não houver vaga, o painel libera a vaga que falta antes de puxar, como o botão antigo já fazia. O cálculo usa o estado fundido do disco para dois cliques rápidos não descontarem a mesma vaga.
+- A lista fica escondida no mini-simulado e mostra "respondida hoje" para uma pergunta que outra conversa já respondeu no mesmo dia.
+- Os dois estados novos ficam no fim da lista de `useState`, depois de `examDate`, para não deslocar os índices do teste de renderização.
