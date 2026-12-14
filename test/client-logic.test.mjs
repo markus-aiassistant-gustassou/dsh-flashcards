@@ -1023,7 +1023,7 @@ test('adiantar escolhe a próxima revisão que não foi respondida hoje', () => 
   assert.equal(T.primeiroAdiantavel([{ card: { id: 'd' } }], { d: { nextDue: '2026-12-25' } }, '2026-12-09').card.id, 'd');
 });
 
-test('alvoAdiantavel escolhe a pergunta pelo id e recusa o que não pode voltar', () => {
+test('alvoAdiantavel escolhe pelo id e aceita respondida hoje quando pedido', () => {
   const futuros = [{ card: { id: 'a' } }, { card: { id: 'b' } }];
   const progress = {
     a: { nextDue: '2026-12-20', answeredOn: '2026-12-09' },
@@ -1037,6 +1037,14 @@ test('alvoAdiantavel escolhe a pergunta pelo id e recusa o que não pode voltar'
   assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', 'd'), null);
   assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', 'zzz'), null);
   assert.equal(T.alvoAdiantavel(futuros, progress, '2026-12-09', '').card.id, 'b');
+  assert.equal(
+    T.alvoAdiantavel(futuros, progress, '2026-12-09', 'a', { permitirRespondidaHoje: true }).card.id,
+    'a',
+  );
+  assert.equal(
+    T.alvoAdiantavel(futuros, progress, '2026-12-09', 'a', { permitirRespondidaHoje: false }),
+    null,
+  );
 });
 
 test('413 é reconhecido como corpo grande e 500 não é', () => {

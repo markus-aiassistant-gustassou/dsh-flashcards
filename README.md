@@ -139,7 +139,7 @@ Cada linha tem **Responder agora**. O botão puxa aquela pergunta específica pa
 
 Se o teto do dia já estiver cheio, o painel libera uma vaga automaticamente, do mesmo jeito que o botão **Adiantar 1 revisão**. A pergunta escolhida sai da lista de futuras e entra na fila do dia.
 
-A lista mostra até 24 perguntas e ganha **Ver todas** quando houver mais. Se uma pergunta já foi respondida hoje em outro aparelho, ela aparece como **respondida hoje** e não oferece o botão. Durante o mini-simulado, a lista fica escondida.
+A lista mostra até 24 perguntas e ganha **Ver todas** quando houver mais. Se uma pergunta já foi respondida hoje em outro aparelho, ela aparece como **respondida hoje** e o botão continua disponível, caso você queira revisar de novo. Durante o mini-simulado, a lista fica escondida.
 
 ## Tags e temas
 

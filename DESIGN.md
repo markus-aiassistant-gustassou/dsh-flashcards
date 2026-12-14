@@ -809,5 +809,9 @@ O painel passou a deixar você puxar uma pergunta específica de "Perguntas futu
 - `alvoAdiantavel` aceita um id: sem id escolhe a próxima, com id escolhe a pergunta certa. Os dois botões, o antigo "Adiantar 1 revisão" e o novo "Responder agora", compartilham a mesma regra.
 - A pergunta puxada precisa aparecer na frente mesmo quando há cartões mais atrasados. Por isso o painel guarda um foco de sessão, que cai quando a pergunta é respondida, adiada, arquivada ou deixa de estar vencida.
 - O teto do dia não bloqueia o acesso: se não houver vaga, o painel libera a vaga que falta antes de puxar, como o botão antigo já fazia. O cálculo usa o estado fundido do disco para dois cliques rápidos não descontarem a mesma vaga.
-- A lista fica escondida no mini-simulado e mostra "respondida hoje" para uma pergunta que outra conversa já respondeu no mesmo dia.
+- A lista fica escondida no mini-simulado e mostra "respondida hoje" com o botão disponível para revisar de novo uma pergunta que outra conversa já respondeu no mesmo dia.
 - Os dois estados novos ficam no fim da lista de `useState`, depois de `examDate`, para não deslocar os índices do teste de renderização.
+
+## Atualização 2.4.1 (2026-12-13)
+
+- O botão "Responder agora" passou a aparecer também para perguntas que já foram respondidas hoje. A etiqueta "respondida hoje" continua ao lado, e o adiantamento automático "Adiantar 1 revisão" segue pulando essas perguntas.

@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     const HOST_IMAGE = '/dsh-flashcards/image';
     const KATEX_CSS = '/dsh-flashcards/vendor/katex/katex.min.css';
     const KATEX_JS = '/dsh-flashcards/vendor/katex/katex.min.js';
-    const VERSION = '2.4.0';
+    const VERSION = '2.4.1';
     // Escada do acerto. Quem acerta sobe um degrau e volta no intervalo daquele
     // degrau, com um desvio pequeno e deterministico. O primeiro acerto cai em
     // 3 ou 4 dias, que e o que separa o acerto do erro.
@@ -580,18 +580,20 @@ window.__ModuleLoader__.load({
 
 
     // Escolhe a revisão futura que ainda não foi respondida hoje. Com
-    // `cardId`, escolhe exatamente aquela pergunta. Um cartão respondido hoje
-    // em outro aparelho tem nextDue no futuro, mas não deve voltar para a fila.
-    function alvoAdiantavel(futuros, progress, today, cardId) {
+    // `cardId`, escolhe exatamente aquela pergunta. O botão da lista pode
+    // pedir uma respondida hoje de propósito, mas o adiantamento automático
+    // continua pulando essas para não puxar sozinho o que já foi revisado.
+    function alvoAdiantavel(futuros, progress, today, cardId, options = {}) {
       const saved = progress && typeof progress === 'object' ? progress : {};
       const desejado = typeof cardId === 'string' ? cardId : '';
+      const permitirRespondidaHoje = options && options.permitirRespondidaHoje === true;
       for (const item of Array.isArray(futuros) ? futuros : []) {
         const id = item && item.card && typeof item.card.id === 'string' ? item.card.id : '';
         if (id === '') continue;
         if (desejado !== '' && id !== desejado) continue;
         const rec = normalizeRecord(saved[id]);
         if (!rec.nextDue || rec.nextDue <= today) continue;
-        if (rec.answeredOn === today) continue;
+        if (rec.answeredOn === today && !permitirRespondidaHoje) continue;
         return item;
       }
       return null;
@@ -5257,6 +5259,7 @@ window.__ModuleLoader__.load({
             base.progress,
             today,
             pedido,
+            { permitirRespondidaHoje: pedido !== '' },
           );
           if (!alvo) {
             if (pedido !== '') {
@@ -5732,7 +5735,7 @@ window.__ModuleLoader__.load({
             h('summary', { style: { cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: TEXTO } },
               'Perguntas futuras (' + upcoming.length + ')'),
             h('div', { style: { ...estilos.muted, marginTop: '6px' } },
-              'Estas ainda não venceram. "Responder agora" puxa a pergunta para a fila de hoje.'),
+              'Estas ainda não venceram. "Responder agora" puxa a pergunta para a fila de hoje, inclusive as já respondidas hoje.'),
             futurasVisiveis.map((item) => {
               const rec = normalizeRecord(state.progress[item.card.id]);
               const respondidaHoje = rec.answeredOn === today;
@@ -5750,9 +5753,11 @@ window.__ModuleLoader__.load({
                 h('div', { style: { fontSize: '13px' } },
                   quando + ' · ' + item.card.materia + ' · ' + item.card.numero + ' '
                   + (item.card.tag || item.card.tema)),
-                respondidaHoje
-                  ? h('span', { style: { ...estilos.muted, fontSize: '12px' } }, 'respondida hoje')
-                  : botaoClaro('Responder agora', () => adiantarUma(item.card.id)));
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+                  respondidaHoje
+                    ? h('span', { style: { ...estilos.muted, fontSize: '12px' } }, 'respondida hoje')
+                    : null,
+                  botaoClaro('Responder agora', () => adiantarUma(item.card.id))));
             }),
             upcoming.length > 24
               ? h('div', { style: { marginTop: '8px' } },

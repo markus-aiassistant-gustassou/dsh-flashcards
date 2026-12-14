@@ -171,7 +171,7 @@ test('perguntas futuras aparecem com o botão de responder agora', () => {
   assert.ok(acharBotao(arvore, 'Responder agora'), 'faltou o botão de responder agora');
 });
 
-test('pergunta futura respondida hoje não oferece responder agora', () => {
+test('pergunta futura respondida hoje mantém a tag e oferece responder agora', () => {
   const T = montarTudo(estadoVazio).T;
   const estado = {
     ...estadoVazio,
@@ -179,7 +179,7 @@ test('pergunta futura respondida hoje não oferece responder agora', () => {
   };
   const arvore = montar(estado);
   assert.match(texto(arvore), /respondida hoje/);
-  assert.equal(acharBotao(arvore, 'Responder agora'), null);
+  assert.ok(acharBotao(arvore, 'Responder agora'), 'faltou o botão de responder agora');
 });
 
 test('sem perguntas futuras a seção não aparece', () => {
