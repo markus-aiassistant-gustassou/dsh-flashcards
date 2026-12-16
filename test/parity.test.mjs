@@ -7,6 +7,7 @@ import { comExplicacao, evolucaoSemanal, semanaDe } from '../lib/anotacoes.js';
 import { allCards, nextRecord, queueForToday, snoozeRecord } from '../lib/logic.js';
 import { applyThemeResult, applyThemeTombstones, renameTheme, themeKey } from '../lib/themes.js';
 import { todayISO } from '../lib/logic.js';
+import { fakeRequire } from './helpers/client-fakes.mjs';
 
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -17,7 +18,7 @@ const window = {
   localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
 };
 vm.runInContext(source, vm.createContext({ window, console }), { filename: 'client.js' });
-const client = definition.factory(() => ({
+const client = definition.factory(fakeRequire({
   createElement() {}, useState() {}, useMemo() {}, useEffect() {},
 })).__test;
 

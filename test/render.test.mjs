@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { fakeRequire } from './helpers/client-fakes.mjs';
 
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 // A versão do painel tem de acompanhar o pacote; ler o pacote evita o teste
@@ -16,7 +17,126 @@ const versaoDoPacote = JSON.parse(readFileSync(new URL('../package.json', import
  * `valores` escolhe o valor inicial de um useState pela ordem: 1 é o
  * `revealed`, por exemplo.
  */
-function montarTudo(estado, valores = {}, servicos = {}) {
+function createFakePrimitives(React) {
+  const h = React.createElement;
+  const kids = (children) => (children === undefined ? [] : (Array.isArray(children) ? children : [children]));
+  const Button = (props) => {
+    const { variant = 'ghost', size = 'md', icon, className, children, ...rest } = props;
+    return h('button', {
+      ...rest,
+      type: rest.type || 'button',
+      'data-variant': variant,
+      'data-size': size,
+    }, ...(icon ? [h('span', { 'data-icon': true }, icon)] : []), ...kids(children));
+  };
+  const Tooltip = (props) => h('span', { 'data-tooltip': props.label }, ...kids(props.children));
+  const Switch = (props) => h('button', {
+    type: 'button',
+    role: 'switch',
+    'aria-checked': Boolean(props.checked),
+    'aria-label': props.label,
+    disabled: props.disabled,
+    title: props.title,
+    onClick: () => { if (!props.disabled && props.onChange) props.onChange(!props.checked); },
+  });
+  const Checkbox = (props) => h('label', {},
+    h('input', {
+      type: 'checkbox',
+      checked: Boolean(props.checked),
+      disabled: props.disabled,
+      onChange: (event) => props.onChange(event.target.checked),
+    }),
+    props.label);
+  const Input = (props) => h('input', { type: 'text', ...props });
+  const Menu = (props) => {
+    const ativo = props.open === true;
+    const busca = ativo && props.search ? props.search : null;
+    const lista = ativo && Array.isArray(props.items) ? props.items : [];
+    return h('div', { 'data-menu': ativo ? 'open' : 'closed' },
+      props.anchor,
+      busca
+        ? h('input', {
+          'aria-label': busca.label,
+          value: busca.value,
+          placeholder: busca.label,
+          onChange: (event) => busca.onChange(event.target.value),
+        })
+        : null,
+      ativo && props.search && lista.length === 0 && props.search.emptyMessage
+        ? h('p', { role: 'status' }, props.search.emptyMessage)
+        : null,
+      ativo
+        ? h('div', { role: 'menu' }, ...lista.map((item) => h('button', {
+          key: item.id,
+          role: 'menuitem',
+          disabled: item.disabled,
+          onClick: () => props.onSelect && props.onSelect(item.id),
+        }, item.label)))
+        : null);
+  };
+  const SegmentedTabs = (props) => h('div', { role: 'tablist', 'aria-label': props.label },
+    ...(props.items || []).map((item) => h('button', {
+      key: item.value,
+      role: 'tab',
+      id: item.id,
+      'aria-selected': item.value === props.value,
+      'aria-controls': item.panelId,
+      onClick: () => props.onChange && props.onChange(item.value),
+    }, item.label)));
+  const Modal = (props) => {
+    if (!props.open) return null;
+    return h('div', { role: 'dialog', 'aria-label': props.title },
+      h('div', { 'data-modal-body': true }, ...kids(props.children)),
+      props.footer ? h('div', { 'data-modal-footer': true }, ...kids(props.footer)) : null);
+  };
+  const Pill = (props) => {
+    const { active, className, children, onClick, ...rest } = props;
+    if (!onClick) return h('span', rest, kids(children));
+    return h('button', {
+      type: 'button',
+      ...rest,
+      'aria-pressed': rest['aria-pressed'] === undefined ? Boolean(active) : rest['aria-pressed'],
+      onClick,
+    }, ...kids(children));
+  };
+  const Tag = (props) => {
+    const { tone, children, ...rest } = props;
+    return h('span', { 'data-tag-tone': tone || 'outline', ...rest }, ...kids(children));
+  };
+  const SettingsValueField = (props) => h('div', { 'data-settings-value-field': true },
+    h('label', { htmlFor: props.id }, props.label),
+    h('input', {
+      id: props.id,
+      type: 'text',
+      value: props.text,
+      placeholder: props.placeholder || '',
+      disabled: props.disabled,
+      'aria-label': props.label,
+      onChange: (event) => props.onEdit(event.target.value),
+    }),
+    props.invalid
+      ? h('p', {}, props.invalidLabel)
+      : (props.hint ? h('p', {}, props.hint) : null));
+  const IconSettingsOutlineRegular = () => h('svg', { 'aria-hidden': true, 'data-icon': 'settings-outline' });
+  const IconSettingsOutlineMedium = () => h('svg', { 'aria-hidden': true, 'data-icon': 'settings-outline' });
+  return {
+    Button,
+    Tooltip,
+    Switch,
+    Checkbox,
+    Input,
+    Menu,
+    SegmentedTabs,
+    Modal,
+    Pill,
+    Tag,
+    SettingsValueField,
+    IconSettingsOutlineRegular,
+    IconSettingsOutlineMedium,
+  };
+}
+
+function montarTudo(estado, valores = {}, servicos = {}, idioma = 'pt') {
   let definition;
   const chave = 'dsh-flashcards:v2';
   const storage = new Map([[chave, JSON.stringify(estado)]]);
@@ -32,13 +152,22 @@ function montarTudo(estado, valores = {}, servicos = {}) {
   };
 
   let indice = 0;
+  let valoresAtuais = valores;
   const React = {
-    createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+    createElement: (type, props, ...children) => {
+      if (typeof type === 'function') {
+        const proximos = { ...(props || {}) };
+        if (children.length === 1) proximos.children = children[0];
+        else if (children.length > 1) proximos.children = children;
+        return type(proximos);
+      }
+      return { type, props: props || {}, children };
+    },
     useState: (inicial) => {
       const i = indice;
       indice += 1;
-      const valor = Object.prototype.hasOwnProperty.call(valores, i)
-        ? valores[i]
+      const valor = Object.prototype.hasOwnProperty.call(valoresAtuais, i)
+        ? valoresAtuais[i]
         : (typeof inicial === 'function' ? inicial() : inicial);
       return [valor, () => {}];
     },
@@ -46,30 +175,50 @@ function montarTudo(estado, valores = {}, servicos = {}) {
     useEffect: () => {},
     useRef: (inicial) => ({ current: inicial }),
   };
+  const primitives = createFakePrimitives(React);
 
   vm.runInContext(source, vm.createContext({ window, console }), { filename: 'client.js' });
-  const plugin = definition.factory(() => React);
+  const plugin = definition.factory(fakeRequire(React, primitives));
+  const T = plugin.__test;
+  const dicionario = T.DICTIONARIES[idioma] || T.DICTIONARIES.pt;
+  const t = (chave, vars) => {
+    const texto = dicionario[chave] !== undefined ? dicionario[chave] : (T.DICTIONARIES.en[chave] ?? chave);
+    return String(texto).replace(/\{(\w+)\}/g, (marca, nome) => (
+      vars && Object.prototype.hasOwnProperty.call(vars, nome) ? String(vars[nome]) : marca
+    ));
+  };
   const registros = {};
   const opcoes = {};
+  const dicionarios = {};
   const ctx = {
     slots: {
       inject(name, fn) { fn(); },
       register(slot, component) {
         registros[slot.name] = component;
         opcoes[slot.name] = slot;
+        return () => {};
       },
+    },
+    effect(fn) { fn(); return () => {}; },
+    locale: {
+      register(ns, dicts) { dicionarios[ns] = dicts; return () => {}; },
+      bind: () => t,
     },
     get: (nome) => (Object.prototype.hasOwnProperty.call(servicos, nome) ? servicos[nome] : null),
   };
   plugin.apply(ctx);
   assert.equal(typeof registros.main, 'function', 'o painel deveria estar registrado no slot main');
-  // O slot entrega um componente que injeta o contexto no painel; resolve a
-  // cadeia até chegar na árvore de verdade.
-  let arvore = registros.main({});
+  // O slot entrega o t da locale ativa e o wrapper passa o contexto do plugin.
+  const renderizar = (componente, props, vals = {}) => {
+    indice = 0;
+    valoresAtuais = vals;
+    return componente(props);
+  };
+  let arvore = renderizar(registros.main, { t }, valores);
   for (let i = 0; i < 5 && arvore && typeof arvore.type === 'function'; i += 1) {
     arvore = arvore.type(arvore.props);
   }
-  return { arvore, T: plugin.__test, registros, opcoes };
+  return { arvore, T, registros, opcoes, dicionarios, ctx, renderizar };
 }
 
 function montar(estado, valores = {}, servicos = {}) {
@@ -77,11 +226,11 @@ function montar(estado, valores = {}, servicos = {}) {
 }
 
 /** Monta a seção que este bundle registra na página do plugin, no painel Plugins. */
-function montarConfig(estado = estadoVazio) {
-  const { registros, opcoes, T } = montarTudo(estado);
+function montarConfig(estado = estadoVazio, valores = {}) {
+  const { registros, opcoes, T, renderizar } = montarTudo(estado, {});
   assert.equal(typeof registros['plugins.bundle.config'], 'function',
     'o bundle deveria registrar a configuração em plugins.bundle.config');
-  let arvore = registros['plugins.bundle.config']({ view: 'page' });
+  let arvore = renderizar(registros['plugins.bundle.config'], { view: 'page', t: T.defaultT }, valores);
   for (let i = 0; i < 5 && arvore && typeof arvore.type === 'function'; i += 1) {
     arvore = arvore.type(arvore.props);
   }
@@ -186,15 +335,13 @@ test('sem perguntas futuras a seção não aparece', () => {
   assert.doesNotMatch(texto(montar(estadoVazio)), /Perguntas futuras/);
 });
 
-test('o limite selecionado usa a borda azul e os outros ficam com a cinza', () => {
+test('o limite selecionado usa o Pill ativo e os outros ficam inativos', () => {
   const arvore = montar(estadoVazio, { 11: true, 12: 10 });
   const oito = acharBotao(arvore, '8');
   const dez = acharBotao(arvore, '10');
   assert.ok(oito && dez, 'faltam os botões do teto diário');
-  assert.match(oito.props.style.borderColor, /dsw-alias-border-l2/);
-  assert.equal(oito.props.style.border, undefined);
-  assert.equal(dez.props.style.borderColor, '#2563eb');
-  assert.equal(dez.props.style.border, undefined);
+  assert.equal(oito.props['aria-pressed'], false);
+  assert.equal(dez.props['aria-pressed'], true);
 });
 
 test('o nome do vestibular configurado aparece no cabeçalho', () => {
@@ -223,28 +370,29 @@ test('o cabeçalho tem o botão que abre as configurações do plugin', () => {
   const arvore = montar(estadoVazio, {}, {
     pluginNavigation: { openBundle: (nome) => chamadas.push(nome) },
   });
-  assert.match(texto(arvore), /Configurações do plugin/);
-  const botao = acharBotao(arvore, 'Configurações do plugin');
-  assert.ok(botao, 'o painel deveria ter o botão de configurações');
+  const botao = acharPorProp(arvore, 'data-plugin-settings-shortcut', true);
+  assert.ok(botao, 'o painel deveria ter o atalho de configurações');
+  assert.equal(botao.type, 'button');
+  assert.equal(botao.props['aria-label'], 'Abrir configurações do plugin');
+  const tooltip = acharPorProp(arvore, 'data-tooltip', 'Abrir configurações do plugin');
+  assert.ok(tooltip, 'o atalho deveria ter Tooltip com o mesmo rótulo');
   botao.props.onClick();
   assert.deepEqual(chamadas, ['@local/dsh-flashcards']);
 });
 
 test('sem o serviço de navegação, o botão de configurações não estoura', () => {
   const arvore = montar(estadoVazio);
-  const botao = acharBotao(arvore, 'Configurações do plugin');
-  assert.ok(botao, 'o botão deveria continuar visível');
+  const botao = acharPorProp(arvore, 'data-plugin-settings-shortcut', true);
+  assert.ok(botao, 'o atalho deveria continuar visível');
   assert.doesNotThrow(() => botao.props.onClick());
 });
 
 test('a página do plugin registra a configuração deste bundle', () => {
   const { arvore, opcoes } = montarConfig();
   assert.equal(opcoes['plugins.bundle.config'].key, '@local/dsh-flashcards');
+  assert.equal(arvore.props['data-plugin-settings'], '');
   const conteudo = texto(arvore);
   assert.match(conteudo, /Configurações do plugin/);
-  assert.match(conteudo, /Enviar dificuldades e resultados dos chats/);
-  assert.match(conteudo, /Consultar só as fontes de estudo/);
-  assert.match(conteudo, /Permitir que o agente peça a liberação de um site/);
   assert.match(conteudo, /Pasta de estudos/);
   assert.match(conteudo, /Escolher pasta/);
   assert.match(conteudo, /Salvar pasta/);
@@ -255,9 +403,27 @@ test('a página do plugin registra a configuração deste bundle', () => {
   const entrada = acharEntrada(arvore, 'Pasta de estudos');
   assert.ok(entrada, 'a página deveria ter o campo da pasta de estudos');
   assert.equal(entrada.props.placeholder, '/caminho/da/pasta/de/estudos');
-  assert.match(conteudo, /Exportar progresso/);
-  assert.match(conteudo, /Importar/);
   assert.doesNotMatch(conteudo, /Revisões por dia/);
+  assert.ok(acharPorProp(arvore, 'role', 'tablist'), 'a página deveria ter abas nativas');
+  const abas = acharTodos(arvore, (no) => no.props && no.props.role === 'tab');
+  assert.deepEqual(abas.map((aba) => texto(aba)), ['Geral', 'Envio e fontes', 'Backup']);
+  const painel = acharPorProp(arvore, 'role', 'tabpanel');
+  assert.ok(painel, 'a página deveria ter painel com role tabpanel');
+  assert.equal(painel.props.id, 'flashcards-settings-panel-general');
+  assert.equal(painel.props['aria-labelledby'], 'flashcards-settings-tab-general');
+
+  const fontes = montarConfig(estadoVazio, { 0: 'sources' }).arvore;
+  const textoFontes = texto(fontes);
+  assert.match(textoFontes, /Enviar dificuldades e resultados dos chats/);
+  assert.match(textoFontes, /Consultar só as fontes de estudo/);
+  assert.match(textoFontes, /Permitir que o agente peça a liberação de um site/);
+  const switches = acharTodos(fontes, (no) => no.props && no.props.role === 'switch');
+  assert.equal(switches.length, 3, 'os três booleanos deveriam ser Switch');
+
+  const backup = montarConfig(estadoVazio, { 0: 'backup' }).arvore;
+  assert.ok(acharBotao(backup, 'Exportar progresso'), 'falta o botão de exportar progresso');
+  assert.ok(acharBotao(backup, 'Exportar cartões (CSV)'), 'falta o botão de CSV');
+  assert.ok(acharBotao(backup, 'Importar'), 'falta o botão de importar');
 });
 
 test('os controles movidos saíram do painel e viraram estado', () => {
@@ -271,6 +437,22 @@ test('os controles movidos saíram do painel e viraram estado', () => {
   assert.match(conteudo, /A trava está ligada/);
   assert.match(conteudo, /O agente pode pedir a liberação de um site pelo chat/);
   assert.match(conteudo, /Configurações do plugin/);
+});
+
+test('os slots usam o namespace de locale e a interface segue o idioma do host', () => {
+  const { opcoes, dicionarios, T } = montarTudo(estadoVazio);
+  assert.equal(opcoes['sidebar.panellist'].locale, T.NS);
+  assert.equal(opcoes['main'].locale, T.NS);
+  assert.equal(opcoes['plugins.bundle.config'].locale, T.NS);
+  assert.equal(opcoes['sidebar.panellist'].label(), 'Flashcards');
+  assert.deepEqual(Object.keys(dicionarios[T.NS]).sort(), ['en', 'es', 'pt', 'zh']);
+  assert.deepEqual(Object.keys(dicionarios[T.NS].en).sort(), Object.keys(dicionarios[T.NS].pt).sort());
+  const ingles = texto(montarTudo(estadoVazio, {}, {}, 'en').arvore);
+  assert.match(ingles, /Reviews per day/);
+  assert.doesNotMatch(ingles, /Revisões por dia/);
+  const espanhol = texto(montarTudo(estadoVazio, {}, {}, 'es').arvore);
+  assert.match(espanhol, /Repasos por día/);
+  assert.doesNotMatch(espanhol, /Revisões por dia/);
 });
 
 test('revelado, o painel mostra os três motivos do erro', () => {
@@ -567,6 +749,11 @@ test('o formulário de mescla aparece no tema escolhido', () => {
   assert.match(textoRender, /mesclar em/);
   assert.match(textoRender, /Mesclar/);
   assert.match(textoRender, /escolha o tema/);
+  const arvore = montar(estadoVazio, { 21: TEMA_ANALISE });
+  assert.ok(acharPorProp(arvore, 'data-searchable-select', true),
+    'a lista de temas deveria usar o seletor pesquisável local');
+  assert.equal(acharTodos(arvore, (no) => no.type === 'select').length, 0,
+    'não deveria existir select nativo');
 });
 
 test('o drill-down lista os cartões do tema', () => {
@@ -687,8 +874,10 @@ test('a imagem do cartão é passada para o componente', () => {
     },
   };
   const { arvore } = montarTudo(estado);
-  const imagens = acharProps(arvore, 'imagem').filter((imagem) => imagem && imagem.id === id);
+  const imagens = acharProps(arvore, 'src').filter((src) => typeof src === 'string' && src.includes(id));
   assert.equal(imagens.length, 1);
+  const alts = acharProps(arvore, 'alt').filter((alt) => alt === 'estrutura');
+  assert.equal(alts.length, 1);
 });
 
 test('o formulário de criação mostra o campo de imagem', () => {
@@ -920,6 +1109,21 @@ function acharTipo(no, tipo) {
   return acharTipo(no.children, tipo);
 }
 
+function acharTodos(no, filtro, saida = []) {
+  if (!no || typeof no !== 'object') return saida;
+  if (Array.isArray(no)) {
+    for (const filho of no) acharTodos(filho, filtro, saida);
+    return saida;
+  }
+  if (filtro(no)) saida.push(no);
+  for (const filho of no.children || []) acharTodos(filho, filtro, saida);
+  return saida;
+}
+
+function acharPorProp(arvore, prop, valor) {
+  return acharTodos(arvore, (no) => no.props && no.props[prop] === valor)[0] || null;
+}
+
 test('o painel traz foco visível e o atributo próprio', () => {
   const arvore = montar({ version: 3, progress: {}, cards: [], deleted: [], themes: {}, daily: {} });
   const estilo = acharTipo(arvore, 'style');
@@ -1080,10 +1284,11 @@ test('sem data de prova, o bloco não aparece', () => {
 });
 
 test('a página de configurações oferece data da prova e exportar em CSV', () => {
-  const { arvore } = montarConfig();
-  assert.ok(acharBotao(arvore, 'Exportar cartões (CSV)'), 'falta o botão de CSV');
-  assert.ok(acharBotao(arvore, 'Salvar data'), 'falta o botão de salvar a data da prova');
-  assert.match(texto(arvore), /Data da prova/);
+  const geral = montarConfig().arvore;
+  assert.ok(acharBotao(geral, 'Salvar data'), 'falta o botão de salvar a data da prova');
+  assert.match(texto(geral), /Data da prova/);
+  const backup = montarConfig(estadoVazio, { 0: 'backup' }).arvore;
+  assert.ok(acharBotao(backup, 'Exportar cartões (CSV)'), 'falta o botão de CSV');
 });
 
 test('teto gravado fora dos chips ganha um chip próprio', () => {

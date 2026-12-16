@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { normalizeCards, normalizeState, mergeStates, contentKey } from '../lib/merge.js';
 import { allCards } from '../lib/logic.js';
+import { fakeRequire } from './helpers/client-fakes.mjs';
 
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 
@@ -13,7 +14,7 @@ const window = {
   localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
 };
 vm.runInContext(source, vm.createContext({ window, console }), { filename: 'client.js' });
-const T = definition.factory(() => ({ createElement() {}, useState() {}, useMemo() {}, useEffect() {} })).__test;
+const T = definition.factory(fakeRequire({ createElement() {}, useState() {}, useMemo() {}, useEffect() {} })).__test;
 
 test('cartões diferentes respondidos em aparelhos diferentes sobrevivem', () => {
   const merged = T.mergeProgress(

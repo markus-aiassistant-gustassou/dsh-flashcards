@@ -15,6 +15,7 @@ import {
   resumirSimulado,
   ticSimulado,
 } from '../lib/logic.js';
+import { fakeRequire } from './helpers/client-fakes.mjs';
 
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 
@@ -24,7 +25,7 @@ const window = {
   localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
 };
 vm.runInContext(source, vm.createContext({ window, console }), { filename: 'client.js' });
-const client = definition.factory(() => ({ createElement() {}, useState() {}, useMemo() {}, useEffect() {} })).__test;
+const client = definition.factory(fakeRequire({ createElement() {}, useState() {}, useMemo() {}, useEffect() {} })).__test;
 
 test('a lista de base do host bate com os cartões do painel', () => {
   const painel = Array.from(client.CARDS, (card) => ({

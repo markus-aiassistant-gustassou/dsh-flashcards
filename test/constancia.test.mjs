@@ -13,6 +13,7 @@ import {
 } from '../lib/logic.js';
 import { contentKey, mergeStates, normalizeState } from '../lib/merge.js';
 import { comRevisao, dailyFromProgress, mergeDaily, normalizeDaily } from '../lib/daily.js';
+import { fakeRequire } from './helpers/client-fakes.mjs';
 
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 
@@ -22,7 +23,7 @@ const window = {
   localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
 };
 vm.runInContext(source, vm.createContext({ window, console }), { filename: 'client.js' });
-const T = definition.factory(() => ({
+const T = definition.factory(fakeRequire({
   createElement() {}, useState() {}, useMemo() {}, useEffect() {},
 })).__test;
 

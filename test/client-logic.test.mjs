@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { emptyState, mergeStates } from '../lib/merge.js';
+import { fakeRequire } from './helpers/client-fakes.mjs';
 
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 
@@ -21,7 +22,7 @@ function loadClient() {
   vm.runInContext(source, context, { filename: 'client.js' });
   assert.ok(definition, 'client.js deveria registrar um módulo');
   const fakeReact = { createElement() {}, useState() {}, useMemo() {} };
-  const module = definition.factory(() => fakeReact);
+  const module = definition.factory(fakeRequire(fakeReact));
   assert.ok(module.__test, 'o módulo deveria expor os ganchos de teste');
   return { test: module.__test, module, storage };
 }
@@ -30,7 +31,7 @@ const { test: T, module: clientModule } = loadClient();
 
 test('o módulo continua sendo um plugin do DSH', () => {
   assert.equal(typeof clientModule.apply, 'function');
-  assert.deepEqual(clientModule.inject, ['slots']);
+  assert.deepEqual(clientModule.inject, ['slots', 'locale']);
   assert.equal(Object.prototype.propertyIsEnumerable.call(clientModule, '__test'), false);
 });
 
@@ -1006,7 +1007,7 @@ test('saveState devolve falso quando o navegador recusa a cópia', () => {
     },
   };
   vm.runInContext(source, vm.createContext({ window, console }), { filename: 'client.js' });
-  const T2 = definition.factory(() => ({})).__test;
+  const T2 = definition.factory(fakeRequire({})).__test;
   assert.equal(T2.saveState({ version: 3, progress: {}, cards: [], deleted: [], themes: {} }), false);
 });
 
