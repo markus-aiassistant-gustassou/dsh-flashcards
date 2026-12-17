@@ -2093,7 +2093,7 @@
   var HOST_IMAGE = "/dsh-flashcards/image";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
-  var VERSION = "0.26.0";
+  var VERSION = "0.27.0";
   var HOST_SIMULADO = "/dsh-flashcards/simulado-custom";
 
   // src/client/locales/en.json
@@ -2313,6 +2313,14 @@
     btnMiniTest: "Mini test",
     btnCloseMiniTest: "Close mini test",
     btnUndoLast: "Undo last answer",
+    btnOpenBoard: "Open board",
+    btnCloseBoard: "Close board",
+    boardTitle: "Notes board",
+    boardHint: "Write with your finger",
+    boardCanvasLabel: "Board area for writing with your finger",
+    btnBoardUndo: "Undo",
+    btnBoardClear: "Clear board",
+    boardUnsupported: "This browser cannot draw on the board.",
     extraCardsTitle: "Extra difficulties ({count})",
     originChat: "from chat",
     originManual: "manual",
@@ -2835,6 +2843,14 @@
     btnMiniTest: "Mini simulacro",
     btnCloseMiniTest: "Cerrar simulacro",
     btnUndoLast: "Deshacer \xFAltima respuesta",
+    btnOpenBoard: "Abrir pizarr\xF3n",
+    btnCloseBoard: "Cerrar pizarr\xF3n",
+    boardTitle: "Pizarr\xF3n de notas",
+    boardHint: "Escribe con el dedo",
+    boardCanvasLabel: "\xC1rea del pizarr\xF3n para escribir con el dedo",
+    btnBoardUndo: "Deshacer",
+    btnBoardClear: "Limpiar pizarr\xF3n",
+    boardUnsupported: "Este navegador no permite dibujar en el pizarr\xF3n.",
     extraCardsTitle: "Dificultades extra ({count})",
     originChat: "del chat",
     originManual: "manual",
@@ -3357,6 +3373,14 @@
     btnMiniTest: "Mini-simulado",
     btnCloseMiniTest: "Fechar simulado",
     btnUndoLast: "Desfazer \xFAltima resposta",
+    btnOpenBoard: "Abrir quadro",
+    btnCloseBoard: "Fechar quadro",
+    boardTitle: "Quadro de anota\xE7\xF5es",
+    boardHint: "Escreva com o dedo",
+    boardCanvasLabel: "\xC1rea do quadro para escrever com o dedo",
+    btnBoardUndo: "Desfazer",
+    btnBoardClear: "Limpar quadro",
+    boardUnsupported: "Este navegador n\xE3o permite desenhar no quadro.",
     extraCardsTitle: "Dificuldades extras ({count})",
     originChat: "do chat",
     originManual: "manual",
@@ -3879,6 +3903,14 @@
     btnMiniTest: "\u5C0F\u6D4B\u9A8C",
     btnCloseMiniTest: "\u5173\u95ED\u5C0F\u6D4B\u9A8C",
     btnUndoLast: "\u64A4\u9500\u4E0A\u6B21\u4F5C\u7B54",
+    btnOpenBoard: "\u6253\u5F00\u753B\u677F",
+    btnCloseBoard: "\u5173\u95ED\u753B\u677F",
+    boardTitle: "\u7B14\u8BB0\u753B\u677F",
+    boardHint: "\u7528\u624B\u6307\u4E66\u5199",
+    boardCanvasLabel: "\u7528\u624B\u6307\u4E66\u5199\u7684\u753B\u677F\u533A\u57DF",
+    btnBoardUndo: "\u64A4\u9500",
+    btnBoardClear: "\u6E05\u7A7A\u753B\u677F",
+    boardUnsupported: "\u6B64\u6D4F\u89C8\u5668\u65E0\u6CD5\u5728\u753B\u677F\u4E0A\u7ED8\u56FE\u3002",
     extraCardsTitle: "\u989D\u5916\u9519\u9898\uFF08{count}\uFF09",
     originChat: "\u6765\u81EA\u5BF9\u8BDD",
     originManual: "\u624B\u52A8",
@@ -8242,6 +8274,43 @@
     };
   }
 
+  // src/client/lib/quadro.ts
+  function pontoNoQuadro(clientX, clientY, retangulo) {
+    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
+    if (!(retangulo.width > 0) || !(retangulo.height > 0)) return null;
+    const x = (clientX - retangulo.left) / retangulo.width;
+    const y = (clientY - retangulo.top) / retangulo.height;
+    return {
+      x: Math.min(1, Math.max(0, x)),
+      y: Math.min(1, Math.max(0, y))
+    };
+  }
+  function pontoNaTela(ponto, largura, altura) {
+    return { x: ponto.x * largura, y: ponto.y * altura };
+  }
+  function acrescentarTraco(tracos, traco) {
+    return [...tracos, traco];
+  }
+  function desfazerUltimoTraco(tracos) {
+    return tracos.length > 0 ? tracos.slice(0, -1) : [];
+  }
+
+  // src/client/hooks/useQuadroState.ts
+  function useQuadroState() {
+    const { React } = getRuntime();
+    const [aberto, setAberto] = React.useState(false);
+    const [tracos, setTracos] = React.useState([]);
+    return {
+      aberto,
+      alternar: () => setAberto((atual) => !atual),
+      fechar: () => setAberto(false),
+      tracos,
+      adicionarTraco: (traco) => setTracos((atuais) => acrescentarTraco(atuais, traco)),
+      desfazer: () => setTracos((atuais) => desfazerUltimoTraco(atuais)),
+      limpar: () => setTracos([])
+    };
+  }
+
   // src/client/hooks/useRevisaoPanel.ts
   function useRevisaoPanel(props) {
     const appCtx = props && props.ctx ? props.ctx : null;
@@ -8319,6 +8388,7 @@
       fecharCaixaMini: () => sim.setCaixaSimulado(false),
       t
     });
+    const quadro = useQuadroState();
     return {
       base,
       host,
@@ -8335,7 +8405,8 @@
       simActions,
       themeAdmin,
       cardAdmin,
-      custom
+      custom,
+      quadro
     };
   }
 
@@ -9265,10 +9336,16 @@
       lacunasVisiveis,
       setLacunasVisiveis,
       enviando,
-      aoPedirAjuda
+      aoPedirAjuda,
+      quadroAberto,
+      alternarQuadro
     } = props;
     const t = typeof props.t === "function" ? props.t : defaultT;
     const EXTRA_STEP = config.daily.extraStep;
+    const botaoQuadro = botaoClaro(
+      quadroAberto ? t("btnCloseBoard") : t("btnOpenBoard"),
+      alternarQuadro
+    );
     let corpo;
     if (!current) {
       if (pendentes > 0) {
@@ -9415,7 +9492,8 @@
           { style: estilos.linha },
           botao(t("btnCorrect"), VERDE, () => answer(true)),
           botaoClaro(enviando === "ajuda" ? t("btnOpeningConversation") : t("btnAskHelp"), aoPedirAjuda),
-          botaoClaro(t("btnSnooze"), snooze)
+          botaoClaro(t("btnSnooze"), snooze),
+          botaoQuadro
         ),
         h(
           "div",
@@ -9436,7 +9514,8 @@
         lacunasNaPergunta > 0 && !lacunasVisiveis ? botaoClaro(lacunasNaPergunta === 1 ? t("btnShowGapOne") : t("btnShowGapMany"), () => setLacunasVisiveis(true)) : null,
         botaoClaro(enviando === "ajuda" ? t("btnOpeningConversation") : t("btnAskHelp"), aoPedirAjuda),
         botao(t("btnShowAnswer"), AZUL, () => setRevealed(true)),
-        botaoClaro(t("btnSnooze"), snooze)
+        botaoClaro(t("btnSnooze"), snooze),
+        botaoQuadro
       );
       const marca = current.origem === "chat" ? t("chatBadge") : "";
       const marcaMotivo = motivoOriginal ? t("originalCauseSuffix", { cause: causaTexto(t, motivoOriginal, "short") }) : "";
@@ -9788,6 +9867,250 @@
     );
   }
 
+  // src/client/components/QuadroDeAnotacoes.ts
+  var ALTURA_DO_QUADRO = "clamp(240px, 46vh, 420px)";
+  var ESPESSURA_DO_TRACO = 3;
+  var DISTANCIA_MINIMA_DO_PONTO = 1;
+  var ESCALA_MAXIMA = 3;
+  function desenharTraco(ctx, traco, largura, altura) {
+    const primeiro = traco[0];
+    if (!primeiro) return;
+    const inicio = pontoNaTela(primeiro, largura, altura);
+    if (traco.length === 1) {
+      ctx.beginPath();
+      ctx.arc(inicio.x, inicio.y, ESPESSURA_DO_TRACO / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(inicio.x, inicio.y);
+    for (let indice = 1; indice < traco.length; indice += 1) {
+      const ponto = traco[indice];
+      if (!ponto) continue;
+      const alvo = pontoNaTela(ponto, largura, altura);
+      ctx.lineTo(alvo.x, alvo.y);
+    }
+    ctx.stroke();
+  }
+  function QuadroDeAnotacoes(props) {
+    const { h, React } = getRuntime();
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const raizRef = React.useRef(null);
+    const canvasRef = React.useRef(null);
+    const contextoRef = React.useRef(null);
+    const tamanhoRef = React.useRef({ width: 0, height: 0 });
+    const tintaRef = React.useRef("#111111");
+    const tracosRef = React.useRef(props.tracos);
+    const ponteiroAtivoRef = React.useRef(null);
+    const tracoAtualRef = React.useRef([]);
+    const [suportado, setSuportado] = React.useState(true);
+    tracosRef.current = props.tracos;
+    const redesenhar = () => {
+      const ctx = contextoRef.current;
+      const canvas = canvasRef.current;
+      if (!ctx || !canvas) return;
+      const largura = tamanhoRef.current.width;
+      const altura = tamanhoRef.current.height;
+      if (!(largura > 0) || !(altura > 0)) return;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      ctx.lineWidth = ESPESSURA_DO_TRACO;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = tintaRef.current;
+      ctx.fillStyle = tintaRef.current;
+      for (const traco of tracosRef.current) desenharTraco(ctx, traco, largura, altura);
+    };
+    const ajustarTamanho = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        setSuportado(false);
+        return;
+      }
+      contextoRef.current = ctx;
+      const retangulo = canvas.getBoundingClientRect();
+      const largura = Math.max(1, Math.round(retangulo.width));
+      const altura = Math.max(1, Math.round(retangulo.height));
+      const dpr = Math.min(
+        ESCALA_MAXIMA,
+        Math.max(1, typeof window !== "undefined" && window.devicePixelRatio || 1)
+      );
+      const larguraFisica = Math.round(largura * dpr);
+      const alturaFisica = Math.round(altura * dpr);
+      if (canvas.width !== larguraFisica || canvas.height !== alturaFisica) {
+        canvas.width = larguraFisica;
+        canvas.height = alturaFisica;
+      }
+      tamanhoRef.current = { width: largura, height: altura };
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+        const cor = window.getComputedStyle(canvas).color;
+        if (cor) tintaRef.current = cor;
+      }
+      redesenhar();
+    };
+    React.useEffect(() => {
+      const canvas = canvasRef.current;
+      if (!canvas) return void 0;
+      ajustarTamanho();
+      const janela = typeof window !== "undefined" ? window : null;
+      if (janela && typeof janela.addEventListener === "function") {
+        janela.addEventListener("resize", ajustarTamanho);
+      }
+      let observador = null;
+      if (typeof ResizeObserver !== "undefined") {
+        observador = new ResizeObserver(() => {
+          ajustarTamanho();
+        });
+        observador.observe(canvas);
+      }
+      return () => {
+        if (janela && typeof janela.removeEventListener === "function") {
+          janela.removeEventListener("resize", ajustarTamanho);
+        }
+        if (observador) observador.disconnect();
+      };
+    }, []);
+    React.useEffect(() => {
+      redesenhar();
+    }, [props.tracos]);
+    React.useEffect(() => {
+      const raiz = raizRef.current;
+      if (raiz && typeof raiz.scrollIntoView === "function") {
+        raiz.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    }, []);
+    const estenderTraco = (event) => {
+      if (event.pointerId !== ponteiroAtivoRef.current) return null;
+      const canvas = event.currentTarget;
+      const ponto = pontoNoQuadro(event.clientX, event.clientY, canvas.getBoundingClientRect());
+      if (!ponto) return null;
+      event.preventDefault();
+      const atual = tracoAtualRef.current;
+      const ultimo = atual[atual.length - 1];
+      const largura = tamanhoRef.current.width;
+      const altura = tamanhoRef.current.height;
+      if (ultimo) {
+        const dx = (ponto.x - ultimo.x) * largura;
+        const dy = (ponto.y - ultimo.y) * altura;
+        if (dx * dx + dy * dy < DISTANCIA_MINIMA_DO_PONTO * DISTANCIA_MINIMA_DO_PONTO) {
+          return null;
+        }
+      }
+      atual.push(ponto);
+      const ctx = contextoRef.current;
+      if (ctx && ultimo) {
+        const inicio = pontoNaTela(ultimo, largura, altura);
+        const fim = pontoNaTela(ponto, largura, altura);
+        ctx.beginPath();
+        ctx.moveTo(inicio.x, inicio.y);
+        ctx.lineTo(fim.x, fim.y);
+        ctx.stroke();
+      }
+      return ponto;
+    };
+    const iniciarTraco = (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (ponteiroAtivoRef.current !== null) return;
+      const canvas = event.currentTarget;
+      const ponto = pontoNoQuadro(event.clientX, event.clientY, canvas.getBoundingClientRect());
+      if (!ponto) return;
+      event.preventDefault();
+      ponteiroAtivoRef.current = event.pointerId;
+      tracoAtualRef.current = [ponto];
+      try {
+        if (typeof canvas.setPointerCapture === "function") {
+          canvas.setPointerCapture(event.pointerId);
+        }
+      } catch {
+      }
+    };
+    const moverTraco = (event) => {
+      if (event.pointerId !== ponteiroAtivoRef.current) return;
+      estenderTraco(event);
+    };
+    const terminarTraco = (event, cancelar) => {
+      if (event.pointerId !== ponteiroAtivoRef.current) return;
+      if (!cancelar) estenderTraco(event);
+      ponteiroAtivoRef.current = null;
+      const pontos = tracoAtualRef.current;
+      tracoAtualRef.current = [];
+      const canvas = event.currentTarget;
+      try {
+        if (typeof canvas.releasePointerCapture === "function") {
+          canvas.releasePointerCapture(event.pointerId);
+        }
+      } catch {
+      }
+      if (cancelar) {
+        redesenhar();
+        return;
+      }
+      if (pontos.length > 0) props.aoTerminarTraco(pontos);
+    };
+    const perderCaptura = (event) => {
+      if (event.pointerId === ponteiroAtivoRef.current) terminarTraco(event, false);
+    };
+    return h(
+      "div",
+      {
+        ref: raizRef,
+        "data-quadro": "",
+        style: { ...estilos.caixa, marginTop: "12px" }
+      },
+      h(
+        "div",
+        {
+          style: {
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            gap: "8px",
+            marginBottom: "8px"
+          }
+        },
+        h("div", { style: { ...estilos.subtitulo, marginBottom: 0 } }, t("boardTitle")),
+        h("div", { style: estilos.muted }, t("boardHint"))
+      ),
+      suportado ? h("canvas", {
+        ref: canvasRef,
+        "aria-label": t("boardCanvasLabel"),
+        onPointerDown: iniciarTraco,
+        onPointerMove: moverTraco,
+        onPointerUp: (event) => terminarTraco(event, false),
+        onPointerCancel: (event) => terminarTraco(event, true),
+        onLostPointerCapture: perderCaptura,
+        style: {
+          display: "block",
+          width: "100%",
+          height: ALTURA_DO_QUADRO,
+          touchAction: "none",
+          userSelect: "none",
+          WebkitUserSelect: "none",
+          cursor: "crosshair",
+          borderRadius: "8px",
+          border: BORDA,
+          background: "var(--dsw-alias-bg-layer-1)",
+          color: TEXTO
+        }
+      }) : h("div", { style: { ...estilos.muted, padding: "12px 0" } }, t("boardUnsupported")),
+      h(
+        "div",
+        { style: { ...estilos.linha, marginTop: "10px" } },
+        botaoClaro(t("btnBoardUndo"), props.aoDesfazer),
+        botaoClaro(t("btnBoardClear"), props.aoLimpar),
+        botaoClaro(t("btnClose"), props.aoFechar)
+      )
+    );
+  }
+
   // src/client/components/RumoProva.ts
   function RumoProva(props) {
     const { h } = getRuntime();
@@ -9866,6 +10189,10 @@
     } = props;
     const t = typeof props.t === "function" ? props.t : defaultT;
     if (!simulado) return null;
+    const botaoQuadro = botaoClaro(
+      props.quadroAberto ? t("btnCloseBoard") : t("btnOpenBoard"),
+      props.alternarQuadro
+    );
     const resumoS = resumirSimulado(simulado, cards);
     const cardSimulado = simulado.fase !== "resumo" ? cards.find((candidato) => candidato.id === simulado.itens[simulado.indice]) || null : null;
     const rotuloSimulado = (() => {
@@ -9939,7 +10266,8 @@
           () => setLacunasVisiveis(true)
         ) : null,
         botao(t("btnShowAnswer"), AZUL, revelarSimulado),
-        botaoClaro(t("btnSkip"), pularSimulado)
+        botaoClaro(t("btnSkip"), pularSimulado),
+        botaoQuadro
       ) : h(
         "div",
         {},
@@ -9947,7 +10275,8 @@
         simulado.fase === "marcado" ? h(
           "div",
           { style: { ...estilos.linha, marginTop: "10px" } },
-          botao(simulado.indice + 1 >= simulado.itens.length ? t("btnShowSummary") : t("btnNextQuestion"), AZUL, proximaSimulado)
+          botao(simulado.indice + 1 >= simulado.itens.length ? t("btnShowSummary") : t("btnNextQuestion"), AZUL, proximaSimulado),
+          botaoQuadro
         ) : h(
           "div",
           { style: estilos.motivo },
@@ -9960,7 +10289,8 @@
             title: causaTexto(t, causa, "title"),
             onClick: () => marcarSimulado(false, causa)
           }, causaTexto(t, causa, "label"))),
-          botaoClaro(t("btnSkip"), pularSimulado)
+          botaoClaro(t("btnSkip"), pularSimulado),
+          botaoQuadro
         )
       )
     ) : h(
@@ -10141,6 +10471,10 @@
     } = props;
     const t = typeof props.t === "function" ? props.t : defaultT;
     const raizRef = React.useRef(null);
+    const botaoQuadro = botaoClaro(
+      props.quadroAberto ? t("btnCloseBoard") : t("btnOpenBoard"),
+      props.alternarQuadro
+    );
     React.useEffect(() => {
       if (raizRef.current && typeof raizRef.current.scrollIntoView === "function") {
         raizRef.current.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -10271,7 +10605,8 @@
           variant: "primary",
           disabled: tentativa.selecionada === null,
           onClick: confirmar
-        }, t("btnConfirmAnswer"))
+        }, t("btnConfirmAnswer")),
+        botaoQuadro
       ) : h(
         "div",
         {},
@@ -10292,7 +10627,8 @@
         h(
           "div",
           { style: { ...estilos.linha, marginTop: "10px" } },
-          botao(ultima ? t("btnSeeResult") : t("btnNextQuestion"), AZUL, avancar)
+          botao(ultima ? t("btnSeeResult") : t("btnNextQuestion"), AZUL, avancar),
+          botaoQuadro
         )
       )
     );
@@ -10359,7 +10695,8 @@
       simActions,
       themeAdmin,
       cardAdmin,
-      custom
+      custom,
+      quadro
     } = model;
     const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
     const { setResultado } = ui;
@@ -10427,6 +10764,8 @@
         fecharSimulado: simActions.fecharSimulado,
         lacunasVisiveis: questions.lacunasVisiveis,
         setLacunasVisiveis: questions.setLacunasVisiveis,
+        quadroAberto: quadro.aberto,
+        alternarQuadro: quadro.alternar,
         t
       }) : customAberto ? h(SimuladoCustomBloco, {
         simulado: custom.simulado,
@@ -10440,6 +10779,8 @@
         refazer: custom.refazer,
         fechar: custom.fechar,
         iniciarChat: custom.iniciarChat,
+        quadroAberto: quadro.aberto,
+        alternarQuadro: quadro.alternar,
         t
       }) : h(FilaDoDia, {
         current: derived.current,
@@ -10473,8 +10814,18 @@
         setLacunasVisiveis: questions.setLacunasVisiveis,
         enviando: ui.enviando,
         aoPedirAjuda: () => review.iniciarChat("ajuda", derived.current),
+        quadroAberto: quadro.aberto,
+        alternarQuadro: quadro.alternar,
         t
       }),
+      quadro.aberto ? h(QuadroDeAnotacoes, {
+        tracos: quadro.tracos,
+        aoTerminarTraco: quadro.adicionarTraco,
+        aoDesfazer: quadro.desfazer,
+        aoLimpar: quadro.limpar,
+        aoFechar: quadro.fechar,
+        t
+      }) : null,
       sim.simulado || customAberto ? null : h(PerguntasFuturas, {
         upcoming: derived.upcoming,
         mostrarTodasFuturas: questions.mostrarTodasFuturas,

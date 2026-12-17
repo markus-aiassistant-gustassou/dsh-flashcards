@@ -854,3 +854,25 @@ O assistente já registra cartões por ferramenta, então o caminho natural para
 
 - O mini-simulado, o atalho "Abrir mini-simulado" do bloco do dia e o formato do estado continuam iguais.
 - Simulado único por vez. Pedir outro no chat substitui o anterior. A tentativa recomeça ao recarregar a página e não vai para o backup do progresso.
+
+## Atualização 0.27.0 (2026-12-17)
+
+O cartão do dia e as telas de simulado ganharam um quadro para escrever com o dedo no celular. O botão **Abrir quadro** fica nas ações da questão e o quadro aparece logo abaixo do bloco ativo, antes das seções seguintes do painel. Quando está aberto, o botão vira **Fechar quadro** e o próprio quadro oferece **Desfazer**, **Limpar quadro** e **Fechar**.
+
+#### Por que o quadro é um rascunho em memória
+
+Escrever à mão faz parte de como o estudante aprende, e o painel já pedia papel para resolver a questão. Um campo de texto não serve para rascunho de conta e figura. O quadro existe para substituir a folha no celular, não para virar arquivo de estudo. Por isso ele fica só na memória do painel: fechar e abrir mantém o conteúdo, recarregar a página apaga e nada vai para o backup ou para a sincronização. O formato do estado continua na versão 4, e o host não mudou.
+
+#### Por que Pointer Events e coordenadas normalizadas
+
+Pointer Events cobrem toque, caneta e mouse com os mesmos manipuladores, e `touch-action: none` apenas no canvas impede que o dedo role a página enquanto desenha sem bloquear a rolagem do painel. Os pontos são guardados de 0 a 1 dentro do quadro; quando a tela muda de largura ou de altura, os traços são redesenhados no tamanho novo. O canvas usa a densidade de pixels do aparelho para o traço não ficar serrilhado. O redesenho só acontece ao mudar a lista de traços ou o tamanho: o relógio de um segundo do simulado não apaga nem repinta o quadro.
+
+#### Por que o botão está nas três telas
+
+O quadro serve a qualquer questão, então o mesmo estado aparece no cartão do dia, no mini-simulado e no simulado criado pelo chat. O hook novo foi chamado depois de `useSimuladoCustom`, e seus dois `useState` ficaram nos índices 54 e 55, sem deslocar os índices que os testes de renderização já usavam. O componente usa só `useState`, `useEffect` e `useRef`, os mesmos hooks oferecidos pelo React falso dos testes.
+
+### O que fica
+
+- Salvar o quadro junto do cartão, exportar imagem e importar desenho.
+- Borracha, cores e espessura configurável.
+- Apagar o desenho automaticamente ao trocar de questão. Hoje isso só acontece pelo botão **Limpar quadro**.

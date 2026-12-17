@@ -46,6 +46,8 @@ export interface FilaDoDiaProps {
   setLacunasVisiveis: (value: boolean) => void;
   enviando: string;
   aoPedirAjuda: () => void;
+  quadroAberto: boolean;
+  alternarQuadro: () => void;
   t?: Translator;
 }
 
@@ -57,9 +59,14 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
     progress, cards, katex, hint, setHint, revealed, setRevealed,
     answer, snooze, startSmallCard, explicacoes, explicacaoRef, cartaoRef, zone,
     lacunasVisiveis, setLacunasVisiveis, enviando, aoPedirAjuda,
+    quadroAberto, alternarQuadro,
   } = props;
   const t = typeof props.t === 'function' ? props.t : defaultT;
   const EXTRA_STEP = config.daily.extraStep;
+  const botaoQuadro = botaoClaro(
+    quadroAberto ? t('btnCloseBoard') : t('btnOpenBoard'),
+    alternarQuadro,
+  );
 
   let corpo;
   if (!current) {
@@ -156,7 +163,8 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
           h('div', { style: estilos.linha },
             botao(t('btnCorrect'), VERDE, () => answer(true)),
             botaoClaro(enviando === 'ajuda' ? t('btnOpeningConversation') : t('btnAskHelp'), aoPedirAjuda),
-            botaoClaro(t('btnSnooze'), snooze)),
+            botaoClaro(t('btnSnooze'), snooze),
+            botaoQuadro),
           h('div', { style: estilos.motivo },
             h('span', { style: estilos.muted }, t('wrongFor')),
             CAUSAS.map((causa) => h(primitives.Button, {
@@ -175,7 +183,8 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
             : null,
           botaoClaro(enviando === 'ajuda' ? t('btnOpeningConversation') : t('btnAskHelp'), aoPedirAjuda),
           botao(t('btnShowAnswer'), AZUL, () => setRevealed(true)),
-          botaoClaro(t('btnSnooze'), snooze));
+          botaoClaro(t('btnSnooze'), snooze),
+          botaoQuadro);
 
     const marca = current.origem === 'chat' ? t('chatBadge') : '';
     const marcaMotivo = motivoOriginal ? t('originalCauseSuffix', { cause: causaTexto(t, motivoOriginal, 'short') }) : '';

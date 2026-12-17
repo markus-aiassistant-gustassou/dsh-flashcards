@@ -16,6 +16,7 @@ import { Formulario } from './Formulario.ts';
 import { MeusCartoes } from './MeusCartoes.ts';
 import { Modo } from './Modo.ts';
 import { PerguntasFuturas } from './PerguntasFuturas.ts';
+import { QuadroDeAnotacoes } from './QuadroDeAnotacoes.ts';
 import { RumoProva } from './RumoProva.ts';
 import { SimuladoBloco } from './SimuladoBloco.ts';
 import { SimuladoCaixa } from './SimuladoCaixa.ts';
@@ -34,7 +35,7 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
   const {
     base, host, ui, display, sim, sources, questions, refs, derived,
     hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin,
-    custom,
+    custom, quadro,
   } = model;
   const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
   const { setResultado } = ui;
@@ -102,6 +103,8 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
           fecharSimulado: simActions.fecharSimulado,
           lacunasVisiveis: questions.lacunasVisiveis,
           setLacunasVisiveis: questions.setLacunasVisiveis,
+          quadroAberto: quadro.aberto,
+          alternarQuadro: quadro.alternar,
           t,
         })
       : customAberto
@@ -117,6 +120,8 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
             refazer: custom.refazer,
             fechar: custom.fechar,
             iniciarChat: custom.iniciarChat,
+            quadroAberto: quadro.aberto,
+            alternarQuadro: quadro.alternar,
             t,
           })
         : h(FilaDoDia, {
@@ -149,8 +154,20 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
           setLacunasVisiveis: questions.setLacunasVisiveis,
           enviando: ui.enviando,
           aoPedirAjuda: () => review.iniciarChat('ajuda', derived.current),
+          quadroAberto: quadro.aberto,
+          alternarQuadro: quadro.alternar,
           t,
         }),
+    quadro.aberto
+      ? h(QuadroDeAnotacoes, {
+          tracos: quadro.tracos,
+          aoTerminarTraco: quadro.adicionarTraco,
+          aoDesfazer: quadro.desfazer,
+          aoLimpar: quadro.limpar,
+          aoFechar: quadro.fechar,
+          t,
+        })
+      : null,
     (sim.simulado || customAberto) ? null : h(PerguntasFuturas, {
       upcoming: derived.upcoming,
       mostrarTodasFuturas: questions.mostrarTodasFuturas,

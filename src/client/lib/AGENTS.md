@@ -114,6 +114,15 @@ Sem funções nomeadas.
 | `montarPromptDestravar` | 49-103 | `{ card, tema, motivo, erros, explicacao, t = defaultT, }: { card: Flashcard; tema?: PromptTheme \| null; motivo?: unknown; erros?: readonly PromptError[] \| null; explicacao?: unknown; t?: Translator; }` | Função auxiliar `montarPromptDestravar`. |
 | `montarPromptAjuda` | 105-154 | `{ card, tema, erros, explicacao, t = defaultT, }: { card: Flashcard; tema?: PromptTheme \| null; erros?: readonly PromptError[] \| null; explicacao?: unknown; t?: Translator; }` | Função auxiliar `montarPromptAjuda`. |
 
+### `quadro.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `pontoNoQuadro` | 16-29 | `clientX: number, clientY: number, retangulo: RetanguloDoQuadro` | Converte a posição do toque em ponto de 0 a 1 dentro do quadro, preso às bordas. |
+| `pontoNaTela` | 32-38 | `ponto: PontoDoQuadro, largura: number, altura: number` | Converte um ponto normalizado para a posição em pixels do canvas. |
+| `acrescentarTraco` | 41-46 | `tracos: readonly TracoDoQuadro[], traco: TracoDoQuadro` | Devolve uma lista nova com o traço acrescentado no fim. |
+| `desfazerUltimoTraco` | 49-53 | `tracos: readonly TracoDoQuadro[]` | Devolve uma lista nova sem o último traço. |
+
 ### `simulado-attempt.ts`
 
 | Function | Lines | Parameters | Description |

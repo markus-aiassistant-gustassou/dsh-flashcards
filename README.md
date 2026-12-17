@@ -87,6 +87,14 @@ Antes de responder, o trecho vira uma caixa tracejada e o cartão mostra o botã
 
 Regras: não existe lacuna dentro de lacuna, lacuna vazia e marcador sem fechamento continuam texto normal, e o modo vale no cartão do dia e no mini-simulado. Para criar a lacuna, escreva o marcador no enunciado, no formulário ou na edição do cartão.
 
+## Quadro de anotações
+
+Quando estiver no celular sem papel e caneta, use o botão **Abrir quadro** no cartão do dia ou em qualquer questão de simulado, inclusive no simulado criado pelo chat. O quadro aparece logo abaixo da questão e aceita escrita com o dedo, caneta ou mouse. O botão muda para **Fechar quadro** enquanto o quadro está aberto.
+
+Dentro do quadro, **Desfazer** tira o último traço, **Limpar quadro** apaga tudo e **Fechar** fecha o quadro. O desenho não é apagado ao trocar de questão, ao rolar o painel, ao girar o aparelho nem quando o cronômetro do simulado atualiza. Fechar e abrir o quadro mantém o desenho.
+
+O quadro é um rascunho da sessão aberta: fica só na memória do painel e não entra no arquivo de progresso, no backup nem na sincronização entre aparelhos. Recarregar a página começa um quadro vazio.
+
 ## Matemática nos cartões
 
 Pergunta, resolução, dica e pista 2 aceitam LaTeX entre `$...$` para fórmula na linha e `$$...$$` para fórmula em bloco. O plugin embarca o KaTeX e renderiza no painel, sem depender de internet.
@@ -357,6 +365,7 @@ Toda tentativa barrada entra numa lista no disco, por domínio, com o endereço 
 - Uma imagem por cartão, por arquivo ou colada no formulário.
 - Mini-simulado cronometrado com os erros acumulados, misturando matérias.
 - Simulado objetivo criado pelo chat, com todas as alternativas visíveis, correção e resumo.
+- Quadro de anotações embaixo da questão para escrever com o dedo no celular, com desfazer, limpar e fechar.
 - Diagnóstico de acerto por matéria, com a pior no resumo da seção Temas.
 - Painel largo e centralizado no desktop, colado nas bordas no celular.
 - Pedir ajuda antes ou depois de revelar, com a questão, o tema e os últimos erros já montados.
@@ -558,6 +567,7 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - A variação é uma revisão normal: conta no teto do dia e move o nível do tema, inclusive para baixo quando você erra.
 - As pistas são duas camadas fixas. Não há uma terceira camada nem geração de pista na hora.
 - O painel não guarda a resposta escrita à mão. Por isso o "Destravar no chat" começa pedindo que você conte o que respondeu.
+- O quadro de anotações é só da sessão aberta e não é gravado no disco. Recarregar a página apaga o desenho, e o conteúdo não é apagado automaticamente ao passar para a próxima questão; use **Limpar quadro**.
 - "Pedir ajuda", "Gerar variação inédita" e "Destravar no chat" criam sessões de conversa no DSH, dentro da Pasta de estudos configurada. Elas ficam na lista até você arquivar.
 - O teto diário conta cartões respondidos, não toques: dois erros no mesmo cartão no mesmo dia contam uma revisão, mas somam dois motivos.
 - O botão "Liberar mais 5 hoje" vale só para a sessão aberta. Recarregar a página devolve o teto normal.

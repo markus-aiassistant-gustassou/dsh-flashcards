@@ -56,7 +56,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `FilaDoDia` | 52-204 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
+| `FilaDoDia` | 54-213 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
 
 ### `Fontes.ts`
 
@@ -94,6 +94,20 @@
 | --- | --- | --- | --- |
 | `PerguntasFuturas` | 21-64 | `props: PerguntasFuturasProps` | Função auxiliar `PerguntasFuturas`. |
 
+### `QuadroDeAnotacoes.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `desenharTraco` | 27-51 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
+| `QuadroDeAnotacoes` | 54-278 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
+| `redesenhar` | 68-85 | `none` | Função auxiliar `redesenhar`. |
+| `ajustarTamanho` | 87-118 | `none` | Função auxiliar `ajustarTamanho`. |
+| `estenderTraco` | 152-180 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
+| `iniciarTraco` | 182-198 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
+| `moverTraco` | 200-203 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
+| `terminarTraco` | 205-227 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
+| `perderCaptura` | 229-231 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
+
 ### `RevisaoIcon.ts`
 
 | Function | Lines | Parameters | Description |
@@ -104,7 +118,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanel` | 30-333 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
+| `RevisaoPanel` | 31-350 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
 
 ### `RumoProva.ts`
 
@@ -116,7 +130,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoBloco` | 29-142 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
+| `SimuladoBloco` | 31-151 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
 
 ### `SimuladoCaixa.ts`
 
@@ -128,9 +142,9 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `estiloDaAlternativa` | 35-48 | `indice: number, tentativa: SimuladoCustomTentativa, correta: number` | Função auxiliar `estiloDaAlternativa`. |
-| `estiloLinhaAlternativa` | 50-66 | `base: EstiloAlternativa, desabilitada: boolean` | Função auxiliar `estiloLinhaAlternativa`. |
-| `SimuladoCustomBloco` | 73-203 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
+| `estiloDaAlternativa` | 37-50 | `indice: number, tentativa: SimuladoCustomTentativa, correta: number` | Função auxiliar `estiloDaAlternativa`. |
+| `estiloLinhaAlternativa` | 52-68 | `base: EstiloAlternativa, desabilitada: boolean` | Função auxiliar `estiloLinhaAlternativa`. |
+| `SimuladoCustomBloco` | 75-211 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
 
 ### `TemaCartaoLinha.ts`
 

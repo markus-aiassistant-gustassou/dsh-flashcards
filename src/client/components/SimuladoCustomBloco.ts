@@ -24,6 +24,8 @@ export interface SimuladoCustomBlocoProps {
   refazer: () => void;
   fechar: () => void;
   iniciarChat: () => void;
+  quadroAberto: boolean;
+  alternarQuadro: () => void;
   t?: Translator;
 }
 
@@ -78,6 +80,10 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
   } = props;
   const t = typeof props.t === 'function' ? props.t : defaultT;
   const raizRef = React.useRef<HTMLDivElement | null>(null);
+  const botaoQuadro = botaoClaro(
+    props.quadroAberto ? t('btnCloseBoard') : t('btnOpenBoard'),
+    props.alternarQuadro,
+  );
 
   React.useEffect(() => {
     if (raizRef.current && typeof raizRef.current.scrollIntoView === 'function') {
@@ -184,7 +190,8 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
             variant: 'primary',
             disabled: tentativa.selecionada === null,
             onClick: confirmar,
-          }, t('btnConfirmAnswer')))
+          }, t('btnConfirmAnswer')),
+          botaoQuadro)
       : h('div', {},
           h('div', {
             'aria-live': 'polite',
@@ -199,5 +206,6 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
                 ...renderizarTexto(questao.explicacao, katex))
             : null,
           h('div', { style: { ...estilos.linha, marginTop: '10px' } },
-            botao(ultima ? t('btnSeeResult') : t('btnNextQuestion'), AZUL, avancar))));
+            botao(ultima ? t('btnSeeResult') : t('btnNextQuestion'), AZUL, avancar),
+            botaoQuadro)));
 }

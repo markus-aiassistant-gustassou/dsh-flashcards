@@ -136,6 +136,10 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `quadro.test.ts`
+
+Sem funções nomeadas.
+
 ### `render-day-constancia.test.ts`
 
 | Function | Lines | Parameters | Description |
@@ -176,6 +180,12 @@ Sem funções nomeadas.
 ### `render-panel-main.test.ts`
 
 Sem funções nomeadas.
+
+### `render-quadro.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `montarComQuadro` | 13-15 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
 
 ### `render-simulado-custom.test.ts`
 

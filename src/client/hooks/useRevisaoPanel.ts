@@ -15,6 +15,7 @@ import { useSimuladoEngine, type SimuladoActions } from './useSimuladoEngine.ts'
 import { useThemeAdmin, type ThemeAdminActions } from './useThemeAdmin.ts';
 import { useCardAdmin, type CardAdminActions } from './useCardAdmin.ts';
 import { useSimuladoCustom, type SimuladoCustomPanelState } from './useSimuladoCustom.ts';
+import { useQuadroState, type QuadroPanelState } from './useQuadroState.ts';
 import type { PainelBaseState } from './usePainelBase.ts';
 import type { HostSettingsState } from './useHostSettingsState.ts';
 import type { RevisaoUiState } from './useRevisaoUiState.ts';
@@ -45,6 +46,7 @@ export interface RevisaoPanelModel {
   themeAdmin: ThemeAdminActions;
   cardAdmin: CardAdminActions;
   custom: SimuladoCustomPanelState;
+  quadro: QuadroPanelState;
 }
 
 export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel {
@@ -94,8 +96,9 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     fecharCaixaMini: () => sim.setCaixaSimulado(false),
     t,
   });
+  const quadro = useQuadroState();
   return {
     base, host, ui, display, sim, sources, questions, refs, derived,
-    hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin, custom,
+    hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin, custom, quadro,
   };
 }

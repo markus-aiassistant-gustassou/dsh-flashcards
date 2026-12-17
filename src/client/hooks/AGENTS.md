@@ -96,6 +96,12 @@
 | --- | --- | --- | --- |
 | `usePanelRefs` | 18-34 | `initialState: PanelState` | Função auxiliar `usePanelRefs`. |
 
+### `useQuadroState.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `useQuadroState` | 19-32 | `none` | Guarda o quadro aberto e os traços da sessão enquanto o painel está montado. |
+
 ### `useQuestionsState.ts`
 
 | Function | Lines | Parameters | Description |
@@ -125,7 +131,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useRevisaoPanel` | 50-101 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
+| `useRevisaoPanel` | 52-104 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
 
 ### `useRevisaoUiState.ts`
 
