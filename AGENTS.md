@@ -1,0 +1,52 @@
+# dsh-flashcards
+
+Plugin local do DSH para revisão espaçada das dificuldades do vestibular.
+
+## Fonte e artefatos
+
+- `src/shared/` contém as regras puras usadas pelo host e pelo painel.
+- `src/host/` contém disco, configurações, rota HTTP e ferramentas do agente.
+- `src/client/` contém o painel, os componentes, os hooks, as traduções e o runtime do DSH.
+- `src/cli/` contém o comando de linha.
+- `dist/index.js`, `dist/client.js` e `scripts/state.mjs` são gerados pelo build. Não edite esses arquivos à mão.
+- `index.js` na raiz é só uma ponte para processos DSH que ainda têm o `package.json` antigo em cache; o caminho oficial do host é `dist/index.js`.
+- `config.json` guarda valores ajustáveis validados por `src/shared/config.ts`. Segredos não entram nele.
+- Cada pasta com código tem um `AGENTS.md` com o índice de funções. Gere os índices com `npm run agents`; não edite as tabelas à mão.
+
+## Comandos
+
+```text
+npm install
+npm run build
+npm run typecheck
+npm run agents
+npm test
+npm run check
+```
+
+`npm test` gera os artefatos e roda a suíte. `npm run check` também confere tipos, limites de 400 linhas por arquivo escrito à mão, ausência de `any` explícito e índices atualizados.
+
+## Regras do projeto
+
+- Preserve as rotas, os nomes e parâmetros das ferramentas, o formato do estado na versão 4 e os textos visíveis.
+- O painel segue os padrões do DSH: componentes nativos, abas segmentadas para categorias, seletores pesquisáveis, interruptores nativos e os quatro idiomas (`en`, `pt`, `es`, `zh`).
+- Entradas externas começam como `unknown` e são validadas. Não use `any`, `@ts-ignore` ou `@ts-nocheck`.
+- Cada arquivo escrito à mão tem no máximo 400 linhas, com alvo de 200 a 350. Divida por responsabilidade em vez de comprimir linhas.
+- Testes usam pastas temporárias e nunca o estado real do estudante.
+- Depois de alterar `src/client`, rode o build e recarregue a página. Depois de alterar `src/host`, `src/shared` ou `src/cli`, rode o build e desligue e ligue o plugin no DSH.
+
+## Índices por pasta
+
+- [src/shared/AGENTS.md](src/shared/AGENTS.md)
+- [src/shared/temas/AGENTS.md](src/shared/temas/AGENTS.md)
+- [src/host/AGENTS.md](src/host/AGENTS.md)
+- [src/client/AGENTS.md](src/client/AGENTS.md)
+- [src/client/components/AGENTS.md](src/client/components/AGENTS.md)
+- [src/client/components/settings/AGENTS.md](src/client/components/settings/AGENTS.md)
+- [src/client/hooks/AGENTS.md](src/client/hooks/AGENTS.md)
+- [src/client/lib/AGENTS.md](src/client/lib/AGENTS.md)
+- [src/cli/AGENTS.md](src/cli/AGENTS.md)
+- [test/AGENTS.md](test/AGENTS.md)
+- [test/fixtures/AGENTS.md](test/fixtures/AGENTS.md)
+- [test/helpers/AGENTS.md](test/helpers/AGENTS.md)
+- [scripts/AGENTS.md](scripts/AGENTS.md)

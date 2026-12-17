@@ -478,7 +478,24 @@ Depois de instalar, abra **Configurações do plugin** e escolha a **Pasta de es
 
 Quem vem da versão `revisor-de-erros` precisa remover o bundle antigo antes de instalar este, para não ficarem duas abas iguais. O progresso é migrado sozinho. O host exige Node 24.9 ou mais novo, o mesmo piso do DSH.
 
-Depois de alterar o `client.js`, recarregue a página. Depois de alterar o `index.js` ou a pasta `lib`, desligue e ligue o plugin em Configurações > Plugins, porque a metade de host só é aplicada de novo nesse ciclo.
+## Desenvolvimento
+
+O código-fonte fica em `src/`: `src/shared` guarda as regras puras usadas pelo host e pelo painel, `src/host` guarda disco, rotas e ferramentas do agente, `src/client` guarda o painel e `src/cli` guarda o comando de linha. Os arquivos `dist/index.js`, `dist/client.js` e `scripts/state.mjs` são gerados pelo build e ficam versionados para o DSH carregar o plugin direto da pasta.
+
+Edite apenas os arquivos de `src/`. Valores ajustáveis compartilhados ficam em `config.json` e são validados uma vez na carga; um valor inválido interrompe o carregamento com o nome do campo.
+
+```
+npm install
+npm run build
+npm run typecheck
+npm run agents
+npm test
+npm run check
+```
+
+`npm run build` gera a metade de host, o painel e o comando de linha. `npm run agents` atualiza os índices `AGENTS.md` das pastas. `npm run check` confere tipos, gera os artefatos, verifica os limites e os índices e roda toda a suíte.
+
+Depois de alterar `src/client`, rode `npm run build` e recarregue a página. Depois de alterar `src/host`, `src/shared` ou `src/cli`, rode `npm run build` e desligue e ligue o plugin em Configurações > Plugins, porque a metade de host só é aplicada de novo nesse ciclo.
 
 ## Testes
 
@@ -486,7 +503,7 @@ Depois de alterar o `client.js`, recarregue a página. Depois de alterar o `inde
 npm test
 ```
 
-Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, sequência de erros, teto diário e ordem da fila, com variação pendente na frente), a migração do formato antigo, a reescrita dos vencimentos, o backup manual e automático (retrato diário, rotação em 7, pré-migração, leitura que migra e falha de backup que não trava a gravação), a fusão entre aparelhos, a paridade entre as duas metades, a recuperação de arquivo quebrado, a trava entre processos, a autenticação da rota, o fuso horário, os identificadores, o modo de envio, o teto de revisões, as ferramentas do agente, o comando de linha, as dicas mostradas juntas num toque, a variação isomorfa (herança de tag, recusa de variação de variação e de pai inexistente), os construtores de prompt, a ponte com o chat com serviços falsos, a edição e o arquivamento por camada, a mescla de temas, os filtros e a busca, a divisão de LaTeX, as imagens (tipo por bytes, sha256, limites e rotas), o diagnóstico por matéria (inclusive resultado relatado sem cartão), o adiantamento de uma revisão (que pula cartão já respondido hoje), o desfazer que vence a fusão, o 413 sem nova tentativa, a restauração de backup, o foco visível, a constância (mapa diário, união entre aparelhos, sequência, janelas 30/60 e migração pelo último dia respondido), o mini-simulado (mistura, semente, relógio, resumo, filtros por área, matéria e foco, e treino livre sem gravar), a tela renderizada e os temas (chave canônica, subida e descida do nível, motivos, semente, fusão, ranking, tag no cartão, troca de nome com nível preservado e as duas ferramentas), a consulta do painel (resumo, fila, tema exato e aproximado, diagnóstico, limite de linhas e nenhuma gravação), o modo lacuna (divisão do enunciado, marcador vazio, sem fechamento, fórmula entre cifrões e o botão no cartão do dia), a explicação escrita (limite, texto vazio, fusão pela mais nova, presença no destravar e migração), o retrato semanal (semana ISO na virada do ano, uma gravação por semana, doze semanas, fusão pelo carimbo mais antigo e a conta da evolução), a data da prova (validação, contagem no cabeçalho, ritmo e carga dos sete dias) e o CSV (BOM, escape de aspas, vírgula e quebra de linha).
+Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, sequência de erros, teto diário e ordem da fila, com variação pendente na frente), a migração do formato antigo, a reescrita dos vencimentos, o backup manual e automático (retrato diário, rotação em 7, pré-migração, leitura que migra e falha de backup que não trava a gravação), a fusão entre aparelhos, o funcionamento das regras compartilhadas entre host e painel, a recuperação de arquivo quebrado, a trava entre processos, a autenticação da rota, o fuso horário, os identificadores, o modo de envio, o teto de revisões, as ferramentas do agente, o comando de linha, as dicas mostradas juntas num toque, a variação isomorfa (herança de tag, recusa de variação de variação e de pai inexistente), os construtores de prompt, a ponte com o chat com serviços falsos, a edição e o arquivamento por camada, a mescla de temas, os filtros e a busca, a divisão de LaTeX, as imagens (tipo por bytes, sha256, limites e rotas), o diagnóstico por matéria (inclusive resultado relatado sem cartão), o adiantamento de uma revisão (que pula cartão já respondido hoje), o desfazer que vence a fusão, o 413 sem nova tentativa, a restauração de backup, o foco visível, a constância (mapa diário, união entre aparelhos, sequência, janelas 30/60 e migração pelo último dia respondido), o mini-simulado (mistura, semente, relógio, resumo, filtros por área, matéria e foco, e treino livre sem gravar), a tela renderizada e os temas (chave canônica, subida e descida do nível, motivos, semente, fusão, ranking, tag no cartão, troca de nome com nível preservado e as duas ferramentas), a consulta do painel (resumo, fila, tema exato e aproximado, diagnóstico, limite de linhas e nenhuma gravação), o modo lacuna (divisão do enunciado, marcador vazio, sem fechamento, fórmula entre cifrões e o botão no cartão do dia), a explicação escrita (limite, texto vazio, fusão pela mais nova, presença no destravar e migração), o retrato semanal (semana ISO na virada do ano, uma gravação por semana, doze semanas, fusão pelo carimbo mais antigo e a conta da evolução), a data da prova (validação, contagem no cabeçalho, ritmo e carga dos sete dias) e o CSV (BOM, escape de aspas, vírgula e quebra de linha).
 
 ## Limitações
 

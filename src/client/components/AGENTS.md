@@ -1,0 +1,157 @@
+# src/client/components
+
+Índice gerado por `scripts/agents-index.ts`. Atualize com `npm run agents`.
+
+## Index
+
+### `AvisoLocal.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `AvisoLocal` | 14-37 | `props: AvisoLocalProps` | Função auxiliar `AvisoLocal`. |
+
+### `BlocoEmpacotados.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `BlocoEmpacotados` | 16-41 | `props: BlocoEmpacotadosProps` | Função auxiliar `BlocoEmpacotados`. |
+
+### `BlocoResultado.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `BlocoResultado` | 24-58 | `props: BlocoResultadoProps` | Função auxiliar `BlocoResultado`. |
+
+### `Cabecalho.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `Cabecalho` | 28-94 | `props: CabecalhoProps` | Função auxiliar `Cabecalho`. |
+
+### `ConfiguracoesDoPlugin.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `ConfiguracoesDoPlugin` | 19-129 | `props: ConfiguracoesDoPluginProps` | Configuracoes do plugin na pagina do bundle, no painel de Plugins. |
+
+### `Constancia.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `Constancia` | 19-85 | `props: ConstanciaProps` | Função auxiliar `Constancia`. |
+
+### `DashboardTemas.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `DashboardTemas` | 66-220 | `props: DashboardTemasProps` | Função auxiliar `DashboardTemas`. |
+
+### `Ferramentas.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `Ferramentas` | 20-39 | `props: FerramentasProps` | Função auxiliar `Ferramentas`. |
+
+### `FilaDoDia.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `FilaDoDia` | 52-204 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
+
+### `Fontes.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `Fontes` | 24-106 | `props: FontesProps` | Função auxiliar `Fontes`. |
+
+### `Formulario.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `Formulario` | 22-44 | `props: FormularioProps` | Função auxiliar `Formulario`. |
+
+### `ImagemDoCartao.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `ImagemDoCartao` | 9-31 | `props: { imagem?: ImageMeta \| null; t?: Translator }` | Mostra a imagem do cartao; se o arquivo sumiu, avisa sem quebrar. |
+
+### `MeusCartoes.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `MeusCartoes` | 16-36 | `props: MeusCartoesProps` | Função auxiliar `MeusCartoes`. |
+
+### `Modo.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `Modo` | 17-43 | `props: ModoProps` | Função auxiliar `Modo`. |
+
+### `PerguntasFuturas.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `PerguntasFuturas` | 21-64 | `props: PerguntasFuturasProps` | Função auxiliar `PerguntasFuturas`. |
+
+### `RevisaoIcon.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `RevisaoIcon` | 4-14 | `{ size }: { size?: number }` | Função auxiliar `RevisaoIcon`. |
+
+### `RevisaoPanel.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `RevisaoPanel` | 29-310 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
+
+### `RumoProva.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `RumoProva` | 17-66 | `props: RumoProvaProps` | Função auxiliar `RumoProva`. |
+
+### `SimuladoBloco.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `SimuladoBloco` | 29-142 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
+
+### `SimuladoCaixa.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `SimuladoCaixa` | 31-104 | `props: SimuladoCaixaProps` | Função auxiliar `SimuladoCaixa`. |
+
+### `TemaCartaoLinha.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `TemaCartaoLinha` | 32-73 | `props: TemaCartaoLinhaProps` | Função auxiliar `TemaCartaoLinha`. |
+
+### `TemaLinha.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `TemaLinha` | 52-197 | `props: TemaLinhaProps` | Função auxiliar `TemaLinha`. |
+| `barra` | 74-85 | `nivel: number` | Função auxiliar `barra`. |
+| `seloDoTema` | 87-96 | `none` | Função auxiliar `seloDoTema`. |
+
+### `ui.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `botao` | 8-14 | `label: string, _cor: string \| undefined, aoClicar: () => void` | Função auxiliar `botao`. |
+| `botaoClaro` | 16-23 | `label: string, aoClicar: () => void` | Função auxiliar `botaoClaro`. |
+| `campo` | 25-44 | `rotulo: string, valor: string, aoMudar: (valor: string) => void, exemplo?: string, limite?: number` | Função auxiliar `campo`. |
+| `area` | 46-65 | `rotulo: string, valor: string, aoMudar: (valor: string) => void, exemplo?: string, linhas?: number` | Função auxiliar `area`. |
+| `campoImagem` | 68-89 | `imagem: ImageMeta \| null, enviando: boolean, aoEscolher: () => void, aoRemover: () => void, t: Translator = defaultT` | Campo de imagem dos formularios, com previa e remocao. |
+| `corDaConstancia` | 92-102 | `count: number, maior: number` | Função auxiliar `corDaConstancia`. |
+| `pilula` | 104-112 | `rotulo: string, ativo: boolean, aoClicar: () => void, chave: string \| number` | Função auxiliar `pilula`. |
+
+### `VariacoesProntas.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `VariacoesProntas` | 14-33 | `props: VariacoesProntasProps` | Função auxiliar `VariacoesProntas`. |

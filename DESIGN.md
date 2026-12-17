@@ -243,7 +243,7 @@ O nível e os contadores são do tema. Trocar a tag de uma questão isolada cria
 
 ### Por que a etiqueta por cartão
 
-As 11 questões de base vivem no `client.js` e no `lib/base-cards.js`. Sem a etiqueta por cartão, trocar o nome exigiria alterar arquivo e recarregar o plugin. O mapa `tags` guarda só a troca, por cartão, e a fusão escolhe a mais nova.
+As 11 questões de base vivem num único módulo compartilhado, `src/shared/base-cards.ts`, usado pelo host e pelo painel. Sem a etiqueta por cartão, trocar o nome exigiria alterar arquivo e recarregar o plugin. O mapa `tags` guarda só a troca, por cartão, e a fusão escolhe a mais nova.
 
 ### O que fica
 
@@ -530,13 +530,17 @@ A tag é limitada a 80 caracteres, mas a chave cortava em 64. Duas tags que só 
 
 Ter backup sem caminho de volta é meia proteção. O comando `restaurar` valida o nome contra a lista fechada, recusa caminho e JSON inválido, guarda o estado atual em `backups/pre-restauracao-<carimbo>.json` e só então grava. Se a restauração for um erro, o estado anterior ainda está lá.
 
-#### Por que a duplicação ficou com testes diferenciais
+#### Por que a lógica passou a ser compartilhada
 
-A metade de cliente é um artefato único e não importa módulo. Gerar o núcleo puro a partir de `lib/` exigiria um passo de build novo e adaptadores para funções que só existem no painel. O caminho escolhido é cobrar a paridade por teste, incluindo agenda, temas, constância, filtros e fusão. A geração automática fica registrada como recusada nesta rodada, não esquecida.
+O painel continha uma segunda cópia das regras de agenda, temas, fusão e diagnóstico. As duas cópias eram protegidas por testes de paridade, mas toda mudança precisava ser feita duas vezes. A partir da 2.5.0 as regras puras vivem em `src/shared/`, o host em `src/host/`, o painel em `src/client/` e o comando de linha em `src/cli/`. O build gera `dist/index.js`, `dist/client.js` e `scripts/state.mjs`. A lógica compartilhada agora tem uma única implementação, e os testes de paridade foram trocados por testes diretos das regras comuns e por uma prova de integração do estado entre host e painel.
+
+#### Por que o projeto passou a usar TypeScript e build
+
+O código era JavaScript sem verificação de tipos e reunia arquivos de milhares de linhas. TypeScript estrito, com `noUncheckedIndexedAccess`, torna explícitos os formatos do estado, das entradas externas e dos contratos das rotas. O esbuild monta três artefatos: a metade de host em formato ESM para Node, o painel em um único arquivo de navegador e o comando de linha no caminho antigo. O Node 24 executa diretamente os scripts e testes em TypeScript durante o desenvolvimento. Valores ajustáveis e repetidos ficam em `config.json`, lidos por um carregador que valida cada campo antes de o plugin carregar.
 
 #### Por que o painel foi dividido
 
-O `RevisaoPanel` passou de 1.600 para mais de 1.800 linhas com a 0.12.0. A divisão é em funções de apresentação no mesmo escopo da fábrica, chamadas diretamente pelo pai, sem contexto e sem mover hooks. O estado e os derivados continuam no pai; cada seção recebe o que precisa por props. A chamada direta mantém a árvore plana que o dublê de React dos testes percorre; a alternativa com componente React exigiria adaptar o arnês e ficaria para depois. A meta é reduzir o custo de mudança sem tocar no comportamento visível.
+O `RevisaoPanel` chegou a mais de 1.800 linhas com dezenas de estados. A partir da 2.5.0 o painel é formado por componentes React em `src/client/components` e hooks por assunto em `src/client/hooks`, com as regras puras importadas de `src/shared`. O teste de renderização usa um React falso que monta os componentes aninhados, preservando a verificação dos textos e controles que o estudante vê. A meta é reduzir o custo de mudança sem tocar no comportamento visível.
 
 #### Por que o Node passou a ser declarado
 
@@ -580,7 +584,7 @@ Uma lista vazia é uma decisão legítima (querer fechar tudo por um tempo), e o
 ### O que fica
 
 - Ferramenta de busca filtrada pela lista, se um provedor de busca for configurado.
-- Trava para outras ferramentas de rede que venham a existir (o conjunto é explícito em `index.js`).
+- Trava para outras ferramentas de rede que venham a existir (o conjunto é explícito nos módulos de fontes em `src/host`).
 - Data e hora de cada tentativa no painel, se a lista de bloqueios crescer.
 - Revisão da checagem se o provedor de leitura mudar para um que siga redirecionamento entre origens.
 

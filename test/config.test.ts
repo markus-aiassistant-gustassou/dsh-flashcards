@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert';
+import rawConfig from '../config.json' with { type: 'json' };
+import { parseConfig } from '../src/shared/config.ts';
+
+test('config.json valido vira uma configuracao com os mesmos valores', () => {
+  const parsed = parseConfig(rawConfig);
+
+  assert.deepEqual(parsed, rawConfig);
+  assert.equal(Object.isFrozen(parsed.review.intervals), true);
+});
+
+test('limite diario fora das opcoes e recusado com o nome do campo', () => {
+  const invalid = {
+    ...rawConfig,
+    daily: { ...rawConfig.daily, options: [4, 6] },
+  };
+
+  assert.throws(() => parseConfig(invalid), /daily\.defaultLimit/);
+});
+
+test('intervalos fora de ordem crescente sao recusados', () => {
+  const invalid = {
+    ...rawConfig,
+    review: { ...rawConfig.review, intervals: [3, 6, 6] },
+  };
+
+  assert.throws(() => parseConfig(invalid), /review\.intervals/);
+});
+
+test('chave antiga maior que a atual e recusada', () => {
+  const invalid = {
+    ...rawConfig,
+    themes: { ...rawConfig.themes, legacyKeyLength: 81, keyLength: 80 },
+  };
+
+  assert.throws(() => parseConfig(invalid), /themes\.legacyKeyLength/);
+});

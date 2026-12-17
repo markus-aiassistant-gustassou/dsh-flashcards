@@ -1,25 +1,29 @@
 {
   "name": "@local/dsh-flashcards",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "private": true,
   "description": "Painel de repetição espaçada das dificuldades do vestibular, com o enunciado completo em cada cartão, e envio automático a partir dos chats do workspace.",
   "type": "module",
+  "main": "./dist/index.js",
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "agents": "node scripts/agents-index.ts",
+    "build": "node scripts/build.ts",
+    "check": "npm run typecheck && npm run build && node scripts/check-structure.ts && node scripts/agents-index.ts --check && node --test test/*.test.ts",
+    "test": "npm run build && node --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.host.json && tsc -p tsconfig.client.json && tsc -p tsconfig.test.json"
   },
   "exports": {
-    ".": "./index.js",
-    "./client": "./client.js",
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
-    "index.js",
-    "client.js",
+    "config.json",
+    "dist",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "lib",
     "scripts",
     "docs",
     "vendor"
@@ -39,5 +43,11 @@
   },
   "engines": {
     "node": ">=24.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "esbuild": "^0.28.2",
+    "typescript": "5.9"
   }
 }

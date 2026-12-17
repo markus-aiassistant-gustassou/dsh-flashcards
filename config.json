@@ -1,0 +1,54 @@
+{
+  "review": {
+    "intervals": [3, 6, 12, 24, 45],
+    "leechAt": 3
+  },
+  "daily": {
+    "defaultLimit": 8,
+    "maxLimit": 50,
+    "options": [4, 6, 8, 10, 12, 15, 20],
+    "extraStep": 5
+  },
+  "history": {
+    "dailyDays": 90,
+    "dailyMaxIds": 200,
+    "weeksMax": 12,
+    "explanationMax": 600,
+    "constanciaDays": 30,
+    "constanciaOptions": [30, 60]
+  },
+  "themes": {
+    "maxLevel": 5,
+    "maxLabelLength": 80,
+    "keyLength": 80,
+    "legacyKeyLength": 64,
+    "maxBatch": 20
+  },
+  "edits": {
+    "question": 2000,
+    "answer": 4000,
+    "hint": 400,
+    "hint2": 400
+  },
+  "images": {
+    "media": ["image/png", "image/jpeg", "image/webp"],
+    "maxBytes": 3145728
+  },
+  "http": {
+    "maxBodyBytes": 524288
+  },
+  "backups": {
+    "dailyKeep": 7,
+    "preMigrationKeep": 3
+  },
+  "sources": {
+    "maxAllowedDomains": 60,
+    "maxDomainLength": 253,
+    "maxBlockedHosts": 60,
+    "maxBlockedUrl": 200
+  },
+  "workspace": {
+    "maxRootLength": 1024,
+    "maxRoots": 8
+  }
+}
