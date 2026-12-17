@@ -2,11 +2,13 @@ import type { Agent, PluginContext } from './dsh-types.ts';
 import type { Store } from './store.ts';
 import type { createSettings } from './settings.ts';
 import { matchesWorkspace } from './workspace.ts';
-import { CONSULTA, PROMPT, sourcesPrompt } from './prompt.ts';
+import { CONSULTA, PROMPT, SIMULADO, sourcesPrompt } from './prompt.ts';
 import { makeTools } from './tools.ts';
 import { makeReadTool } from './read-tool.ts';
 import { makeSourceTool } from './source-tool.ts';
 import { makeSourcesGuard, makeSourceRequestGate } from './sources-guard.ts';
+import { makeSimuladoTool } from './simulado-tool.ts';
+import type { SimuladoCustomStore } from './simulado-custom-store.ts';
 
 /** Dependencias do ciclo de vida dos agentes. */
 export interface AgentLifecycleDeps {
@@ -16,6 +18,7 @@ export interface AgentLifecycleDeps {
   readonly dir: string;
   readonly refreshThemeCache: () => Promise<void>;
   readonly themeLines: () => string;
+  readonly simuladoStore: SimuladoCustomStore;
 }
 
 /**
@@ -34,9 +37,11 @@ export function mountAgentLifecycle(
     dir,
     refreshThemeCache,
     themeLines,
+    simuladoStore,
   }: AgentLifecycleDeps,
 ): void {
   const tools = makeTools({ store, settings, refresh: refreshThemeCache });
+  const simuladoTool = makeSimuladoTool({ store: simuladoStore });
   const readTool = makeReadTool({ store, settings });
   const sourceTool = makeSourceTool({ settings });
   const sourcesGuard = makeSourcesGuard({ settings, dir });
@@ -79,6 +84,14 @@ export function mountAgentLifecycle(
         order: 4002,
         text: () => CONSULTA,
       });
+      const offSimuladoPrompt = agent.ctx.systemPrompt.section({
+        name: 'flashcards:simulado',
+        order: 4003,
+        text: () => SIMULADO,
+      });
+      // O simulado e um pedido explicito do estudante; nao depende do
+      // interruptor de envio automatico de cartoes.
+      const offSimuladoTool = agent.ctx.tools.register(simuladoTool, { when: () => true });
       const offReadTool = agent.ctx.tools.register(readTool, { when: () => true });
       const offSourceTool = agent.ctx.tools.register(sourceTool, {
         when: () => {
@@ -93,6 +106,8 @@ export function mountAgentLifecycle(
         offGuard();
         offSourceTool();
         offReadTool();
+        offSimuladoTool();
+        offSimuladoPrompt();
         offConsultaPrompt();
         for (const off of offTools) off();
         offSourcesPrompt();

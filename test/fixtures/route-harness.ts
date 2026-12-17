@@ -8,6 +8,7 @@ import type { Store } from '../../src/host/store.ts';
 import { createSettings } from '../../src/host/settings.ts';
 import { createHandler } from '../../src/host/route.ts';
 import type { RequestGuard } from '../../src/host/dsh-types.ts';
+import { createSimuladoCustomStore } from '../../src/host/simulado-custom-store.ts';
 
 export type Handler = ReturnType<typeof createHandler>;
 export type Settings = ReturnType<typeof createSettings>;
@@ -71,6 +72,7 @@ export async function withStore(
       store,
       settings,
       dataDir: dir,
+      simuladoStore: createSimuladoCustomStore(dir),
     }), store, dir, settings);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });

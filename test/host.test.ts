@@ -23,8 +23,8 @@ test('a ferramenta só aparece na pasta configurada e obedece o modo', async () 
     const ctx = makeCtx([dentro, fora]);
     apply(ctx, { workspaceRoots: ['/estudos'] });
 
-    assert.equal(dentro.tools.length, 4);
-    assert.equal(dentro.sections.length, 3);
+    assert.equal(dentro.tools.length, 5);
+    assert.equal(dentro.sections.length, 4);
     assert.equal(dentro.guards.length, 1);
     assert.equal(dentro.listeners.length, 1);
     assert.equal(fora.tools.length, 0);
@@ -219,8 +219,8 @@ test('a pasta salva nas configurações vence o padrão do patch', async () => {
     const ctx = makeCtx([dentro, fora]);
     apply(ctx, { workspaceRoots: ['/estudos'] });
 
-    assert.equal(dentro.tools.length, 4);
-    assert.equal(dentro.sections.length, 3);
+    assert.equal(dentro.tools.length, 5);
+    assert.equal(dentro.sections.length, 4);
     assert.equal(fora.tools.length, 0);
     assert.equal(fora.sections.length, 0);
   } finally {

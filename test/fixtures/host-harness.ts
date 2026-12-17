@@ -20,6 +20,8 @@ export interface ToolResult {
   encontrado: boolean;
   texto: string;
   domain: string;
+  simuladoId: string;
+  titulo: string;
 }
 
 export interface ToolCall {

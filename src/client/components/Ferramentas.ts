@@ -3,11 +3,13 @@ import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
 import { estilos } from '../styles.ts';
 import type { UndoSnapshot } from '../types.ts';
-import { botaoClaro } from './ui.ts';
+import { botaoAzul, botaoClaro } from './ui.ts';
 
 export interface FerramentasProps {
   caixaSimulado: boolean;
-  setCaixaSimulado: (value: boolean) => void;
+  alternarMini: () => void;
+  simuladoCustomAberto: boolean;
+  alternarSimuladoCustom: () => void;
   showForm: boolean;
   setShowForm: (value: boolean) => void;
   imagemRef: Ref<HTMLInputElement>;
@@ -20,12 +22,14 @@ export interface FerramentasProps {
 export function Ferramentas(props: FerramentasProps): ReactElement {
   const { h } = getRuntime();
   const {
-    caixaSimulado, setCaixaSimulado, showForm, setShowForm,
+    caixaSimulado, alternarMini, simuladoCustomAberto, alternarSimuladoCustom,
+    showForm, setShowForm,
     imagemRef, aoEscolherArquivo, last, undo,
   } = props;
   const t = typeof props.t === 'function' ? props.t : defaultT;
   return h('div', { style: { ...estilos.linha, marginTop: '14px' } },
-    botaoClaro(caixaSimulado ? t('btnCloseMiniTest') : t('btnMiniTest'), () => setCaixaSimulado(!caixaSimulado)),
+    botaoAzul(simuladoCustomAberto ? t('btnCloseCustomSim') : t('btnCustomSim'), alternarSimuladoCustom),
+    botaoClaro(caixaSimulado ? t('btnCloseMiniTest') : t('btnMiniTest'), alternarMini),
     botaoClaro(showForm ? t('btnCloseForm') : t('btnNewDifficulty'), () => setShowForm(!showForm)),
     h('input', {
       ref: imagemRef,

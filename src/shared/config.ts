@@ -27,6 +27,15 @@ export interface AppConfig {
     readonly legacyKeyLength: number;
     readonly maxBatch: number;
   };
+  readonly simulado: {
+    readonly maxQuestions: number;
+    readonly maxTitle: number;
+    readonly maxQuestion: number;
+    readonly minAlternatives: number;
+    readonly maxAlternatives: number;
+    readonly maxAlternative: number;
+    readonly maxExplanation: number;
+  };
   readonly edits: {
     readonly question: number;
     readonly answer: number;
@@ -112,6 +121,7 @@ export function parseConfig(value: unknown): AppConfig {
   const dailyRaw = objectAt(value, 'daily', 'daily');
   const historyRaw = objectAt(value, 'history', 'history');
   const themesRaw = objectAt(value, 'themes', 'themes');
+  const simuladoRaw = objectAt(value, 'simulado', 'simulado');
   const editsRaw = objectAt(value, 'edits', 'edits');
   const imagesRaw = objectAt(value, 'images', 'images');
   const httpRaw = objectAt(value, 'http', 'http');
@@ -144,6 +154,12 @@ export function parseConfig(value: unknown): AppConfig {
     fail('themes.legacyKeyLength', 'nao pode superar o tamanho da chave atual');
   }
 
+  const minAlternatives = positiveInteger(simuladoRaw, 'minAlternatives', 'simulado.minAlternatives', 2);
+  const maxAlternatives = positiveInteger(simuladoRaw, 'maxAlternatives', 'simulado.maxAlternatives', 2);
+  if (maxAlternatives < minAlternatives) {
+    fail('simulado.maxAlternatives', 'nao pode ser menor que simulado.minAlternatives');
+  }
+
   return Object.freeze({
     review: Object.freeze({
       intervals: Object.freeze(intervals),
@@ -164,6 +180,15 @@ export function parseConfig(value: unknown): AppConfig {
       constanciaOptions: Object.freeze(constanciaOptions),
     }),
     themes: Object.freeze(themes),
+    simulado: Object.freeze({
+      maxQuestions: positiveInteger(simuladoRaw, 'maxQuestions', 'simulado.maxQuestions'),
+      maxTitle: positiveInteger(simuladoRaw, 'maxTitle', 'simulado.maxTitle'),
+      maxQuestion: positiveInteger(simuladoRaw, 'maxQuestion', 'simulado.maxQuestion'),
+      minAlternatives,
+      maxAlternatives,
+      maxAlternative: positiveInteger(simuladoRaw, 'maxAlternative', 'simulado.maxAlternative'),
+      maxExplanation: positiveInteger(simuladoRaw, 'maxExplanation', 'simulado.maxExplanation'),
+    }),
     edits: Object.freeze({
       question: positiveInteger(editsRaw, 'question', 'edits.question'),
       answer: positiveInteger(editsRaw, 'answer', 'edits.answer'),

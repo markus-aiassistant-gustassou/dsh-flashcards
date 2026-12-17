@@ -50,7 +50,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `Ferramentas` | 20-39 | `props: FerramentasProps` | Função auxiliar `Ferramentas`. |
+| `Ferramentas` | 22-43 | `props: FerramentasProps` | Função auxiliar `Ferramentas`. |
 
 ### `FilaDoDia.ts`
 
@@ -104,7 +104,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanel` | 29-310 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
+| `RevisaoPanel` | 30-333 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
 
 ### `RumoProva.ts`
 
@@ -123,6 +123,14 @@
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `SimuladoCaixa` | 31-104 | `props: SimuladoCaixaProps` | Função auxiliar `SimuladoCaixa`. |
+
+### `SimuladoCustomBloco.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `estiloDaAlternativa` | 35-48 | `indice: number, tentativa: SimuladoCustomTentativa, correta: number` | Função auxiliar `estiloDaAlternativa`. |
+| `estiloLinhaAlternativa` | 50-66 | `base: EstiloAlternativa, desabilitada: boolean` | Função auxiliar `estiloLinhaAlternativa`. |
+| `SimuladoCustomBloco` | 73-203 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
 
 ### `TemaCartaoLinha.ts`
 
@@ -144,11 +152,12 @@
 | --- | --- | --- | --- |
 | `botao` | 8-14 | `label: string, _cor: string \| undefined, aoClicar: () => void` | Função auxiliar `botao`. |
 | `botaoClaro` | 16-23 | `label: string, aoClicar: () => void` | Função auxiliar `botaoClaro`. |
-| `campo` | 25-44 | `rotulo: string, valor: string, aoMudar: (valor: string) => void, exemplo?: string, limite?: number` | Função auxiliar `campo`. |
-| `area` | 46-65 | `rotulo: string, valor: string, aoMudar: (valor: string) => void, exemplo?: string, linhas?: number` | Função auxiliar `area`. |
-| `campoImagem` | 68-89 | `imagem: ImageMeta \| null, enviando: boolean, aoEscolher: () => void, aoRemover: () => void, t: Translator = defaultT` | Campo de imagem dos formularios, com previa e remocao. |
-| `corDaConstancia` | 92-102 | `count: number, maior: number` | Função auxiliar `corDaConstancia`. |
-| `pilula` | 104-112 | `rotulo: string, ativo: boolean, aoClicar: () => void, chave: string \| number` | Função auxiliar `pilula`. |
+| `botaoAzul` | 26-37 | `label: string, aoClicar: () => void` | Botão primário com preenchimento azul explícito, para não depender do tema. |
+| `campo` | 39-58 | `rotulo: string, valor: string, aoMudar: (valor: string) => void, exemplo?: string, limite?: number` | Função auxiliar `campo`. |
+| `area` | 60-79 | `rotulo: string, valor: string, aoMudar: (valor: string) => void, exemplo?: string, linhas?: number` | Função auxiliar `area`. |
+| `campoImagem` | 82-103 | `imagem: ImageMeta \| null, enviando: boolean, aoEscolher: () => void, aoRemover: () => void, t: Translator = defaultT` | Campo de imagem dos formularios, com previa e remocao. |
+| `corDaConstancia` | 106-116 | `count: number, maior: number` | Função auxiliar `corDaConstancia`. |
+| `pilula` | 118-126 | `rotulo: string, ativo: boolean, aoClicar: () => void, chave: string \| number` | Função auxiliar `pilula`. |
 
 ### `VariacoesProntas.ts`
 

@@ -36,3 +36,11 @@ test('chave antiga maior que a atual e recusada', () => {
 
   assert.throws(() => parseConfig(invalid), /themes\.legacyKeyLength/);
 });
+
+test('limites do simulado precisam fazer sentido', () => {
+  const invalid = {
+    ...rawConfig,
+    simulado: { ...rawConfig.simulado, maxAlternatives: 1 },
+  };
+  assert.throws(() => parseConfig(invalid), /simulado\.maxAlternatives/);
+});

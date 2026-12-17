@@ -177,6 +177,13 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `render-simulado-custom.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `montarCustom` | 38-40 | `estado: Record<string, unknown>` | Função auxiliar `montarCustom`. |
+| `botoes` | 42-44 | `arvore: unknown` | Função auxiliar `botoes`. |
+
 ### `render-simulado.test.ts`
 
 Sem funções nomeadas.
@@ -204,6 +211,21 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `tempDir` | 8-10 | `none` | Função auxiliar `tempDir`. |
+
+### `simulado-attempt.test.ts`
+
+Sem funções nomeadas.
+
+### `simulado-custom.test.ts`
+
+Sem funções nomeadas.
+
+### `simulado-host.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `setHeader` | 66-66 | `none` | Função auxiliar `setHeader`. |
+| `end` | 67-67 | `none` | Função auxiliar `end`. |
 
 ### `sources-log.test.ts`
 

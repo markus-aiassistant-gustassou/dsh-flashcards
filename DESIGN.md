@@ -827,3 +827,30 @@ Depois de marcar a resposta de um cartão do dia, o painel sobe até o topo do c
 - O cartão ativo ganhou uma referência própria; um efeito disparado quando o bloco de resultado aparece rola a área do painel até alinhar o topo do cartão à borda superior.
 - Quando não há pergunta seguinte (fila vazia ou teto do dia atingido), a rolagem sobe até o começo do painel, mostrando o resultado e o bloco de conclusão ou de teto.
 - A mudança vale para "Acertei" e para os botões de motivo de erro. Abrir o painel, mostrar resposta, adiar, desfazer e o mini-simulado não mudam de comportamento.
+
+## Atualização 2.6.0 (2026-12-17)
+
+O painel ganhou um simulado objetivo montado pelo chat, com todas as alternativas visíveis e um botão azul próprio à esquerda do mini-simulado.
+
+### Por que o simulado não vive no `state.json`
+
+O simulado personalizado é conteúdo de prova, não progresso de revisão. Guardá-lo em `simulado-custom.json` mantém a versão 4 do estado e a fusão entre aparelhos intactas, evita carregar o texto das questões a cada gravação do painel e deixa o arquivo ser substituído por inteiro quando o chat cria outro simulado. O custo é assumido de propósito: o simulado não entra no backup JSON do progresso nem na fusão do estado. A cópia do arquivo no disco é feita de forma atômica, com trava para duas chamadas do chat não se atropelarem.
+
+### Por que uma ferramenta própria do chat
+
+O assistente já registra cartões por ferramenta, então o caminho natural para "construir direto no aplicativo" é `criar_simulado`, e não um formulário no painel. A ferramenta recebe o simulado inteiro, com enunciado, alternativas, índice da correta e explicação opcional. A validação derruba o pacote todo se uma questão estiver inválida, para nunca substituir o simulado bom por um pela metade. Ela fica disponível nas conversas da pasta de estudos mesmo com o envio de cartões desligado, porque criar um simulado é um pedido explícito do estudante. O prompt novo pede para perguntar tema e quantidade quando faltarem, preferir cinco alternativas, usar a ferramenta uma vez e responder só com o título e o total, sem despejar as questões no chat.
+
+### Como o painel apresenta
+
+- O botão primário azul **Simulado** é o primeiro da linha de ferramentas, antes de **Mini-simulado**, e vira **Fechar simulado** enquanto o bloco está aberto.
+- O `primary` do DSH neste tema tem fundo quase branco. Para o botão ficar de fato azul, `botaoAzul` aplica a cor de destaque do plugin no fundo e usa a cor da camada de fundo no texto, mantendo contraste no tema escuro e no claro.
+- Sem simulado criado, o bloco explica o caminho e oferece **Criar no chat**, que usa `abrirConversa` na pasta de estudos. O prompt inicial já pede que o assistente pergunte o tema e a quantidade.
+- A consulta ao arquivo acontece ao abrir, ao voltar o foco e a cada dez segundos. O identificador novo dispara aviso e reinicia a tentativa.
+- As alternativas são um grupo de rádio nativo. Confirmar trava a resposta; a correta fica verde, a errada fica vermelha e a explicação aparece. O resumo final lista a escolha e a correta de cada questão.
+- A tentativa é só da tela e não grava no estado de revisão. O simulado personalizado e o mini-simulado são mutuamente exclusivos; um mini-simulado em andamento bloqueia a abertura do outro.
+- O estado novo do hook ficou depois de todos os `useState` existentes, para não deslocar os índices do teste de renderização.
+
+### O que fica
+
+- O mini-simulado, o atalho "Abrir mini-simulado" do bloco do dia e o formato do estado continuam iguais.
+- Simulado único por vez. Pedir outro no chat substitui o anterior. A tentativa recomeça ao recarregar a página e não vai para o backup do progresso.

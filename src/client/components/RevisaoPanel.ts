@@ -19,6 +19,7 @@ import { PerguntasFuturas } from './PerguntasFuturas.ts';
 import { RumoProva } from './RumoProva.ts';
 import { SimuladoBloco } from './SimuladoBloco.ts';
 import { SimuladoCaixa } from './SimuladoCaixa.ts';
+import { SimuladoCustomBloco } from './SimuladoCustomBloco.ts';
 import { VariacoesProntas } from './VariacoesProntas.ts';
 
 export interface RevisaoPanelProps {
@@ -33,9 +34,11 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
   const {
     base, host, ui, display, sim, sources, questions, refs, derived,
     hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin,
+    custom,
   } = model;
   const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
   const { setResultado } = ui;
+  const customAberto = custom.aberto && sim.simulado === null;
 
   return h('div', { ref: refs.raizRef, 'data-flashcards-panel': '', style: estilos.raiz },
     h('style', null, FOCO_CSS),
@@ -71,7 +74,7 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
       evolucao: derived.evolucao,
       t,
     }),
-    sim.simulado ? null : h(BlocoResultado, {
+    (sim.simulado || customAberto) ? null : h(BlocoResultado, {
       resultado: ui.resultado,
       cards: derived.cards,
       progress: state.progress,
@@ -101,7 +104,22 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
           setLacunasVisiveis: questions.setLacunasVisiveis,
           t,
         })
-      : h(FilaDoDia, {
+      : customAberto
+        ? h(SimuladoCustomBloco, {
+            simulado: custom.simulado,
+            carregando: custom.carregando,
+            tentativa: custom.tentativa,
+            iniciandoChat: custom.iniciandoChat,
+            katex: display.katex,
+            selecionar: custom.selecionar,
+            confirmar: custom.confirmar,
+            avancar: custom.avancar,
+            refazer: custom.refazer,
+            fechar: custom.fechar,
+            iniciarChat: custom.iniciarChat,
+            t,
+          })
+        : h(FilaDoDia, {
           current: derived.current,
           pendentes: derived.todasVencidas.length,
           feitasHoje: derived.respondidasHoje,
@@ -133,7 +151,7 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
           aoPedirAjuda: () => review.iniciarChat('ajuda', derived.current),
           t,
         }),
-    sim.simulado ? null : h(PerguntasFuturas, {
+    (sim.simulado || customAberto) ? null : h(PerguntasFuturas, {
       upcoming: derived.upcoming,
       mostrarTodasFuturas: questions.mostrarTodasFuturas,
       setMostrarTodasFuturas: questions.setMostrarTodasFuturas,
@@ -142,7 +160,7 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
       adiantarUma: (cardId?: string) => review.adiantarUma(cardId),
       t,
     }),
-    sim.simulado || !review.examLoad ? null : h(RumoProva, {
+    (sim.simulado || customAberto || !review.examLoad) ? null : h(RumoProva, {
       faltam: review.examLoad.faltam,
       carga: review.examLoad.carga,
       pendentes: review.examLoad.pendentes,
@@ -236,7 +254,12 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
     }),
     h(Ferramentas, {
       caixaSimulado: sim.caixaSimulado,
-      setCaixaSimulado: sim.setCaixaSimulado,
+      alternarMini: () => {
+        if (!sim.caixaSimulado) custom.fechar();
+        sim.setCaixaSimulado(!sim.caixaSimulado);
+      },
+      simuladoCustomAberto: customAberto,
+      alternarSimuladoCustom: custom.alternar,
       showForm: base.showForm,
       setShowForm,
       imagemRef: refs.imagemRef,

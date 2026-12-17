@@ -23,6 +23,14 @@ export const CONSULTA = [
 ].join('\n');
 
 /**
+ * Instrucoes para o chat montar o simulado no painel, e nao apenas na conversa.
+ */
+export const SIMULADO = [
+  '## Simulado no painel',
+  'Quando o estudante pedir um simulado, pergunte o assunto e a quantidade se faltarem e depois use `criar_simulado` uma vez com todas as questoes. Cada questao precisa de enunciado completo, cinco alternativas por padrao (ou 2 a 5 quando o formato pedir), uma unica correta e uma explicacao curta. Nao despeje as questoes no chat nem use `registrar_dificuldade` para isso. O simulado aparece no botao Simulado do painel e substitui o anterior. Responda so com o titulo e a quantidade de questoes.',
+].join('\n');
+
+/**
  * Texto do prompt de fontes. A lista e lida do disco a cada montagem, para o
  * painel valer sem religar o plugin.
  *

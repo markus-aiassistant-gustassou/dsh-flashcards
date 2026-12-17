@@ -19,6 +19,7 @@ import { DEFAULT_TIME_ZONE, isValidTimeZone } from '../shared/logic.ts';
 import { asObject } from '../shared/state-types.ts';
 import { mountAgentLifecycle } from './agent-lifecycle.ts';
 import { katexVendorDir } from './plugin-root.ts';
+import { createSimuladoCustomStore } from './simulado-custom-store.ts';
 
 /** Nome do plugin registrado no DSH. */
 export const name = 'dsh-flashcards';
@@ -72,6 +73,7 @@ export function apply(ctx: PluginContext, config: unknown = {}): void {
   const imagesDir = path.join(dir, 'images');
   const vendorDir = katexVendorDir();
   const settings = createSettings(dir);
+  const simuladoStore = createSimuladoCustomStore(dir);
 
   // A semente entra antes de qualquer persistencia assincrona do apply, para
   // a gravacao do fuso nao apagar a pasta na memoria.
@@ -134,6 +136,7 @@ export function apply(ctx: PluginContext, config: unknown = {}): void {
       imagesDir,
       vendorDir,
       dataDir: dir,
+      simuladoStore,
     }),
   }));
 
@@ -144,5 +147,6 @@ export function apply(ctx: PluginContext, config: unknown = {}): void {
     dir,
     refreshThemeCache,
     themeLines: () => themeLines,
+    simuladoStore,
   });
 }

@@ -1,5 +1,5 @@
 // src/host/index.ts
-import path11 from "node:path";
+import path12 from "node:path";
 
 // src/host/store.ts
 import { promises as fs3 } from "node:fs";
@@ -58,6 +58,15 @@ var config_default = {
     legacyKeyLength: 64,
     maxBatch: 20
   },
+  simulado: {
+    maxQuestions: 60,
+    maxTitle: 120,
+    maxQuestion: 2e3,
+    minAlternatives: 2,
+    maxAlternatives: 5,
+    maxAlternative: 500,
+    maxExplanation: 2e3
+  },
   edits: {
     question: 2e3,
     answer: 4e3,
@@ -88,46 +97,46 @@ var config_default = {
 };
 
 // src/shared/config.ts
-function fail(path12, message) {
-  throw new Error("config.json: " + path12 + " " + message);
+function fail(path13, message) {
+  throw new Error("config.json: " + path13 + " " + message);
 }
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function objectAt(parent, key, path12) {
+function objectAt(parent, key, path13) {
   const value = parent[key];
-  if (!isRecord(value)) fail(path12, "precisa ser um objeto");
+  if (!isRecord(value)) fail(path13, "precisa ser um objeto");
   return value;
 }
-function positiveInteger(parent, key, path12, min = 1) {
+function positiveInteger(parent, key, path13, min = 1) {
   const value = parent[key];
   if (typeof value !== "number" || !Number.isInteger(value) || value < min) {
-    fail(path12, "precisa ser um numero inteiro maior ou igual a " + min);
+    fail(path13, "precisa ser um numero inteiro maior ou igual a " + min);
   }
   return value;
 }
-function positiveList(parent, key, path12) {
+function positiveList(parent, key, path13) {
   const value = parent[key];
-  if (!Array.isArray(value) || value.length === 0) fail(path12, "precisa ser uma lista nao vazia");
+  if (!Array.isArray(value) || value.length === 0) fail(path13, "precisa ser uma lista nao vazia");
   return value.map((item, index) => {
     if (typeof item !== "number" || !Number.isInteger(item) || item < 1) {
-      fail(path12 + "[" + index + "]", "precisa ser um inteiro positivo");
+      fail(path13 + "[" + index + "]", "precisa ser um inteiro positivo");
     }
     return item;
   });
 }
-function nonEmptyTextList(parent, key, path12) {
+function nonEmptyTextList(parent, key, path13) {
   const value = parent[key];
-  if (!Array.isArray(value) || value.length === 0) fail(path12, "precisa ser uma lista nao vazia");
+  if (!Array.isArray(value) || value.length === 0) fail(path13, "precisa ser uma lista nao vazia");
   return value.map((item, index) => {
     if (typeof item !== "string" || item.trim() === "") {
-      fail(path12 + "[" + index + "]", "precisa ser um texto nao vazio");
+      fail(path13 + "[" + index + "]", "precisa ser um texto nao vazio");
     }
     return item;
   });
 }
-function requireOption(list, value, path12) {
-  if (!list.includes(value)) fail(path12, "precisa aparecer nas opcoes permitidas");
+function requireOption(list, value, path13) {
+  if (!list.includes(value)) fail(path13, "precisa aparecer nas opcoes permitidas");
 }
 function parseConfig(value) {
   if (!isRecord(value)) fail("raiz", "precisa ser um objeto");
@@ -135,6 +144,7 @@ function parseConfig(value) {
   const dailyRaw = objectAt(value, "daily", "daily");
   const historyRaw = objectAt(value, "history", "history");
   const themesRaw = objectAt(value, "themes", "themes");
+  const simuladoRaw = objectAt(value, "simulado", "simulado");
   const editsRaw = objectAt(value, "edits", "edits");
   const imagesRaw = objectAt(value, "images", "images");
   const httpRaw = objectAt(value, "http", "http");
@@ -163,6 +173,11 @@ function parseConfig(value) {
   if (themes.legacyKeyLength > themes.keyLength) {
     fail("themes.legacyKeyLength", "nao pode superar o tamanho da chave atual");
   }
+  const minAlternatives = positiveInteger(simuladoRaw, "minAlternatives", "simulado.minAlternatives", 2);
+  const maxAlternatives = positiveInteger(simuladoRaw, "maxAlternatives", "simulado.maxAlternatives", 2);
+  if (maxAlternatives < minAlternatives) {
+    fail("simulado.maxAlternatives", "nao pode ser menor que simulado.minAlternatives");
+  }
   return Object.freeze({
     review: Object.freeze({
       intervals: Object.freeze(intervals),
@@ -183,6 +198,15 @@ function parseConfig(value) {
       constanciaOptions: Object.freeze(constanciaOptions)
     }),
     themes: Object.freeze(themes),
+    simulado: Object.freeze({
+      maxQuestions: positiveInteger(simuladoRaw, "maxQuestions", "simulado.maxQuestions"),
+      maxTitle: positiveInteger(simuladoRaw, "maxTitle", "simulado.maxTitle"),
+      maxQuestion: positiveInteger(simuladoRaw, "maxQuestion", "simulado.maxQuestion"),
+      minAlternatives,
+      maxAlternatives,
+      maxAlternative: positiveInteger(simuladoRaw, "maxAlternative", "simulado.maxAlternative"),
+      maxExplanation: positiveInteger(simuladoRaw, "maxExplanation", "simulado.maxExplanation")
+    }),
     edits: Object.freeze({
       question: positiveInteger(editsRaw, "question", "edits.question"),
       answer: positiveInteger(editsRaw, "answer", "edits.answer"),
@@ -338,8 +362,8 @@ function nomeDiario(date) {
   return DAILY_PREFIX + date + ".json";
 }
 function carimbo(at) {
-  const texto2 = typeof at === "string" && at.trim() !== "" ? at.trim() : (/* @__PURE__ */ new Date()).toISOString();
-  return texto2.replace(/[:.]/g, "-");
+  const texto3 = typeof at === "string" && at.trim() !== "" ? at.trim() : (/* @__PURE__ */ new Date()).toISOString();
+  return texto3.replace(/[:.]/g, "-");
 }
 function keepOr(value, fallback) {
   return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : fallback;
@@ -1416,9 +1440,9 @@ function limparTexto(value) {
 function normalizeExplicacao(value) {
   const source = asObject5(value);
   if (!source) return null;
-  const texto2 = limparTexto(source.texto);
-  if (texto2 === "") return null;
-  return { texto: texto2, at: typeof source.at === "string" ? source.at : "" };
+  const texto3 = limparTexto(source.texto);
+  if (texto3 === "") return null;
+  return { texto: texto3, at: typeof source.at === "string" ? source.at : "" };
 }
 function normalizeExplicacoes(raw) {
   const out = {};
@@ -2324,18 +2348,18 @@ function parseWorkspaceRoots(value) {
     if (typeof item !== "string") {
       return { ok: false, motivo: "A pasta de estudos precisa ser um caminho de texto." };
     }
-    const texto2 = item.trim();
-    if (texto2 === "") continue;
-    if (texto2.length > MAX_ROOT_LENGTH) {
+    const texto3 = item.trim();
+    if (texto3 === "") continue;
+    if (texto3.length > MAX_ROOT_LENGTH) {
       return { ok: false, motivo: "A pasta de estudos precisa ter um caminho de at\xE9 " + MAX_ROOT_LENGTH + " caracteres." };
     }
-    if (texto2.includes("\0")) {
+    if (texto3.includes("\0")) {
       return { ok: false, motivo: "A pasta de estudos tem um caractere inv\xE1lido." };
     }
-    if (!path8.isAbsolute(texto2)) {
+    if (!path8.isAbsolute(texto3)) {
       return { ok: false, motivo: "A pasta de estudos precisa ser um caminho absoluto." };
     }
-    caminhos.push(texto2);
+    caminhos.push(texto3);
   }
   const roots = normalizeRoots(caminhos);
   if (roots.length > MAX_ROOTS) {
@@ -2733,7 +2757,8 @@ function createHandler({
   onStateSaved = null,
   imagesDir = null,
   vendorDir = null,
-  dataDir: dataDir2 = null
+  dataDir: dataDir2 = null,
+  simuladoStore = null
 }) {
   return async function handler(req, res) {
     const url = parseRequestUrl(req);
@@ -2805,6 +2830,13 @@ function createHandler({
           submitFromChats: settings.submitFromChats,
           timeZone: settings.timeZone
         });
+      }
+      if (route === "/simulado-custom") {
+        if (req.method !== "GET") return methodNotAllowed(res, "GET");
+        if (!simuladoStore) {
+          return send(res, 500, { error: { code: "internal", message: "simulado indisponivel" } });
+        }
+        return send(res, 200, { simulado: await simuladoStore.read() });
       }
       if (route === "/state") {
         if (req.method === "GET") {
@@ -2879,6 +2911,10 @@ var PROMPT = [
 var CONSULTA = [
   "## Consulta do painel de flashcards",
   "Use `consultar_flashcards` quando ele perguntar o que vence hoje, como esta um tema ou qual materia esta mais fraca. Os numeros vem do painel: nao responda de memoria nem invente data. Para registrar algo, use as ferramentas de escrita."
+].join("\n");
+var SIMULADO = [
+  "## Simulado no painel",
+  "Quando o estudante pedir um simulado, pergunte o assunto e a quantidade se faltarem e depois use `criar_simulado` uma vez com todas as questoes. Cada questao precisa de enunciado completo, cinco alternativas por padrao (ou 2 a 5 quando o formato pedir), uma unica correta e uma explicacao curta. Nao despeje as questoes no chat nem use `registrar_dificuldade` para isso. O simulado aparece no botao Simulado do painel e substitui o anterior. Responda so com o titulo e a quantidade de questoes."
 ].join("\n");
 function sourcesPrompt(settings) {
   const domains = settings.allowedDomains;
@@ -3283,8 +3319,8 @@ function makeTools({
 }
 
 // src/host/read-tool.ts
-function semAcento(texto2) {
-  return String(texto2 === void 0 || texto2 === null ? "" : texto2).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function semAcento(texto3) {
+  return String(texto3 === void 0 || texto3 === null ? "" : texto3).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 function makeReadTool({
   store,
@@ -3340,8 +3376,8 @@ function makeReadTool({
         additionalProperties: false
       },
       render(_args, value) {
-        const texto2 = outputText(value, "texto", "Painel de flashcards consultado.");
-        return [{ type: "text", text: texto2 }];
+        const texto3 = outputText(value, "texto", "Painel de flashcards consultado.");
+        return [{ type: "text", text: texto3 }];
       }
     },
     async execute(args) {
@@ -3559,6 +3595,88 @@ function makeSourceRequestGate({ settings }) {
   };
 }
 
+// src/host/simulado-tool.ts
+var LIMITES2 = config.simulado;
+var DESCRICAO_ALTERNATIVAS = "Informe de " + LIMITES2.minAlternatives + " a " + LIMITES2.maxAlternatives + " alternativas distintas, na ordem em que devem aparecer no painel.";
+function makeSimuladoTool({ store }) {
+  return {
+    name: "criar_simulado",
+    description: "Cria ou substitui o simulado objetivo mostrado no painel do dsh-flashcards. Use quando o estudante pedir um simulado. Monte as questoes e envie todas de uma vez: cada uma precisa de enunciado completo, alternativas, o indice da unica correta (comecando em zero) e uma explicacao curta. O painel mostra todas as alternativas e corrige depois da escolha. Nao escreva o simulado inteiro so no chat e nao use registrar_dificuldade para isso.",
+    parameters: {
+      type: "object",
+      properties: {
+        titulo: {
+          type: "string",
+          description: "Titulo curto do simulado, ate " + LIMITES2.maxTitle + " caracteres."
+        },
+        questoes: {
+          type: "array",
+          description: "Lista completa de questoes, de 1 a " + LIMITES2.maxQuestions + " itens, enviada numa unica chamada.",
+          minItems: 1,
+          maxItems: LIMITES2.maxQuestions,
+          items: {
+            type: "object",
+            properties: {
+              enunciado: {
+                type: "string",
+                description: "Enunciado completo e autossuficiente, ate " + LIMITES2.maxQuestion + " caracteres. Pode usar formulas em LaTeX entre cifroes."
+              },
+              alternativas: {
+                type: "array",
+                description: DESCRICAO_ALTERNATIVAS + " Cada alternativa vai ate " + LIMITES2.maxAlternative + " caracteres.",
+                minItems: LIMITES2.minAlternatives,
+                maxItems: LIMITES2.maxAlternatives,
+                items: { type: "string" }
+              },
+              correta: {
+                type: "integer",
+                description: "Indice da alternativa correta comecando em zero (0 = primeira, 1 = segunda...).",
+                minimum: 0,
+                maximum: LIMITES2.maxAlternatives - 1
+              },
+              explicacao: {
+                type: "string",
+                description: "Explicacao mostrada depois da correcao, ate " + LIMITES2.maxExplanation + " caracteres. Opcional."
+              }
+            },
+            required: ["enunciado", "alternativas", "correta"],
+            additionalProperties: false
+          }
+        }
+      },
+      required: ["titulo", "questoes"],
+      additionalProperties: false
+    },
+    output: {
+      schema: {
+        type: "object",
+        properties: {
+          ok: { type: "boolean" },
+          simuladoId: { type: "string" },
+          titulo: { type: "string" },
+          total: { type: "number" },
+          mensagem: { type: "string" }
+        },
+        required: ["ok", "simuladoId", "titulo", "total", "mensagem"],
+        additionalProperties: false
+      },
+      render(_args, value) {
+        return [{ type: "text", text: outputText(value, "mensagem", "Simulado salvo no painel.") }];
+      }
+    },
+    async execute(args) {
+      const simulado = await store.save(args);
+      return {
+        ok: true,
+        simuladoId: simulado.id,
+        titulo: simulado.titulo,
+        total: simulado.questoes.length,
+        mensagem: 'Simulado "' + simulado.titulo + '" salvo no painel com ' + plural(simulado.questoes.length, "questao", "questoes") + ". Ele substitui o simulado anterior e ja pode ser aberto no botao Simulado."
+      };
+    }
+  };
+}
+
 // src/host/agent-lifecycle.ts
 function mountAgentLifecycle({
   ctx,
@@ -3566,9 +3684,11 @@ function mountAgentLifecycle({
   settings,
   dir,
   refreshThemeCache,
-  themeLines
+  themeLines,
+  simuladoStore
 }) {
   const tools = makeTools({ store, settings, refresh: refreshThemeCache });
+  const simuladoTool = makeSimuladoTool({ store: simuladoStore });
   const readTool = makeReadTool({ store, settings });
   const sourceTool = makeSourceTool({ settings });
   const sourcesGuard = makeSourcesGuard({ settings, dir });
@@ -3607,6 +3727,12 @@ function mountAgentLifecycle({
         order: 4002,
         text: () => CONSULTA
       });
+      const offSimuladoPrompt = agent.ctx.systemPrompt.section({
+        name: "flashcards:simulado",
+        order: 4003,
+        text: () => SIMULADO
+      });
+      const offSimuladoTool = agent.ctx.tools.register(simuladoTool, { when: () => true });
       const offReadTool = agent.ctx.tools.register(readTool, { when: () => true });
       const offSourceTool = agent.ctx.tools.register(sourceTool, {
         when: () => {
@@ -3621,6 +3747,8 @@ function mountAgentLifecycle({
         offGuard();
         offSourceTool();
         offReadTool();
+        offSimuladoTool();
+        offSimuladoPrompt();
         offConsultaPrompt();
         for (const off of offTools) off();
         offSourcesPrompt();
@@ -3669,6 +3797,122 @@ function katexVendorDir(startDir = import.meta.dirname) {
   return path10.join(findPluginRoot(startDir), "vendor", "katex");
 }
 
+// src/host/simulado-custom-store.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
+import path11 from "node:path";
+
+// src/shared/simulado-custom.ts
+var LIMITES3 = config.simulado;
+function texto2(value, label, max, opcoes) {
+  const inicio = opcoes.prefixo ? opcoes.prefixo + ": " : "";
+  if (value === void 0 || value === null) {
+    if (opcoes.obrigatorio) throw new Error(inicio + "informe " + label);
+    return "";
+  }
+  if (typeof value !== "string") throw new Error(inicio + "informe " + label + " como texto");
+  let clean = value.replace(/\r\n?/g, "\n");
+  if (opcoes.umaLinha) {
+    clean = clean.replace(/\s+/g, " ");
+  } else {
+    clean = clean.split("\n").map((line) => line.replace(/\s+$/, "")).join("\n").replace(/\n{3,}/g, "\n\n");
+  }
+  clean = clean.trim();
+  if (clean === "") {
+    if (opcoes.obrigatorio) throw new Error(inicio + "informe " + label);
+    return "";
+  }
+  if (clean.length > max) throw new Error(inicio + label + " passa de " + max + " caracteres");
+  return clean;
+}
+function parseSimuladoCustomInput(raw) {
+  if (!isRecord4(raw)) throw new Error("os dados do simulado precisam ser um objeto");
+  const titulo = texto2(raw.titulo, "o t\xEDtulo", LIMITES3.maxTitle, { obrigatorio: true, umaLinha: true });
+  if (!Array.isArray(raw.questoes)) throw new Error("informe a lista de quest\xF5es");
+  if (raw.questoes.length < 1) throw new Error("informe pelo menos 1 quest\xE3o");
+  if (raw.questoes.length > LIMITES3.maxQuestions) {
+    throw new Error("o simulado passa de " + LIMITES3.maxQuestions + " quest\xF5es");
+  }
+  const questoes = [];
+  raw.questoes.forEach((item, indice) => {
+    const numero = "quest\xE3o " + (indice + 1);
+    if (!isRecord4(item)) throw new Error(numero + ": os dados precisam ser um objeto");
+    const enunciado = texto2(item.enunciado, "o enunciado", LIMITES3.maxQuestion, { obrigatorio: true, prefixo: numero });
+    if (!Array.isArray(item.alternativas)) {
+      throw new Error(numero + ": informe de " + LIMITES3.minAlternatives + " a " + LIMITES3.maxAlternatives + " alternativas");
+    }
+    if (item.alternativas.length < LIMITES3.minAlternatives || item.alternativas.length > LIMITES3.maxAlternatives) {
+      throw new Error(numero + ": informe de " + LIMITES3.minAlternatives + " a " + LIMITES3.maxAlternatives + " alternativas");
+    }
+    const alternativas = item.alternativas.map((alternativa, posicao) => texto2(
+      alternativa,
+      "a alternativa " + (posicao + 1),
+      LIMITES3.maxAlternative,
+      { obrigatorio: true, prefixo: numero }
+    ));
+    const vistas = /* @__PURE__ */ new Set();
+    for (const alternativa of alternativas) {
+      const chave = alternativa.toLocaleLowerCase("pt-BR");
+      if (vistas.has(chave)) throw new Error(numero + ": as alternativas n\xE3o podem se repetir");
+      vistas.add(chave);
+    }
+    if (typeof item.correta !== "number" || !Number.isInteger(item.correta)) {
+      throw new Error(numero + ": informe o \xEDndice da alternativa correta");
+    }
+    if (item.correta < 0 || item.correta >= alternativas.length) {
+      throw new Error(numero + ": a alternativa correta precisa ficar entre 0 e " + (alternativas.length - 1));
+    }
+    const explicacao = texto2(item.explicacao, "a explica\xE7\xE3o", LIMITES3.maxExplanation, { obrigatorio: false, prefixo: numero });
+    questoes.push({ enunciado, alternativas, correta: item.correta, explicacao });
+  });
+  return { titulo, questoes };
+}
+function parseSimuladoCustom(raw) {
+  if (!isRecord4(raw)) throw new Error("o simulado precisa ser um objeto");
+  if (raw.version !== 1) throw new Error("vers\xE3o do simulado desconhecida");
+  if (typeof raw.id !== "string" || raw.id.trim() === "") throw new Error("o simulado n\xE3o tem identificador");
+  if (typeof raw.criadoEm !== "string" || Number.isNaN(Date.parse(raw.criadoEm))) {
+    throw new Error("o simulado n\xE3o tem uma data de cria\xE7\xE3o v\xE1lida");
+  }
+  const entrada = parseSimuladoCustomInput(raw);
+  return {
+    version: 1,
+    id: raw.id.trim(),
+    criadoEm: raw.criadoEm,
+    titulo: entrada.titulo,
+    questoes: entrada.questoes
+  };
+}
+
+// src/host/simulado-custom-store.ts
+var SIMULADO_CUSTOM_FILE = "simulado-custom.json";
+function createSimuladoCustomStore(dir) {
+  const file = path11.join(dir, SIMULADO_CUSTOM_FILE);
+  const lock = file + ".lock";
+  return {
+    file,
+    async read() {
+      const result = await readJsonFile(file);
+      if (result.kind === "missing") return null;
+      if (result.kind === "corrupt") throw new Error("o arquivo do simulado esta corrompido");
+      return parseSimuladoCustom(result.value);
+    },
+    async save(input, now = /* @__PURE__ */ new Date()) {
+      const clean = parseSimuladoCustomInput(input);
+      return withLock(lock, async () => {
+        const simulado = {
+          version: 1,
+          id: randomUUID2(),
+          criadoEm: now.toISOString(),
+          titulo: clean.titulo,
+          questoes: clean.questoes
+        };
+        await writeAtomic(file, JSON.stringify(simulado, null, 2) + "\n", { mode: 384 });
+        return simulado;
+      });
+    }
+  };
+}
+
 // src/host/index.ts
 var name = "dsh-flashcards";
 var inject = ["webServer", "connection", "systemPrompt", "tools", "agents"];
@@ -3690,9 +3934,10 @@ function persistInitialTimeZone(settings, timeZone) {
 }
 function apply(ctx, config2 = {}) {
   const dir = dataDir();
-  const imagesDir = path11.join(dir, "images");
+  const imagesDir = path12.join(dir, "images");
   const vendorDir = katexVendorDir();
   const settings = createSettings(dir);
+  const simuladoStore = createSimuladoCustomStore(dir);
   const rawRoots = configValue(config2, "workspaceRoots");
   const configRoots = normalizeRoots(Array.isArray(rawRoots) ? rawRoots : rawRoots ? [rawRoots] : []);
   settings.seedWorkspaceRoots(configRoots);
@@ -3728,7 +3973,8 @@ function apply(ctx, config2 = {}) {
       onStateSaved: () => refreshThemeCache(),
       imagesDir,
       vendorDir,
-      dataDir: dir
+      dataDir: dir,
+      simuladoStore
     })
   }));
   mountAgentLifecycle({
@@ -3737,7 +3983,8 @@ function apply(ctx, config2 = {}) {
     settings,
     dir,
     refreshThemeCache,
-    themeLines: () => themeLines
+    themeLines: () => themeLines,
+    simuladoStore
   });
 }
 export {

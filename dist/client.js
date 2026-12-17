@@ -57,6 +57,15 @@
       legacyKeyLength: 64,
       maxBatch: 20
     },
+    simulado: {
+      maxQuestions: 60,
+      maxTitle: 120,
+      maxQuestion: 2e3,
+      minAlternatives: 2,
+      maxAlternatives: 5,
+      maxAlternative: 500,
+      maxExplanation: 2e3
+    },
     edits: {
       question: 2e3,
       answer: 4e3,
@@ -134,6 +143,7 @@
     const dailyRaw = objectAt(value, "daily", "daily");
     const historyRaw = objectAt(value, "history", "history");
     const themesRaw = objectAt(value, "themes", "themes");
+    const simuladoRaw = objectAt(value, "simulado", "simulado");
     const editsRaw = objectAt(value, "edits", "edits");
     const imagesRaw = objectAt(value, "images", "images");
     const httpRaw = objectAt(value, "http", "http");
@@ -162,6 +172,11 @@
     if (themes.legacyKeyLength > themes.keyLength) {
       fail("themes.legacyKeyLength", "nao pode superar o tamanho da chave atual");
     }
+    const minAlternatives = positiveInteger(simuladoRaw, "minAlternatives", "simulado.minAlternatives", 2);
+    const maxAlternatives = positiveInteger(simuladoRaw, "maxAlternatives", "simulado.maxAlternatives", 2);
+    if (maxAlternatives < minAlternatives) {
+      fail("simulado.maxAlternatives", "nao pode ser menor que simulado.minAlternatives");
+    }
     return Object.freeze({
       review: Object.freeze({
         intervals: Object.freeze(intervals),
@@ -182,6 +197,15 @@
         constanciaOptions: Object.freeze(constanciaOptions)
       }),
       themes: Object.freeze(themes),
+      simulado: Object.freeze({
+        maxQuestions: positiveInteger(simuladoRaw, "maxQuestions", "simulado.maxQuestions"),
+        maxTitle: positiveInteger(simuladoRaw, "maxTitle", "simulado.maxTitle"),
+        maxQuestion: positiveInteger(simuladoRaw, "maxQuestion", "simulado.maxQuestion"),
+        minAlternatives,
+        maxAlternatives,
+        maxAlternative: positiveInteger(simuladoRaw, "maxAlternative", "simulado.maxAlternative"),
+        maxExplanation: positiveInteger(simuladoRaw, "maxExplanation", "simulado.maxExplanation")
+      }),
       edits: Object.freeze({
         question: positiveInteger(editsRaw, "question", "edits.question"),
         answer: positiveInteger(editsRaw, "answer", "edits.answer"),
@@ -1396,8 +1420,8 @@
     Linguagens: Object.freeze(["Portugu\xEAs", "Ingl\xEAs", "Literatura", "Reda\xE7\xE3o"]),
     Biol\u00F3gicas: Object.freeze(["Biologia"])
   });
-  function semAcento(texto2) {
-    return String(texto2 === void 0 || texto2 === null ? "" : texto2).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  function semAcento(texto3) {
+    return String(texto3 === void 0 || texto3 === null ? "" : texto3).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   }
   function areaDaMateria(materia) {
     const chave = semAcento(materia);
@@ -1606,9 +1630,9 @@
   function normalizeExplicacao(value) {
     const source = asObject5(value);
     if (!source) return null;
-    const texto2 = limparTexto(source.texto);
-    if (texto2 === "") return null;
-    return { texto: texto2, at: typeof source.at === "string" ? source.at : "" };
+    const texto3 = limparTexto(source.texto);
+    if (texto3 === "") return null;
+    return { texto: texto3, at: typeof source.at === "string" ? source.at : "" };
   }
   function normalizeExplicacoes(raw) {
     const out = {};
@@ -1645,9 +1669,9 @@
     }
     return out;
   }
-  function comExplicacao(explicacoes, cardId, texto2, at) {
+  function comExplicacao(explicacoes, cardId, texto3, at) {
     const base = normalizeExplicacoes(explicacoes);
-    const limpo = limparTexto(texto2);
+    const limpo = limparTexto(texto3);
     if (typeof cardId !== "string" || cardId === "" || PROIBIDAS2.has(cardId)) return base;
     if (limpo === "") return base;
     return normalizeExplicacoes({ ...base, [cardId]: { texto: limpo, at: typeof at === "string" ? at : "" } });
@@ -2069,7 +2093,8 @@
   var HOST_IMAGE = "/dsh-flashcards/image";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
-  var VERSION = "2.5.0";
+  var VERSION = "2.6.0";
+  var HOST_SIMULADO = "/dsh-flashcards/simulado-custom";
 
   // src/client/locales/en.json
   var en_default = {
@@ -2565,7 +2590,32 @@
     promptHelpExpected: "Solution I will check: {texto}",
     promptHelpLastAttempt: "What I wrote on my last attempt: {texto}",
     promptHelpInstructions: "Start by asking me in one sentence what I already understand and where I got stuck. Then rebuild the reasoning step by step, explaining where each idea or formula comes from, with a small example or a described figure. End with a question asking me to redo the step on paper. Do not give the whole solution before I try again and do not register anything in the panel.",
-    sidebarLabel: "Flashcards"
+    sidebarLabel: "Flashcards",
+    btnCustomSim: "Mock exam",
+    btnCloseCustomSim: "Close mock exam",
+    customSimEmptyTitle: "No mock exam yet",
+    customSimEmptyBody: "Ask for a mock exam in chat. The assistant builds the questions and every option shows up here.",
+    btnCreateSimInChat: "Create in chat",
+    customSimLoading: "Loading mock exam...",
+    customSimProgress: "Question {current} of {total}",
+    customSimAlternatives: "Options",
+    btnConfirmAnswer: "Confirm answer",
+    customSimCorrect: "Correct answer.",
+    customSimWrong: "Wrong answer. The correct option is {letter}.",
+    customSimExplanation: "Explanation",
+    btnSeeResult: "See result",
+    customSimFinishedTitle: "Mock exam complete",
+    customSimScore: "Score: {hits} of {total} ({percent}%).",
+    customSimAnswerRight: "Your answer: {letter} (correct).",
+    customSimAnswerWrong: "Your answer: {letter}. Correct: {right}.",
+    noticeCustomSimNew: "New mock exam in the panel: {title}, {count} questions.",
+    noticeCustomSimBlocked: "Finish or close the mini test before opening the mock exam.",
+    noticeCustomSimChatOpening: "Opening a conversation to build the mock exam...",
+    noticeCustomSimChatOpened: "Conversation opened. The mock exam appears in the panel when the assistant finishes.",
+    noticeCustomSimChatError: "I couldn't open the conversation: {message}.",
+    noticeCustomSimNoWorkspace: "Set the study folder in the panel to create the mock exam in chat.",
+    noticeCustomSimLoadError: "I couldn't read the mock exam right now. I'll try again.",
+    promptCreateSimulado: "I want to create a mock exam. Before building it, ask me the subject and how many questions. Then use the criar_simulado tool to put every question in the panel, with all options and the answer key."
   };
 
   // src/client/locales/es.json
@@ -3062,7 +3112,32 @@
     promptHelpExpected: "Resoluci\xF3n que voy a comprobar: {texto}",
     promptHelpLastAttempt: "Lo que escrib\xED en el \xFAltimo intento: {texto}",
     promptHelpInstructions: "Empieza pregunt\xE1ndome en una frase qu\xE9 ya entend\xED y d\xF3nde me at\xE9. Despu\xE9s reconstruye el razonamiento paso a paso, explicando de d\xF3nde viene cada idea o f\xF3rmula, con un ejemplo peque\xF1o o una figura descrita. Termina con una pregunta para que rehaga el paso en papel. No des la resoluci\xF3n completa antes de que yo lo intente de nuevo y no registres nada en el panel.",
-    sidebarLabel: "Flashcards"
+    sidebarLabel: "Flashcards",
+    btnCustomSim: "Simulacro",
+    btnCloseCustomSim: "Cerrar simulacro",
+    customSimEmptyTitle: "Todav\xEDa no hay simulacro",
+    customSimEmptyBody: "Pide un simulacro en el chat. El asistente arma las preguntas y todas las opciones aparecen aqu\xED.",
+    btnCreateSimInChat: "Crear en el chat",
+    customSimLoading: "Cargando simulacro...",
+    customSimProgress: "Pregunta {current} de {total}",
+    customSimAlternatives: "Opciones",
+    btnConfirmAnswer: "Confirmar respuesta",
+    customSimCorrect: "Respuesta correcta.",
+    customSimWrong: "Respuesta incorrecta. La correcta es {letter}.",
+    customSimExplanation: "Explicaci\xF3n",
+    btnSeeResult: "Ver resultado",
+    customSimFinishedTitle: "Simulacro completado",
+    customSimScore: "Aciertos: {hits} de {total} ({percent}%).",
+    customSimAnswerRight: "Tu respuesta: {letter} (correcta).",
+    customSimAnswerWrong: "Tu respuesta: {letter}. La correcta: {right}.",
+    noticeCustomSimNew: "Nuevo simulacro en el panel: {title}, {count} preguntas.",
+    noticeCustomSimBlocked: "Termina o cierra el mini simulacro antes de abrir el simulacro.",
+    noticeCustomSimChatOpening: "Abriendo una conversaci\xF3n para armar el simulacro...",
+    noticeCustomSimChatOpened: "Conversaci\xF3n abierta. El simulacro aparece en el panel cuando el asistente termine.",
+    noticeCustomSimChatError: "No pude abrir la conversaci\xF3n: {message}.",
+    noticeCustomSimNoWorkspace: "Configura la carpeta de estudio en el panel para crear el simulacro por el chat.",
+    noticeCustomSimLoadError: "No pude leer el simulacro ahora. Lo intentar\xE9 de nuevo.",
+    promptCreateSimulado: "Quiero crear un simulacro. Antes de armarlo, preg\xFAntame el tema y la cantidad de preguntas. Despu\xE9s usa la herramienta criar_simulado para poner todas las preguntas en el panel, con todas las opciones y el solucionario."
   };
 
   // src/client/locales/pt.json
@@ -3559,7 +3634,32 @@
     promptHelpExpected: "Resolu\xE7\xE3o que eu vou conferir: {texto}",
     promptHelpLastAttempt: "O que eu escrevi na \xFAltima tentativa: {texto}",
     promptHelpInstructions: "Comece me perguntando, em uma frase, o que eu j\xE1 entendi e onde travei. Depois reconstrua o racioc\xEDnio passo a passo, explicando de onde vem cada ideia ou f\xF3rmula, com um exemplo pequeno ou uma figura descrita. Termine com uma pergunta para eu refazer o passo no papel. N\xE3o entregue a resolu\xE7\xE3o completa antes de eu tentar de novo e n\xE3o registre nada no painel.",
-    sidebarLabel: "Flashcards"
+    sidebarLabel: "Flashcards",
+    btnCustomSim: "Simulado",
+    btnCloseCustomSim: "Fechar simulado",
+    customSimEmptyTitle: "Ainda n\xE3o h\xE1 simulado",
+    customSimEmptyBody: "Pe\xE7a um simulado no chat. O assistente monta as quest\xF5es e todas as alternativas aparecem aqui.",
+    btnCreateSimInChat: "Criar no chat",
+    customSimLoading: "Carregando simulado...",
+    customSimProgress: "Quest\xE3o {current} de {total}",
+    customSimAlternatives: "Alternativas",
+    btnConfirmAnswer: "Confirmar resposta",
+    customSimCorrect: "Resposta correta.",
+    customSimWrong: "Resposta incorreta. A correta \xE9 {letter}.",
+    customSimExplanation: "Explica\xE7\xE3o",
+    btnSeeResult: "Ver resultado",
+    customSimFinishedTitle: "Simulado conclu\xEDdo",
+    customSimScore: "Acertos: {hits} de {total} ({percent}%).",
+    customSimAnswerRight: "Sua resposta: {letter} (certa).",
+    customSimAnswerWrong: "Sua resposta: {letter}. A correta: {right}.",
+    noticeCustomSimNew: "Simulado novo no painel: {title}, {count} quest\xF5es.",
+    noticeCustomSimBlocked: "Termine ou feche o mini-simulado antes de abrir o simulado.",
+    noticeCustomSimChatOpening: "Abrindo uma conversa para montar o simulado...",
+    noticeCustomSimChatOpened: "Conversa aberta. O simulado aparece no painel quando o assistente terminar.",
+    noticeCustomSimChatError: "N\xE3o consegui abrir a conversa: {message}.",
+    noticeCustomSimNoWorkspace: "Configure a pasta de estudos no painel para criar o simulado pelo chat.",
+    noticeCustomSimLoadError: "N\xE3o consegui ler o simulado agora. Vou tentar de novo.",
+    promptCreateSimulado: "Quero criar um simulado. Antes de montar, me pergunte o tema e a quantidade de quest\xF5es. Depois use a ferramenta criar_simulado para colocar todas as quest\xF5es no painel, com todas as alternativas e o gabarito."
   };
 
   // src/client/locales/zh.json
@@ -4056,7 +4156,32 @@
     promptHelpExpected: "\u6211\u5C06\u6838\u5BF9\u7684\u89E3\u6790\uFF1A{texto}",
     promptHelpLastAttempt: "\u6211\u4E0A\u6B21\u5C1D\u8BD5\u5199\u7684\u5185\u5BB9\uFF1A{texto}",
     promptHelpInstructions: "\u5148\u7528\u4E00\u53E5\u8BDD\u95EE\u6211\u5DF2\u7ECF\u7406\u89E3\u4E86\u4EC0\u4E48\u3001\u5361\u5728\u54EA\u91CC\u3002\u7136\u540E\u9010\u6B65\u91CD\u5EFA\u63A8\u7406\u8FC7\u7A0B\uFF0C\u89E3\u91CA\u6BCF\u4E2A\u60F3\u6CD5\u6216\u516C\u5F0F\u4ECE\u54EA\u91CC\u6765\uFF0C\u53EF\u4EE5\u4E3E\u4E00\u4E2A\u5C0F\u4F8B\u5B50\u6216\u63CF\u8FF0\u4E00\u5E45\u56FE\u3002\u6700\u540E\u7528\u4E00\u4E2A\u95EE\u9898\u8BA9\u6211\u5728\u7EB8\u4E0A\u91CD\u505A\u90A3\u4E00\u6B65\u3002\u5728\u6211\u518D\u6B21\u5C1D\u8BD5\u4E4B\u524D\u4E0D\u8981\u7ED9\u51FA\u5B8C\u6574\u89E3\u6790\uFF0C\u4E5F\u4E0D\u8981\u5728\u9762\u677F\u91CC\u767B\u8BB0\u4EFB\u4F55\u5185\u5BB9\u3002",
-    sidebarLabel: "\u95EA\u5361"
+    sidebarLabel: "\u95EA\u5361",
+    btnCustomSim: "\u6A21\u62DF\u8003\u8BD5",
+    btnCloseCustomSim: "\u5173\u95ED\u6A21\u62DF\u8003\u8BD5",
+    customSimEmptyTitle: "\u8FD8\u6CA1\u6709\u6A21\u62DF\u8003\u8BD5",
+    customSimEmptyBody: "\u5728\u804A\u5929\u4E2D\u8BF7\u6C42\u4E00\u4EFD\u6A21\u62DF\u8003\u8BD5\u3002\u52A9\u624B\u4F1A\u751F\u6210\u9898\u76EE\uFF0C\u6240\u6709\u9009\u9879\u90FD\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002",
+    btnCreateSimInChat: "\u5728\u804A\u5929\u4E2D\u521B\u5EFA",
+    customSimLoading: "\u6B63\u5728\u52A0\u8F7D\u6A21\u62DF\u8003\u8BD5...",
+    customSimProgress: "\u7B2C {current} \u9898\uFF0C\u5171 {total} \u9898",
+    customSimAlternatives: "\u9009\u9879",
+    btnConfirmAnswer: "\u786E\u8BA4\u7B54\u6848",
+    customSimCorrect: "\u56DE\u7B54\u6B63\u786E\u3002",
+    customSimWrong: "\u56DE\u7B54\u9519\u8BEF\u3002\u6B63\u786E\u7B54\u6848\u662F {letter}\u3002",
+    customSimExplanation: "\u89E3\u6790",
+    btnSeeResult: "\u67E5\u770B\u7ED3\u679C",
+    customSimFinishedTitle: "\u6A21\u62DF\u8003\u8BD5\u5B8C\u6210",
+    customSimScore: "\u5F97\u5206\uFF1A{total} \u9898\u4E2D\u7B54\u5BF9 {hits} \u9898\uFF08{percent}%\uFF09\u3002",
+    customSimAnswerRight: "\u4F60\u7684\u7B54\u6848\uFF1A{letter}\uFF08\u6B63\u786E\uFF09\u3002",
+    customSimAnswerWrong: "\u4F60\u7684\u7B54\u6848\uFF1A{letter}\u3002\u6B63\u786E\u7B54\u6848\uFF1A{right}\u3002",
+    noticeCustomSimNew: "\u9762\u677F\u4E2D\u6709\u65B0\u7684\u6A21\u62DF\u8003\u8BD5\uFF1A{title}\uFF0C{count} \u9053\u9898\u3002",
+    noticeCustomSimBlocked: "\u8BF7\u5148\u5B8C\u6210\u6216\u5173\u95ED\u5C0F\u6D4B\u9A8C\uFF0C\u518D\u6253\u5F00\u6A21\u62DF\u8003\u8BD5\u3002",
+    noticeCustomSimChatOpening: "\u6B63\u5728\u6253\u5F00\u5BF9\u8BDD\u6765\u751F\u6210\u6A21\u62DF\u8003\u8BD5...",
+    noticeCustomSimChatOpened: "\u5BF9\u8BDD\u5DF2\u6253\u5F00\u3002\u52A9\u624B\u5B8C\u6210\u540E\uFF0C\u6A21\u62DF\u8003\u8BD5\u4F1A\u51FA\u73B0\u5728\u9762\u677F\u4E2D\u3002",
+    noticeCustomSimChatError: "\u65E0\u6CD5\u6253\u5F00\u5BF9\u8BDD\uFF1A{message}\u3002",
+    noticeCustomSimNoWorkspace: "\u8BF7\u5148\u5728\u9762\u677F\u4E2D\u8BBE\u7F6E\u5B66\u4E60\u6587\u4EF6\u5939\uFF0C\u624D\u80FD\u901A\u8FC7\u804A\u5929\u521B\u5EFA\u6A21\u62DF\u8003\u8BD5\u3002",
+    noticeCustomSimLoadError: "\u73B0\u5728\u65E0\u6CD5\u8BFB\u53D6\u6A21\u62DF\u8003\u8BD5\uFF0C\u7A0D\u540E\u4F1A\u91CD\u8BD5\u3002",
+    promptCreateSimulado: "\u6211\u60F3\u521B\u5EFA\u4E00\u4EFD\u6A21\u62DF\u8003\u8BD5\u3002\u751F\u6210\u4E4B\u524D\uFF0C\u8BF7\u5148\u95EE\u6211\u4E3B\u9898\u548C\u9898\u76EE\u6570\u91CF\u3002\u7136\u540E\u7528 criar_simulado \u5DE5\u5177\u628A\u6240\u6709\u9898\u76EE\u653E\u8FDB\u9762\u677F\uFF0C\u5305\u542B\u6240\u6709\u9009\u9879\u548C\u7B54\u6848\u3002"
   };
 
   // src/client/i18n.ts
@@ -4867,8 +4992,8 @@
     };
   }
   function campoCsv(valor) {
-    const texto2 = String(valor === void 0 || valor === null ? "" : valor);
-    return /[",\r\n]/.test(texto2) ? '"' + texto2.replace(/"/g, '""') + '"' : texto2;
+    const texto3 = String(valor === void 0 || valor === null ? "" : valor);
+    return /[",\r\n]/.test(texto3) ? '"' + texto3.replace(/"/g, '""') + '"' : texto3;
   }
   function csvDeCartoes(cards, progress, ocultos) {
     const colunas = [
@@ -5128,8 +5253,8 @@
     });
     return katexPromessa;
   }
-  function dividirMatematica(texto2) {
-    const s = String(texto2 === void 0 || texto2 === null ? "" : texto2);
+  function dividirMatematica(texto3) {
+    const s = String(texto3 === void 0 || texto3 === null ? "" : texto3);
     const partes = [];
     let buffer = "";
     const despeja = () => {
@@ -5176,8 +5301,8 @@
     despeja();
     return partes;
   }
-  function dividirLacunas(texto2) {
-    const fonte = typeof texto2 === "string" ? texto2 : "";
+  function dividirLacunas(texto3) {
+    const fonte = typeof texto3 === "string" ? texto3 : "";
     const partes = [];
     let atual = "";
     let i = 0;
@@ -5209,15 +5334,15 @@
     if (atual !== "") partes.push({ tipo: "texto", valor: atual });
     return partes;
   }
-  function quantasLacunas(texto2) {
-    return dividirLacunas(texto2).filter((parte) => parte.tipo === "lacuna").length;
+  function quantasLacunas(texto3) {
+    return dividirLacunas(texto3).filter((parte) => parte.tipo === "lacuna").length;
   }
   function isReactElement(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value) && "type" in value;
   }
-  function renderizarTexto(texto2, katex) {
+  function renderizarTexto(texto3, katex) {
     const { h } = getRuntime();
-    const partes = dividirMatematica(texto2);
+    const partes = dividirMatematica(texto3);
     if (!katex || typeof katex.renderToString !== "function") {
       return partes.map((parte) => {
         if (parte.tipo === "inline") return "$" + parte.valor + "$";
@@ -5245,10 +5370,10 @@
       });
     });
   }
-  function trechosDoEnunciado(texto2, katex, mostrar, prefixo) {
+  function trechosDoEnunciado(texto3, katex, mostrar, prefixo) {
     const { h } = getRuntime();
     const saida = [];
-    dividirLacunas(texto2).forEach((parte, indice) => {
+    dividirLacunas(texto3).forEach((parte, indice) => {
       const chave = (prefixo || "texto") + "-" + indice;
       if (parte.tipo === "texto") {
         const trechos = renderizarTexto(parte.valor, katex);
@@ -5403,7 +5528,7 @@
     uiWorkspace,
     workspaces,
     cwd,
-    texto: texto2,
+    texto: texto3,
     t = defaultT
   }) {
     if (!isRecord8(sessions) || typeof sessions.create !== "function") {
@@ -5428,7 +5553,7 @@
       if (typeof sessions.retain !== "function") throw new Error(t("chatServiceMissing"));
       referencia = sessions.retain.call(sessions, sessionId, { source: "gateway" });
       await referencia.ready;
-      const resultado = await referencia.binding.session.prompt([{ type: "text", text: texto2 }], "queue");
+      const resultado = await referencia.binding.session.prompt([{ type: "text", text: texto3 }], "queue");
       if (!isRecord8(resultado) || resultado.ok !== true) {
         const detalhe = isRecord8(resultado) && resultado.error ? messageOf(resultado.error) : "";
         throw new Error(detalhe || t("chatSendRefused"));
@@ -5745,8 +5870,8 @@
       const zone = isRecord10(settings) && isValidTimeZone(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
       return { zone, state: stateData.state };
     };
-    const baixarArquivo = (texto2, tipo, nomeArquivo) => {
-      const blob = new Blob([texto2], { type: tipo });
+    const baixarArquivo = (texto3, tipo, nomeArquivo) => {
+      const blob = new Blob([texto3], { type: tipo });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -5786,8 +5911,8 @@
         const hoje = todayISO(zone);
         const estado = migrateState(state);
         const cards = applyEdits(withTagOverrides(CARDS.concat(estado.cards || []), estado.tags), estado.edits);
-        const texto2 = csvDeCartoes(cards, estado.progress, estado.ocultos);
-        baixarArquivo(texto2, "text/csv;charset=utf-8", "flashcards-cartoes-" + hoje + ".csv");
+        const texto3 = csvDeCartoes(cards, estado.progress, estado.ocultos);
+        baixarArquivo(texto3, "text/csv;charset=utf-8", "flashcards-cartoes-" + hoje + ".csv");
         setAviso(contar(t, cards.length, "noticeCsvDownloadedOne", "noticeCsvDownloadedMany"));
       } catch (error) {
         if (aliveRef.current.alive) setAviso(t("noticeCsvError"));
@@ -5802,9 +5927,9 @@
       if (!file) return;
       setOcupado("importar");
       setAviso("");
-      file.text().then((texto2) => {
+      file.text().then((texto3) => {
         if (!aliveRef.current.alive) return;
-        const parsed = parseBackup(texto2, t);
+        const parsed = parseBackup(texto3, t);
         if (!parsed.ok) {
           setAviso(parsed.error);
           return;
@@ -7027,12 +7152,12 @@
       });
     };
     const addDomain = () => {
-      const texto2 = domainDraft.trim();
-      if (texto2 === "") {
+      const texto3 = domainDraft.trim();
+      if (texto3 === "") {
         setNotice(t("noticeSourceEmptyInput"));
         return;
       }
-      salvarAjuste({ allowedDomains: [...allowedDomains, texto2] }, (motivo) => {
+      salvarAjuste({ allowedDomains: [...allowedDomains, texto3] }, (motivo) => {
         setNotice(t("noticeSourceRejected") + (motivo ? " " + motivo : ""));
       }, () => {
         setDomainDraft("");
@@ -7157,7 +7282,7 @@
       const tag = alvo.tag || defaultTag(alvo.materia, alvo.tema);
       const explicacao = stateRef.current.explicacoes ? stateRef.current.explicacoes[alvo.id] : null;
       const erros = errosDoTema(cards, stateRef.current.progress, tag, 3);
-      const texto2 = tipo === "variacao" ? montarPromptVariacao({ card: alvo, tema, t }) : tipo === "ajuda" ? montarPromptAjuda({ card: alvo, tema, erros, explicacao, t }) : montarPromptDestravar({
+      const texto3 = tipo === "variacao" ? montarPromptVariacao({ card: alvo, tema, t }) : tipo === "ajuda" ? montarPromptAjuda({ card: alvo, tema, erros, explicacao, t }) : montarPromptDestravar({
         card: alvo,
         tema,
         motivo: resultado ? resultado.causa : "",
@@ -7167,7 +7292,7 @@
       });
       setEnviando(tipo);
       setNotice(tipo === "variacao" ? t("noticeChatVariationOpening") : tipo === "ajuda" ? t("noticeChatHelpOpening") : t("noticeChatUnlockOpening"));
-      abrirConversa({ sessions, uiWorkspace, workspaces, cwd: workspaceRoot, texto: texto2, t }).then(() => setNotice(tipo === "variacao" ? t("noticeChatVariationOpened") : tipo === "ajuda" ? t("noticeChatHelpOpened") : t("noticeChatUnlockOpened"))).catch((error) => setNotice(t("noticeChatOpenError", {
+      abrirConversa({ sessions, uiWorkspace, workspaces, cwd: workspaceRoot, texto: texto3, t }).then(() => setNotice(tipo === "variacao" ? t("noticeChatVariationOpened") : tipo === "ajuda" ? t("noticeChatHelpOpened") : t("noticeChatUnlockOpened"))).catch((error) => setNotice(t("noticeChatOpenError", {
         message: errorMessage3(error) || t("noticeUnknownError")
       }))).finally(() => setEnviando(""));
     };
@@ -7813,6 +7938,310 @@
     };
   }
 
+  // src/client/lib/simulado-attempt.ts
+  function criarTentativa() {
+    return { indice: 0, selecionada: null, fase: "respondendo", respostas: [] };
+  }
+  function selecionarAlternativa(tentativa, indice, totalAlternativas) {
+    if (tentativa.fase !== "respondendo") return tentativa;
+    if (!Number.isInteger(indice) || indice < 0 || indice >= totalAlternativas) return tentativa;
+    if (tentativa.selecionada === indice) return tentativa;
+    return { ...tentativa, selecionada: indice };
+  }
+  function confirmarResposta(tentativa, simulado) {
+    if (tentativa.fase !== "respondendo" || tentativa.selecionada === null) return tentativa;
+    const questao = simulado.questoes[tentativa.indice];
+    if (!questao) return tentativa;
+    const escolhida = tentativa.selecionada;
+    if (escolhida < 0 || escolhida >= questao.alternativas.length) return tentativa;
+    return {
+      ...tentativa,
+      fase: "corrigida",
+      respostas: tentativa.respostas.concat([{ escolhida, correta: escolhida === questao.correta }])
+    };
+  }
+  function avancarQuestao(tentativa, totalQuestoes) {
+    if (tentativa.fase !== "corrigida") return tentativa;
+    if (tentativa.indice + 1 >= totalQuestoes) {
+      return { ...tentativa, fase: "resumo" };
+    }
+    return {
+      ...tentativa,
+      indice: tentativa.indice + 1,
+      selecionada: null,
+      fase: "respondendo"
+    };
+  }
+  function resumirTentativa(tentativa) {
+    const total = tentativa.respostas.length;
+    const acertos = tentativa.respostas.filter((resposta) => resposta.correta).length;
+    return {
+      acertos,
+      total,
+      percentual: total === 0 ? 0 : Math.round(acertos / total * 100)
+    };
+  }
+  function letraAlternativa(indice) {
+    if (indice >= 0 && indice < 26) return String.fromCharCode(65 + indice);
+    return String(indice + 1);
+  }
+
+  // src/shared/simulado-custom.ts
+  var LIMITES2 = config.simulado;
+  function texto2(value, label, max, opcoes) {
+    const inicio = opcoes.prefixo ? opcoes.prefixo + ": " : "";
+    if (value === void 0 || value === null) {
+      if (opcoes.obrigatorio) throw new Error(inicio + "informe " + label);
+      return "";
+    }
+    if (typeof value !== "string") throw new Error(inicio + "informe " + label + " como texto");
+    let clean = value.replace(/\r\n?/g, "\n");
+    if (opcoes.umaLinha) {
+      clean = clean.replace(/\s+/g, " ");
+    } else {
+      clean = clean.split("\n").map((line) => line.replace(/\s+$/, "")).join("\n").replace(/\n{3,}/g, "\n\n");
+    }
+    clean = clean.trim();
+    if (clean === "") {
+      if (opcoes.obrigatorio) throw new Error(inicio + "informe " + label);
+      return "";
+    }
+    if (clean.length > max) throw new Error(inicio + label + " passa de " + max + " caracteres");
+    return clean;
+  }
+  function parseSimuladoCustomInput(raw) {
+    if (!isRecord4(raw)) throw new Error("os dados do simulado precisam ser um objeto");
+    const titulo = texto2(raw.titulo, "o t\xEDtulo", LIMITES2.maxTitle, { obrigatorio: true, umaLinha: true });
+    if (!Array.isArray(raw.questoes)) throw new Error("informe a lista de quest\xF5es");
+    if (raw.questoes.length < 1) throw new Error("informe pelo menos 1 quest\xE3o");
+    if (raw.questoes.length > LIMITES2.maxQuestions) {
+      throw new Error("o simulado passa de " + LIMITES2.maxQuestions + " quest\xF5es");
+    }
+    const questoes = [];
+    raw.questoes.forEach((item, indice) => {
+      const numero = "quest\xE3o " + (indice + 1);
+      if (!isRecord4(item)) throw new Error(numero + ": os dados precisam ser um objeto");
+      const enunciado = texto2(item.enunciado, "o enunciado", LIMITES2.maxQuestion, { obrigatorio: true, prefixo: numero });
+      if (!Array.isArray(item.alternativas)) {
+        throw new Error(numero + ": informe de " + LIMITES2.minAlternatives + " a " + LIMITES2.maxAlternatives + " alternativas");
+      }
+      if (item.alternativas.length < LIMITES2.minAlternatives || item.alternativas.length > LIMITES2.maxAlternatives) {
+        throw new Error(numero + ": informe de " + LIMITES2.minAlternatives + " a " + LIMITES2.maxAlternatives + " alternativas");
+      }
+      const alternativas = item.alternativas.map((alternativa, posicao) => texto2(
+        alternativa,
+        "a alternativa " + (posicao + 1),
+        LIMITES2.maxAlternative,
+        { obrigatorio: true, prefixo: numero }
+      ));
+      const vistas = /* @__PURE__ */ new Set();
+      for (const alternativa of alternativas) {
+        const chave = alternativa.toLocaleLowerCase("pt-BR");
+        if (vistas.has(chave)) throw new Error(numero + ": as alternativas n\xE3o podem se repetir");
+        vistas.add(chave);
+      }
+      if (typeof item.correta !== "number" || !Number.isInteger(item.correta)) {
+        throw new Error(numero + ": informe o \xEDndice da alternativa correta");
+      }
+      if (item.correta < 0 || item.correta >= alternativas.length) {
+        throw new Error(numero + ": a alternativa correta precisa ficar entre 0 e " + (alternativas.length - 1));
+      }
+      const explicacao = texto2(item.explicacao, "a explica\xE7\xE3o", LIMITES2.maxExplanation, { obrigatorio: false, prefixo: numero });
+      questoes.push({ enunciado, alternativas, correta: item.correta, explicacao });
+    });
+    return { titulo, questoes };
+  }
+  function parseSimuladoCustom(raw) {
+    if (!isRecord4(raw)) throw new Error("o simulado precisa ser um objeto");
+    if (raw.version !== 1) throw new Error("vers\xE3o do simulado desconhecida");
+    if (typeof raw.id !== "string" || raw.id.trim() === "") throw new Error("o simulado n\xE3o tem identificador");
+    if (typeof raw.criadoEm !== "string" || Number.isNaN(Date.parse(raw.criadoEm))) {
+      throw new Error("o simulado n\xE3o tem uma data de cria\xE7\xE3o v\xE1lida");
+    }
+    const entrada = parseSimuladoCustomInput(raw);
+    return {
+      version: 1,
+      id: raw.id.trim(),
+      criadoEm: raw.criadoEm,
+      titulo: entrada.titulo,
+      questoes: entrada.questoes
+    };
+  }
+  function normalizarSimuladoCustom(raw) {
+    try {
+      return parseSimuladoCustom(raw);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // src/client/hooks/useSimuladoCustom.ts
+  function errorMessage5(error) {
+    if (error instanceof Error && error.message) return error.message;
+    return isRecord4(error) && typeof error.message === "string" ? error.message : "";
+  }
+  var INICIAL = {
+    simulado: null,
+    aberto: false,
+    carregando: false,
+    tentativa: null,
+    iniciandoChat: false
+  };
+  function useSimuladoCustom(options) {
+    const { React } = getRuntime();
+    const { appCtx, workspaceRoot, setNotice, miniSimuladoAtivo, fecharCaixaMini } = options;
+    const t = typeof options.t === "function" ? options.t : defaultT;
+    const [ui, setUi] = React.useState(INICIAL);
+    const idAtualRef = React.useRef("");
+    const jaCarregouRef = React.useRef(false);
+    const falhaAvisadaRef = React.useRef(false);
+    const carregar = () => {
+      if (typeof fetch !== "function") return;
+      fetch(HOST_SIMULADO, { headers: { accept: "application/json" } }).then(async (response) => {
+        if (!response.ok) throw new Error("http " + response.status);
+        return response.json();
+      }).then((data) => {
+        if (!isRecord4(data) || !Object.prototype.hasOwnProperty.call(data, "simulado")) {
+          throw new Error("resposta sem simulado");
+        }
+        falhaAvisadaRef.current = false;
+        if (data.simulado === null) {
+          idAtualRef.current = "";
+          jaCarregouRef.current = true;
+          setUi((atual) => atual.simulado === null && atual.tentativa === null && !atual.carregando ? atual : { ...atual, simulado: null, tentativa: null, carregando: false });
+          return;
+        }
+        const simulado = normalizarSimuladoCustom(data.simulado);
+        if (!simulado) throw new Error("simulado invalido");
+        const anterior = idAtualRef.current;
+        idAtualRef.current = simulado.id;
+        setUi((atual) => {
+          if (anterior === simulado.id && atual.simulado && atual.simulado.id === simulado.id) {
+            return atual.carregando ? { ...atual, carregando: false } : atual;
+          }
+          return {
+            ...atual,
+            simulado,
+            carregando: false,
+            tentativa: atual.aberto ? criarTentativa() : null
+          };
+        });
+        if (jaCarregouRef.current && anterior !== simulado.id) {
+          setNotice(t("noticeCustomSimNew", {
+            title: simulado.titulo,
+            count: simulado.questoes.length
+          }));
+        }
+        jaCarregouRef.current = true;
+      }).catch(() => {
+        setUi((atual) => atual.carregando ? { ...atual, carregando: false } : atual);
+        if (!falhaAvisadaRef.current) {
+          falhaAvisadaRef.current = true;
+          setNotice(t("noticeCustomSimLoadError"));
+        }
+      });
+    };
+    React.useEffect(() => {
+      carregar();
+      if (typeof window === "undefined" || typeof document === "undefined") return void 0;
+      const aoVoltar = () => {
+        if (document.visibilityState !== "hidden") carregar();
+      };
+      const timer = setInterval(aoVoltar, 1e4);
+      window.addEventListener("focus", aoVoltar);
+      document.addEventListener("visibilitychange", aoVoltar);
+      return () => {
+        clearInterval(timer);
+        window.removeEventListener("focus", aoVoltar);
+        document.removeEventListener("visibilitychange", aoVoltar);
+      };
+    }, []);
+    const alternar = () => {
+      if (ui.aberto) {
+        setUi((atual) => ({ ...atual, aberto: false }));
+        return;
+      }
+      if (miniSimuladoAtivo) {
+        setNotice(t("noticeCustomSimBlocked"));
+        return;
+      }
+      fecharCaixaMini();
+      setUi((atual) => ({
+        ...atual,
+        aberto: true,
+        carregando: atual.simulado === null,
+        tentativa: atual.simulado ? atual.tentativa ?? criarTentativa() : atual.tentativa
+      }));
+      carregar();
+    };
+    const fechar = () => {
+      setUi((atual) => atual.aberto ? { ...atual, aberto: false } : atual);
+    };
+    const selecionar = (indice) => {
+      setUi((atual) => {
+        if (!atual.simulado || !atual.tentativa) return atual;
+        const questao = atual.simulado.questoes[atual.tentativa.indice];
+        if (!questao) return atual;
+        const tentativa = selecionarAlternativa(atual.tentativa, indice, questao.alternativas.length);
+        return tentativa === atual.tentativa ? atual : { ...atual, tentativa };
+      });
+    };
+    const confirmar = () => {
+      setUi((atual) => {
+        if (!atual.simulado || !atual.tentativa) return atual;
+        const tentativa = confirmarResposta(atual.tentativa, atual.simulado);
+        return tentativa === atual.tentativa ? atual : { ...atual, tentativa };
+      });
+    };
+    const avancar = () => {
+      setUi((atual) => {
+        if (!atual.simulado || !atual.tentativa) return atual;
+        const tentativa = avancarQuestao(atual.tentativa, atual.simulado.questoes.length);
+        return tentativa === atual.tentativa ? atual : { ...atual, tentativa };
+      });
+    };
+    const refazer = () => {
+      setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa() } : atual);
+    };
+    const serviceOf = (name) => {
+      if (!isRecord4(appCtx) || typeof appCtx.get !== "function") return null;
+      return appCtx.get.call(appCtx, name);
+    };
+    const iniciarChat = () => {
+      if (ui.iniciandoChat) return;
+      if (workspaceRoot === "") {
+        setNotice(t("noticeCustomSimNoWorkspace"));
+        return;
+      }
+      const sessions = serviceOf("sessions");
+      const uiWorkspace = serviceOf("uiWorkspace");
+      const workspaces = serviceOf("workspaces");
+      setUi((atual) => ({ ...atual, iniciandoChat: true }));
+      setNotice(t("noticeCustomSimChatOpening"));
+      abrirConversa({
+        sessions,
+        uiWorkspace,
+        workspaces,
+        cwd: workspaceRoot,
+        texto: t("promptCreateSimulado"),
+        t
+      }).then(() => setNotice(t("noticeCustomSimChatOpened"))).catch((error) => setNotice(t("noticeCustomSimChatError", {
+        message: errorMessage5(error) || t("noticeUnknownError")
+      }))).finally(() => setUi((atual) => ({ ...atual, iniciandoChat: false })));
+    };
+    return {
+      ...ui,
+      alternar,
+      fechar,
+      selecionar,
+      confirmar,
+      avancar,
+      refazer,
+      iniciarChat,
+      recarregar: carregar
+    };
+  }
+
   // src/client/hooks/useRevisaoPanel.ts
   function useRevisaoPanel(props) {
     const appCtx = props && props.ctx ? props.ctx : null;
@@ -7882,6 +8311,14 @@
       commit: hostSync.commit,
       t
     });
+    const custom = useSimuladoCustom({
+      appCtx,
+      workspaceRoot: host.workspaceRoot,
+      setNotice: base.setNotice,
+      miniSimuladoAtivo: sim.simulado !== null,
+      fecharCaixaMini: () => sim.setCaixaSimulado(false),
+      t
+    });
     return {
       base,
       host,
@@ -7897,7 +8334,8 @@
       review,
       simActions,
       themeAdmin,
-      cardAdmin
+      cardAdmin,
+      custom
     };
   }
 
@@ -7948,6 +8386,18 @@
       variant: "outline",
       size: "sm",
       onClick: aoClicar
+    }, label);
+  }
+  function botaoAzul(label, aoClicar) {
+    const { h, primitives } = getRuntime();
+    return h(primitives.Button, {
+      variant: "primary",
+      onClick: aoClicar,
+      style: {
+        backgroundColor: AZUL,
+        borderColor: AZUL,
+        color: "var(--dsw-alias-bg-layer-1)"
+      }
     }, label);
   }
   function campo(rotulo, valor, aoMudar, exemplo, limite) {
@@ -8727,7 +9177,9 @@
     const { h } = getRuntime();
     const {
       caixaSimulado,
-      setCaixaSimulado,
+      alternarMini,
+      simuladoCustomAberto,
+      alternarSimuladoCustom,
       showForm,
       setShowForm,
       imagemRef,
@@ -8739,7 +9191,8 @@
     return h(
       "div",
       { style: { ...estilos.linha, marginTop: "14px" } },
-      botaoClaro(caixaSimulado ? t("btnCloseMiniTest") : t("btnMiniTest"), () => setCaixaSimulado(!caixaSimulado)),
+      botaoAzul(simuladoCustomAberto ? t("btnCloseCustomSim") : t("btnCustomSim"), alternarSimuladoCustom),
+      botaoClaro(caixaSimulado ? t("btnCloseMiniTest") : t("btnMiniTest"), alternarMini),
       botaoClaro(showForm ? t("btnCloseForm") : t("btnNewDifficulty"), () => setShowForm(!showForm)),
       h("input", {
         ref: imagemRef,
@@ -9641,6 +10094,210 @@
     );
   }
 
+  // src/client/components/SimuladoCustomBloco.ts
+  var BORDA_NEUTRA = "var(--dsw-alias-border-l2, rgba(127,127,127,0.35))";
+  var FUNDO_AZUL = "color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent)";
+  var FUNDO_VERDE = "color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent)";
+  var FUNDO_VERMELHO = "color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent)";
+  function estiloDaAlternativa(indice, tentativa, correta) {
+    if (tentativa.fase === "respondendo") {
+      return tentativa.selecionada === indice ? { borderColor: AZUL, background: FUNDO_AZUL } : { borderColor: BORDA_NEUTRA, background: "transparent" };
+    }
+    if (indice === correta) return { borderColor: VERDE, background: FUNDO_VERDE };
+    if (indice === tentativa.selecionada) return { borderColor: VERMELHO, background: FUNDO_VERMELHO };
+    return { borderColor: BORDA_NEUTRA, background: "transparent" };
+  }
+  function estiloLinhaAlternativa(base, desabilitada) {
+    return {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "8px",
+      padding: "10px 12px",
+      marginTop: "6px",
+      borderRadius: "8px",
+      borderWidth: "1px",
+      borderStyle: "solid",
+      borderColor: base.borderColor,
+      background: base.background,
+      cursor: desabilitada ? "default" : "pointer",
+      lineHeight: 1.45,
+      fontSize: "14px"
+    };
+  }
+  function SimuladoCustomBloco(props) {
+    const { h, primitives, React } = getRuntime();
+    const {
+      simulado,
+      carregando,
+      tentativa,
+      iniciandoChat,
+      katex,
+      selecionar,
+      confirmar,
+      avancar,
+      refazer,
+      fechar,
+      iniciarChat
+    } = props;
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const raizRef = React.useRef(null);
+    React.useEffect(() => {
+      if (raizRef.current && typeof raizRef.current.scrollIntoView === "function") {
+        raizRef.current.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+    }, []);
+    if (!simulado) {
+      return h(
+        "div",
+        { ref: raizRef, "data-custom-simulado": "", style: estilos.caixa },
+        h("div", { style: estilos.subtitulo }, t("customSimEmptyTitle")),
+        carregando ? h("div", { style: estilos.meta }, t("customSimLoading")) : h(
+          "div",
+          {},
+          h("div", { style: estilos.meta }, t("customSimEmptyBody")),
+          h(primitives.Button, {
+            variant: "primary",
+            disabled: iniciandoChat,
+            onClick: iniciarChat
+          }, t("btnCreateSimInChat"))
+        )
+      );
+    }
+    if (!tentativa) {
+      return h(
+        "div",
+        { ref: raizRef, "data-custom-simulado": "", style: estilos.caixa },
+        h("div", { style: estilos.meta }, t("customSimLoading"))
+      );
+    }
+    if (tentativa.fase === "resumo") {
+      const resumo = resumirTentativa(tentativa);
+      return h(
+        "div",
+        { ref: raizRef, "data-custom-simulado": "", style: estilos.caixa },
+        h("div", { style: estilos.subtitulo }, t("customSimFinishedTitle")),
+        h("div", { style: estilos.meta }, simulado.titulo),
+        h("div", { style: { ...estilos.meta, fontWeight: 600 } }, t("customSimScore", {
+          hits: resumo.acertos,
+          total: resumo.total,
+          percent: resumo.percentual
+        })),
+        h(
+          "ol",
+          { style: { paddingLeft: "20px", margin: "10px 0 0" } },
+          simulado.questoes.map((questao2, indice) => {
+            const resposta = tentativa.respostas[indice];
+            const linhaResposta = resposta ? resposta.correta ? t("customSimAnswerRight", { letter: letraAlternativa(resposta.escolhida) }) : t("customSimAnswerWrong", {
+              letter: letraAlternativa(resposta.escolhida),
+              right: letraAlternativa(questao2.correta)
+            }) : "";
+            return h(
+              "li",
+              { key: "custom-sim-resultado-" + indice, style: { marginTop: "10px" } },
+              h(
+                "div",
+                { style: { fontSize: "14px", lineHeight: 1.45, whiteSpace: "pre-wrap" } },
+                ...renderizarTexto(questao2.enunciado, katex)
+              ),
+              h("div", {
+                style: {
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  marginTop: "3px",
+                  color: resposta && resposta.correta ? VERDE : VERMELHO
+                }
+              }, linhaResposta)
+            );
+          })
+        ),
+        h(
+          "div",
+          { style: { ...estilos.linha, marginTop: "12px" } },
+          botao(t("btnRetry"), AZUL, refazer),
+          botaoClaro(t("btnClose"), fechar)
+        )
+      );
+    }
+    const questao = simulado.questoes[tentativa.indice];
+    if (!questao) {
+      return h(
+        "div",
+        { ref: raizRef, "data-custom-simulado": "", style: estilos.caixa },
+        h("div", { style: estilos.muted }, t("customSimLoading"))
+      );
+    }
+    const respondendo = tentativa.fase === "respondendo";
+    const respostaAtual = tentativa.respostas[tentativa.indice];
+    const acertou = respostaAtual ? respostaAtual.correta : false;
+    const ultima = tentativa.indice + 1 >= simulado.questoes.length;
+    return h(
+      "div",
+      { ref: raizRef, "data-custom-simulado": "", style: estilos.caixa },
+      h("div", { style: estilos.subtitulo }, simulado.titulo),
+      h("div", { style: estilos.meta }, t("customSimProgress", {
+        current: tentativa.indice + 1,
+        total: simulado.questoes.length
+      })),
+      h("div", { style: estilos.pergunta }, ...renderizarTexto(questao.enunciado, katex)),
+      h(
+        "fieldset",
+        { style: { borderWidth: 0, borderStyle: "none", padding: 0, margin: 0 } },
+        h("legend", { style: { ...estilos.muted, padding: 0, marginBottom: "2px" } }, t("customSimAlternatives")),
+        questao.alternativas.map((alternativa, indice) => {
+          const estilo = estiloDaAlternativa(indice, tentativa, questao.correta);
+          return h(
+            "label",
+            {
+              key: "custom-sim-alt-" + indice,
+              style: estiloLinhaAlternativa(estilo, !respondendo)
+            },
+            h("input", {
+              type: "radio",
+              name: "custom-sim-" + simulado.id,
+              checked: tentativa.selecionada === indice,
+              disabled: !respondendo,
+              onChange: () => selecionar(indice),
+              style: { marginTop: "3px" }
+            }),
+            h("span", { style: { fontWeight: 600, minWidth: "18px" } }, letraAlternativa(indice) + "."),
+            h("span", { style: { whiteSpace: "pre-wrap" } }, ...renderizarTexto(alternativa, katex))
+          );
+        })
+      ),
+      respondendo ? h(
+        "div",
+        { style: { ...estilos.linha, marginTop: "12px" } },
+        h(primitives.Button, {
+          variant: "primary",
+          disabled: tentativa.selecionada === null,
+          onClick: confirmar
+        }, t("btnConfirmAnswer"))
+      ) : h(
+        "div",
+        {},
+        h("div", {
+          "aria-live": "polite",
+          style: { marginTop: "12px", fontWeight: 600, color: acertou ? VERDE : VERMELHO }
+        }, acertou ? t("customSimCorrect") : t("customSimWrong", { letter: letraAlternativa(questao.correta) })),
+        questao.explicacao ? h(
+          "div",
+          { style: { ...estilos.resposta, marginTop: "10px" } },
+          h(
+            "div",
+            { style: { ...estilos.muted, fontWeight: 600, marginBottom: "4px" } },
+            t("customSimExplanation")
+          ),
+          ...renderizarTexto(questao.explicacao, katex)
+        ) : null,
+        h(
+          "div",
+          { style: { ...estilos.linha, marginTop: "10px" } },
+          botao(ultima ? t("btnSeeResult") : t("btnNextQuestion"), AZUL, avancar)
+        )
+      )
+    );
+  }
+
   // src/client/components/VariacoesProntas.ts
   function VariacoesProntas(props) {
     const { h } = getRuntime();
@@ -9701,10 +10358,12 @@
       review,
       simActions,
       themeAdmin,
-      cardAdmin
+      cardAdmin,
+      custom
     } = model;
     const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
     const { setResultado } = ui;
+    const customAberto = custom.aberto && sim.simulado === null;
     return h(
       "div",
       { ref: refs.raizRef, "data-flashcards-panel": "", style: estilos.raiz },
@@ -9741,7 +10400,7 @@
         evolucao: derived.evolucao,
         t
       }),
-      sim.simulado ? null : h(BlocoResultado, {
+      sim.simulado || customAberto ? null : h(BlocoResultado, {
         resultado: ui.resultado,
         cards: derived.cards,
         progress: state.progress,
@@ -9768,6 +10427,19 @@
         fecharSimulado: simActions.fecharSimulado,
         lacunasVisiveis: questions.lacunasVisiveis,
         setLacunasVisiveis: questions.setLacunasVisiveis,
+        t
+      }) : customAberto ? h(SimuladoCustomBloco, {
+        simulado: custom.simulado,
+        carregando: custom.carregando,
+        tentativa: custom.tentativa,
+        iniciandoChat: custom.iniciandoChat,
+        katex: display.katex,
+        selecionar: custom.selecionar,
+        confirmar: custom.confirmar,
+        avancar: custom.avancar,
+        refazer: custom.refazer,
+        fechar: custom.fechar,
+        iniciarChat: custom.iniciarChat,
         t
       }) : h(FilaDoDia, {
         current: derived.current,
@@ -9803,7 +10475,7 @@
         aoPedirAjuda: () => review.iniciarChat("ajuda", derived.current),
         t
       }),
-      sim.simulado ? null : h(PerguntasFuturas, {
+      sim.simulado || customAberto ? null : h(PerguntasFuturas, {
         upcoming: derived.upcoming,
         mostrarTodasFuturas: questions.mostrarTodasFuturas,
         setMostrarTodasFuturas: questions.setMostrarTodasFuturas,
@@ -9812,7 +10484,7 @@
         adiantarUma: (cardId) => review.adiantarUma(cardId),
         t
       }),
-      sim.simulado || !review.examLoad ? null : h(RumoProva, {
+      sim.simulado || customAberto || !review.examLoad ? null : h(RumoProva, {
         faltam: review.examLoad.faltam,
         carga: review.examLoad.carga,
         pendentes: review.examLoad.pendentes,
@@ -9906,7 +10578,12 @@
       }),
       h(Ferramentas, {
         caixaSimulado: sim.caixaSimulado,
-        setCaixaSimulado: sim.setCaixaSimulado,
+        alternarMini: () => {
+          if (!sim.caixaSimulado) custom.fechar();
+          sim.setCaixaSimulado(!sim.caixaSimulado);
+        },
+        simuladoCustomAberto: customAberto,
+        alternarSimuladoCustom: custom.alternar,
         showForm: base.showForm,
         setShowForm,
         imagemRef: refs.imagemRef,

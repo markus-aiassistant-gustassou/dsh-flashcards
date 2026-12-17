@@ -17,6 +17,7 @@ import {
 } from './http-io.ts';
 import { isTrustedLocalRequest } from './http-trust.ts';
 import { handleSettingsRoute } from './settings-route.ts';
+import type { SimuladoCustomStore } from './simulado-custom-store.ts';
 
 /** Prefixo da rota que o painel usa para ler e gravar o progresso. */
 export const PREFIX = '/dsh-flashcards';
@@ -33,6 +34,7 @@ export interface CreateHandlerDeps {
   readonly imagesDir?: string | null;
   readonly vendorDir?: string | null;
   readonly dataDir?: string | null;
+  readonly simuladoStore?: SimuladoCustomStore | null;
 }
 
 function parseRequestUrl(req: IncomingMessage): URL | null {
@@ -59,6 +61,7 @@ export function createHandler({
   imagesDir = null,
   vendorDir = null,
   dataDir = null,
+  simuladoStore = null,
 }: CreateHandlerDeps): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   return async function handler(req, res) {
     const url = parseRequestUrl(req);
@@ -136,6 +139,14 @@ export function createHandler({
           submitFromChats: settings.submitFromChats,
           timeZone: settings.timeZone,
         });
+      }
+
+      if (route === '/simulado-custom') {
+        if (req.method !== 'GET') return methodNotAllowed(res, 'GET');
+        if (!simuladoStore) {
+          return send(res, 500, { error: { code: 'internal', message: 'simulado indisponivel' } });
+        }
+        return send(res, 200, { simulado: await simuladoStore.read() });
       }
 
       if (route === '/state') {

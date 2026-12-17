@@ -33,6 +33,12 @@ export interface ToolParameterProperty {
   readonly enum?: readonly string[];
   readonly minimum?: number;
   readonly maximum?: number;
+  readonly minItems?: number;
+  readonly maxItems?: number;
+  readonly items?: ToolParameterProperty;
+  readonly properties?: Readonly<Record<string, ToolParameterProperty>>;
+  readonly required?: readonly string[];
+  readonly additionalProperties?: boolean;
 }
 
 /** Esquema JSON dos parametros de uma ferramenta. */

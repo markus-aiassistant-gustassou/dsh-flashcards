@@ -42,14 +42,14 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fail` | 59-61 | `path: string, message: string` | Função auxiliar `fail`. |
-| `isRecord` | 63-65 | `value: unknown` | Função auxiliar `isRecord`. |
-| `objectAt` | 67-71 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `objectAt`. |
-| `positiveInteger` | 73-79 | `parent: Record<string, unknown>, key: string, path: string, min = 1` | Função auxiliar `positiveInteger`. |
-| `positiveList` | 81-90 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `positiveList`. |
-| `nonEmptyTextList` | 92-101 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `nonEmptyTextList`. |
-| `requireOption` | 103-105 | `list: readonly number[], value: number, path: string` | Função auxiliar `requireOption`. |
-| `parseConfig` | 108-195 | `value: unknown` | Valida um objeto no formato de config.json e devolve a configuracao congelada. |
+| `fail` | 68-70 | `path: string, message: string` | Função auxiliar `fail`. |
+| `isRecord` | 72-74 | `value: unknown` | Função auxiliar `isRecord`. |
+| `objectAt` | 76-80 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `objectAt`. |
+| `positiveInteger` | 82-88 | `parent: Record<string, unknown>, key: string, path: string, min = 1` | Função auxiliar `positiveInteger`. |
+| `positiveList` | 90-99 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `positiveList`. |
+| `nonEmptyTextList` | 101-110 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `nonEmptyTextList`. |
+| `requireOption` | 112-114 | `list: readonly number[], value: number, path: string` | Função auxiliar `requireOption`. |
+| `parseConfig` | 117-220 | `value: unknown` | Valida um objeto no formato de config.json e devolve a configuracao congelada. |
 
 ### `daily.ts`
 
@@ -182,6 +182,15 @@ Sem funções nomeadas.
 | `isHidden` | 256-262 | `hidden: unknown, cardId: string` | Função auxiliar `isHidden`. |
 | `setHidden` | 273-283 | `hidden: unknown, cardId: unknown, oculto: unknown, at: unknown` | Devolve um mapa novo com o cartao arquivado ou restaurado. |
 | `hiddenCount` | 291-294 | `hidden: unknown` | Quantos cartoes estao arquivados agora. |
+
+### `simulado-custom.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `texto` | 27-56 | `value: unknown, label: string, max: number, opcoes: { obrigatorio: boolean; umaLinha?: boolean; prefixo?: string }` | Função auxiliar `texto`. |
+| `parseSimuladoCustomInput` | 65-106 | `raw: unknown` | Confere o pacote inteiro antes de gravar. O menor erro derruba a chamada e |
+| `parseSimuladoCustom` | 114-129 | `raw: unknown` | Valida um simulado completo, como o que está salvo no disco. |
+| `normalizarSimuladoCustom` | 137-143 | `raw: unknown` | Versão tolerante para o navegador: dado inválido vira ausência de simulado. |
 
 ### `sources.ts`
 

@@ -24,6 +24,15 @@
     "legacyKeyLength": 64,
     "maxBatch": 20
   },
+  "simulado": {
+    "maxQuestions": 60,
+    "maxTitle": 120,
+    "maxQuestion": 2000,
+    "minAlternatives": 2,
+    "maxAlternatives": 5,
+    "maxAlternative": 500,
+    "maxExplanation": 2000
+  },
   "edits": {
     "question": 2000,
     "answer": 4000,

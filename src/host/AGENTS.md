@@ -8,8 +8,8 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `mountAgentLifecycle` | 29-117 | `{ ctx, store, settings, dir, refreshThemeCache, themeLines, }: AgentLifecycleDeps` | Monta as ferramentas e prompts uma vez e prende as duas coisas a cada |
-| `attach` | 46-108 | `agent: Agent` | Função auxiliar `attach`. |
+| `mountAgentLifecycle` | 32-132 | `{ ctx, store, settings, dir, refreshThemeCache, themeLines, simuladoStore, }: AgentLifecycleDeps` | Monta as ferramentas e prompts uma vez e prende as duas coisas a cada |
+| `attach` | 51-123 | `agent: Agent` | Função auxiliar `attach`. |
 
 ### `assets.ts`
 
@@ -93,11 +93,11 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `configValue` | 28-31 | `config: unknown, key: string` | Função auxiliar `configValue`. |
-| `pickTimeZone` | 39-46 | `config: unknown` | Fuso horario efetivo: config do patch, depois ambiente, depois o padrao. |
-| `persistInitialTimeZone` | 56-61 | `settings: ReturnType<typeof createSettings>, timeZone: string` | Grava o fuso no arquivo quando ele difere do que esta em memoria. O fuso ja |
-| `apply` | 70-148 | `ctx: PluginContext, config: unknown = {}` | Ponto de entrada do plugin no host do DSH. Monta a loja, as preferencias, a |
-| `refreshThemeCache` | 99-114 | `none` | Função auxiliar `refreshThemeCache`. |
+| `configValue` | 29-32 | `config: unknown, key: string` | Função auxiliar `configValue`. |
+| `pickTimeZone` | 40-47 | `config: unknown` | Fuso horario efetivo: config do patch, depois ambiente, depois o padrao. |
+| `persistInitialTimeZone` | 57-62 | `settings: ReturnType<typeof createSettings>, timeZone: string` | Grava o fuso no arquivo quando ele difere do que esta em memoria. O fuso ja |
+| `apply` | 71-152 | `ctx: PluginContext, config: unknown = {}` | Ponto de entrada do plugin no host do DSH. Monta a loja, as preferencias, a |
+| `refreshThemeCache` | 101-116 | `none` | Função auxiliar `refreshThemeCache`. |
 
 ### `paths.ts`
 
@@ -120,8 +120,8 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `sourcesPrompt` | 32-58 | `settings: ReturnType<typeof createSettings>` | Texto do prompt de fontes. A lista e lida do disco a cada montagem, para o |
-| `blockedMessage` | 68-78 | `settings: ReturnType<typeof createSettings>` | Mensagem devolvida ao modelo quando a leitura e barrada. Ela lista o que |
+| `sourcesPrompt` | 40-66 | `settings: ReturnType<typeof createSettings>` | Texto do prompt de fontes. A lista e lida do disco a cada montagem, para o |
+| `blockedMessage` | 76-86 | `settings: ReturnType<typeof createSettings>` | Mensagem devolvida ao modelo quando a leitura e barrada. Ela lista o que |
 
 ### `read-tool.ts`
 
@@ -152,9 +152,9 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `parseRequestUrl` | 38-44 | `req: IncomingMessage` | Função auxiliar `parseRequestUrl`. |
-| `createHandler` | 54-210 | `{ store, settings, guard = null, onStateSaved = null, imagesDir = null, vendorDir = null, dataDir = null, }: CreateHandlerDeps` | Uma rota estreita, so de leitura e escrita do estado e do modo. O cliente |
-| `handler` | 63-209 | `req, res` | Função auxiliar `handler`. |
+| `parseRequestUrl` | 40-46 | `req: IncomingMessage` | Função auxiliar `parseRequestUrl`. |
+| `createHandler` | 56-221 | `{ store, settings, guard = null, onStateSaved = null, imagesDir = null, vendorDir = null, dataDir = null, simuladoStore = null, }: CreateHandlerDeps` | Uma rota estreita, so de leitura e escrita do estado e do modo. O cliente |
+| `handler` | 66-220 | `req, res` | Função auxiliar `handler`. |
 
 ### `settings-route.ts`
 
@@ -188,6 +188,22 @@ Sem funções nomeadas.
 | `setSourcesEnabled` | 294-298 | `enabled: unknown` | Liga ou desliga a trava de fontes. Desligada, o prompt so recomenda as |
 | `setAllowSourceRequests` | 304-308 | `enabled: unknown` | Permite que o agente peca a liberacao de um dominio pelo chat. O pedido |
 | `setAllowedDomains` | 314-319 | `value: unknown` | Troca a lista inteira. Uma lista vazia e valida e significa que nada |
+
+### `simulado-custom-store.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `createSimuladoCustomStore` | 23-49 | `dir: string` | Cria a porta unica de leitura e gravacao do simulado. A troca e atomica e a |
+| `read` | 28-33 | `none` | Função auxiliar `read`. |
+| `save` | 34-47 | `input, now = new Date()` | Função auxiliar `save`. |
+
+### `simulado-tool.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `makeSimuladoTool` | 17-102 | `{ store }: { store: SimuladoCustomStore }` | Ferramenta que o chat usa para montar o simulado dentro do aplicativo. A |
+| `render` | 85-87 | `_args: unknown, value: unknown` | Função auxiliar `render`. |
+| `execute` | 89-100 | `args: unknown` | Função auxiliar `execute`. |
 
 ### `source-tool.ts`
 

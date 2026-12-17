@@ -2,7 +2,7 @@ import type { ChangeEvent, ReactElement } from 'react';
 import { HOST_IMAGE } from '../constants.ts';
 import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
-import { BORDA, estilos } from '../styles.ts';
+import { AZUL, BORDA, estilos } from '../styles.ts';
 import type { ImageMeta } from '../types.ts';
 
 export function botao(label: string, _cor: string | undefined, aoClicar: () => void): ReactElement {
@@ -19,6 +19,20 @@ export function botaoClaro(label: string, aoClicar: () => void): ReactElement {
     variant: 'outline',
     size: 'sm',
     onClick: aoClicar,
+  }, label);
+}
+
+/** Botão primário com preenchimento azul explícito, para não depender do tema. */
+export function botaoAzul(label: string, aoClicar: () => void): ReactElement {
+  const { h, primitives } = getRuntime();
+  return h(primitives.Button, {
+    variant: 'primary',
+    onClick: aoClicar,
+    style: {
+      backgroundColor: AZUL,
+      borderColor: AZUL,
+      color: 'var(--dsw-alias-bg-layer-1)',
+    },
   }, label);
 }
 

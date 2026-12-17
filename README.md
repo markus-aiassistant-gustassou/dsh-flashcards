@@ -232,6 +232,19 @@ O botão **Mini-simulado** monta uma bateria cronometrada com os erros acumulado
 
 A bateria vive na memória da tela: recarregar a página no meio a perde, mas a agenda do que já foi respondido fica.
 
+## Simulado criado pelo chat
+
+O botão azul **Simulado** fica à esquerda de **Mini-simulado**. Ele abre o simulado objetivo montado pelo chat, com todas as alternativas visíveis.
+
+- Para criar, peça no chat da pasta de estudos, por exemplo: "crie um simulado de 10 questões de matemática para o vestibular". O assistente pergunta o assunto e a quantidade quando faltam, monta as questões e chama `criar_simulado` com o simulado inteiro.
+- Cada questão tem enunciado, de 2 a 5 alternativas, uma única correta e uma explicação opcional. O texto vai para o painel; o chat responde só com o título e a quantidade.
+- Sem simulado, o botão mostra uma caixa explicando o caminho e oferece **Criar no chat**, que abre uma conversa na pasta de estudos já pedindo o simulado.
+- Ao abrir, a pessoa escolhe uma alternativa e confirma. A correta fica destacada em verde, a escolha errada em vermelho e a explicação aparece abaixo. Depois vem a próxima questão ou o resultado.
+- O resumo mostra acertos, percentual e cada questão com a resposta dada e a correta. Dá para **Tentar de novo** ou fechar.
+- O simulado não tem cronômetro e não mexe em agenda, níveis dos temas nem placar de revisão. A tentativa fica na memória da página; recarregar reinicia.
+- Existe um simulado personalizado ativo por vez. Pedir outro no chat substitui o anterior. O conteúdo fica em `simulado-custom.json`, separado do estado de revisão.
+- O simulado personalizado e o mini-simulado não ficam abertos juntos. Com um mini-simulado em andamento, o botão Simulado pede para terminar ou fechar o mini antes.
+
 
 ## Rumo à prova
 
@@ -343,6 +356,7 @@ Toda tentativa barrada entra numa lista no disco, por domínio, com o endereço 
 - LaTeX nas perguntas, resoluções e dicas, com o KaTeX embarcado.
 - Uma imagem por cartão, por arquivo ou colada no formulário.
 - Mini-simulado cronometrado com os erros acumulados, misturando matérias.
+- Simulado objetivo criado pelo chat, com todas as alternativas visíveis, correção e resumo.
 - Diagnóstico de acerto por matéria, com a pior no resumo da seção Temas.
 - Painel largo e centralizado no desktop, colado nas bordas no celular.
 - Pedir ajuda antes ou depois de revelar, com a questão, o tema e os últimos erros já montados.
@@ -503,7 +517,7 @@ Depois de alterar `src/client`, rode `npm run build` e recarregue a página. Dep
 npm test
 ```
 
-Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, sequência de erros, teto diário e ordem da fila, com variação pendente na frente), a migração do formato antigo, a reescrita dos vencimentos, o backup manual e automático (retrato diário, rotação em 7, pré-migração, leitura que migra e falha de backup que não trava a gravação), a fusão entre aparelhos, o funcionamento das regras compartilhadas entre host e painel, a recuperação de arquivo quebrado, a trava entre processos, a autenticação da rota, o fuso horário, os identificadores, o modo de envio, o teto de revisões, as ferramentas do agente, o comando de linha, as dicas mostradas juntas num toque, a variação isomorfa (herança de tag, recusa de variação de variação e de pai inexistente), os construtores de prompt, a ponte com o chat com serviços falsos, a edição e o arquivamento por camada, a mescla de temas, os filtros e a busca, a divisão de LaTeX, as imagens (tipo por bytes, sha256, limites e rotas), o diagnóstico por matéria (inclusive resultado relatado sem cartão), o adiantamento de uma revisão (que pula cartão já respondido hoje), o desfazer que vence a fusão, o 413 sem nova tentativa, a restauração de backup, o foco visível, a constância (mapa diário, união entre aparelhos, sequência, janelas 30/60 e migração pelo último dia respondido), o mini-simulado (mistura, semente, relógio, resumo, filtros por área, matéria e foco, e treino livre sem gravar), a tela renderizada e os temas (chave canônica, subida e descida do nível, motivos, semente, fusão, ranking, tag no cartão, troca de nome com nível preservado e as duas ferramentas), a consulta do painel (resumo, fila, tema exato e aproximado, diagnóstico, limite de linhas e nenhuma gravação), o modo lacuna (divisão do enunciado, marcador vazio, sem fechamento, fórmula entre cifrões e o botão no cartão do dia), a explicação escrita (limite, texto vazio, fusão pela mais nova, presença no destravar e migração), o retrato semanal (semana ISO na virada do ano, uma gravação por semana, doze semanas, fusão pelo carimbo mais antigo e a conta da evolução), a data da prova (validação, contagem no cabeçalho, ritmo e carga dos sete dias) e o CSV (BOM, escape de aspas, vírgula e quebra de linha).
+Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, sequência de erros, teto diário e ordem da fila, com variação pendente na frente), a migração do formato antigo, a reescrita dos vencimentos, o backup manual e automático (retrato diário, rotação em 7, pré-migração, leitura que migra e falha de backup que não trava a gravação), a fusão entre aparelhos, o funcionamento das regras compartilhadas entre host e painel, a recuperação de arquivo quebrado, a trava entre processos, a autenticação da rota, o fuso horário, os identificadores, o modo de envio, o teto de revisões, as ferramentas do agente, o comando de linha, as dicas mostradas juntas num toque, a variação isomorfa (herança de tag, recusa de variação de variação e de pai inexistente), os construtores de prompt, a ponte com o chat com serviços falsos, a edição e o arquivamento por camada, a mescla de temas, os filtros e a busca, a divisão de LaTeX, as imagens (tipo por bytes, sha256, limites e rotas), o diagnóstico por matéria (inclusive resultado relatado sem cartão), o adiantamento de uma revisão (que pula cartão já respondido hoje), o desfazer que vence a fusão, o 413 sem nova tentativa, a restauração de backup, o foco visível, a constância (mapa diário, união entre aparelhos, sequência, janelas 30/60 e migração pelo último dia respondido), o mini-simulado (mistura, semente, relógio, resumo, filtros por área, matéria e foco, e treino livre sem gravar), o simulado criado pelo chat (validação das questões e alternativas, armazenamento separado, rota, ferramenta, correção e resumo, botão azul à esquerda do mini), a tela renderizada e os temas (chave canônica, subida e descida do nível, motivos, semente, fusão, ranking, tag no cartão, troca de nome com nível preservado e as duas ferramentas), a consulta do painel (resumo, fila, tema exato e aproximado, diagnóstico, limite de linhas e nenhuma gravação), o modo lacuna (divisão do enunciado, marcador vazio, sem fechamento, fórmula entre cifrões e o botão no cartão do dia), a explicação escrita (limite, texto vazio, fusão pela mais nova, presença no destravar e migração), o retrato semanal (semana ISO na virada do ano, uma gravação por semana, doze semanas, fusão pelo carimbo mais antigo e a conta da evolução), a data da prova (validação, contagem no cabeçalho, ritmo e carga dos sete dias) e o CSV (BOM, escape de aspas, vírgula e quebra de linha).
 
 ## Limitações
 
@@ -532,7 +546,9 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - A lacuna é manual. O plugin não escolhe sozinho o que esconder, e o trecho escondido continua na resolução.
 - A carga dos próximos sete dias usa os vencimentos gravados. Responder, adiantar ou adiar muda a carga na próxima leitura.
 - O KaTeX cobre LaTeX de vestibular, mas não é um renderizador de markdown completo. Listas, tabelas e links no cartão continuam texto simples.
-- O simulado não fica salvo no estado; recarregar a página no meio perde a bateria.
+- O mini-simulado não fica salvo no estado; recarregar a página no meio perde a bateria.
+- A tentativa do simulado criado pelo chat também fica só na memória; recarregar reinicia. As questões ficam guardadas em `simulado-custom.json` até o chat criar outro simulado.
+- O simulado criado pelo chat é único por vez, não tem cronômetro, não aceita imagens e não entra no backup JSON do progresso.
 - O simulado não tem cronômetro global da prova nem correção da resposta escrita.
 - O diagnóstico por matéria usa o placar dos temas, que inclui os resultados relatados, e não é um histórico por data.
 - A restauração de backup é pelo comando de linha; o painel não tem botão de restaurar.

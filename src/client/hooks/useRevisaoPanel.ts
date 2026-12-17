@@ -14,6 +14,7 @@ import { useReviewSession, type ReviewSessionActions } from './useReviewSession.
 import { useSimuladoEngine, type SimuladoActions } from './useSimuladoEngine.ts';
 import { useThemeAdmin, type ThemeAdminActions } from './useThemeAdmin.ts';
 import { useCardAdmin, type CardAdminActions } from './useCardAdmin.ts';
+import { useSimuladoCustom, type SimuladoCustomPanelState } from './useSimuladoCustom.ts';
 import type { PainelBaseState } from './usePainelBase.ts';
 import type { HostSettingsState } from './useHostSettingsState.ts';
 import type { RevisaoUiState } from './useRevisaoUiState.ts';
@@ -43,6 +44,7 @@ export interface RevisaoPanelModel {
   simActions: SimuladoActions;
   themeAdmin: ThemeAdminActions;
   cardAdmin: CardAdminActions;
+  custom: SimuladoCustomPanelState;
 }
 
 export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel {
@@ -84,8 +86,16 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
   const cardAdmin = useCardAdmin({
     base, host, ui, display, questions, refs, commit: hostSync.commit, t,
   });
+  const custom = useSimuladoCustom({
+    appCtx,
+    workspaceRoot: host.workspaceRoot,
+    setNotice: base.setNotice,
+    miniSimuladoAtivo: sim.simulado !== null,
+    fecharCaixaMini: () => sim.setCaixaSimulado(false),
+    t,
+  });
   return {
     base, host, ui, display, sim, sources, questions, refs, derived,
-    hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin,
+    hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin, custom,
   };
 }

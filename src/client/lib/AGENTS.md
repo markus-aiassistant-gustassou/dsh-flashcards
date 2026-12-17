@@ -114,6 +114,17 @@ Sem funções nomeadas.
 | `montarPromptDestravar` | 49-103 | `{ card, tema, motivo, erros, explicacao, t = defaultT, }: { card: Flashcard; tema?: PromptTheme \| null; motivo?: unknown; erros?: readonly PromptError[] \| null; explicacao?: unknown; t?: Translator; }` | Função auxiliar `montarPromptDestravar`. |
 | `montarPromptAjuda` | 105-154 | `{ card, tema, erros, explicacao, t = defaultT, }: { card: Flashcard; tema?: PromptTheme \| null; erros?: readonly PromptError[] \| null; explicacao?: unknown; t?: Translator; }` | Função auxiliar `montarPromptAjuda`. |
 
+### `simulado-attempt.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `criarTentativa` | 28-30 | `none` | Começa uma tentativa nova na primeira questão. |
+| `selecionarAlternativa` | 39-48 | `tentativa: SimuladoCustomTentativa, indice: number, totalAlternativas: number` | Guarda a alternativa escolhida enquanto a questão ainda aceita troca. |
+| `confirmarResposta` | 57-71 | `tentativa: SimuladoCustomTentativa, simulado: SimuladoCustom` | Confere a alternativa escolhida e trava a questão. Sem escolha, não muda |
+| `avancarQuestao` | 79-93 | `tentativa: SimuladoCustomTentativa, totalQuestoes: number` | Avança para a questão seguinte ou fecha o simulado no resumo. |
+| `resumirTentativa` | 96-104 | `tentativa: SimuladoCustomTentativa` | Calcula acertos, total respondido e percentual inteiro. |
+| `letraAlternativa` | 107-110 | `indice: number` | Letra visível da alternativa (A, B, C...). |
+
 ### `state-ops.ts`
 
 | Function | Lines | Parameters | Description |

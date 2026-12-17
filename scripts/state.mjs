@@ -57,6 +57,15 @@ var config_default = {
     legacyKeyLength: 64,
     maxBatch: 20
   },
+  simulado: {
+    maxQuestions: 60,
+    maxTitle: 120,
+    maxQuestion: 2e3,
+    minAlternatives: 2,
+    maxAlternatives: 5,
+    maxAlternative: 500,
+    maxExplanation: 2e3
+  },
   edits: {
     question: 2e3,
     answer: 4e3,
@@ -134,6 +143,7 @@ function parseConfig(value) {
   const dailyRaw = objectAt(value, "daily", "daily");
   const historyRaw = objectAt(value, "history", "history");
   const themesRaw = objectAt(value, "themes", "themes");
+  const simuladoRaw = objectAt(value, "simulado", "simulado");
   const editsRaw = objectAt(value, "edits", "edits");
   const imagesRaw = objectAt(value, "images", "images");
   const httpRaw = objectAt(value, "http", "http");
@@ -162,6 +172,11 @@ function parseConfig(value) {
   if (themes.legacyKeyLength > themes.keyLength) {
     fail("themes.legacyKeyLength", "nao pode superar o tamanho da chave atual");
   }
+  const minAlternatives = positiveInteger(simuladoRaw, "minAlternatives", "simulado.minAlternatives", 2);
+  const maxAlternatives = positiveInteger(simuladoRaw, "maxAlternatives", "simulado.maxAlternatives", 2);
+  if (maxAlternatives < minAlternatives) {
+    fail("simulado.maxAlternatives", "nao pode ser menor que simulado.minAlternatives");
+  }
   return Object.freeze({
     review: Object.freeze({
       intervals: Object.freeze(intervals),
@@ -182,6 +197,15 @@ function parseConfig(value) {
       constanciaOptions: Object.freeze(constanciaOptions)
     }),
     themes: Object.freeze(themes),
+    simulado: Object.freeze({
+      maxQuestions: positiveInteger(simuladoRaw, "maxQuestions", "simulado.maxQuestions"),
+      maxTitle: positiveInteger(simuladoRaw, "maxTitle", "simulado.maxTitle"),
+      maxQuestion: positiveInteger(simuladoRaw, "maxQuestion", "simulado.maxQuestion"),
+      minAlternatives,
+      maxAlternatives,
+      maxAlternative: positiveInteger(simuladoRaw, "maxAlternative", "simulado.maxAlternative"),
+      maxExplanation: positiveInteger(simuladoRaw, "maxExplanation", "simulado.maxExplanation")
+    }),
     edits: Object.freeze({
       question: positiveInteger(editsRaw, "question", "edits.question"),
       answer: positiveInteger(editsRaw, "answer", "edits.answer"),
