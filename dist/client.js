@@ -2093,7 +2093,7 @@
   var HOST_IMAGE = "/dsh-flashcards/image";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
-  var VERSION = "2.6.0";
+  var VERSION = "0.26.0";
   var HOST_SIMULADO = "/dsh-flashcards/simulado-custom";
 
   // src/client/locales/en.json

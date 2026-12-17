@@ -402,7 +402,7 @@ No mesmo lugar ficam **Exportar progresso** e **Importar**, que guardam e restau
 
 A atualização do plugin aparece quando o DSH oferece uma versão mais nova; como este plugin está instalado por link da pasta local, hoje o DSH não tem versão para oferecer e o botão de atualizar não aparece. Para atualizar manualmente, use o Git na pasta do projeto e recarregue a página.
 
-![Seção de configurações do plugin na página do bundle, com os três interruptores, a pasta de estudos, o nome do vestibular e o backup. Captura da 2.1.2, antes do campo de data e do botão de CSV.](docs/verificacao-2.1.2-configuracoes.png)
+![Seção de configurações do plugin na página do bundle, com os três interruptores, a pasta de estudos, o nome do vestibular e o backup. Captura da 0.21.2, antes do campo de data e do botão de CSV.](docs/verificacao-0.21.2-configuracoes.png)
 
 ## Como os dados são guardados
 
@@ -539,7 +539,7 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - O agente no chat não envia imagem: a imagem entra pelo formulário ou pela edição.
 - A explicação guarda só a última frase escrita de cada cartão, não o histórico de todas as revisões.
 - Desfazer uma resposta devolve a agenda e o placar, mas não apaga a explicação nem o retrato da semana, pela mesma razão que a constância é aditiva.
-- O retrato semanal começa na versão 2.2.0: as semanas anteriores a ela não existem e não são reconstruídas.
+- O retrato semanal começa na versão 0.22.0: as semanas anteriores a ela não existem e não são reconstruídas.
 - A consulta pelo chat depende de o agente chamar a ferramenta. Se a chamada não acontecer, ele não inventa número, mas também não responde.
 - O CSV é só de saída. Para restaurar, o caminho continua sendo o backup em JSON.
 - A data da prova é informativa: ela não remarca cartões nem muda o teto diário.

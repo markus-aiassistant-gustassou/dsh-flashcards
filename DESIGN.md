@@ -532,7 +532,7 @@ Ter backup sem caminho de volta é meia proteção. O comando `restaurar` valida
 
 #### Por que a lógica passou a ser compartilhada
 
-O painel continha uma segunda cópia das regras de agenda, temas, fusão e diagnóstico. As duas cópias eram protegidas por testes de paridade, mas toda mudança precisava ser feita duas vezes. A partir da 2.5.0 as regras puras vivem em `src/shared/`, o host em `src/host/`, o painel em `src/client/` e o comando de linha em `src/cli/`. O build gera `dist/index.js`, `dist/client.js` e `scripts/state.mjs`. A lógica compartilhada agora tem uma única implementação, e os testes de paridade foram trocados por testes diretos das regras comuns e por uma prova de integração do estado entre host e painel.
+O painel continha uma segunda cópia das regras de agenda, temas, fusão e diagnóstico. As duas cópias eram protegidas por testes de paridade, mas toda mudança precisava ser feita duas vezes. A partir da 0.25.0 as regras puras vivem em `src/shared/`, o host em `src/host/`, o painel em `src/client/` e o comando de linha em `src/cli/`. O build gera `dist/index.js`, `dist/client.js` e `scripts/state.mjs`. A lógica compartilhada agora tem uma única implementação, e os testes de paridade foram trocados por testes diretos das regras comuns e por uma prova de integração do estado entre host e painel.
 
 #### Por que o projeto passou a usar TypeScript e build
 
@@ -540,7 +540,7 @@ O código era JavaScript sem verificação de tipos e reunia arquivos de milhare
 
 #### Por que o painel foi dividido
 
-O `RevisaoPanel` chegou a mais de 1.800 linhas com dezenas de estados. A partir da 2.5.0 o painel é formado por componentes React em `src/client/components` e hooks por assunto em `src/client/hooks`, com as regras puras importadas de `src/shared`. O teste de renderização usa um React falso que monta os componentes aninhados, preservando a verificação dos textos e controles que o estudante vê. A meta é reduzir o custo de mudança sem tocar no comportamento visível.
+O `RevisaoPanel` chegou a mais de 1.800 linhas com dezenas de estados. A partir da 0.25.0 o painel é formado por componentes React em `src/client/components` e hooks por assunto em `src/client/hooks`, com as regras puras importadas de `src/shared`. O teste de renderização usa um React falso que monta os componentes aninhados, preservando a verificação dos textos e controles que o estudante vê. A meta é reduzir o custo de mudança sem tocar no comportamento visível.
 
 #### Por que o Node passou a ser declarado
 
@@ -617,7 +617,7 @@ O plugin está instalado por link da pasta local. O DSH só marca um bundle como
 
 O botão "Configurações do plugin" nasceu alinhado à direita da faixa, longe do título. O dsh-context o coloca logo depois do título, e era isso que o painel devia imitar. A faixa perdeu o `space-between` e virou um grupo à esquerda, com o mesmo intervalo de 10 px entre título e botão. No celular o grupo continua quebrando a linha sem cortar o rótulo.
 
-## Atualização 1.0.0 (2026-12-10)
+## Atualização 0.16.0 (2026-12-10)
 
 A configuração do plugin saiu do painel e foi para a página do bundle no painel Plugins, no mesmo lugar em que o dsh-context mostra a dele. O painel ficou com o conteúdo do dia a dia, e a página ficou com o que vale para o plugin inteiro e com o backup.
 
@@ -637,7 +637,7 @@ Exportar e importar mexem no progresso inteiro, não na revisão do dia. Como a 
 
 O teste de renderização escolhe valores de `useState` por posição. Remover `mode`, `sourcesEnabled` e `allowSourceRequests` deslocaria todos os índices seguintes e obrigaria a reescrever dezenas de testes sem ganho. Os hooks ficaram e agora alimentam só as linhas de estado.
 
-#### Por que a versão é 1.0.0
+#### Por que a versão é 0.16.0
 
 A superfície visível de configuração estabilizou: painel para o dia, página do plugin para preferências e backup. Não há quebra de armazenamento nem de ferramentas; o número marca o fim dessa arrumação.
 
@@ -646,7 +646,7 @@ A superfície visível de configuração estabilizou: painel para o dia, página
 - Mover a lista de domínios para a página, se ela crescer a ponto de atrapalhar o painel.
 - Um teste de navegador para os interruptores, além do teste de renderização.
 
-## Atualização 1.2.0 (2026-12-10)
+## Atualização 0.18.0 (2026-12-10)
 
 A pasta de estudos saiu do `cordis.patch.yml` e virou preferência na página de configurações. Outra pessoa pode instalar o plugin e apontar para a própria pasta sem editar o patch.
 
@@ -675,15 +675,15 @@ As ferramentas entram no contexto do agente em `agent/created`, com o `cwd` da s
 - Editar mais de uma pasta pela tela, se o uso passar de uma.
 - Uma checagem no painel avisando que a pasta configurada não existe, antes de a pessoa tentar abrir uma conversa.
 
-### Atualização 1.2.1 (2026-12-10)
+### Atualização 0.18.1 (2026-12-10)
 
 O texto de ajuda dos subdomínios usava o domínio da banca como exemplo, o que dava a impressão de a regra valer só para a fonte principal. O exemplo passou a ser `google.com.br` liberando `www.google.com.br`; a regra continua a mesma e o aviso sobre `br` e `com` segue no fim.
 
-### Atualização 1.2.2 (2026-12-10)
+### Atualização 0.18.2 (2026-12-10)
 
 O campo de adicionar domínio ainda sugeria o domínio da banca como exemplo, mesmo depois de o texto de ajuda passar a usar `google.com.br`. O placeholder passou a ser `google.com.br ou https://google.com.br`, para o exemplo ser o mesmo na dica e no campo.
 
-## Atualização 1.3.0 (2026-12-10)
+## Atualização 0.19.0 (2026-12-10)
 
 A pergunta do dia subiu para o topo do painel, e a lista de domínios passou a ficar recolhida.
 
@@ -699,11 +699,11 @@ No celular, catorze chips ocupavam várias linhas e empurravam a pergunta e o re
 
 - Lembrar se a lista de domínios estava aberta entre recargas, se alguém sentir falta do estado.
 
-### Atualização 1.3.1 (2026-12-10)
+### Atualização 0.19.1 (2026-12-10)
 
 O botão do teto diário que já tinha sido selecionado ficava com uma borda branca ao voltar para o estado normal. O estilo base do chip usa a abreviação `border`, mas o estado selecionado trocava só `borderColor`. Na troca de selecionado para normal, o React removia as partes da abreviação e o botão caía na borda padrão do navegador. Os três chips com esse padrão passaram a trocar a `border` inteira (`1px solid` com a cor), e o teste de renderização confere que o selecionado tem borda azul e o normal tem a borda cinza, sem `borderColor` misturado.
 
-## Atualização 2.0.0 (2026-12-10)
+## Atualização 0.20.0 (2026-12-10)
 
 O plugin deixou de ser um painel de um vestibular específico no que aparece no repositório. O nome do vestibular virou configuração local, as fontes padrão começam vazias e o caminho da pasta saiu do patch.
 
@@ -719,7 +719,7 @@ A lista antiga era a banca e o plano de estudo de uma prova só. Uma lista padr�
 
 O `cordis.patch.yml` não carrega mais o caminho da pasta. O caminho fica só no `settings.json` da instalação, e a tela de configurações é o lugar de trocar. Quem instala do zero começa sem pasta e escolhe a sua.
 
-#### Por que a versão é 2.0.0
+#### Por que a versão é 0.20.0
 
 Mudam os padrões de instalação: lista de fontes vazia, sem pasta no patch e nome do vestibular configurável. O progresso, o formato do estado e as rotas continuam iguais, mas uma instalação nova se comporta de outro jeito; o número maior avisa isso.
 
@@ -728,7 +728,7 @@ Mudam os padrões de instalação: lista de fontes vazia, sem pasta no patch e n
 - Regenerar as capturas de tela antigas, que ainda mostram o cabeçalho da instalação local.
 - Trocar os cartões de exemplo por um conjunto neutro, se o projeto for publicado para outras provas.
 
-## Atualização 2.1.2 (2026-12-10)
+## Atualização 0.21.2 (2026-12-10)
 
 O cartão do dia passou a mostrar as duas camadas de dica num toque só. Antes, "Ver dica" abria a primeira camada e só então aparecia "Mais uma pista". Ao revelar a resposta, as duas apareciam de repente, com a segunda numeração. Quem revisa lia a primeira pista, ia direto para "Mostrar resposta" e recebia a segunda camada junto com o gabarito, sem chance de usar a pista para pensar.
 
@@ -744,13 +744,13 @@ A dica serve para destravar o raciocínio antes da resposta, não para alongar a
 
 - Regenerar as capturas de tela antigas, que ainda mostram os botões "Ver dica" e "Mais uma pista".
 
-## Atualização 2.2.0 (2026-12-12)
+## Atualização 0.22.0 (2026-12-12)
 
 Esta versão fecha as lacunas que o mercado de plugins de estudo mostrava, sem trocar a escada de revisão nem o jeito de responder um cartão. Foram cinco entregas.
 
 #### Por que o agente passou a ler o painel
 
-Até a 2.1.2 o agente só escrevia: para saber o que vence hoje ele precisaria rodar o comando de linha, e nada no prompt dizia que o comando existia. Os plugins de estudo mais instalados do market expõem leitura. A ferramenta `consultar_flashcards` lê o resumo, a fila do dia, um tema e o diagnóstico por matéria, e é só leitura. Ela fica fora do interruptor de envio porque consultar não grava nada, e o interruptor existe para a escrita.
+Até a 0.21.2 o agente só escrevia: para saber o que vence hoje ele precisaria rodar o comando de linha, e nada no prompt dizia que o comando existia. Os plugins de estudo mais instalados do market expõem leitura. A ferramenta `consultar_flashcards` lê o resumo, a fila do dia, um tema e o diagnóstico por matéria, e é só leitura. Ela fica fora do interruptor de envio porque consultar não grava nada, e o interruptor existe para a escrita.
 
 #### Por que a data da prova virou configuração
 
@@ -787,7 +787,7 @@ O backup em JSON serve para voltar atrás, não para ler. O CSV é para conferir
 - Importar uma prova inteira em uma chamada, em vez de um cartão por ferramenta.
 - Levar a data da prova para o prompt do agente, para ele puxar o assunto sem ser perguntado.
 
-## Atualização 2.2.1 (2026-12-13)
+## Atualização 0.22.1 (2026-12-13)
 
 As conversas geradas por "Gerar variação inédita" e "Destravar no chat" passaram a nascer dentro da pasta escolhida em Configurações do plugin.
 
@@ -796,7 +796,7 @@ As conversas geradas por "Gerar variação inédita" e "Destravar no chat" passa
 - Se o registro do workspace falhar, a conversa volta a ser criada com `cwd`, para o botão não deixar de abrir a conversa.
 - Sem pasta configurada, a conversa continua indo para "Sem pasta".
 
-## Atualização 2.3.0 (2026-12-13)
+## Atualização 0.23.0 (2026-12-13)
 
 O cartão do dia ganhou **Pedir ajuda**, para abrir uma conversa de explicação antes ou depois de revelar.
 
@@ -804,7 +804,7 @@ O cartão do dia ganhou **Pedir ajuda**, para abrir uma conversa de explicação
 - O prompt leva questão, resolução, tema, últimos erros e a explicação anterior. Ele pede que o agente comece perguntando o que já foi entendido e onde travou, reconstrua o raciocínio e não entregue a resolução antes de a pessoa tentar de novo.
 - O "Pedir ajuda" não grava resposta e não mexe no nível do tema. O "Destravar no chat" continua sendo o caminho depois de errar, porque usa o motivo marcado.
 
-## Atualização 2.4.0 (2026-12-13)
+## Atualização 0.24.0 (2026-12-13)
 
 O painel passou a deixar você puxar uma pergunta específica de "Perguntas futuras" para responder hoje.
 
@@ -816,11 +816,11 @@ O painel passou a deixar você puxar uma pergunta específica de "Perguntas futu
 - A lista fica escondida no mini-simulado e mostra "respondida hoje" com o botão disponível para revisar de novo uma pergunta que outra conversa já respondeu no mesmo dia.
 - Os dois estados novos ficam no fim da lista de `useState`, depois de `examDate`, para não deslocar os índices do teste de renderização.
 
-## Atualização 2.4.1 (2026-12-13)
+## Atualização 0.24.1 (2026-12-13)
 
 - O botão "Responder agora" passou a aparecer também para perguntas que já foram respondidas hoje. A etiqueta "respondida hoje" continua ao lado, e o adiantamento automático "Adiantar 1 revisão" segue pulando essas perguntas.
 
-## Atualização 2.4.2 (2026-12-17)
+## Atualização 0.24.2 (2026-12-17)
 
 Depois de marcar a resposta de um cartão do dia, o painel sobe até o topo do cartão da pergunta seguinte.
 
@@ -828,7 +828,7 @@ Depois de marcar a resposta de um cartão do dia, o painel sobe até o topo do c
 - Quando não há pergunta seguinte (fila vazia ou teto do dia atingido), a rolagem sobe até o começo do painel, mostrando o resultado e o bloco de conclusão ou de teto.
 - A mudança vale para "Acertei" e para os botões de motivo de erro. Abrir o painel, mostrar resposta, adiar, desfazer e o mini-simulado não mudam de comportamento.
 
-## Atualização 2.6.0 (2026-12-17)
+## Atualização 0.26.0 (2026-12-17)
 
 O painel ganhou um simulado objetivo montado pelo chat, com todas as alternativas visíveis e um botão azul próprio à esquerda do mini-simulado.
 
