@@ -815,3 +815,11 @@ O painel passou a deixar você puxar uma pergunta específica de "Perguntas futu
 ## Atualização 2.4.1 (2026-12-13)
 
 - O botão "Responder agora" passou a aparecer também para perguntas que já foram respondidas hoje. A etiqueta "respondida hoje" continua ao lado, e o adiantamento automático "Adiantar 1 revisão" segue pulando essas perguntas.
+
+## Atualização 2.4.2 (2026-12-17)
+
+Depois de marcar a resposta de um cartão do dia, o painel sobe até o topo do cartão da pergunta seguinte.
+
+- O cartão ativo ganhou uma referência própria; um efeito disparado quando o bloco de resultado aparece rola a área do painel até alinhar o topo do cartão à borda superior.
+- Quando não há pergunta seguinte (fila vazia ou teto do dia atingido), a rolagem sobe até o começo do painel, mostrando o resultado e o bloco de conclusão ou de teto.
+- A mudança vale para "Acertei" e para os botões de motivo de erro. Abrir o painel, mostrar resposta, adiar, desfazer e o mini-simulado não mudam de comportamento.

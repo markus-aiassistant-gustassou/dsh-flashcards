@@ -5,6 +5,8 @@ Plugin para o DeepSeek Harness (DSH): um painel de repetição espaçada para re
 
 No celular o painel rola por conta própria: o formulário de nova dificuldade fica inteiro, mesmo com o teclado aberto.
 
+Depois de marcar acerto ou erro em um cartão do dia, o painel sobe até o topo do cartão da próxima pergunta, para o enunciado começar na tela.
+
 
 ## O que faz
 

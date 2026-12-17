@@ -1298,3 +1298,29 @@ test('teto gravado fora dos chips ganha um chip próprio', () => {
   assert.equal(cinco.props['aria-pressed'], true);
   assert.equal(acharBotao(montar(estadoVazio), '5'), null);
 });
+
+test('rolarParaTopoDoCartao alinha o cartão ao topo e cai para o topo do painel', () => {
+  const { T } = montarTudo(estadoVazio);
+  const chamadas = [];
+  const cartao = { scrollIntoView: (opcoes) => chamadas.push(['cartao', opcoes]) };
+  const raiz = { scrollTo: (opcoes) => chamadas.push(['raiz', opcoes]) };
+  assert.equal(T.rolarParaTopoDoCartao(cartao, raiz), true);
+  assert.deepEqual(chamadas, [['cartao', { block: 'start', behavior: 'smooth' }]]);
+
+  const subida = [];
+  const raizAlternativa = { scrollTo: (opcoes) => subida.push(opcoes) };
+  assert.equal(T.rolarParaTopoDoCartao(null, raizAlternativa), true);
+  assert.deepEqual(subida, [{ top: 0, behavior: 'smooth' }]);
+
+  assert.equal(T.rolarParaTopoDoCartao(null, null), false);
+  assert.equal(T.rolarParaTopoDoCartao({}, {}), false);
+});
+
+test('o cartão da pergunta ativa recebe o ref de rolagem', () => {
+  const arvore = montar(estadoVazio);
+  const comRef = acharTodos(arvore, (no) => no.type === 'div' && no.props && no.props.ref);
+  assert.ok(arvore.props.ref, 'a raiz do painel deveria manter o ref de rolagem');
+  const cartao = comRef.find((no) => no !== arvore && texto(no).includes('Matemática · Q3'));
+  assert.ok(cartao, 'o cartão da pergunta ativa deveria receber um ref');
+  assert.notEqual(cartao.props.ref, arvore.props.ref, 'cartão e raiz deveriam ter refs distintos');
+});

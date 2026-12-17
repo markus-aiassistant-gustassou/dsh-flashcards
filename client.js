@@ -33,7 +33,7 @@ window.__ModuleLoader__.load({
     const HOST_IMAGE = '/dsh-flashcards/image';
     const KATEX_CSS = '/dsh-flashcards/vendor/katex/katex.min.css';
     const KATEX_JS = '/dsh-flashcards/vendor/katex/katex.min.js';
-    const VERSION = '2.4.1';
+    const VERSION = '2.4.2';
     // Escada do acerto. Quem acerta sobe um degrau e volta no intervalo daquele
     // degrau, com um desvio pequeno e deterministico. O primeiro acerto cai em
     // 3 ou 4 dias, que e o que separa o acerto do erro.
@@ -3512,6 +3512,20 @@ window.__ModuleLoader__.load({
       setTimeout(step, 200);
     }
 
+    // Rola o painel ate o topo do cartao da pergunta. Sem cartao (fim da fila
+    // ou teto atingido), sobe a rolagem do painel ate o comeco.
+    function rolarParaTopoDoCartao(cartao, raiz) {
+      if (cartao && typeof cartao.scrollIntoView === 'function') {
+        cartao.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        return true;
+      }
+      if (raiz && typeof raiz.scrollTo === 'function') {
+        raiz.scrollTo({ top: 0, behavior: 'smooth' });
+        return true;
+      }
+      return false;
+    }
+
     function abrirConfiguracoesDoPlugin(ctx) {
       return openPluginSettings(ctx, PACKAGE_NAME);
     }
@@ -5922,7 +5936,7 @@ window.__ModuleLoader__.load({
         current, pendentes, feitasHoje, limiteHoje, upcoming, today,
         extraToday, setExtraToday, setNotice, adiantarUma, setCaixaSimulado,
         progress, cards, katex, hint, setHint, revealed, setRevealed,
-        answer, snooze, startSmallCard, explicacoes, explicacaoRef, zone,
+        answer, snooze, startSmallCard, explicacoes, explicacaoRef, cartaoRef, zone,
         lacunasVisiveis, setLacunasVisiveis, enviando, aoPedirAjuda,
       } = props;
       const t = typeof props.t === 'function' ? props.t : defaultT;
@@ -6051,7 +6065,7 @@ window.__ModuleLoader__.load({
         const marca = current.origem === 'chat' ? t('chatBadge') : '';
         const marcaMotivo = motivoOriginal ? t('originalCauseSuffix', { cause: causaTexto(t, motivoOriginal, 'short') }) : '';
         const marcaVariacao = pai ? t('variationOf', { number: pai.numero }) : '';
-        corpo = h('div', { style: estilos.caixa },
+        corpo = h('div', { ref: cartaoRef, style: estilos.caixa },
           h('div', { style: estilos.meta }, current.materia + ' · ' + current.numero + marca + marcaMotivo + marcaVariacao),
           h('div', { style: estilos.tag }, current.tag || defaultTag(current.materia, current.tema)),
           h(ImagemDoCartao, { imagem: current.imagem, t }),
@@ -7038,6 +7052,7 @@ window.__ModuleLoader__.load({
       const imagemRef = React.useRef(null);
       const explicacaoRef = React.useRef(null);
       const raizRef = React.useRef(null);
+      const cartaoRef = React.useRef(null);
       const simuladoRef = React.useRef(null);
       const adiantandoRef = React.useRef(false);
 
@@ -7247,6 +7262,14 @@ window.__ModuleLoader__.load({
         if (typeof simuladoRef.current.scrollIntoView !== 'function') return;
         simuladoRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }, [caixaSimulado]);
+
+      // Depois de responder, o cartao seguinte nasce acima do ponto onde os
+      // botoes estavam. Subir ate o topo do cartao evita que a leitura comece
+      // pelo meio do enunciado; sem pergunta seguinte, o painel volta ao topo.
+      React.useEffect(() => {
+        if (!resultado) return;
+        rolarParaTopoDoCartao(cartaoRef.current, raizRef.current);
+      }, [resultado]);
 
       // O aviso do topo some sozinho, para nao virar texto fixo na tela.
       React.useEffect(() => {
@@ -8217,7 +8240,7 @@ window.__ModuleLoader__.load({
         extraToday, setExtraToday, setNotice, adiantarUma, setCaixaSimulado,
         progress: state.progress, cards, katex, hint, setHint, revealed,
         setRevealed, answer, snooze, startSmallCard,
-        explicacoes: state.explicacoes, explicacaoRef, zone,
+        explicacoes: state.explicacoes, explicacaoRef, cartaoRef, zone,
         lacunasVisiveis, setLacunasVisiveis, enviando,
         aoPedirAjuda: () => iniciarChat('ajuda', current),
         t,
@@ -8587,6 +8610,7 @@ window.__ModuleLoader__.load({
         montarPromptAjuda,
         abrirConversa,
         abrirConfiguracoesDoPlugin,
+        rolarParaTopoDoCartao,
       },
     });
 
