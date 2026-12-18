@@ -874,5 +874,34 @@ O quadro serve a qualquer questão, então o mesmo estado aparece no cartão do 
 ### O que fica
 
 - Salvar o quadro junto do cartão, exportar imagem e importar desenho.
-- Borracha, cores e espessura configurável.
+- Borracha e espessura configurável.
 - Apagar o desenho automaticamente ao trocar de questão. Hoje isso só acontece pelo botão **Limpar quadro**.
+
+## Atualização 0.28.0 (2026-12-18)
+
+O Simulado criado pelo chat passou a mandar as questões respondidas incorretamente para a revisão diária. O Mini-simulado não mudou. O Quadro de anotações ganhou quatro cores de pincel e uma folha alta com rolagem própria, controlada pela ferramenta **Mover tela**.
+
+#### Por que a questão errada do Simulado vira um cartão comum
+
+A revisão diária é feita de cartões, e o Simulado já tem enunciado, alternativas, gabarito e explicação. Copiar esses dados para um cartão no momento em que a resposta errada é confirmada faz a questão entrar na mesma fila, nas mesmas regras de intervalo, tema, cota, desfazer e mescla, sem criar um segundo tipo de item nem mudar o formato do estado. O enunciado e as alternativas vão para a pergunta; a alternativa correta e a explicação vão para a resposta. A matéria fica como Simulado e o título vira tema e tag, porque o simulado não guarda uma matéria própria.
+
+O identificador do cartão é formado pelo identificador do simulado e pelo número da questão. Assim, o mesmo erro confirmado em dois aparelhos aponta para o mesmo cartão, e errar de novo a mesma questão atualiza a agenda em vez de criar uma duplicata. A regra usa o mesmo caminho de resposta do cartão do dia: sem motivo escolhido, a próxima revisão fica um dia à frente, o erro conta no tema e a resposta entra na cota do dia. Acertar no Simulado não cria cartão e não altera um cartão que já exista. Um cartão removido ou arquivado continua respeitado.
+
+O cartão é gravado na confirmação, não no resumo. A tentativa continua só na memória da página: fechar o simulado no meio não perde o erro já confirmado, mas uma tentativa antiga não é reprocessada ao recarregar. O Simulado não guarda matéria, então os cartões errados ficam agrupados em Simulado e podem ser editados como qualquer cartão próprio. O formato do estado continua na versão 4 e o host não mudou.
+
+#### Por que cada traço guarda a cor
+
+O traço passou a guardar, além dos pontos, o nome da cor escolhida. O canvas resolve essa cor pelos tokens do tema do DSH no momento de desenhar, então Tinta acompanha o texto e Azul, Vermelho e Verde usam as cores de estado do tema, legíveis nos modos claro e escuro. A cor vale só para os traços novos: trocar de pincel não repinta o que já foi escrito, e Desfazer remove o último traço inteiro, com a cor dele. A cor selecionada e a ferramenta ficam na memória da sessão, como o desenho.
+
+#### Por que a folha rola por dentro
+
+O painel do DSH já rola por conta própria e a coluna onde ele vive esconde o que passa do limite. Para a folha crescer sem sumir com os controles, o quadro virou uma área de rolagem com altura limitada, um pouco maior que a área antiga, contendo uma folha alta de 1200 px. A barra de cores, a ferramenta e os botões de Desfazer, Limpar e Fechar ficam fora da área rolada, sempre visíveis.
+
+Na ferramenta **Escrever**, o canvas continua com bloqueio de rolagem por toque, para o dedo desenhar sem arrastar o painel. Em **Mover tela**, o canvas deixa o gesto vertical para o navegador e não captura o ponteiro, então o toque e o arraste rolam a folha; a roda do mouse e a barra de rolagem funcionam nas duas ferramentas. Os pontos continuam normalizados pela folha inteira, não pela parte visível: rolar não muda a posição de um traço, e um toque na parte de baixo é convertido levando em conta o deslocamento do quadro. O desenho continua sem entrar no estado, no backup ou na sincronização.
+
+### O que fica
+
+- Borracha, espessura configurável e mais cores de pincel.
+- Exportar o desenho como imagem e guardar o quadro junto do cartão.
+- Escolher se o Simulado também deve registrar acertos em cartões que já existem.
+- Editar a matéria e o tema do simulado direto no arquivo criado pelo chat.

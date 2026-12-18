@@ -40,6 +40,13 @@
 | --- | --- | --- | --- |
 | `Constancia` | 19-85 | `props: ConstanciaProps` | Função auxiliar `Constancia`. |
 
+### `ControlesDoQuadro.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `estiloDeEscolha` | 25-46 | `ativo: boolean` | Função auxiliar `estiloDeEscolha`. |
+| `ControlesDoQuadro` | 57-119 | `props: ControlesDoQuadroProps` | Barra de cores e ferramentas do quadro, com o estado ativo visível. |
+
 ### `DashboardTemas.ts`
 
 | Function | Lines | Parameters | Description |
@@ -98,15 +105,16 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `desenharTraco` | 27-51 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
-| `QuadroDeAnotacoes` | 54-278 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
-| `redesenhar` | 68-85 | `none` | Função auxiliar `redesenhar`. |
-| `ajustarTamanho` | 87-118 | `none` | Função auxiliar `ajustarTamanho`. |
-| `estenderTraco` | 152-180 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
-| `iniciarTraco` | 182-198 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
-| `moverTraco` | 200-203 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
-| `terminarTraco` | 205-227 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
-| `perderCaptura` | 229-231 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
+| `resolverCores` | 30-49 | `canvas: HTMLCanvasElement` | Função auxiliar `resolverCores`. |
+| `desenharTraco` | 64-88 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
+| `QuadroDeAnotacoes` | 91-346 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
+| `redesenhar` | 106-126 | `none` | Função auxiliar `redesenhar`. |
+| `ajustarTamanho` | 128-156 | `none` | Função auxiliar `ajustarTamanho`. |
+| `estenderTraco` | 190-221 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
+| `iniciarTraco` | 223-241 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
+| `moverTraco` | 243-246 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
+| `terminarTraco` | 248-272 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
+| `perderCaptura` | 274-276 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
 
 ### `RevisaoIcon.ts`
 
@@ -118,7 +126,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanel` | 31-350 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
+| `RevisaoPanel` | 31-355 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
 
 ### `RumoProva.ts`
 
@@ -142,9 +150,9 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `estiloDaAlternativa` | 37-50 | `indice: number, tentativa: SimuladoCustomTentativa, correta: number` | Função auxiliar `estiloDaAlternativa`. |
-| `estiloLinhaAlternativa` | 52-68 | `base: EstiloAlternativa, desabilitada: boolean` | Função auxiliar `estiloLinhaAlternativa`. |
-| `SimuladoCustomBloco` | 75-211 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
+| `estiloDaAlternativa` | 38-51 | `indice: number, tentativa: SimuladoCustomTentativa, correta: number` | Função auxiliar `estiloDaAlternativa`. |
+| `estiloLinhaAlternativa` | 53-69 | `base: EstiloAlternativa, desabilitada: boolean` | Função auxiliar `estiloLinhaAlternativa`. |
+| `SimuladoCustomBloco` | 76-215 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
 
 ### `TemaCartaoLinha.ts`
 

@@ -72,6 +72,17 @@ test('com o quadro aberto, os controles aparecem e o botão vira fechar quadro',
   assert.ok(acharBotao(arvore, 'Fechar'));
 });
 
+test('o quadro oferece as cores do pincel e marca a cor escolhida', () => {
+  const arvore = montar(estadoVazio, { 54: true, 56: 'azul' });
+  for (const nome of ['Tinta', 'Azul', 'Vermelho', 'Verde']) {
+    assert.ok(acharBotao(arvore, nome), 'falta o botão de cor: ' + nome);
+  }
+  assert.equal(acharBotao(arvore, 'Azul')?.props['aria-pressed'], true);
+  assert.equal(acharBotao(arvore, 'Tinta')?.props['aria-pressed'], false);
+  assert.equal(acharBotao(arvore, 'Vermelho')?.props['aria-pressed'], false);
+  assert.equal(acharBotao(arvore, 'Verde')?.props['aria-pressed'], false);
+});
+
 test('o canvas aceita toque sem rolar a página e tem rótulo acessível', () => {
   const arvore = montarComQuadro();
   const canvas = acharTipo(arvore, 'canvas');
@@ -83,6 +94,66 @@ test('o canvas aceita toque sem rolar a página e tem rótulo acessível', () =>
   assert.equal(typeof canvas.props.onPointerMove, 'function');
   assert.equal(typeof canvas.props.onPointerUp, 'function');
   assert.equal(typeof canvas.props.onPointerCancel, 'function');
+});
+
+test('o quadro tem uma folha alta dentro de uma área de rolagem interna', () => {
+  const arvore = montarComQuadro();
+  const rolagem = acharPorProp(arvore, 'data-quadro-rolagem', '');
+  assert.ok(rolagem, 'falta a área de rolagem do quadro');
+  const estiloRolagem = rolagem.props.style as Record<string, unknown>;
+  assert.equal(estiloRolagem.overflowY, 'auto');
+  assert.equal(estiloRolagem.height, 'clamp(320px, 60vh, 640px)');
+  const canvas = acharTipo(arvore, 'canvas');
+  assert.ok(canvas, 'falta o canvas do quadro');
+  const estiloCanvas = canvas.props.style as Record<string, unknown>;
+  assert.equal(estiloCanvas.height, '1200px');
+});
+
+test('Mover tela marca a ferramenta ativa e deixa o toque rolar sem desenhar', () => {
+  const arvore = montar(estadoVazio, { 54: true, 57: 'mover' });
+  const escrever = acharBotao(arvore, 'Escrever');
+  const mover = acharBotao(arvore, 'Mover tela');
+  assert.ok(escrever, 'falta o botão Escrever');
+  assert.ok(mover, 'falta o botão Mover tela');
+  assert.equal(escrever.props['aria-pressed'], false);
+  assert.equal(mover.props['aria-pressed'], true);
+
+  const canvas = acharTipo(arvore, 'canvas');
+  assert.ok(canvas, 'falta o canvas do quadro');
+  const estilo = canvas.props.style as Record<string, unknown>;
+  assert.equal(estilo.touchAction, 'pan-y');
+  assert.equal(estilo.cursor, 'grab');
+  assert.equal(canvas.props['aria-label'], 'Área do quadro para rolar e alcançar mais espaço');
+
+  let impediu = false;
+  const evento = {
+    pointerType: 'touch',
+    pointerId: 1,
+    button: 0,
+    clientX: 30,
+    clientY: 30,
+    preventDefault() { impediu = true; },
+    currentTarget: {
+      getBoundingClientRect() { return { left: 0, top: 0, width: 200, height: 1200 }; },
+      setPointerCapture() { throw new Error('não deveria capturar o toque em Mover tela'); },
+    },
+  };
+  (canvas.props.onPointerDown as (evento: unknown) => void)(evento);
+  assert.equal(impediu, false);
+});
+
+test('em Escrever o canvas continua desenhando e não rola a página', () => {
+  const arvore = montar(estadoVazio, { 54: true, 57: 'escrever' });
+  const escrever = acharBotao(arvore, 'Escrever');
+  const mover = acharBotao(arvore, 'Mover tela');
+  assert.equal(escrever?.props['aria-pressed'], true);
+  assert.equal(mover?.props['aria-pressed'], false);
+  const canvas = acharTipo(arvore, 'canvas');
+  assert.ok(canvas, 'falta o canvas do quadro');
+  const estilo = canvas.props.style as Record<string, unknown>;
+  assert.equal(estilo.touchAction, 'none');
+  assert.equal(estilo.cursor, 'crosshair');
+  assert.equal(canvas.props['aria-label'], 'Área do quadro para escrever com o dedo');
 });
 
 test('o quadro aparece depois da questão ativa e antes das seções seguintes', () => {

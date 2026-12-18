@@ -100,7 +100,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useQuadroState` | 19-32 | `none` | Guarda o quadro aberto e os traços da sessão enquanto o painel está montado. |
+| `useQuadroState` | 25-44 | `none` | Guarda o quadro aberto e os traços da sessão enquanto o painel está montado. |
 
 ### `useQuestionsState.ts`
 
@@ -131,7 +131,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useRevisaoPanel` | 52-104 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
+| `useRevisaoPanel` | 53-118 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
 
 ### `useRevisaoUiState.ts`
 
@@ -143,18 +143,18 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `errorMessage` | 47-50 | `error: unknown` | Função auxiliar `errorMessage`. |
-| `useSimuladoCustom` | 65-237 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
-| `carregar` | 74-124 | `none` | Função auxiliar `carregar`. |
-| `aoVoltar` | 129-131 | `none` | Função auxiliar `aoVoltar`. |
-| `alternar` | 142-159 | `none` | Função auxiliar `alternar`. |
-| `fechar` | 161-163 | `none` | Função auxiliar `fechar`. |
-| `selecionar` | 165-173 | `indice: number` | Função auxiliar `selecionar`. |
-| `confirmar` | 175-181 | `none` | Função auxiliar `confirmar`. |
-| `avancar` | 183-189 | `none` | Função auxiliar `avancar`. |
-| `refazer` | 191-193 | `none` | Função auxiliar `refazer`. |
-| `serviceOf` | 195-198 | `name: string` | Função auxiliar `serviceOf`. |
-| `iniciarChat` | 200-224 | `none` | Função auxiliar `iniciarChat`. |
+| `errorMessage` | 49-52 | `error: unknown` | Função auxiliar `errorMessage`. |
+| `useSimuladoCustom` | 68-280 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
+| `carregar` | 80-131 | `none` | Função auxiliar `carregar`. |
+| `aoVoltar` | 136-138 | `none` | Função auxiliar `aoVoltar`. |
+| `alternar` | 183-200 | `none` | Função auxiliar `alternar`. |
+| `fechar` | 202-204 | `none` | Função auxiliar `fechar`. |
+| `selecionar` | 206-214 | `indice: number` | Função auxiliar `selecionar`. |
+| `confirmar` | 216-222 | `none` | Função auxiliar `confirmar`. |
+| `avancar` | 224-230 | `none` | Função auxiliar `avancar`. |
+| `refazer` | 232-236 | `none` | Função auxiliar `refazer`. |
+| `serviceOf` | 238-241 | `name: string` | Função auxiliar `serviceOf`. |
+| `iniciarChat` | 243-267 | `none` | Função auxiliar `iniciarChat`. |
 
 ### `useSimuladoEngine.ts`
 

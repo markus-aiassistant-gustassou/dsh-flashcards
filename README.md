@@ -91,9 +91,13 @@ Regras: não existe lacuna dentro de lacuna, lacuna vazia e marcador sem fechame
 
 Quando estiver no celular sem papel e caneta, use o botão **Abrir quadro** no cartão do dia ou em qualquer questão de simulado, inclusive no simulado criado pelo chat. O quadro aparece logo abaixo da questão e aceita escrita com o dedo, caneta ou mouse. O botão muda para **Fechar quadro** enquanto o quadro está aberto.
 
+Na barra acima do quadro, escolha a cor do pincel entre **Tinta**, **Azul**, **Vermelho** e **Verde**. A cor vale para os próximos traços; cada traço guarda a cor em que foi feito, inclusive ao desfazer. **Tinta** acompanha a cor do texto do tema claro ou escuro.
+
+O quadro tem uma folha bem mais alta que a área visível, com rolagem própria. No celular, toque em **Mover tela** e arraste para cima para descer pela folha; em **Escrever**, o toque desenha e não rola. Os botões de cor, ferramenta, **Desfazer**, **Limpar quadro** e **Fechar** ficam sempre visíveis, e os traços continuam no lugar ao rolar. No computador, a roda do mouse e a barra de rolagem também funcionam em qualquer ferramenta.
+
 Dentro do quadro, **Desfazer** tira o último traço, **Limpar quadro** apaga tudo e **Fechar** fecha o quadro. O desenho não é apagado ao trocar de questão, ao rolar o painel, ao girar o aparelho nem quando o cronômetro do simulado atualiza. Fechar e abrir o quadro mantém o desenho.
 
-O quadro é um rascunho da sessão aberta: fica só na memória do painel e não entra no arquivo de progresso, no backup nem na sincronização entre aparelhos. Recarregar a página começa um quadro vazio.
+O quadro é um rascunho da sessão aberta: fica só na memória do painel e não entra no arquivo de progresso, no backup nem na sincronização entre aparelhos. A cor e a ferramenta escolhidas também valem só para a sessão. Recarregar a página começa um quadro vazio e com a tinta padrão.
 
 ## Matemática nos cartões
 
@@ -249,7 +253,9 @@ O botão azul **Simulado** fica à esquerda de **Mini-simulado**. Ele abre o sim
 - Sem simulado, o botão mostra uma caixa explicando o caminho e oferece **Criar no chat**, que abre uma conversa na pasta de estudos já pedindo o simulado.
 - Ao abrir, a pessoa escolhe uma alternativa e confirma. A correta fica destacada em verde, a escolha errada em vermelho e a explicação aparece abaixo. Depois vem a próxima questão ou o resultado.
 - O resumo mostra acertos, percentual e cada questão com a resposta dada e a correta. Dá para **Tentar de novo** ou fechar.
-- O simulado não tem cronômetro e não mexe em agenda, níveis dos temas nem placar de revisão. A tentativa fica na memória da página; recarregar reinicia.
+- O simulado não tem cronômetro. Acertar não cria cartão nem altera a revisão. A tentativa fica na memória da página; recarregar reinicia.
+- Confirmar uma resposta errada envia a questão para a revisão diária como um cartão comum: na revisão aparecem o enunciado com as alternativas e, ao revelar, a alternativa correta e a explicação. O cartão é gravado na hora na matéria **Simulado**, com o título do simulado como tema e a referência da questão.
+- O cartão errado segue a mesma regra de um erro sem motivo escolhido: volta no dia seguinte, conta como erro no tema e como revisão do dia e aparece em **Meus cartões** e em **Perguntas futuras**. Errar a mesma questão de novo atualiza o mesmo cartão, sem duplicar. Um cartão removido ou arquivado continua fora da revisão.
 - Existe um simulado personalizado ativo por vez. Pedir outro no chat substitui o anterior. O conteúdo fica em `simulado-custom.json`, separado do estado de revisão.
 - O simulado personalizado e o mini-simulado não ficam abertos juntos. Com um mini-simulado em andamento, o botão Simulado pede para terminar ou fechar o mini antes.
 
@@ -556,8 +562,8 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - A carga dos próximos sete dias usa os vencimentos gravados. Responder, adiantar ou adiar muda a carga na próxima leitura.
 - O KaTeX cobre LaTeX de vestibular, mas não é um renderizador de markdown completo. Listas, tabelas e links no cartão continuam texto simples.
 - O mini-simulado não fica salvo no estado; recarregar a página no meio perde a bateria.
-- A tentativa do simulado criado pelo chat também fica só na memória; recarregar reinicia. As questões ficam guardadas em `simulado-custom.json` até o chat criar outro simulado.
-- O simulado criado pelo chat é único por vez, não tem cronômetro, não aceita imagens e não entra no backup JSON do progresso.
+- A tentativa do simulado criado pelo chat também fica só na memória; recarregar reinicia. As questões ficam guardadas em `simulado-custom.json` até o chat criar outro simulado; os cartões criados pelas questões erradas ficam no estado normal e sobrevivem ao recarregamento.
+- O simulado criado pelo chat é único por vez, não tem cronômetro e não aceita imagens. O arquivo do simulado não entra no backup JSON do progresso; os cartões criados pelas questões erradas entram como qualquer cartão.
 - O simulado não tem cronômetro global da prova nem correção da resposta escrita.
 - O diagnóstico por matéria usa o placar dos temas, que inclui os resultados relatados, e não é um histórico por data.
 - A restauração de backup é pelo comando de linha; o painel não tem botão de restaurar.

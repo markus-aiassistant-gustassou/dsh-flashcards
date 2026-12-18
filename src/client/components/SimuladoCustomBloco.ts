@@ -26,6 +26,7 @@ export interface SimuladoCustomBlocoProps {
   iniciarChat: () => void;
   quadroAberto: boolean;
   alternarQuadro: () => void;
+  avisoRevisao?: boolean;
   t?: Translator;
 }
 
@@ -199,6 +200,9 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
           }, acertou
             ? t('customSimCorrect')
             : t('customSimWrong', { letter: letraAlternativa(questao.correta) })),
+          !acertou && props.avisoRevisao
+            ? h('div', { style: { ...estilos.muted, marginTop: '4px' } }, t('customSimToReview'))
+            : null,
           questao.explicacao
             ? h('div', { style: { ...estilos.resposta, marginTop: '10px' } },
                 h('div', { style: { ...estilos.muted, fontWeight: 600, marginBottom: '4px' } },

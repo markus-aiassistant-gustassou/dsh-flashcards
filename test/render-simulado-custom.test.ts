@@ -150,6 +150,40 @@ test('o resumo traz acertos, alternativas escolhidas e opção de refazer', () =
   assert.ok(acharBotao(arvore, 'Fechar'));
 });
 
+test('a questão errada avisa que entrou na revisão diária', () => {
+  const errada = {
+    ...ABERTO,
+    tentativa: {
+      indice: 0,
+      selecionada: 0,
+      fase: 'corrigida',
+      respostas: [{ escolhida: 0, correta: false }],
+    },
+    avisoRevisao: true,
+  };
+  const arvore = montarCustom(errada);
+  assert.match(
+    texto(arvore),
+    /Questão errada enviada para a revisão diária\./,
+  );
+  const semAviso = montarCustom({
+    ...ABERTO,
+    tentativa: errada.tentativa,
+  });
+  assert.doesNotMatch(texto(semAviso), /enviada para a revisão diária/);
+  const certa = montarCustom({
+    ...ABERTO,
+    tentativa: {
+      indice: 0,
+      selecionada: 2,
+      fase: 'corrigida',
+      respostas: [{ escolhida: 2, correta: true }],
+    },
+    avisoRevisao: true,
+  });
+  assert.doesNotMatch(texto(certa), /enviada para a revisão diária/);
+});
+
 test('com o simulado aberto, a fila do dia e as perguntas futuras somem', () => {
   const textoRender = texto(montarCustom(ABERTO));
   assert.doesNotMatch(textoRender, /Perguntas futuras/);

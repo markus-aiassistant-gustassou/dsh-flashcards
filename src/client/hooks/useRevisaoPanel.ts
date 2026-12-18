@@ -16,6 +16,7 @@ import { useThemeAdmin, type ThemeAdminActions } from './useThemeAdmin.ts';
 import { useCardAdmin, type CardAdminActions } from './useCardAdmin.ts';
 import { useSimuladoCustom, type SimuladoCustomPanelState } from './useSimuladoCustom.ts';
 import { useQuadroState, type QuadroPanelState } from './useQuadroState.ts';
+import { registrarRespostaDoSimulado } from '../lib/simulado-review.ts';
 import type { PainelBaseState } from './usePainelBase.ts';
 import type { HostSettingsState } from './useHostSettingsState.ts';
 import type { RevisaoUiState } from './useRevisaoUiState.ts';
@@ -94,6 +95,19 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     setNotice: base.setNotice,
     miniSimuladoAtivo: sim.simulado !== null,
     fecharCaixaMini: () => sim.setCaixaSimulado(false),
+    registrarQuestaoErrada: (simulado, indice) => {
+      const resultado = registrarRespostaDoSimulado(
+        refs.stateRef.current,
+        simulado,
+        indice,
+        false,
+        display.today,
+        new Date().toISOString(),
+      );
+      if (!resultado.incluido) return false;
+      hostSync.commit(resultado.state);
+      return true;
+    },
     t,
   });
   const quadro = useQuadroState();

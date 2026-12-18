@@ -19,6 +19,7 @@ export interface SimuladoCustomUiState {
   carregando: boolean;
   tentativa: SimuladoCustomTentativa | null;
   iniciandoChat: boolean;
+  avisoRevisao: boolean;
 }
 
 /** Ações do simulado personalizado. */
@@ -41,6 +42,7 @@ export interface UseSimuladoCustomOptions {
   setNotice: (message: string) => void;
   miniSimuladoAtivo: boolean;
   fecharCaixaMini: () => void;
+  registrarQuestaoErrada: (simulado: SimuladoCustom, indice: number) => boolean;
   t?: Translator;
 }
 
@@ -55,6 +57,7 @@ const INICIAL: SimuladoCustomUiState = {
   carregando: false,
   tentativa: null,
   iniciandoChat: false,
+  avisoRevisao: false,
 };
 
 /**
@@ -64,7 +67,10 @@ const INICIAL: SimuladoCustomUiState = {
  */
 export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCustomPanelState {
   const { React } = getRuntime();
-  const { appCtx, workspaceRoot, setNotice, miniSimuladoAtivo, fecharCaixaMini } = options;
+  const {
+    appCtx, workspaceRoot, setNotice, miniSimuladoAtivo, fecharCaixaMini,
+    registrarQuestaoErrada,
+  } = options;
   const t = typeof options.t === 'function' ? options.t : defaultT;
   const [ui, setUi] = React.useState<SimuladoCustomUiState>(INICIAL);
   const idAtualRef = React.useRef('');
@@ -88,7 +94,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
           jaCarregouRef.current = true;
           setUi((atual) => (atual.simulado === null && atual.tentativa === null && !atual.carregando
             ? atual
-            : { ...atual, simulado: null, tentativa: null, carregando: false }));
+            : { ...atual, simulado: null, tentativa: null, carregando: false, avisoRevisao: false }));
           return;
         }
         const simulado = normalizarSimuladoCustom(data.simulado);
@@ -104,6 +110,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
             simulado,
             carregando: false,
             tentativa: atual.aberto ? criarTentativa() : null,
+            avisoRevisao: false,
           };
         });
         if (jaCarregouRef.current && anterior !== simulado.id) {
@@ -138,6 +145,40 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
       document.removeEventListener('visibilitychange', aoVoltar);
     };
   }, []);
+
+  // Cada resposta confirmada é tratada uma vez só. O contador local cobre
+  // também o "Tentar de novo", que zera as respostas da tentativa.
+  const processadasRef = React.useRef(0);
+  const simuladoProcessadoRef = React.useRef('');
+  React.useEffect(() => {
+    const simulado = ui.simulado;
+    const tentativa = ui.tentativa;
+    if (!simulado || !tentativa) {
+      processadasRef.current = 0;
+      simuladoProcessadoRef.current = '';
+      return;
+    }
+    if (simuladoProcessadoRef.current !== simulado.id) {
+      simuladoProcessadoRef.current = simulado.id;
+      processadasRef.current = 0;
+    }
+    let processadas = processadasRef.current;
+    if (tentativa.respostas.length < processadas) processadas = 0;
+    if (tentativa.respostas.length > processadas) {
+      let avisou = false;
+      for (let indice = processadas; indice < tentativa.respostas.length; indice += 1) {
+        const resposta = tentativa.respostas[indice];
+        if (resposta && !resposta.correta && registrarQuestaoErrada(simulado, indice)) {
+          avisou = true;
+        }
+      }
+      processadas = tentativa.respostas.length;
+      if (avisou) {
+        setUi((atual) => (atual.avisoRevisao ? atual : { ...atual, avisoRevisao: true }));
+      }
+    }
+    processadasRef.current = processadas;
+  }, [ui.simulado, ui.tentativa]);
 
   const alternar = (): void => {
     if (ui.aberto) {
@@ -184,12 +225,14 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
     setUi((atual) => {
       if (!atual.simulado || !atual.tentativa) return atual;
       const tentativa = avancarQuestao(atual.tentativa, atual.simulado.questoes.length);
-      return tentativa === atual.tentativa ? atual : { ...atual, tentativa };
+      return tentativa === atual.tentativa ? atual : { ...atual, tentativa, avisoRevisao: false };
     });
   };
 
   const refazer = (): void => {
-    setUi((atual) => (atual.simulado ? { ...atual, tentativa: criarTentativa() } : atual));
+    setUi((atual) => (atual.simulado
+      ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false }
+      : atual));
   };
 
   const serviceOf = (name: string): unknown => {

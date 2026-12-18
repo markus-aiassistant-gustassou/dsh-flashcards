@@ -2093,7 +2093,7 @@
   var HOST_IMAGE = "/dsh-flashcards/image";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
-  var VERSION = "0.27.0";
+  var VERSION = "0.28.0";
   var HOST_SIMULADO = "/dsh-flashcards/simulado-custom";
 
   // src/client/locales/en.json
@@ -2316,8 +2316,18 @@
     btnOpenBoard: "Open board",
     btnCloseBoard: "Close board",
     boardTitle: "Notes board",
-    boardHint: "Write with your finger",
+    boardHint: "Write with your finger. Use Move screen to reach more space.",
     boardCanvasLabel: "Board area for writing with your finger",
+    boardCanvasMoveLabel: "Board area to scroll and reach more space",
+    boardScrollLabel: "Board scrolling area",
+    boardColorGroup: "Brush color",
+    boardColorInk: "Ink",
+    boardColorBlue: "Blue",
+    boardColorRed: "Red",
+    boardColorGreen: "Green",
+    boardToolGroup: "Tool",
+    boardToolWrite: "Write",
+    boardToolMove: "Move screen",
     btnBoardUndo: "Undo",
     btnBoardClear: "Clear board",
     boardUnsupported: "This browser cannot draw on the board.",
@@ -2610,6 +2620,7 @@
     btnConfirmAnswer: "Confirm answer",
     customSimCorrect: "Correct answer.",
     customSimWrong: "Wrong answer. The correct option is {letter}.",
+    customSimToReview: "Wrong question sent to the daily review.",
     customSimExplanation: "Explanation",
     btnSeeResult: "See result",
     customSimFinishedTitle: "Mock exam complete",
@@ -2846,8 +2857,18 @@
     btnOpenBoard: "Abrir pizarr\xF3n",
     btnCloseBoard: "Cerrar pizarr\xF3n",
     boardTitle: "Pizarr\xF3n de notas",
-    boardHint: "Escribe con el dedo",
+    boardHint: "Escribe con el dedo. Usa Mover pantalla para alcanzar m\xE1s espacio.",
     boardCanvasLabel: "\xC1rea del pizarr\xF3n para escribir con el dedo",
+    boardCanvasMoveLabel: "\xC1rea del pizarr\xF3n para desplazarse y alcanzar m\xE1s espacio",
+    boardScrollLabel: "\xC1rea de desplazamiento del pizarr\xF3n",
+    boardColorGroup: "Color del pincel",
+    boardColorInk: "Tinta",
+    boardColorBlue: "Azul",
+    boardColorRed: "Rojo",
+    boardColorGreen: "Verde",
+    boardToolGroup: "Herramienta",
+    boardToolWrite: "Escribir",
+    boardToolMove: "Mover pantalla",
     btnBoardUndo: "Deshacer",
     btnBoardClear: "Limpiar pizarr\xF3n",
     boardUnsupported: "Este navegador no permite dibujar en el pizarr\xF3n.",
@@ -3140,6 +3161,7 @@
     btnConfirmAnswer: "Confirmar respuesta",
     customSimCorrect: "Respuesta correcta.",
     customSimWrong: "Respuesta incorrecta. La correcta es {letter}.",
+    customSimToReview: "Pregunta incorrecta enviada a la revisi\xF3n diaria.",
     customSimExplanation: "Explicaci\xF3n",
     btnSeeResult: "Ver resultado",
     customSimFinishedTitle: "Simulacro completado",
@@ -3376,8 +3398,18 @@
     btnOpenBoard: "Abrir quadro",
     btnCloseBoard: "Fechar quadro",
     boardTitle: "Quadro de anota\xE7\xF5es",
-    boardHint: "Escreva com o dedo",
+    boardHint: "Escreva com o dedo. Use Mover tela para alcan\xE7ar mais espa\xE7o.",
     boardCanvasLabel: "\xC1rea do quadro para escrever com o dedo",
+    boardCanvasMoveLabel: "\xC1rea do quadro para rolar e alcan\xE7ar mais espa\xE7o",
+    boardScrollLabel: "\xC1rea de rolagem do quadro",
+    boardColorGroup: "Cor do pincel",
+    boardColorInk: "Tinta",
+    boardColorBlue: "Azul",
+    boardColorRed: "Vermelho",
+    boardColorGreen: "Verde",
+    boardToolGroup: "Ferramenta",
+    boardToolWrite: "Escrever",
+    boardToolMove: "Mover tela",
     btnBoardUndo: "Desfazer",
     btnBoardClear: "Limpar quadro",
     boardUnsupported: "Este navegador n\xE3o permite desenhar no quadro.",
@@ -3670,6 +3702,7 @@
     btnConfirmAnswer: "Confirmar resposta",
     customSimCorrect: "Resposta correta.",
     customSimWrong: "Resposta incorreta. A correta \xE9 {letter}.",
+    customSimToReview: "Quest\xE3o errada enviada para a revis\xE3o di\xE1ria.",
     customSimExplanation: "Explica\xE7\xE3o",
     btnSeeResult: "Ver resultado",
     customSimFinishedTitle: "Simulado conclu\xEDdo",
@@ -3906,8 +3939,18 @@
     btnOpenBoard: "\u6253\u5F00\u753B\u677F",
     btnCloseBoard: "\u5173\u95ED\u753B\u677F",
     boardTitle: "\u7B14\u8BB0\u753B\u677F",
-    boardHint: "\u7528\u624B\u6307\u4E66\u5199",
+    boardHint: "\u7528\u624B\u6307\u4E66\u5199\u3002\u4F7F\u7528\u201C\u79FB\u52A8\u5C4F\u5E55\u201D\u53EF\u817E\u51FA\u66F4\u591A\u7A7A\u95F4\u3002",
     boardCanvasLabel: "\u7528\u624B\u6307\u4E66\u5199\u7684\u753B\u677F\u533A\u57DF",
+    boardCanvasMoveLabel: "\u753B\u677F\u533A\u57DF\uFF0C\u53EF\u62D6\u52A8\u4EE5\u6EDA\u52A8\u5230\u66F4\u591A\u7A7A\u95F4",
+    boardScrollLabel: "\u753B\u677F\u6EDA\u52A8\u533A\u57DF",
+    boardColorGroup: "\u753B\u7B14\u989C\u8272",
+    boardColorInk: "\u58A8\u8272",
+    boardColorBlue: "\u84DD\u8272",
+    boardColorRed: "\u7EA2\u8272",
+    boardColorGreen: "\u7EFF\u8272",
+    boardToolGroup: "\u5DE5\u5177",
+    boardToolWrite: "\u4E66\u5199",
+    boardToolMove: "\u79FB\u52A8\u5C4F\u5E55",
     btnBoardUndo: "\u64A4\u9500",
     btnBoardClear: "\u6E05\u7A7A\u753B\u677F",
     boardUnsupported: "\u6B64\u6D4F\u89C8\u5668\u65E0\u6CD5\u5728\u753B\u677F\u4E0A\u7ED8\u56FE\u3002",
@@ -4200,6 +4243,7 @@
     btnConfirmAnswer: "\u786E\u8BA4\u7B54\u6848",
     customSimCorrect: "\u56DE\u7B54\u6B63\u786E\u3002",
     customSimWrong: "\u56DE\u7B54\u9519\u8BEF\u3002\u6B63\u786E\u7B54\u6848\u662F {letter}\u3002",
+    customSimToReview: "\u9519\u9898\u5DF2\u52A0\u5165\u6BCF\u65E5\u590D\u4E60\u3002",
     customSimExplanation: "\u89E3\u6790",
     btnSeeResult: "\u67E5\u770B\u7ED3\u679C",
     customSimFinishedTitle: "\u6A21\u62DF\u8003\u8BD5\u5B8C\u6210",
@@ -8117,11 +8161,19 @@
     aberto: false,
     carregando: false,
     tentativa: null,
-    iniciandoChat: false
+    iniciandoChat: false,
+    avisoRevisao: false
   };
   function useSimuladoCustom(options) {
     const { React } = getRuntime();
-    const { appCtx, workspaceRoot, setNotice, miniSimuladoAtivo, fecharCaixaMini } = options;
+    const {
+      appCtx,
+      workspaceRoot,
+      setNotice,
+      miniSimuladoAtivo,
+      fecharCaixaMini,
+      registrarQuestaoErrada
+    } = options;
     const t = typeof options.t === "function" ? options.t : defaultT;
     const [ui, setUi] = React.useState(INICIAL);
     const idAtualRef = React.useRef("");
@@ -8140,7 +8192,7 @@
         if (data.simulado === null) {
           idAtualRef.current = "";
           jaCarregouRef.current = true;
-          setUi((atual) => atual.simulado === null && atual.tentativa === null && !atual.carregando ? atual : { ...atual, simulado: null, tentativa: null, carregando: false });
+          setUi((atual) => atual.simulado === null && atual.tentativa === null && !atual.carregando ? atual : { ...atual, simulado: null, tentativa: null, carregando: false, avisoRevisao: false });
           return;
         }
         const simulado = normalizarSimuladoCustom(data.simulado);
@@ -8155,7 +8207,8 @@
             ...atual,
             simulado,
             carregando: false,
-            tentativa: atual.aberto ? criarTentativa() : null
+            tentativa: atual.aberto ? criarTentativa() : null,
+            avisoRevisao: false
           };
         });
         if (jaCarregouRef.current && anterior !== simulado.id) {
@@ -8188,6 +8241,37 @@
         document.removeEventListener("visibilitychange", aoVoltar);
       };
     }, []);
+    const processadasRef = React.useRef(0);
+    const simuladoProcessadoRef = React.useRef("");
+    React.useEffect(() => {
+      const simulado = ui.simulado;
+      const tentativa = ui.tentativa;
+      if (!simulado || !tentativa) {
+        processadasRef.current = 0;
+        simuladoProcessadoRef.current = "";
+        return;
+      }
+      if (simuladoProcessadoRef.current !== simulado.id) {
+        simuladoProcessadoRef.current = simulado.id;
+        processadasRef.current = 0;
+      }
+      let processadas = processadasRef.current;
+      if (tentativa.respostas.length < processadas) processadas = 0;
+      if (tentativa.respostas.length > processadas) {
+        let avisou = false;
+        for (let indice = processadas; indice < tentativa.respostas.length; indice += 1) {
+          const resposta = tentativa.respostas[indice];
+          if (resposta && !resposta.correta && registrarQuestaoErrada(simulado, indice)) {
+            avisou = true;
+          }
+        }
+        processadas = tentativa.respostas.length;
+        if (avisou) {
+          setUi((atual) => atual.avisoRevisao ? atual : { ...atual, avisoRevisao: true });
+        }
+      }
+      processadasRef.current = processadas;
+    }, [ui.simulado, ui.tentativa]);
     const alternar = () => {
       if (ui.aberto) {
         setUi((atual) => ({ ...atual, aberto: false }));
@@ -8229,11 +8313,11 @@
       setUi((atual) => {
         if (!atual.simulado || !atual.tentativa) return atual;
         const tentativa = avancarQuestao(atual.tentativa, atual.simulado.questoes.length);
-        return tentativa === atual.tentativa ? atual : { ...atual, tentativa };
+        return tentativa === atual.tentativa ? atual : { ...atual, tentativa, avisoRevisao: false };
       });
     };
     const refazer = () => {
-      setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa() } : atual);
+      setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false } : atual);
     };
     const serviceOf = (name) => {
       if (!isRecord4(appCtx) || typeof appCtx.get !== "function") return null;
@@ -8275,6 +8359,25 @@
   }
 
   // src/client/lib/quadro.ts
+  var FERRAMENTAS_DO_QUADRO = Object.freeze([
+    "escrever",
+    "mover"
+  ]);
+  var CORES_DO_QUADRO = Object.freeze([
+    "tinta",
+    "azul",
+    "vermelho",
+    "verde"
+  ]);
+  var TOKENS_DE_COR = Object.freeze({
+    tinta: "--dsw-alias-label-primary",
+    azul: "--dsw-alias-state-business-primary",
+    vermelho: "--dsw-alias-state-error-primary",
+    verde: "--dsw-alias-state-success-primary"
+  });
+  function tokenDaCor(cor) {
+    return TOKENS_DE_COR[cor];
+  }
   function pontoNoQuadro(clientX, clientY, retangulo) {
     if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
     if (!(retangulo.width > 0) || !(retangulo.height > 0)) return null;
@@ -8300,14 +8403,85 @@
     const { React } = getRuntime();
     const [aberto, setAberto] = React.useState(false);
     const [tracos, setTracos] = React.useState([]);
+    const [cor, setCor] = React.useState("tinta");
+    const [ferramenta, setFerramenta] = React.useState("escrever");
     return {
       aberto,
       alternar: () => setAberto((atual) => !atual),
       fechar: () => setAberto(false),
       tracos,
+      cor,
+      selecionarCor: (escolhida) => setCor(escolhida),
+      ferramenta,
+      selecionarFerramenta: (escolhida) => setFerramenta(escolhida),
       adicionarTraco: (traco) => setTracos((atuais) => acrescentarTraco(atuais, traco)),
       desfazer: () => setTracos((atuais) => desfazerUltimoTraco(atuais)),
       limpar: () => setTracos([])
+    };
+  }
+
+  // src/client/lib/simulado-review.ts
+  function idDoCartaoDoSimulado(simulado, indice) {
+    return "sim-" + simulado.id + "-q" + (indice + 1);
+  }
+  function montarCartaoDoSimulado(simulado, indice, at) {
+    const questao = simulado.questoes[indice];
+    if (!questao) return null;
+    const alternativaCorreta = questao.alternativas[questao.correta];
+    if (alternativaCorreta === void 0) return null;
+    const titulo = normalizeTag(simulado.titulo) || "Simulado";
+    const linhas = questao.alternativas.map((alternativa, posicao) => letraAlternativa(posicao) + ") " + alternativa);
+    const pergunta = questao.enunciado + "\n\n" + linhas.join("\n");
+    const gabarito = "Resposta correta: " + letraAlternativa(questao.correta) + ") " + alternativaCorreta;
+    const explicacao = questao.explicacao.trim();
+    const resposta = explicacao !== "" ? gabarito + "\n\n" + explicacao : gabarito;
+    return {
+      id: idDoCartaoDoSimulado(simulado, indice),
+      numero: "Q" + (indice + 1),
+      materia: "Simulado",
+      tema: titulo,
+      tag: defaultTag("Simulado", titulo),
+      pergunta,
+      resposta,
+      dica: "",
+      dica2: "",
+      tipo: "questao_errada",
+      referencia: ("Simulado: " + simulado.titulo + " - quest\xE3o " + (indice + 1)).slice(0, 200),
+      origem: "chat",
+      at,
+      causaOriginal: "",
+      variacaoDe: "",
+      imagem: null
+    };
+  }
+  function registrarRespostaDoSimulado(state, simulado, indice, correta, today, at) {
+    const semMudanca = { state, incluido: false, criado: false };
+    if (correta) return semMudanca;
+    const questao = simulado.questoes[indice];
+    if (!questao) return semMudanca;
+    const id = idDoCartaoDoSimulado(simulado, indice);
+    if (isHidden(state.ocultos, id)) return semMudanca;
+    const existente = (state.cards || []).find((card2) => card2.id === id);
+    if (!existente) {
+      const removido = (state.deleted || []).some((item) => item.id === id);
+      if (removido) return semMudanca;
+    }
+    let base = state;
+    let card = null;
+    let criado = false;
+    if (existente) {
+      card = normalizeCustomCards(withTagOverrides([existente], state.tags))[0] || null;
+    } else {
+      card = montarCartaoDoSimulado(simulado, indice, at);
+      if (!card) return semMudanca;
+      base = { ...state, cards: [...state.cards || [], card] };
+      criado = true;
+    }
+    if (!card) return semMudanca;
+    return {
+      state: answerState(base, card, false, today, at, "", ""),
+      incluido: true,
+      criado
     };
   }
 
@@ -8386,6 +8560,19 @@
       setNotice: base.setNotice,
       miniSimuladoAtivo: sim.simulado !== null,
       fecharCaixaMini: () => sim.setCaixaSimulado(false),
+      registrarQuestaoErrada: (simulado, indice) => {
+        const resultado = registrarRespostaDoSimulado(
+          refs.stateRef.current,
+          simulado,
+          indice,
+          false,
+          display.today,
+          (/* @__PURE__ */ new Date()).toISOString()
+        );
+        if (!resultado.incluido) return false;
+        hostSync.commit(resultado.state);
+        return true;
+      },
       t
     });
     const quadro = useQuadroState();
@@ -9867,16 +10054,140 @@
     );
   }
 
+  // src/client/components/ControlesDoQuadro.ts
+  var NOMES_DAS_CORES = Object.freeze({
+    tinta: "boardColorInk",
+    azul: "boardColorBlue",
+    vermelho: "boardColorRed",
+    verde: "boardColorGreen"
+  });
+  var NOMES_DAS_FERRAMENTAS = Object.freeze({
+    escrever: "boardToolWrite",
+    mover: "boardToolMove"
+  });
+  function estiloDeEscolha(ativo) {
+    return {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      padding: "5px 9px",
+      borderRadius: "999px",
+      cursor: "pointer",
+      fontSize: "12px",
+      fontWeight: ativo ? 600 : 400,
+      color: "inherit",
+      borderWidth: "1px",
+      borderStyle: "solid",
+      borderColor: ativo ? "var(--dsw-alias-state-business-primary)" : "var(--dsw-alias-border-l2, rgba(127,127,127,0.35))",
+      background: ativo ? "var(--dsw-alias-bg-layer-2, rgba(127,127,127,0.12))" : "transparent",
+      boxShadow: ativo ? "0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent)" : "none"
+    };
+  }
+  function ControlesDoQuadro(props) {
+    const { h, primitives } = getRuntime();
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const botoesDeCor = CORES_DO_QUADRO.map((cor) => {
+      const ativo = props.cor === cor;
+      const nome = t(NOMES_DAS_CORES[cor]);
+      return h(
+        primitives.Pill,
+        {
+          key: "cor-" + cor,
+          active: ativo,
+          "aria-label": nome,
+          "aria-pressed": ativo,
+          title: nome,
+          onClick: () => props.aoSelecionarCor(cor),
+          style: estiloDeEscolha(ativo)
+        },
+        h("span", {
+          "aria-hidden": "true",
+          style: {
+            display: "inline-block",
+            width: "14px",
+            height: "14px",
+            borderRadius: "50%",
+            background: "var(" + tokenDaCor(cor) + ")",
+            border: BORDA,
+            boxSizing: "border-box"
+          }
+        }),
+        nome
+      );
+    });
+    const botoesDeFerramenta = FERRAMENTAS_DO_QUADRO.map((ferramenta) => {
+      const ativo = props.ferramenta === ferramenta;
+      const nome = t(NOMES_DAS_FERRAMENTAS[ferramenta]);
+      return h(primitives.Pill, {
+        key: "ferramenta-" + ferramenta,
+        active: ativo,
+        "aria-label": nome,
+        "aria-pressed": ativo,
+        title: nome,
+        onClick: () => props.aoSelecionarFerramenta(ferramenta),
+        style: estiloDeEscolha(ativo)
+      }, nome);
+    });
+    return h(
+      "div",
+      {
+        style: {
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "10px",
+          alignItems: "center"
+        }
+      },
+      h("div", {
+        role: "group",
+        "aria-label": t("boardColorGroup"),
+        style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }
+      }, botoesDeCor),
+      h("div", {
+        role: "group",
+        "aria-label": t("boardToolGroup"),
+        style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }
+      }, botoesDeFerramenta)
+    );
+  }
+
   // src/client/components/QuadroDeAnotacoes.ts
-  var ALTURA_DO_QUADRO = "clamp(240px, 46vh, 420px)";
+  var ALTURA_DA_FOLHA = "1200px";
+  var ALTURA_VISIVEL = "clamp(320px, 60vh, 640px)";
   var ESPESSURA_DO_TRACO = 3;
   var DISTANCIA_MINIMA_DO_PONTO = 1;
   var ESCALA_MAXIMA = 3;
+  var CORES_DE_RESERVA = Object.freeze({
+    tinta: "#111111",
+    azul: "#2563eb",
+    vermelho: "#dc2626",
+    verde: "#16a34a"
+  });
+  function resolverCores(canvas) {
+    const cores = { ...CORES_DE_RESERVA };
+    if (typeof window === "undefined" || typeof window.getComputedStyle !== "function") return cores;
+    const estilo = window.getComputedStyle(canvas);
+    if (estilo.color) cores.tinta = estilo.color;
+    const anterior = canvas.style.color;
+    try {
+      for (const cor of CORES_DO_QUADRO) {
+        if (cor === "tinta") continue;
+        const token = tokenDaCor(cor);
+        if (estilo.getPropertyValue(token).trim() === "") continue;
+        canvas.style.color = "var(" + token + ")";
+        const resolvida = window.getComputedStyle(canvas).color;
+        if (resolvida) cores[cor] = resolvida;
+      }
+    } finally {
+      canvas.style.color = anterior;
+    }
+    return cores;
+  }
   function desenharTraco(ctx, traco, largura, altura) {
-    const primeiro = traco[0];
+    const primeiro = traco.pontos[0];
     if (!primeiro) return;
     const inicio = pontoNaTela(primeiro, largura, altura);
-    if (traco.length === 1) {
+    if (traco.pontos.length === 1) {
       ctx.beginPath();
       ctx.arc(inicio.x, inicio.y, ESPESSURA_DO_TRACO / 2, 0, Math.PI * 2);
       ctx.fill();
@@ -9884,8 +10195,8 @@
     }
     ctx.beginPath();
     ctx.moveTo(inicio.x, inicio.y);
-    for (let indice = 1; indice < traco.length; indice += 1) {
-      const ponto = traco[indice];
+    for (let indice = 1; indice < traco.pontos.length; indice += 1) {
+      const ponto = traco.pontos[indice];
       if (!ponto) continue;
       const alvo = pontoNaTela(ponto, largura, altura);
       ctx.lineTo(alvo.x, alvo.y);
@@ -9899,10 +10210,11 @@
     const canvasRef = React.useRef(null);
     const contextoRef = React.useRef(null);
     const tamanhoRef = React.useRef({ width: 0, height: 0 });
-    const tintaRef = React.useRef("#111111");
+    const coresRef = React.useRef(CORES_DE_RESERVA);
     const tracosRef = React.useRef(props.tracos);
     const ponteiroAtivoRef = React.useRef(null);
     const tracoAtualRef = React.useRef([]);
+    const corAtualRef = React.useRef(props.cor);
     const [suportado, setSuportado] = React.useState(true);
     tracosRef.current = props.tracos;
     const redesenhar = () => {
@@ -9919,9 +10231,12 @@
       ctx.lineWidth = ESPESSURA_DO_TRACO;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.strokeStyle = tintaRef.current;
-      ctx.fillStyle = tintaRef.current;
-      for (const traco of tracosRef.current) desenharTraco(ctx, traco, largura, altura);
+      for (const traco of tracosRef.current) {
+        const cor = coresRef.current[traco.cor] || coresRef.current.tinta;
+        ctx.strokeStyle = cor;
+        ctx.fillStyle = cor;
+        desenharTraco(ctx, traco, largura, altura);
+      }
     };
     const ajustarTamanho = () => {
       const canvas = canvasRef.current;
@@ -9949,10 +10264,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
-        const cor = window.getComputedStyle(canvas).color;
-        if (cor) tintaRef.current = cor;
-      }
+      coresRef.current = resolverCores(canvas);
       redesenhar();
     };
     React.useEffect(() => {
@@ -10008,6 +10320,9 @@
       if (ctx && ultimo) {
         const inicio = pontoNaTela(ultimo, largura, altura);
         const fim = pontoNaTela(ponto, largura, altura);
+        const cor = coresRef.current[corAtualRef.current] || coresRef.current.tinta;
+        ctx.strokeStyle = cor;
+        ctx.fillStyle = cor;
         ctx.beginPath();
         ctx.moveTo(inicio.x, inicio.y);
         ctx.lineTo(fim.x, fim.y);
@@ -10016,6 +10331,7 @@
       return ponto;
     };
     const iniciarTraco = (event) => {
+      if (props.ferramenta !== "escrever") return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
       if (ponteiroAtivoRef.current !== null) return;
       const canvas = event.currentTarget;
@@ -10024,6 +10340,7 @@
       event.preventDefault();
       ponteiroAtivoRef.current = event.pointerId;
       tracoAtualRef.current = [ponto];
+      corAtualRef.current = props.cor;
       try {
         if (typeof canvas.setPointerCapture === "function") {
           canvas.setPointerCapture(event.pointerId);
@@ -10052,7 +10369,9 @@
         redesenhar();
         return;
       }
-      if (pontos.length > 0) props.aoTerminarTraco(pontos);
+      if (pontos.length > 0) {
+        props.aoTerminarTraco({ cor: corAtualRef.current, pontos });
+      }
     };
     const perderCaptura = (event) => {
       if (event.pointerId === ponteiroAtivoRef.current) terminarTraco(event, false);
@@ -10079,28 +10398,55 @@
         h("div", { style: { ...estilos.subtitulo, marginBottom: 0 } }, t("boardTitle")),
         h("div", { style: estilos.muted }, t("boardHint"))
       ),
-      suportado ? h("canvas", {
-        ref: canvasRef,
-        "aria-label": t("boardCanvasLabel"),
-        onPointerDown: iniciarTraco,
-        onPointerMove: moverTraco,
-        onPointerUp: (event) => terminarTraco(event, false),
-        onPointerCancel: (event) => terminarTraco(event, true),
-        onLostPointerCapture: perderCaptura,
-        style: {
-          display: "block",
-          width: "100%",
-          height: ALTURA_DO_QUADRO,
-          touchAction: "none",
-          userSelect: "none",
-          WebkitUserSelect: "none",
-          cursor: "crosshair",
-          borderRadius: "8px",
-          border: BORDA,
-          background: "var(--dsw-alias-bg-layer-1)",
-          color: TEXTO
-        }
-      }) : h("div", { style: { ...estilos.muted, padding: "12px 0" } }, t("boardUnsupported")),
+      h(
+        "div",
+        { style: { marginBottom: "10px" } },
+        h(ControlesDoQuadro, {
+          cor: props.cor,
+          aoSelecionarCor: props.aoSelecionarCor,
+          ferramenta: props.ferramenta,
+          aoSelecionarFerramenta: props.aoSelecionarFerramenta,
+          t
+        })
+      ),
+      suportado ? h(
+        "div",
+        {
+          "data-quadro-rolagem": "",
+          role: "region",
+          tabIndex: 0,
+          "aria-label": t("boardScrollLabel"),
+          style: {
+            height: ALTURA_VISIVEL,
+            overflowY: "auto",
+            overflowX: "hidden",
+            WebkitOverflowScrolling: "touch",
+            borderRadius: "8px",
+            border: BORDA,
+            background: "var(--dsw-alias-bg-layer-1)"
+          }
+        },
+        h("canvas", {
+          ref: canvasRef,
+          "aria-label": props.ferramenta === "mover" ? t("boardCanvasMoveLabel") : t("boardCanvasLabel"),
+          onPointerDown: iniciarTraco,
+          onPointerMove: moverTraco,
+          onPointerUp: (event) => terminarTraco(event, false),
+          onPointerCancel: (event) => terminarTraco(event, true),
+          onLostPointerCapture: perderCaptura,
+          style: {
+            display: "block",
+            width: "100%",
+            height: ALTURA_DA_FOLHA,
+            touchAction: props.ferramenta === "mover" ? "pan-y" : "none",
+            userSelect: "none",
+            WebkitUserSelect: "none",
+            cursor: props.ferramenta === "mover" ? "grab" : "crosshair",
+            background: "var(--dsw-alias-bg-layer-1)",
+            color: TEXTO
+          }
+        })
+      ) : h("div", { style: { ...estilos.muted, padding: "12px 0" } }, t("boardUnsupported")),
       h(
         "div",
         { style: { ...estilos.linha, marginTop: "10px" } },
@@ -10614,6 +10960,7 @@
           "aria-live": "polite",
           style: { marginTop: "12px", fontWeight: 600, color: acertou ? VERDE : VERMELHO }
         }, acertou ? t("customSimCorrect") : t("customSimWrong", { letter: letraAlternativa(questao.correta) })),
+        !acertou && props.avisoRevisao ? h("div", { style: { ...estilos.muted, marginTop: "4px" } }, t("customSimToReview")) : null,
         questao.explicacao ? h(
           "div",
           { style: { ...estilos.resposta, marginTop: "10px" } },
@@ -10781,6 +11128,7 @@
         iniciarChat: custom.iniciarChat,
         quadroAberto: quadro.aberto,
         alternarQuadro: quadro.alternar,
+        avisoRevisao: custom.avisoRevisao,
         t
       }) : h(FilaDoDia, {
         current: derived.current,
@@ -10820,6 +11168,10 @@
       }),
       quadro.aberto ? h(QuadroDeAnotacoes, {
         tracos: quadro.tracos,
+        cor: quadro.cor,
+        aoSelecionarCor: quadro.selecionarCor,
+        ferramenta: quadro.ferramenta,
+        aoSelecionarFerramenta: quadro.selecionarFerramenta,
         aoTerminarTraco: quadro.adicionarTraco,
         aoDesfazer: quadro.desfazer,
         aoLimpar: quadro.limpar,

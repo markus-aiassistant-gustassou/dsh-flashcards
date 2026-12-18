@@ -186,6 +186,9 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `montarComQuadro` | 13-15 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
+| `preventDefault` | 135-135 | `none` | Função auxiliar `preventDefault`. |
+| `getBoundingClientRect` | 137-137 | `none` | Função auxiliar `getBoundingClientRect`. |
+| `setPointerCapture` | 138-138 | `none` | Função auxiliar `setPointerCapture`. |
 
 ### `render-simulado-custom.test.ts`
 
@@ -236,6 +239,12 @@ Sem funções nomeadas.
 | --- | --- | --- | --- |
 | `setHeader` | 66-66 | `none` | Função auxiliar `setHeader`. |
 | `end` | 67-67 | `none` | Função auxiliar `end`. |
+
+### `simulado-review.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `estadoVazio` | 37-53 | `none` | Função auxiliar `estadoVazio`. |
 
 ### `sources-log.test.ts`
 

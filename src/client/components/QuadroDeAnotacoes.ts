@@ -3,20 +3,57 @@ import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
 import { BORDA, estilos, TEXTO } from '../styles.ts';
 import {
+  CORES_DO_QUADRO,
   pontoNaTela,
   pontoNoQuadro,
+  tokenDaCor,
+  type CorDoQuadro,
+  type FerramentaDoQuadro,
   type PontoDoQuadro,
   type TracoDoQuadro,
 } from '../lib/quadro.ts';
+import { ControlesDoQuadro } from './ControlesDoQuadro.ts';
 import { botaoClaro } from './ui.ts';
 
-const ALTURA_DO_QUADRO = 'clamp(240px, 46vh, 420px)';
+const ALTURA_DA_FOLHA = '1200px';
+const ALTURA_VISIVEL = 'clamp(320px, 60vh, 640px)';
 const ESPESSURA_DO_TRACO = 3;
 const DISTANCIA_MINIMA_DO_PONTO = 1;
 const ESCALA_MAXIMA = 3;
+const CORES_DE_RESERVA: Readonly<Record<CorDoQuadro, string>> = Object.freeze({
+  tinta: '#111111',
+  azul: '#2563eb',
+  vermelho: '#dc2626',
+  verde: '#16a34a',
+});
+
+function resolverCores(canvas: HTMLCanvasElement): Readonly<Record<CorDoQuadro, string>> {
+  const cores: Record<CorDoQuadro, string> = { ...CORES_DE_RESERVA };
+  if (typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') return cores;
+  const estilo = window.getComputedStyle(canvas);
+  if (estilo.color) cores.tinta = estilo.color;
+  const anterior = canvas.style.color;
+  try {
+    for (const cor of CORES_DO_QUADRO) {
+      if (cor === 'tinta') continue;
+      const token = tokenDaCor(cor);
+      if (estilo.getPropertyValue(token).trim() === '') continue;
+      canvas.style.color = 'var(' + token + ')';
+      const resolvida = window.getComputedStyle(canvas).color;
+      if (resolvida) cores[cor] = resolvida;
+    }
+  } finally {
+    canvas.style.color = anterior;
+  }
+  return cores;
+}
 
 export interface QuadroDeAnotacoesProps {
   tracos: readonly TracoDoQuadro[];
+  cor: CorDoQuadro;
+  aoSelecionarCor: (cor: CorDoQuadro) => void;
+  ferramenta: FerramentaDoQuadro;
+  aoSelecionarFerramenta: (ferramenta: FerramentaDoQuadro) => void;
   aoTerminarTraco: (traco: TracoDoQuadro) => void;
   aoDesfazer: () => void;
   aoLimpar: () => void;
@@ -30,10 +67,10 @@ function desenharTraco(
   largura: number,
   altura: number,
 ): void {
-  const primeiro = traco[0];
+  const primeiro = traco.pontos[0];
   if (!primeiro) return;
   const inicio = pontoNaTela(primeiro, largura, altura);
-  if (traco.length === 1) {
+  if (traco.pontos.length === 1) {
     ctx.beginPath();
     ctx.arc(inicio.x, inicio.y, ESPESSURA_DO_TRACO / 2, 0, Math.PI * 2);
     ctx.fill();
@@ -41,8 +78,8 @@ function desenharTraco(
   }
   ctx.beginPath();
   ctx.moveTo(inicio.x, inicio.y);
-  for (let indice = 1; indice < traco.length; indice += 1) {
-    const ponto = traco[indice];
+  for (let indice = 1; indice < traco.pontos.length; indice += 1) {
+    const ponto = traco.pontos[indice];
     if (!ponto) continue;
     const alvo = pontoNaTela(ponto, largura, altura);
     ctx.lineTo(alvo.x, alvo.y);
@@ -58,10 +95,11 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const contextoRef = React.useRef<CanvasRenderingContext2D | null>(null);
   const tamanhoRef = React.useRef({ width: 0, height: 0 });
-  const tintaRef = React.useRef('#111111');
+  const coresRef = React.useRef<Readonly<Record<CorDoQuadro, string>>>(CORES_DE_RESERVA);
   const tracosRef = React.useRef<readonly TracoDoQuadro[]>(props.tracos);
   const ponteiroAtivoRef = React.useRef<number | null>(null);
   const tracoAtualRef = React.useRef<PontoDoQuadro[]>([]);
+  const corAtualRef = React.useRef<CorDoQuadro>(props.cor);
   const [suportado, setSuportado] = React.useState(true);
   tracosRef.current = props.tracos;
 
@@ -79,9 +117,12 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
     ctx.lineWidth = ESPESSURA_DO_TRACO;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = tintaRef.current;
-    ctx.fillStyle = tintaRef.current;
-    for (const traco of tracosRef.current) desenharTraco(ctx, traco, largura, altura);
+    for (const traco of tracosRef.current) {
+      const cor = coresRef.current[traco.cor] || coresRef.current.tinta;
+      ctx.strokeStyle = cor;
+      ctx.fillStyle = cor;
+      desenharTraco(ctx, traco, largura, altura);
+    }
   };
 
   const ajustarTamanho = (): void => {
@@ -110,10 +151,7 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
-      const cor = window.getComputedStyle(canvas).color;
-      if (cor) tintaRef.current = cor;
-    }
+    coresRef.current = resolverCores(canvas);
     redesenhar();
   };
 
@@ -171,6 +209,9 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
     if (ctx && ultimo) {
       const inicio = pontoNaTela(ultimo, largura, altura);
       const fim = pontoNaTela(ponto, largura, altura);
+      const cor = coresRef.current[corAtualRef.current] || coresRef.current.tinta;
+      ctx.strokeStyle = cor;
+      ctx.fillStyle = cor;
       ctx.beginPath();
       ctx.moveTo(inicio.x, inicio.y);
       ctx.lineTo(fim.x, fim.y);
@@ -180,6 +221,7 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
   };
 
   const iniciarTraco = (event: ReactPointerEvent<HTMLCanvasElement>): void => {
+    if (props.ferramenta !== 'escrever') return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (ponteiroAtivoRef.current !== null) return;
     const canvas = event.currentTarget;
@@ -188,6 +230,7 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
     event.preventDefault();
     ponteiroAtivoRef.current = event.pointerId;
     tracoAtualRef.current = [ponto];
+    corAtualRef.current = props.cor;
     try {
       if (typeof canvas.setPointerCapture === 'function') {
         canvas.setPointerCapture(event.pointerId);
@@ -223,7 +266,9 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
       redesenhar();
       return;
     }
-    if (pontos.length > 0) props.aoTerminarTraco(pontos);
+    if (pontos.length > 0) {
+      props.aoTerminarTraco({ cor: corAtualRef.current, pontos });
+    }
   };
 
   const perderCaptura = (event: ReactPointerEvent<HTMLCanvasElement>): void => {
@@ -247,10 +292,35 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
     },
       h('div', { style: { ...estilos.subtitulo, marginBottom: 0 } }, t('boardTitle')),
       h('div', { style: estilos.muted }, t('boardHint'))),
+    h('div', { style: { marginBottom: '10px' } },
+      h(ControlesDoQuadro, {
+        cor: props.cor,
+        aoSelecionarCor: props.aoSelecionarCor,
+        ferramenta: props.ferramenta,
+        aoSelecionarFerramenta: props.aoSelecionarFerramenta,
+        t,
+      })),
     suportado
-      ? h('canvas', {
+      ? h('div', {
+          'data-quadro-rolagem': '',
+          role: 'region',
+          tabIndex: 0,
+          'aria-label': t('boardScrollLabel'),
+          style: {
+            height: ALTURA_VISIVEL,
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            WebkitOverflowScrolling: 'touch',
+            borderRadius: '8px',
+            border: BORDA,
+            background: 'var(--dsw-alias-bg-layer-1)',
+          },
+        },
+        h('canvas', {
           ref: canvasRef,
-          'aria-label': t('boardCanvasLabel'),
+          'aria-label': props.ferramenta === 'mover'
+            ? t('boardCanvasMoveLabel')
+            : t('boardCanvasLabel'),
           onPointerDown: iniciarTraco,
           onPointerMove: moverTraco,
           onPointerUp: (event: ReactPointerEvent<HTMLCanvasElement>) => terminarTraco(event, false),
@@ -259,17 +329,15 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
           style: {
             display: 'block',
             width: '100%',
-            height: ALTURA_DO_QUADRO,
-            touchAction: 'none',
+            height: ALTURA_DA_FOLHA,
+            touchAction: props.ferramenta === 'mover' ? 'pan-y' : 'none',
             userSelect: 'none',
             WebkitUserSelect: 'none',
-            cursor: 'crosshair',
-            borderRadius: '8px',
-            border: BORDA,
+            cursor: props.ferramenta === 'mover' ? 'grab' : 'crosshair',
             background: 'var(--dsw-alias-bg-layer-1)',
             color: TEXTO,
           },
-        })
+        }))
       : h('div', { style: { ...estilos.muted, padding: '12px 0' } }, t('boardUnsupported')),
     h('div', { style: { ...estilos.linha, marginTop: '10px' } },
       botaoClaro(t('btnBoardUndo'), props.aoDesfazer),

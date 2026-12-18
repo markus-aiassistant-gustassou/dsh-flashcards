@@ -122,6 +122,7 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
             iniciarChat: custom.iniciarChat,
             quadroAberto: quadro.aberto,
             alternarQuadro: quadro.alternar,
+            avisoRevisao: custom.avisoRevisao,
             t,
           })
         : h(FilaDoDia, {
@@ -161,6 +162,10 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
     quadro.aberto
       ? h(QuadroDeAnotacoes, {
           tracos: quadro.tracos,
+          cor: quadro.cor,
+          aoSelecionarCor: quadro.selecionarCor,
+          ferramenta: quadro.ferramenta,
+          aoSelecionarFerramenta: quadro.selecionarFerramenta,
           aoTerminarTraco: quadro.adicionarTraco,
           aoDesfazer: quadro.desfazer,
           aoLimpar: quadro.limpar,

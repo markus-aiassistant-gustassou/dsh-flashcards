@@ -118,10 +118,11 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `pontoNoQuadro` | 16-29 | `clientX: number, clientY: number, retangulo: RetanguloDoQuadro` | Converte a posição do toque em ponto de 0 a 1 dentro do quadro, preso às bordas. |
-| `pontoNaTela` | 32-38 | `ponto: PontoDoQuadro, largura: number, altura: number` | Converte um ponto normalizado para a posição em pixels do canvas. |
-| `acrescentarTraco` | 41-46 | `tracos: readonly TracoDoQuadro[], traco: TracoDoQuadro` | Devolve uma lista nova com o traço acrescentado no fim. |
-| `desfazerUltimoTraco` | 49-53 | `tracos: readonly TracoDoQuadro[]` | Devolve uma lista nova sem o último traço. |
+| `tokenDaCor` | 33-35 | `cor: CorDoQuadro` | Nome do token de tema que representa a cor escolhida. |
+| `pontoNoQuadro` | 50-63 | `clientX: number, clientY: number, retangulo: RetanguloDoQuadro` | Converte a posição do toque em ponto de 0 a 1 dentro do quadro, preso às bordas. |
+| `pontoNaTela` | 66-72 | `ponto: PontoDoQuadro, largura: number, altura: number` | Converte um ponto normalizado para a posição em pixels do canvas. |
+| `acrescentarTraco` | 75-80 | `tracos: readonly TracoDoQuadro[], traco: TracoDoQuadro` | Devolve uma lista nova com o traço acrescentado no fim. |
+| `desfazerUltimoTraco` | 83-87 | `tracos: readonly TracoDoQuadro[]` | Devolve uma lista nova sem o último traço. |
 
 ### `simulado-attempt.ts`
 
@@ -133,6 +134,14 @@ Sem funções nomeadas.
 | `avancarQuestao` | 79-93 | `tentativa: SimuladoCustomTentativa, totalQuestoes: number` | Avança para a questão seguinte ou fecha o simulado no resumo. |
 | `resumirTentativa` | 96-104 | `tentativa: SimuladoCustomTentativa` | Calcula acertos, total respondido e percentual inteiro. |
 | `letraAlternativa` | 107-110 | `indice: number` | Letra visível da alternativa (A, B, C...). |
+
+### `simulado-review.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `idDoCartaoDoSimulado` | 25-27 | `simulado: SimuladoCustom, indice: number` | Identificador estável de um cartão de revisão para uma questão do simulado. |
+| `montarCartaoDoSimulado` | 39-74 | `simulado: SimuladoCustom, indice: number, at: string` | Monta o cartão de revisão com o texto que a questão tinha no simulado. |
+| `registrarRespostaDoSimulado` | 88-129 | `state: PanelState, simulado: SimuladoCustom, indice: number, correta: boolean, today: string, at: string` | Só a resposta errada entra na revisão. Acerto não cria cartão e não mexe em |
 
 ### `state-ops.ts`
 

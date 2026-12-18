@@ -3,7 +3,41 @@ export interface PontoDoQuadro {
   y: number;
 }
 
-export type TracoDoQuadro = readonly PontoDoQuadro[];
+/** Cores oferecidas para o pincel do quadro. */
+export type CorDoQuadro = 'tinta' | 'azul' | 'vermelho' | 'verde';
+
+/** Ferramentas do quadro: escrever ou rolar a folha. */
+export type FerramentaDoQuadro = 'escrever' | 'mover';
+
+export const FERRAMENTAS_DO_QUADRO: readonly FerramentaDoQuadro[] = Object.freeze([
+  'escrever',
+  'mover',
+]);
+
+/** Ordem em que as cores aparecem na barra do quadro. */
+export const CORES_DO_QUADRO: readonly CorDoQuadro[] = Object.freeze([
+  'tinta',
+  'azul',
+  'vermelho',
+  'verde',
+]);
+
+const TOKENS_DE_COR: Readonly<Record<CorDoQuadro, string>> = Object.freeze({
+  tinta: '--dsw-alias-label-primary',
+  azul: '--dsw-alias-state-business-primary',
+  vermelho: '--dsw-alias-state-error-primary',
+  verde: '--dsw-alias-state-success-primary',
+});
+
+/** Nome do token de tema que representa a cor escolhida. */
+export function tokenDaCor(cor: CorDoQuadro): string {
+  return TOKENS_DE_COR[cor];
+}
+
+export interface TracoDoQuadro {
+  readonly cor: CorDoQuadro;
+  readonly pontos: readonly PontoDoQuadro[];
+}
 
 export interface RetanguloDoQuadro {
   left: number;
