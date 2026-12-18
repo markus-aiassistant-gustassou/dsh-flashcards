@@ -10033,14 +10033,14 @@
       ) : h(
         "div",
         { style: estilos.linha },
-        hint < 1 && (dica !== "" || dica2 !== "") ? botaoClaro(dica !== "" && dica2 !== "" ? t("btnShowHintsPlural") : t("btnShowHintsSingle"), () => setHint(1)) : null,
-        lacunasNaPergunta > 0 && !lacunasVisiveis ? botaoClaro(lacunasNaPergunta === 1 ? t("btnShowGapOne") : t("btnShowGapMany"), () => setLacunasVisiveis(true)) : null,
-        botaoClaro(enviando === "ajuda" ? t("btnOpeningConversation") : t("btnAskHelp"), aoPedirAjuda),
         alternativas ? h(primitives.Button, {
           variant: "primary",
           disabled: selecionada === null,
           onClick: () => setRevealed(true)
         }, t("btnConfirmAnswer")) : botao(t("btnShowAnswer"), AZUL, () => setRevealed(true)),
+        hint < 1 && (dica !== "" || dica2 !== "") ? botaoClaro(dica !== "" && dica2 !== "" ? t("btnShowHintsPlural") : t("btnShowHintsSingle"), () => setHint(1)) : null,
+        lacunasNaPergunta > 0 && !lacunasVisiveis ? botaoClaro(lacunasNaPergunta === 1 ? t("btnShowGapOne") : t("btnShowGapMany"), () => setLacunasVisiveis(true)) : null,
+        botaoClaro(enviando === "ajuda" ? t("btnOpeningConversation") : t("btnAskHelp"), aoPedirAjuda),
         botaoClaro(t("btnSnooze"), snooze),
         botaoQuadro
       );

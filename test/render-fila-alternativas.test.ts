@@ -95,3 +95,19 @@ test('cartão próprio sem alternativas mantém o fluxo de Mostrar resposta', ()
   assert.ok(acharBotao(arvore, 'Mostrar resposta'));
   assert.equal(acharBotao(arvore, 'Confirmar resposta'), null);
 });
+
+test('o botão Confirmar resposta é o primeiro da linha de ações do cartão', () => {
+  const arvore = montar(estadoVazio);
+  const linhas = acharTodos(arvore, (no) => no.type === 'div'
+    && no.children.some((filho) => acharBotao(filho, 'Confirmar resposta') !== null));
+  const linha = linhas[linhas.length - 1];
+  assert.ok(linha, 'faltou a linha de ações do cartão');
+  const rotulos = acharTodos(linha, (no) => no.type === 'button').map((botao) => texto(botao));
+  assert.deepEqual(rotulos, [
+    'Confirmar resposta',
+    'Ver dicas',
+    'Pedir ajuda',
+    'Adiar para amanhã',
+    'Abrir quadro',
+  ]);
+});
