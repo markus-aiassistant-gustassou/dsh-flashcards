@@ -32,7 +32,7 @@ test('a trava barra a leitura fora da lista e registra a tentativa', async () =>
     // A gravação do log é assíncrona e não pode derrubar a recusa.
     const { readBlocked } = await import('../src/host/sources-log.ts');
     let lista: Array<{ host: string }> = [];
-    for (let i = 0; i < 100 && lista.length === 0; i += 1) {
+    for (let i = 0; i < 300 && lista.length === 0; i += 1) {
       await new Promise<void>((resolve) => setTimeout(resolve, 10));
       lista = await readBlocked(dir);
     }

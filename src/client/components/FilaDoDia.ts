@@ -57,7 +57,7 @@ export interface FilaDoDiaProps {
 }
 
 export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
-  const { h, primitives } = getRuntime();
+  const { h, primitives, React } = getRuntime();
   const {
     current, pendentes, feitasHoje, limiteHoje, upcoming, today,
     extraToday, setExtraToday, setNotice, adiantarUma, setCaixaSimulado,
@@ -73,6 +73,24 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
     quadroAberto ? t('btnCloseBoard') : t('btnOpenBoard'),
     alternarQuadro,
   );
+  const alternativas = current ? normalizarAlternativas(current.alternativas, current.correta) : null;
+  const selecionada = alternativas !== null
+    && alternativaSelecionada !== null
+    && alternativaSelecionada >= 0
+    && alternativaSelecionada < alternativas.alternativas.length
+    ? alternativaSelecionada
+    : null;
+  const confirmada = alternativas !== null && revealed && selecionada !== null;
+  const acertou = confirmada && alternativas !== null && selecionada === alternativas.correta;
+  const mostrarAcertei = !confirmada || acertou;
+  const mostrarMotivos = !confirmada || !acertou;
+  const acoesRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (!confirmada || !acoesRef.current || typeof acoesRef.current.querySelector !== 'function') return;
+    const alvo = acoesRef.current.querySelector('[data-acao-principal="true"]') as HTMLElement | null;
+    if (alvo && typeof alvo.focus === 'function') alvo.focus();
+  }, [confirmada, revealed, current ? current.id : '']);
 
   let corpo;
   if (!current) {
@@ -109,17 +127,6 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
           botaoClaro(t('btnOpenMiniTest'), () => setCaixaSimulado(true))));
     }
   } else {
-    const alternativas = normalizarAlternativas(current.alternativas, current.correta);
-    const selecionada = alternativas !== null
-      && alternativaSelecionada !== null
-      && alternativaSelecionada >= 0
-      && alternativaSelecionada < alternativas.alternativas.length
-      ? alternativaSelecionada
-      : null;
-    const confirmada = alternativas !== null && revealed && selecionada !== null;
-    const acertou = confirmada && alternativas !== null && selecionada === alternativas.correta;
-    const mostrarAcertei = !confirmada || acertou;
-    const mostrarMotivos = !confirmada || !acertou;
     const dica = cardDica(current);
     const dica2 = cardDica2(current);
     const lacunasNaPergunta = quantasLacunas(current.pergunta);
@@ -159,7 +166,7 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
     const explicacaoAnterior = ultimaExplicacao && diaDaExplicacao !== today ? ultimaExplicacao : null;
 
     const acoes = revealed
-      ? h('div', {},
+      ? h('div', { ref: acoesRef },
           confirmada && alternativas
             ? h('div', {
                 'aria-live': 'polite',
@@ -186,18 +193,27 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
               style: { ...estilos.entrada, resize: 'vertical', fontFamily: 'inherit' },
             })),
           h('div', { style: estilos.linha },
-            mostrarAcertei ? botao(t('btnCorrect'), VERDE, () => answer(true)) : null,
+            mostrarAcertei
+              ? (confirmada
+                  ? h(primitives.Button, {
+                      variant: 'primary',
+                      'data-acao-principal': 'true',
+                      onClick: () => answer(true),
+                    }, t('btnCorrect'))
+                  : botao(t('btnCorrect'), VERDE, () => answer(true)))
+              : null,
             botaoClaro(enviando === 'ajuda' ? t('btnOpeningConversation') : t('btnAskHelp'), aoPedirAjuda),
             botaoClaro(t('btnSnooze'), snooze),
             botaoQuadro),
           mostrarMotivos
             ? h('div', { style: estilos.motivo },
                 h('span', { style: estilos.muted }, t('wrongFor')),
-                CAUSAS.map((causa) => h(primitives.Button, {
+                CAUSAS.map((causa, indice) => h(primitives.Button, {
                   key: causa,
                   variant: 'outline',
                   size: 'sm',
                   title: causaTexto(t, causa, 'title'),
+                  ...(confirmada && !acertou && indice === 0 ? { 'data-acao-principal': 'true' } : {}),
                   onClick: () => answer(false, causa),
                 }, causaTexto(t, causa, 'label'))))
             : null)

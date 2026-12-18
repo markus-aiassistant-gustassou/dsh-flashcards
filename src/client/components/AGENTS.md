@@ -80,7 +80,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `FilaDoDia` | 59-260 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
+| `FilaDoDia` | 59-276 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
 
 ### `Fontes.ts`
 

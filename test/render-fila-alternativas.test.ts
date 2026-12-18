@@ -40,6 +40,7 @@ test('confirmar com a escolha certa destaca a correta e mostra Acertei sem os mo
   assert.match(conteudo, /Pista 1/);
   assert.match(conteudo, /Pista 2, mais perto do primeiro passo/);
   assert.ok(acharBotao(arvore, 'Acertei'));
+  assert.equal(acharBotao(arvore, 'Acertei')?.props['data-acao-principal'], 'true');
   assert.equal(acharBotao(arvore, 'Lacuna'), null);
   assert.equal(conteudo.includes('Errei por:'), false);
   assert.equal(radios(arvore).every((radio) => radio.props.disabled === true), true);
@@ -54,6 +55,8 @@ test('confirmar com a escolha errada mostra os motivos e esconde Acertei', () =>
   assert.ok(acharBotao(arvore, 'Lacuna'));
   assert.ok(acharBotao(arvore, 'Conta'));
   assert.ok(acharBotao(arvore, 'Enunciado'));
+  assert.equal(acharBotao(arvore, 'Lacuna')?.props['data-acao-principal'], 'true');
+  assert.equal(acharBotao(arvore, 'Conta')?.props['data-acao-principal'], undefined);
   assert.equal(acharBotao(arvore, 'Acertei'), null);
   assert.equal(radios(arvore).every((radio) => radio.props.disabled === true), true);
 });

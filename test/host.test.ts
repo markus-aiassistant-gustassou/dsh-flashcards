@@ -82,6 +82,7 @@ test('a ferramenta de dificuldade exige alternativas e guarda a correta no cart√
     assert.equal(propriedades.alternativas?.minItems, 2);
     assert.equal(propriedades.alternativas?.maxItems, 5);
     assert.equal(propriedades.correta?.type, 'integer');
+    assert.equal(tool.definition.description.includes('distintas'), false);
     assert.ok(tool.definition.parameters.required.includes('alternativas'));
     assert.ok(tool.definition.parameters.required.includes('correta'));
 

@@ -9806,7 +9806,7 @@
 
   // src/client/components/FilaDoDia.ts
   function FilaDoDia(props) {
-    const { h, primitives } = getRuntime();
+    const { h, primitives, React } = getRuntime();
     const {
       current,
       pendentes,
@@ -9848,6 +9848,18 @@
       quadroAberto ? t("btnCloseBoard") : t("btnOpenBoard"),
       alternarQuadro
     );
+    const alternativas = current ? normalizarAlternativas(current.alternativas, current.correta) : null;
+    const selecionada = alternativas !== null && alternativaSelecionada !== null && alternativaSelecionada >= 0 && alternativaSelecionada < alternativas.alternativas.length ? alternativaSelecionada : null;
+    const confirmada = alternativas !== null && revealed && selecionada !== null;
+    const acertou = confirmada && alternativas !== null && selecionada === alternativas.correta;
+    const mostrarAcertei = !confirmada || acertou;
+    const mostrarMotivos = !confirmada || !acertou;
+    const acoesRef = React.useRef(null);
+    React.useEffect(() => {
+      if (!confirmada || !acoesRef.current || typeof acoesRef.current.querySelector !== "function") return;
+      const alvo = acoesRef.current.querySelector('[data-acao-principal="true"]');
+      if (alvo && typeof alvo.focus === "function") alvo.focus();
+    }, [confirmada, revealed, current ? current.id : ""]);
     let corpo;
     if (!current) {
       if (pendentes > 0) {
@@ -9909,12 +9921,6 @@
         );
       }
     } else {
-      const alternativas = normalizarAlternativas(current.alternativas, current.correta);
-      const selecionada = alternativas !== null && alternativaSelecionada !== null && alternativaSelecionada >= 0 && alternativaSelecionada < alternativas.alternativas.length ? alternativaSelecionada : null;
-      const confirmada = alternativas !== null && revealed && selecionada !== null;
-      const acertou = confirmada && alternativas !== null && selecionada === alternativas.correta;
-      const mostrarAcertei = !confirmada || acertou;
-      const mostrarMotivos = !confirmada || !acertou;
       const dica = cardDica(current);
       const dica2 = cardDica2(current);
       const lacunasNaPergunta = quantasLacunas(current.pergunta);
@@ -9970,7 +9976,7 @@
       const explicacaoAnterior = ultimaExplicacao && diaDaExplicacao !== today ? ultimaExplicacao : null;
       const acoes = revealed ? h(
         "div",
-        {},
+        { ref: acoesRef },
         confirmada && alternativas ? h("div", {
           "aria-live": "polite",
           style: { marginTop: "12px", fontWeight: 600, color: acertou ? VERDE : VERMELHO }
@@ -10002,7 +10008,11 @@
         h(
           "div",
           { style: estilos.linha },
-          mostrarAcertei ? botao(t("btnCorrect"), VERDE, () => answer(true)) : null,
+          mostrarAcertei ? confirmada ? h(primitives.Button, {
+            variant: "primary",
+            "data-acao-principal": "true",
+            onClick: () => answer(true)
+          }, t("btnCorrect")) : botao(t("btnCorrect"), VERDE, () => answer(true)) : null,
           botaoClaro(enviando === "ajuda" ? t("btnOpeningConversation") : t("btnAskHelp"), aoPedirAjuda),
           botaoClaro(t("btnSnooze"), snooze),
           botaoQuadro
@@ -10011,11 +10021,12 @@
           "div",
           { style: estilos.motivo },
           h("span", { style: estilos.muted }, t("wrongFor")),
-          CAUSAS.map((causa) => h(primitives.Button, {
+          CAUSAS.map((causa, indice) => h(primitives.Button, {
             key: causa,
             variant: "outline",
             size: "sm",
             title: causaTexto(t, causa, "title"),
+            ...confirmada && !acertou && indice === 0 ? { "data-acao-principal": "true" } : {},
             onClick: () => answer(false, causa)
           }, causaTexto(t, causa, "label")))
         ) : null

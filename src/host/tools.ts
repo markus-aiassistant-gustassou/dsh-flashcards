@@ -52,7 +52,7 @@ export function makeTools(
             items: { type: 'string' },
             minItems: 2,
             maxItems: 5,
-            description: 'De 2 a 5 alternativas distintas, na ordem em que devem aparecer no cartão. Uma delas precisa ser a correta.',
+            description: 'De 2 a 5 alternativas, na ordem em que devem aparecer no cartão. Uma delas precisa ser a correta.',
           },
           correta: {
             type: 'integer',

@@ -134,7 +134,7 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `semTag` | 177-177 | `none` | Função auxiliar `semTag`. |
+| `semTag` | 178-178 | `none` | Função auxiliar `semTag`. |
 
 ### `merge.test.ts`
 
