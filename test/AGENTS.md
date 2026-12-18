@@ -156,7 +156,8 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `next` | 63-63 | `none` | Função auxiliar `next`. |
+| `temGoogle` | 35-35 | `none` | Função auxiliar `temGoogle`. |
+| `next` | 64-64 | `none` | Função auxiliar `next`. |
 
 ### `host.test.ts`
 

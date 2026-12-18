@@ -32,11 +32,12 @@ test('a trava barra a leitura fora da lista e registra a tentativa', async () =>
     // A gravação do log é assíncrona e não pode derrubar a recusa.
     const { readBlocked } = await import('../src/host/sources-log.ts');
     let lista: Array<{ host: string }> = [];
-    for (let i = 0; i < 300 && lista.length === 0; i += 1) {
+    const temGoogle = (): boolean => lista.some((item) => item.host === 'google.com');
+    for (let i = 0; i < 300 && !temGoogle(); i += 1) {
       await new Promise<void>((resolve) => setTimeout(resolve, 10));
       lista = await readBlocked(dir);
     }
-    assert.ok(lista.some((item) => item.host === 'google.com'), 'a tentativa deveria estar no log');
+    assert.ok(temGoogle(), 'a tentativa deveria estar no log');
   });
 });
 
