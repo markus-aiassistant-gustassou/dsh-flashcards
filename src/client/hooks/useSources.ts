@@ -1,4 +1,6 @@
 import { HOST_SETTINGS, HOST_SOURCES } from '../constants.ts';
+import { errorMessage } from '../lib/errors.ts';
+import { isRecord } from '../../shared/state-types.ts';
 import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
 import type { FonteBloqueada } from '../types.ts';
@@ -13,20 +15,14 @@ export interface UseSourcesOptions {
 }
 
 export interface SourcesActions {
-  refreshSources: () => void;
+  refreshSources: () => Promise<boolean>;
   addDomain: () => void;
   removeDomain: (domain: string) => void;
   allowBlockedHost: (host: string) => void;
   clearBlockedList: () => void;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
-function errorMessage(error: unknown): string {
-  return isRecord(error) && typeof error.message === 'string' ? error.message : '';
-}
 
 export function useSources(options: UseSourcesOptions): SourcesActions {
   const { React } = getRuntime();
@@ -40,33 +36,30 @@ export function useSources(options: UseSourcesOptions): SourcesActions {
   const refreshSeqRef = React.useRef(0);
   const aliveRef = React.useRef({ alive: true });
 
-  const refreshSources = (): void => {
-    if (typeof fetch !== 'function') return;
+  const refreshSources = (): Promise<boolean> => {
+    if (typeof fetch !== 'function' || !aliveRef.current.alive) return Promise.resolve(false);
     const seq = refreshSeqRef.current + 1;
     refreshSeqRef.current = seq;
-    fetch(HOST_SOURCES, { headers: { accept: 'application/json' } })
+    return fetch(HOST_SOURCES, { headers: { accept: 'application/json' } })
       .then((response) => {
         if (!response.ok) throw new Error('http ' + response.status);
         return response.json() as Promise<unknown>;
       })
       .then((data) => {
-        if (!aliveRef.current.alive || seq !== refreshSeqRef.current) return;
+        if (!aliveRef.current.alive || seq !== refreshSeqRef.current) return false;
         const lista = isRecord(data) && Array.isArray(data.blocked) ? data.blocked : [];
         setSourcesBlocked(lista.filter((item): item is FonteBloqueada => isRecord(item) && typeof item.host === 'string'));
+        return true;
       })
-      .catch(() => {});
+      .catch(() => false);
   };
 
   // As tentativas bloqueadas ficam no host, fora das preferencias; rele de
   // tempos em tempos para uma tentativa nova aparecer sem recarregar a pagina.
   React.useEffect(() => {
     aliveRef.current.alive = true;
-    refreshSources();
-    const timer = setInterval(refreshSources, 30000);
-    return () => {
-      aliveRef.current.alive = false;
-      clearInterval(timer);
-    };
+    void refreshSources();
+    return () => { aliveRef.current.alive = false; };
   }, []);
 
   const salvarAjuste = (
@@ -149,4 +142,3 @@ export function useSources(options: UseSourcesOptions): SourcesActions {
 
   return { refreshSources, addDomain, removeDomain, allowBlockedHost, clearBlockedList };
 }
-

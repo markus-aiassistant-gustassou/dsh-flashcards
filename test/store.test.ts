@@ -277,3 +277,44 @@ test('dois processos gravando no mesmo diretório não perdem cartão', async ()
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
+
+test('leitura de estado atual não espera a trava de escrita', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'flashcards-store-'));
+  try {
+    const store = createStore(dir);
+    await store.write({ version: 4, progress: {}, cards: [] });
+    const lock = path.join(dir, 'state.json.lock');
+    await fs.writeFile(lock, '1', 'utf8');
+    const inicio = Date.now();
+    const lido = asTestState(await store.read());
+    assert.equal(lido.version, 4);
+    assert.equal(Date.now() - inicio < 500, true, 'a leitura normal não deveria esperar a trava');
+    assert.equal((await fs.readdir(dir)).includes('state.json.lock'), true);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('leitura que precisa migrar ainda espera a trava', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'flashcards-store-'));
+  try {
+    const store = createStore(dir);
+    await fs.writeFile(path.join(dir, 'state.json'), JSON.stringify({
+      version: 2,
+      progress: { q3: { stage: 1, hits: 1, misses: 0, nextDue: '2026-12-20' } },
+      cards: [],
+    }), 'utf8');
+    const lock = path.join(dir, 'state.json.lock');
+    await fs.writeFile(lock, '1', 'utf8');
+    let resolvida = false;
+    const leitura = store.read().then((estado) => { resolvida = true; return estado; });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(resolvida, false, 'a migração deveria aguardar a trava');
+    await fs.rm(lock, { force: true });
+    const estado = asTestState(await leitura);
+    assert.equal(estado.version, 4);
+    assert.equal(estado.progress.q3.nextDue, '2026-12-20');
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});

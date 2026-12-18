@@ -57,6 +57,39 @@ test('grava a imagem pelo sha256 e não duplica o mesmo arquivo', async () => {
   }
 });
 
+test('uma imagem truncada com o nome do sha é regravada inteira', async () => {
+  const dir = await tempDir();
+  const images = path.join(dir, 'images');
+  try {
+    const imagem = await saveImage(images, PNG_1X1);
+    const arquivo = path.join(images, imagem.id + '.png');
+    const completa = await fs.readFile(arquivo);
+    await fs.writeFile(arquivo, completa.subarray(0, 5));
+    const denovo = await saveImage(images, PNG_1X1);
+    assert.equal(denovo.id, imagem.id);
+    assert.deepEqual(await fs.readFile(arquivo), completa);
+    const nomes = await fs.readdir(images);
+    assert.equal(nomes.some((nome) => nome.endsWith('.tmp')), false);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('duas gravações simultâneas da mesma imagem não deixam temporário', async () => {
+  const dir = await tempDir();
+  const images = path.join(dir, 'images');
+  try {
+    const [a, b] = await Promise.all([saveImage(images, PNG_1X1), saveImage(images, PNG_1X1)]);
+    assert.equal(a.id, b.id);
+    const arquivo = path.join(images, a.id + '.png');
+    assert.deepEqual(await fs.readFile(arquivo), Buffer.from(PNG_1X1, 'base64'));
+    const nomes = await fs.readdir(images);
+    assert.equal(nomes.some((nome) => nome.endsWith('.tmp') || nome.endsWith('.lock')), false);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('recusa imagem vazia, grande demais ou que não é imagem', async () => {
   const dir = await tempDir();
   try {

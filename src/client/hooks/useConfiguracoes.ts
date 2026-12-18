@@ -1,4 +1,6 @@
 import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from 'react';
+import { errorMessage } from '../lib/errors.ts';
+import { isRecord } from '../../shared/state-types.ts';
 import { DEFAULT_TIME_ZONE, isValidTimeZone, todayISO } from '../../shared/logic.ts';
 import { HOST_SETTINGS, HOST_STATE } from '../constants.ts';
 import { contar, defaultT, type Translator } from '../i18n.ts';
@@ -52,9 +54,6 @@ export interface UseConfiguracoesResult {
   confirmarImportacao: () => Promise<void>;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function settingsOf(data: unknown): unknown {
   return isRecord(data) ? data.settings : undefined;
@@ -74,9 +73,6 @@ function dataDe(settings: unknown): string {
   return isRecord(settings) && typeof settings.examDate === 'string' ? settings.examDate : '';
 }
 
-function errorMessage(error: unknown): string {
-  return isRecord(error) && typeof error.message === 'string' ? error.message : '';
-}
 
 export function useConfiguracoes({ appCtx, t = defaultT }: UseConfiguracoesOptions): UseConfiguracoesResult {
   const { React } = getRuntime();

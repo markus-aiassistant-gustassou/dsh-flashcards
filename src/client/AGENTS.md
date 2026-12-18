@@ -30,18 +30,17 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `testHooks` | 79-230 | `none` | Função auxiliar `testHooks`. |
-| `createPlugin` | 232-275 | `none` | Função auxiliar `createPlugin`. |
-| `apply` | 235-268 | `ctx: PluginContextLike` | Função auxiliar `apply`. |
-| `registrar` | 242-247 | `none` | Função auxiliar `registrar`. |
+| `testHooks` | 82-236 | `none` | Função auxiliar `testHooks`. |
+| `createPlugin` | 238-281 | `none` | Função auxiliar `createPlugin`. |
+| `apply` | 241-274 | `ctx: PluginContextLike` | Função auxiliar `apply`. |
+| `registrar` | 248-253 | `none` | Função auxiliar `registrar`. |
 
 ### `runtime.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 30-32 | `value: unknown` | Função auxiliar `isRecord`. |
-| `initializeRuntime` | 35-46 | `requireModule: (specifier: string) => unknown` | Guarda o runtime recebido pelo carregador do DSH antes de qualquer renderizacao. |
-| `getRuntime` | 49-60 | `none` | Devolve o runtime ja inicializado; chamadas antes da fabrica sao erro de programacao. |
+| `initializeRuntime` | 33-44 | `requireModule: (specifier: string) => unknown` | Guarda o runtime recebido pelo carregador do DSH antes de qualquer renderizacao. |
+| `getRuntime` | 47-58 | `none` | Devolve o runtime ja inicializado; chamadas antes da fabrica sao erro de programacao. |
 
 ### `searchable.ts`
 

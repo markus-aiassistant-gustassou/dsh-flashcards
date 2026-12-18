@@ -8,33 +8,31 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 43-45 | `value: unknown` | Função auxiliar `isRecord`. |
-| `buildBackup` | 47-76 | `state: PanelState, cards: readonly unknown[] \| null \| undefined, today: string` | Função auxiliar `buildBackup`. |
-| `campoCsv` | 79-82 | `valor: unknown` | Escapa um campo CSV: aspas, virgula e quebra de linha. |
-| `csvDeCartoes` | 84-126 | `cards: unknown, progress: unknown, ocultos: unknown` | Função auxiliar `csvDeCartoes`. |
-| `parseBackup` | 132-182 | `text: string, t: Translator = defaultT` | Função auxiliar `parseBackup`. |
-| `montarBackup` | 184-192 | `state: unknown, zone: unknown` | Função auxiliar `montarBackup`. |
-| `montarImportacao` | 206-221 | `base: unknown, imported: PanelState, now: unknown` | Função auxiliar `montarImportacao`. |
+| `buildBackup` | 49-78 | `state: PanelState, cards: readonly unknown[] \| null \| undefined, today: string` | Função auxiliar `buildBackup`. |
+| `campoCsv` | 81-84 | `valor: unknown` | Escapa um campo CSV: aspas, virgula e quebra de linha. |
+| `csvDeCartoes` | 86-128 | `cards: unknown, progress: unknown, ocultos: unknown` | Função auxiliar `csvDeCartoes`. |
+| `parseBackup` | 134-184 | `text: string, t: Translator = defaultT` | Função auxiliar `parseBackup`. |
+| `montarBackup` | 186-194 | `state: unknown, zone: unknown` | Função auxiliar `montarBackup`. |
+| `montarImportacao` | 212-231 | `base: unknown, imported: PanelState, now: unknown` | Função auxiliar `montarImportacao`. |
 
 ### `card-utils.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 9-11 | `value: unknown` | Função auxiliar `isRecord`. |
-| `isRealCard` | 13-17 | `card: unknown` | Função auxiliar `isRealCard`. |
-| `isFlashcard` | 20-26 | `value: unknown` | Confere se o objeto ja tem a forma completa de um Flashcard. |
-| `asFlashcards` | 28-30 | `value: readonly unknown[]` | Função auxiliar `asFlashcards`. |
-| `cardDica` | 33-35 | `card: unknown` | A dica e opcional: cartao antigo ou importado sem ela continua valendo. |
-| `cardDica2` | 37-39 | `card: unknown` | Função auxiliar `cardDica2`. |
-| `normalizeCustomCards` | 41-79 | `list: unknown, reserved?: Iterable<string>` | Função auxiliar `normalizeCustomCards`. |
-| `cardPai` | 81-84 | `cards: readonly T[] \| null \| undefined, card: T \| null \| undefined` | Função auxiliar `cardPai`. |
-| `variacoesDoCartao` | 86-95 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, cardId: string` | Função auxiliar `variacoesDoCartao`. |
-| `variacaoPendenteDe` | 97-104 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, cardId: string` | Função auxiliar `variacaoPendenteDe`. |
-| `errosDoTema` | 106-125 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, tag: string, limite: number` | Função auxiliar `errosDoTema`. |
-| `dueCards` | 127-130 | `progress: unknown, cards: readonly Flashcard[] \| null \| undefined, today: string` | Função auxiliar `dueCards`. |
-| `upcomingList` | 138-155 | `progress: unknown, cards: readonly T[] \| null \| undefined, today: string` | Função auxiliar `upcomingList`. |
-| `alvoAdiantavel` | 157-177 | `futuros: readonly T[] \| null \| undefined, progress: unknown, today: string, cardId: unknown, options: { permitirRespondidaHoje?: boolean } = {}` | Função auxiliar `alvoAdiantavel`. |
-| `primeiroAdiantavel` | 179-185 | `futuros: readonly T[] \| null \| undefined, progress: unknown, today: string` | Função auxiliar `primeiroAdiantavel`. |
+| `isRealCard` | 11-15 | `card: unknown` | Função auxiliar `isRealCard`. |
+| `isFlashcard` | 18-24 | `value: unknown` | Confere se o objeto ja tem a forma completa de um Flashcard. |
+| `asFlashcards` | 26-28 | `value: readonly unknown[]` | Função auxiliar `asFlashcards`. |
+| `cardDica` | 31-33 | `card: unknown` | A dica e opcional: cartao antigo ou importado sem ela continua valendo. |
+| `cardDica2` | 35-37 | `card: unknown` | Função auxiliar `cardDica2`. |
+| `normalizeCustomCards` | 39-77 | `list: unknown, reserved?: Iterable<string>` | Função auxiliar `normalizeCustomCards`. |
+| `cardPai` | 79-82 | `cards: readonly T[] \| null \| undefined, card: T \| null \| undefined` | Função auxiliar `cardPai`. |
+| `variacoesDoCartao` | 84-93 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, cardId: string` | Função auxiliar `variacoesDoCartao`. |
+| `variacaoPendenteDe` | 95-102 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, cardId: string` | Função auxiliar `variacaoPendenteDe`. |
+| `errosDoTema` | 104-123 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, tag: string, limite: number` | Função auxiliar `errosDoTema`. |
+| `dueCards` | 125-128 | `progress: unknown, cards: readonly Flashcard[] \| null \| undefined, today: string` | Função auxiliar `dueCards`. |
+| `upcomingList` | 136-153 | `progress: unknown, cards: readonly T[] \| null \| undefined, today: string` | Função auxiliar `upcomingList`. |
+| `alvoAdiantavel` | 155-175 | `futuros: readonly T[] \| null \| undefined, progress: unknown, today: string, cardId: unknown, options: { permitirRespondidaHoje?: boolean } = {}` | Função auxiliar `alvoAdiantavel`. |
+| `primeiroAdiantavel` | 177-183 | `futuros: readonly T[] \| null \| undefined, progress: unknown, today: string` | Função auxiliar `primeiroAdiantavel`. |
 
 ### `cards.ts`
 
@@ -44,16 +42,16 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 35-37 | `value: unknown` | Função auxiliar `isRecord`. |
-| `messageOf` | 39-41 | `value: unknown` | Função auxiliar `messageOf`. |
-| `abrirConversa` | 47-89 | `{ sessions, uiWorkspace, workspaces, cwd, texto, t = defaultT, }: AbrirConversaOptions` | Cria a conversa, manda o texto como mensagem da pessoa e abre a Conversa. |
+| `messageOf` | 37-39 | `value: unknown` | Função auxiliar `messageOf`. |
+| `abrirConversa` | 45-87 | `{ sessions, uiWorkspace, workspaces, cwd, texto, t = defaultT, }: AbrirConversaOptions` | Cria a conversa, manda o texto como mensagem da pessoa e abre a Conversa. |
 
 ### `errors.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `asRecord` | 7-11 | `value: unknown` | Função auxiliar `asRecord`. |
-| `pushErrorInfo` | 14-26 | `response: unknown, body: unknown` | Traduz a falha do envio. O 413 nao e falha passageira. |
+| `errorMessage` | 10-13 | `error: unknown` | Texto de erro de uma excecao ou de um objeto com `message` texto. |
+| `asRecord` | 15-19 | `value: unknown` | Função auxiliar `asRecord`. |
+| `pushErrorInfo` | 22-34 | `response: unknown, body: unknown` | Traduz a falha do envio. O 413 nao e falha passageira. |
 
 ### `format.ts`
 
@@ -74,9 +72,8 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 12-14 | `value: unknown` | Função auxiliar `isRecord`. |
-| `comprimirImagem` | 17-68 | `file: File \| null \| undefined, t: Translator = defaultT` | Reduz a imagem no navegador para nao subir arquivo gigante. |
-| `enviarImagem` | 71-96 | `dados: ImagemComprimida, t: Translator = defaultT` | Envia a imagem e devolve os metadados que o cartao guarda. |
+| `comprimirImagem` | 15-66 | `file: File \| null \| undefined, t: Translator = defaultT` | Reduz a imagem no navegador para nao subir arquivo gigante. |
+| `enviarImagem` | 69-94 | `dados: ImagemComprimida, t: Translator = defaultT` | Envia a imagem e devolve os metadados que o cartao guarda. |
 
 ### `math.ts`
 
@@ -95,16 +92,15 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 24-26 | `value: unknown` | Função auxiliar `isRecord`. |
-| `isElementWithScrollIntoView` | 28-30 | `value: unknown` | Função auxiliar `isElementWithScrollIntoView`. |
-| `isElementWithScrollTo` | 32-34 | `value: unknown` | Função auxiliar `isElementWithScrollTo`. |
-| `isSettingsDocument` | 36-38 | `value: unknown` | Função auxiliar `isSettingsDocument`. |
-| `isPluginNavigation` | 40-42 | `value: unknown` | Função auxiliar `isPluginNavigation`. |
-| `scrollToPluginSettings` | 44-56 | `documentRef: SettingsDocument \| null \| undefined, timeoutMs: number` | Função auxiliar `scrollToPluginSettings`. |
-| `step` | 47-54 | `none` | Função auxiliar `step`. |
-| `openPluginSettings` | 62-86 | `ctx: unknown, packageName: string, options: OpenPluginSettingsOptions = {}` | Abre a pagina deste plugin no painel de Plugins do DSH. O servico e lido |
-| `rolarParaTopoDoCartao` | 89-99 | `cartao: unknown, raiz: unknown` | Rola o painel ate o topo do cartao da pergunta; sem cartao, sobe o painel. |
-| `abrirConfiguracoesDoPlugin` | 101-103 | `ctx: unknown` | Função auxiliar `abrirConfiguracoesDoPlugin`. |
+| `isElementWithScrollIntoView` | 26-28 | `value: unknown` | Função auxiliar `isElementWithScrollIntoView`. |
+| `isElementWithScrollTo` | 30-32 | `value: unknown` | Função auxiliar `isElementWithScrollTo`. |
+| `isSettingsDocument` | 34-36 | `value: unknown` | Função auxiliar `isSettingsDocument`. |
+| `isPluginNavigation` | 38-40 | `value: unknown` | Função auxiliar `isPluginNavigation`. |
+| `scrollToPluginSettings` | 42-54 | `documentRef: SettingsDocument \| null \| undefined, timeoutMs: number` | Função auxiliar `scrollToPluginSettings`. |
+| `step` | 45-52 | `none` | Função auxiliar `step`. |
+| `openPluginSettings` | 60-84 | `ctx: unknown, packageName: string, options: OpenPluginSettingsOptions = {}` | Abre a pagina deste plugin no painel de Plugins do DSH. O servico e lido |
+| `rolarParaTopoDoCartao` | 87-97 | `cartao: unknown, raiz: unknown` | Rola o painel ate o topo do cartao da pergunta; sem cartao, sobe o painel. |
+| `abrirConfiguracoesDoPlugin` | 99-101 | `ctx: unknown` | Função auxiliar `abrirConfiguracoesDoPlugin`. |
 
 ### `prompts.ts`
 
@@ -123,6 +119,12 @@ Sem funções nomeadas.
 | `pontoNaTela` | 66-72 | `ponto: PontoDoQuadro, largura: number, altura: number` | Converte um ponto normalizado para a posição em pixels do canvas. |
 | `acrescentarTraco` | 75-80 | `tracos: readonly TracoDoQuadro[], traco: TracoDoQuadro` | Devolve uma lista nova com o traço acrescentado no fim. |
 | `desfazerUltimoTraco` | 83-87 | `tracos: readonly TracoDoQuadro[]` | Devolve uma lista nova sem o último traço. |
+
+### `services.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `serviceOf` | 4-7 | `ctx: unknown, name: string` | Le um servico do contexto do plugin sem presumir que ele existe. |
 
 ### `simulado-attempt.ts`
 
@@ -158,15 +160,13 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 19-21 | `value: unknown` | Função auxiliar `isRecord`. |
-| `normalizeLast` | 23-31 | `raw: unknown` | Função auxiliar `normalizeLast`. |
-| `progressOf` | 33-35 | `raw: unknown` | Função auxiliar `progressOf`. |
-| `migrateState` | 39-106 | `raw: unknown` | Função auxiliar `migrateState`. |
-| `mergePanelStates` | 109-112 | `local: PanelState, remote: PanelState` | Funde dois estados normalizados do painel, preservando o desfazer local. |
-| `loadState` | 114-139 | `none` | Função auxiliar `loadState`. |
-| `saveState` | 141-150 | `state: unknown, at?: string` | Função auxiliar `saveState`. |
-| `diskPayload` | 153-169 | `state: PanelState` | O que vai para o disco: sem o desfazer, que e so da sessao. |
-| `tombstonesForImport` | 171-180 | `currentCards: readonly Flashcard[] \| null \| undefined, importedCards: readonly Flashcard[] \| null \| undefined, at: string` | Função auxiliar `tombstonesForImport`. |
-| `themeContentKey` | 183-189 | `themes: unknown` | So o mapa de temas, para o painel distinguir mudanca de tema de progresso. |
-| `progressContentKey` | 192-198 | `progress: unknown` | Chave do mapa de progresso, usada para detectar mudancas entre aparelhos. |
-| `updatedAtOf` | 200-202 | `value: unknown` | Função auxiliar `updatedAtOf`. |
+| `normalizeLast` | 16-24 | `raw: unknown` | Função auxiliar `normalizeLast`. |
+| `migrateState` | 26-32 | `raw: unknown` | Função auxiliar `migrateState`. |
+| `mergePanelStates` | 35-38 | `local: PanelState, remote: PanelState` | Funde dois estados normalizados do painel, preservando o desfazer local. |
+| `loadState` | 40-65 | `none` | Função auxiliar `loadState`. |
+| `saveState` | 67-76 | `state: unknown, at?: string` | Função auxiliar `saveState`. |
+| `diskPayload` | 79-95 | `state: PanelState` | O que vai para o disco: sem o desfazer, que e so da sessao. |
+| `tombstonesForImport` | 97-106 | `currentCards: readonly Flashcard[] \| null \| undefined, importedCards: readonly Flashcard[] \| null \| undefined, at: string` | Função auxiliar `tombstonesForImport`. |
+| `themeContentKey` | 109-115 | `themes: unknown` | So o mapa de temas, para o painel distinguir mudanca de tema de progresso. |
+| `progressContentKey` | 118-124 | `progress: unknown` | Chave do mapa de progresso, usada para detectar mudancas entre aparelhos. |
+| `updatedAtOf` | 126-128 | `value: unknown` | Função auxiliar `updatedAtOf`. |

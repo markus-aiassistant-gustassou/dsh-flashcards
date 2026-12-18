@@ -1,4 +1,5 @@
 import { defaultT, type Translator } from '../i18n.ts';
+import { isRecord } from '../../shared/state-types.ts';
 
 interface SessionReference {
   ready: unknown;
@@ -32,9 +33,6 @@ export interface AbrirConversaOptions {
   t?: Translator;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function messageOf(value: unknown): string {
   return isRecord(value) && typeof value.message === 'string' ? value.message : '';

@@ -1,10 +1,21 @@
 import { readFileSync } from 'node:fs';
+import { isRecord } from '../shared/state-types.ts';
 import path from 'node:path';
 import { readJsonFile, writeAtomic, withLock } from './fs-util.ts';
 import { DEFAULT_TIME_ZONE, isValidTimeZone } from '../shared/logic.ts';
 import { defaultAllowedDomains, parseAllowedDomains } from '../shared/sources.ts';
 import { config } from '../shared/config.ts';
 import { checkWorkspaceRoots, parseWorkspaceRoots } from './workspace.ts';
+import {
+  isValidDailyLimit,
+  isValidExamDate,
+  normalizeSettingsUpdate,
+  type SettingsPatch,
+  type SettingsUpdate,
+} from './settings-patch.ts';
+
+export { isValidDailyLimit, isValidExamDate } from './settings-patch.ts';
+export type { SettingsUpdate } from './settings-patch.ts';
 
 export const SETTINGS_NAME = 'settings.json';
 
@@ -38,31 +49,8 @@ export interface SettingsSnapshot {
   workspaceRoots?: string[];
 }
 
-type SettingsPatch = Partial<SettingsSnapshot>;
-
 interface SettingsState extends SettingsSnapshot {
   workspaceRoots?: string[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/** Data de prova: vazio ou uma data real no formato AAAA-MM-DD. */
-export function isValidExamDate(value: unknown): boolean {
-  if (value === '') return true;
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parts = value.split('-').map(Number);
-  const [ano, mes, dia] = parts;
-  if (ano === undefined || mes === undefined || dia === undefined) return false;
-  const data = new Date(Date.UTC(ano, mes - 1, dia));
-  return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia;
-}
-
-/** @param value */
-export function isValidDailyLimit(value: unknown): boolean {
-  const n = Number(value);
-  return Number.isInteger(n) && n >= 1 && n <= config.daily.maxLimit;
 }
 
 /**
@@ -215,15 +203,35 @@ export function createSettings(dir: string) {
       return this.snapshot();
     },
 
+    /**
+     * Valida todos os campos antes de tocar no disco e aplica o lote em uma
+     * única trava, leitura e escrita atômica. Se algum campo for invalido,
+     * nada muda em memória nem no arquivo.
+     */
+    async update(patch: SettingsUpdate, options: { checkExists?: boolean } = {}): Promise<SettingsSnapshot> {
+      const clean = normalizeSettingsUpdate(patch, options);
+      const mudou = (clean.submitFromChats !== undefined && clean.submitFromChats !== current.submitFromChats)
+        || (clean.timeZone !== undefined && clean.timeZone !== current.timeZone)
+        || (clean.dailyLimit !== undefined && clean.dailyLimit !== current.dailyLimit)
+        || (clean.sourcesEnabled !== undefined && clean.sourcesEnabled !== current.sourcesEnabled)
+        || (clean.allowSourceRequests !== undefined && clean.allowSourceRequests !== current.allowSourceRequests)
+        || (clean.examName !== undefined && clean.examName !== current.examName)
+        || (clean.examDate !== undefined && clean.examDate !== current.examDate)
+        || (clean.allowedDomains !== undefined && clean.allowedDomains.join('\n') !== current.allowedDomains.join('\n'))
+        || (clean.workspaceRoots !== undefined
+          && JSON.stringify(clean.workspaceRoots) !== JSON.stringify(this.workspaceRoots));
+      if (!mudou) return this.snapshot();
+      return persist(clean);
+    },
+
     async setSubmitFromChats(enabled: unknown): Promise<SettingsSnapshot> {
       if (typeof enabled !== 'boolean') throw new Error('submitFromChats precisa ser verdadeiro ou falso');
-      return persist({ submitFromChats: enabled });
+      return this.update({ submitFromChats: enabled });
     },
 
     async setTimeZone(zone: unknown): Promise<SettingsSnapshot> {
       if (typeof zone !== 'string' || !isValidTimeZone(zone)) throw new Error('timeZone invalido');
-      if (current.timeZone === zone) return this.snapshot();
-      return persist({ timeZone: zone });
+      return this.update({ timeZone: zone });
     },
 
     /**
@@ -236,8 +244,7 @@ export function createSettings(dir: string) {
       const nome = value.trim();
       if (nome.length > 80) throw new Error('examName precisa ter até 80 caracteres');
       if (/[\r\n]/.test(nome)) throw new Error('examName nao pode ter quebra de linha');
-      if (current.examName === nome) return this.snapshot();
-      return persist({ examName: nome });
+      return this.update({ examName: nome });
     },
 
     /**
@@ -247,8 +254,7 @@ export function createSettings(dir: string) {
       if (typeof value !== 'string') throw new Error('examDate precisa ser texto');
       const dia = value.trim();
       if (!isValidExamDate(dia)) throw new Error('examDate precisa ser uma data AAAA-MM-DD válida');
-      if (current.examDate === dia) return this.snapshot();
-      return persist({ examDate: dia });
+      return this.update({ examDate: dia });
     },
 
     seedWorkspaceRoots(value: unknown): SettingsSnapshot {
@@ -270,8 +276,7 @@ export function createSettings(dir: string) {
         const problema = checkWorkspaceRoots(pastas.roots);
         if (problema) throw new Error(problema);
       }
-      if (JSON.stringify(pastas.roots) === JSON.stringify(this.workspaceRoots)) return this.snapshot();
-      return persist({ workspaceRoots: pastas.roots });
+      return this.update({ workspaceRoots: pastas.roots }, { checkExists: false });
     },
 
     /**
@@ -283,8 +288,7 @@ export function createSettings(dir: string) {
         throw new Error('dailyLimit precisa ser um inteiro de 1 a ' + config.daily.maxLimit);
       }
       const limit = Number(value);
-      if (current.dailyLimit === limit) return this.snapshot();
-      return persist({ dailyLimit: limit });
+      return this.update({ dailyLimit: limit });
     },
 
     /**
@@ -293,8 +297,7 @@ export function createSettings(dir: string) {
      */
     async setSourcesEnabled(enabled: unknown): Promise<SettingsSnapshot> {
       if (typeof enabled !== 'boolean') throw new Error('sourcesEnabled precisa ser verdadeiro ou falso');
-      if (current.sourcesEnabled === enabled) return this.snapshot();
-      return persist({ sourcesEnabled: enabled });
+      return this.update({ sourcesEnabled: enabled });
     },
 
     /**
@@ -303,8 +306,7 @@ export function createSettings(dir: string) {
      */
     async setAllowSourceRequests(enabled: unknown): Promise<SettingsSnapshot> {
       if (typeof enabled !== 'boolean') throw new Error('allowSourceRequests precisa ser verdadeiro ou falso');
-      if (current.allowSourceRequests === enabled) return this.snapshot();
-      return persist({ allowSourceRequests: enabled });
+      return this.update({ allowSourceRequests: enabled });
     },
 
     /**
@@ -314,8 +316,7 @@ export function createSettings(dir: string) {
     async setAllowedDomains(value: unknown): Promise<SettingsSnapshot> {
       const parsed = parseAllowedDomains(value);
       if (!parsed.ok) throw new Error(parsed.motivo);
-      if (parsed.domains.join('\n') === current.allowedDomains.join('\n')) return this.snapshot();
-      return persist({ allowedDomains: parsed.domains });
+      return this.update({ allowedDomains: parsed.domains });
     },
   };
 }

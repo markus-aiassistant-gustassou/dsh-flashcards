@@ -1,4 +1,5 @@
 import { normalizeCause } from '../../shared/causas.ts';
+import { isRecord } from '../../shared/state-types.ts';
 import { normalizarCamposDeAlternativas } from '../../shared/card-alternativas.ts';
 import { isDue, normalizeRecord } from '../../shared/logic.ts';
 import { normalizeImage } from '../../shared/overrides.ts';
@@ -6,9 +7,6 @@ import { defaultTag, normalizeTag, themeKey } from '../../shared/themes.ts';
 import type { Flashcard, ProgressRecord } from '../types.ts';
 import { newId } from './format.ts';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export function isRealCard(card: unknown): boolean {
   return isRecord(card)

@@ -11,6 +11,7 @@ import {
   recordBlocked,
   sanitizeUrl,
 } from '../src/host/sources-log.ts';
+import { withLock } from '../src/host/fs-util.ts';
 
 async function tempDir() {
   return fs.mkdtemp(path.join(os.tmpdir(), 'flashcards-sources-'));
@@ -156,4 +157,33 @@ test('sanitizeUrl trunca e tolera texto que não é URL', () => {
   assert.equal(sanitizeUrl(''), '');
   assert.equal(sanitizeUrl('nao e url'), 'nao e url');
   assert.equal(sanitizeUrl(null), '');
+});
+
+test('limpar a lista espera a mesma trava usada para registrar bloqueios', async () => {
+  const dir = await tempDir();
+  try {
+    await recordBlocked(dir, { host: 'a.com' });
+    let liberar: () => void = () => {};
+    let travou: () => void = () => {};
+    const bloqueio = new Promise<void>((resolve) => { liberar = resolve; });
+    const adquiriu = new Promise<void>((resolve) => { travou = resolve; });
+    const segurando = withLock(path.join(dir, BLOCKED_NAME + '.lock'), async () => {
+      travou();
+      await bloqueio;
+    });
+    await adquiriu;
+    let concluiu = false;
+    const limpando = clearBlocked(dir).then(() => { concluiu = true; });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.equal(concluiu, false, 'clearBlocked não deveria gravar enquanto a trava está tomada');
+    assert.equal((await readBlocked(dir)).length, 1);
+    liberar();
+    await segurando;
+    await limpando;
+    assert.deepEqual(await readBlocked(dir), []);
+    const nomes = await fs.readdir(dir);
+    assert.equal(nomes.some((nome) => nome.endsWith('.tmp') || nome.endsWith('.lock')), false);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 });

@@ -1,4 +1,5 @@
 import type { ChangeEvent, ClipboardEvent } from 'react';
+import { errorMessage } from '../lib/errors.ts';
 import { config } from '../../shared/config.ts';
 import { normalizarAlternativas } from '../../shared/card-alternativas.ts';
 import { normalizeTag, defaultTag, applyThemeResult } from '../../shared/themes.ts';
@@ -41,13 +42,6 @@ export interface CardAdminActions {
   pedirRemoveCard: (id: string) => void;
 }
 
-function errorMessage(error: unknown): string {
-  if (error instanceof Error && error.message) return error.message;
-  return typeof error === 'object' && error !== null && 'message' in error
-    && typeof (error as { message?: unknown }).message === 'string'
-    ? String((error as { message: unknown }).message)
-    : '';
-}
 
 export function useCardAdmin(options: UseCardAdminOptions): CardAdminActions {
   const { base, host, ui, display, questions, refs, commit } = options;

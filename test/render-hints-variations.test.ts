@@ -38,7 +38,7 @@ function estadoComVariação(progress: Record<string, unknown> = {}) {
 }
 
 test('um toque em Ver dicas mostra as duas pistas juntas', () => {
-  const textoRender = texto(montar(estadoVazio, { 2: 1 }));
+  const textoRender = texto(montar(estadoVazio, { base: { hint: 1 } }));
   assert.match(textoRender, /São duas decisões independentes/);
   assert.match(textoRender, /As vogais não se repetem/);
   assert.match(textoRender, /Pista 1/);
@@ -48,7 +48,7 @@ test('um toque em Ver dicas mostra as duas pistas juntas', () => {
 });
 
 test('revelar a resposta mantém as duas pistas na tela', () => {
-  const textoRender = texto(montar(estadoVazio, { 1: true }));
+  const textoRender = texto(montar(estadoVazio, { base: { revealed: true } }));
   assert.match(textoRender, /Pista 1/);
   assert.match(textoRender, /Pista 2, mais perto do primeiro passo/);
   assert.match(textoRender, /As vogais não se repetem/);
@@ -79,7 +79,7 @@ test('cartão só com a segunda camada mostra Ver dica no singular', () => {
   assert.match(fechado, /Ver dica(?!s)/);
   assert.equal(/Ver dicas/.test(fechado), false);
 
-  const aberto = texto(montar(estadoSoComPista2(), { 2: 1 }));
+  const aberto = texto(montar(estadoSoComPista2(), { base: { hint: 1 } }));
   assert.match(aberto, /Dica, mais perto do primeiro passo/);
   assert.match(aberto, /São 3 letras distintas/);
   assert.equal(/Pista 1/.test(aberto), false);
@@ -103,7 +103,7 @@ test('cartão original mostra as variações que tem', () => {
 
 test('o bloco de resultado do acerto oferece a variação', () => {
   const textoRender = texto(montar(estadoVazio, {
-    16: { card: CARTAO_Q3, ok: true, causa: '', nextDue: '2026-12-13' },
+    ui: { resultado: { card: CARTAO_Q3, ok: true, causa: '', nextDue: '2026-12-13' } },
   }));
   assert.match(textoRender, /Acertei\. Volta em 13\/12\./);
   assert.match(textoRender, /Gerar variação inédita/);
@@ -113,7 +113,7 @@ test('o bloco de resultado do acerto oferece a variação', () => {
 
 test('o bloco de resultado do erro oferece destravar e variação', () => {
   const textoRender = texto(montar(estadoVazio, {
-    16: { card: CARTAO_Q3, ok: false, causa: 'conceito', nextDue: '2026-12-10' },
+    ui: { resultado: { card: CARTAO_Q3, ok: false, causa: 'conceito', nextDue: '2026-12-10' } },
   }));
   assert.match(textoRender, /Errei por lacuna\. Volta em 10\/12\./);
   assert.match(textoRender, /Destravar no chat/);
@@ -122,7 +122,7 @@ test('o bloco de resultado do erro oferece destravar e variação', () => {
 
 test('com variação pendente, o bloco manda revisar em vez de gerar outra', () => {
   const textoRender = texto(montar(estadoComVariação(), {
-    16: { card: CARTAO_Q3, ok: true, causa: '', nextDue: '2026-12-13' },
+    ui: { resultado: { card: CARTAO_Q3, ok: true, causa: '', nextDue: '2026-12-13' } },
   }));
   assert.match(textoRender, /Já existe uma variação pendente: Variacao 1/);
   assert.match(textoRender, /Revisar a variação agora/);
@@ -140,7 +140,7 @@ test('variação vencida fora do teto aparece na lista de prontas', () => {
 });
 
 test('o formulário manual tem o campo da segunda pista', () => {
-  const textoRender = texto(montar(estadoVazio, { 6: true }));
+  const textoRender = texto(montar(estadoVazio, { base: { showForm: true } }));
   assert.match(textoRender, /Pista 2 \(opcional\)/);
 });
 
@@ -173,8 +173,8 @@ test('Destravar no chat abre a conversa com o texto montado', async () => {
   };
   const uiWorkspace = { openSession(id: string) { chamadas.push({ tipo: 'open', id }); } };
   const { arvore } = montarTudo(estadoVazio, {
-    15: '/estudos',
-    16: { card: CARTAO_Q3, ok: false, causa: 'conceito', nextDue: '2026-12-10' },
+    host: { workspaceRoot: '/estudos' },
+    ui: { resultado: { card: CARTAO_Q3, ok: false, causa: 'conceito', nextDue: '2026-12-10' } },
   }, { sessions, uiWorkspace });
   const botao = acharBotao(arvore, 'Destravar no chat');
   assert.ok(botao, 'o botão Destravar no chat deveria existir');
@@ -210,7 +210,7 @@ test('quando o envio falha, a conversa não abre e a referência é liberada', a
   };
   const uiWorkspace = { openSession() { chamadas.push({ tipo: 'open' }); } };
   const { arvore } = montarTudo(estadoVazio, {
-    16: { card: CARTAO_Q3, ok: false, causa: 'conta', nextDue: '2026-12-11' },
+    ui: { resultado: { card: CARTAO_Q3, ok: false, causa: 'conta', nextDue: '2026-12-11' } },
   }, { sessions, uiWorkspace });
   const botao = acharBotao(arvore, 'Destravar no chat');
   assert.ok(botao);

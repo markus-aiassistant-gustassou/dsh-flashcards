@@ -1,10 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import path from 'node:path';
 import type { RequestGuard } from './dsh-types.ts';
 import type { Store } from './store.ts';
 import type { createSettings } from './settings.ts';
 import { mergeStates } from '../shared/merge.ts';
 import { isAllowedHost } from '../shared/sources.ts';
-import { readBlocked, clearBlocked } from './sources-log.ts';
+import { readBlocked, clearBlocked, BLOCKED_NAME } from './sources-log.ts';
 import { VENDOR_PREFIX, vendorKatexFile } from './assets.ts';
 import { findImage, MAX_IMAGE_BYTES, saveImage } from './images.ts';
 import {
@@ -15,6 +16,7 @@ import {
   send,
   sendFile,
 } from './http-io.ts';
+import { fileToken } from './fs-util.ts';
 import { isTrustedLocalRequest } from './http-trust.ts';
 import { handleSettingsRoute } from './settings-route.ts';
 import type { SimuladoCustomStore } from './simulado-custom-store.ts';
@@ -82,6 +84,20 @@ export function createHandler({
       }
 
       const route = url.pathname.slice(PREFIX.length) || '/';
+
+      if (route === '/pulse') {
+        if (req.method !== 'GET') return methodNotAllowed(res, 'GET');
+        const [state, settingsToken, simulado, blocked] = await Promise.all([
+          fileToken(store.file),
+          fileToken(settings.file),
+          simuladoStore ? fileToken(simuladoStore.file) : Promise.resolve(null),
+          dataDir ? fileToken(path.join(dataDir, BLOCKED_NAME)) : Promise.resolve(null),
+        ]);
+        const sources = blocked === null || settingsToken === null
+          ? null
+          : blocked + '|' + settingsToken;
+        return send(res, 200, { ok: true, tokens: { state, settings: settingsToken, simulado, sources } });
+      }
 
       if (route.startsWith(VENDOR_PREFIX)) {
         if (req.method !== 'GET' && req.method !== 'HEAD') return methodNotAllowed(res, 'GET, HEAD');

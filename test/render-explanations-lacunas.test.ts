@@ -15,7 +15,7 @@ test('o cartão revelado oferece escrever como resolveu e mostra a frase anterio
   const arvore = montar({
     ...estadoVazio,
     explicacoes: { q3: { texto: 'decompus em dois triângulos', at: '2020-01-05T12:00:00.000Z' } },
-  }, { 1: true });
+  }, { base: { revealed: true } });
   const conteudo = texto(arvore);
   assert.match(conteudo, /Como eu resolvi/);
   assert.match(conteudo, /Na última vez você escreveu/);
@@ -27,7 +27,7 @@ test('a explicação do mesmo dia não aparece antes da próxima revisão', () =
   const arvore = montar({
     ...estadoVazio,
     explicacoes: { q3: { texto: 'acabei de escrever', at: new Date().toISOString() } },
-  }, { 1: true });
+  }, { base: { revealed: true } });
   const conteudo = texto(arvore);
   assert.match(conteudo, /Como eu resolvi/);
   assert.doesNotMatch(conteudo, /Na última vez você escreveu/);
@@ -68,9 +68,9 @@ test('a lacuna do enunciado fica escondida até o botão', () => {
   assert.doesNotMatch(escondido, /fórmula\]\]/);
   assert.ok(acharBotao(montar(estado), 'Mostrar lacuna'), 'falta o botão que abre a lacuna');
 
-  const aberto = texto(montar(estado, { 1: true }));
+  const aberto = texto(montar(estado, { base: { revealed: true } }));
   assert.match(aberto, /fórmula/);
-  assert.equal(acharBotao(montar(estado, { 1: true }), 'Mostrar lacuna'), null);
+  assert.equal(acharBotao(montar(estado, { base: { revealed: true } }), 'Mostrar lacuna'), null);
 });
 
 test('enunciado sem marcador não ganha botão de lacuna', () => {
@@ -135,7 +135,7 @@ test('a página de configurações oferece data da prova e exportar em CSV', () 
 });
 
 test('teto gravado fora dos chips ganha um chip próprio', () => {
-  const arvore = montar(estadoVazio, { 12: 5 });
+  const arvore = montar(estadoVazio, { host: { dailyLimit: 5 } });
   const cinco = acharBotao(arvore, '5');
   assert.ok(cinco, 'o valor 5 deveria aparecer como chip');
   assert.equal(cinco.props['aria-pressed'], true);

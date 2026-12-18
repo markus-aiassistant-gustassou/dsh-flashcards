@@ -1,4 +1,5 @@
 import rawConfig from '../../config.json' with { type: 'json' };
+import { isRecord } from './state-types.ts';
 
 /** Valores ajustaveis compartilhados pelo host e pelo painel. */
 export interface AppConfig {
@@ -69,9 +70,6 @@ function fail(path: string, message: string): never {
   throw new Error('config.json: ' + path + ' ' + message);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function objectAt(parent: Record<string, unknown>, key: string, path: string): Record<string, unknown> {
   const value = parent[key];

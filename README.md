@@ -424,7 +424,7 @@ Em **Nome do vestibular**, digite o nome que aparece no topo do painel, depois d
 
 Em **Data da prova**, escolha o dia no seletor de data. Deixe vazio para esconder a contagem regressiva e o bloco de ritmo.
 
-No mesmo lugar ficam **Exportar progresso** e **Importar**, que guardam e restauram cartões, progresso, temas e constância em um arquivo JSON, e **Exportar cartões (CSV)**, que baixa uma linha por cartão com matéria, tema, tag, enunciado, resolução, dicas, degrau, acertos, erros, próxima revisão, sequência de erros, se está arquivado, as alternativas e a letra da correta. O CSV sai em UTF-8 com BOM, para abrir certo no Excel, e não substitui o backup: ele é para ler e conferir, não para voltar atrás.
+No mesmo lugar ficam **Exportar progresso** e **Importar**, que guardam e restauram cartões, progresso, temas, constância, edições de texto, trocas de tag, cartões arquivados e lápides de tema em um arquivo JSON, e **Exportar cartões (CSV)**, que baixa uma linha por cartão com matéria, tema, tag, enunciado, resolução, dicas, degrau, acertos, erros, próxima revisão, sequência de erros, se está arquivado, as alternativas e a letra da correta. O CSV sai em UTF-8 com BOM, para abrir certo no Excel, e não substitui o backup: ele é para ler e conferir, não para voltar atrás.
 
 A atualização do plugin aparece quando o DSH oferece uma versão mais nova; como este plugin está instalado por link da pasta local, hoje o DSH não tem versão para oferecer e o botão de atualizar não aparece. Para atualizar manualmente, use o Git na pasta do projeto e recarregue a página.
 
@@ -464,7 +464,7 @@ No topo do painel aparece onde está salvando: "salvo no disco", "salvo no naveg
 Os dois aparelhos precisam abrir o mesmo DSH. Como o progresso fica no disco desse servidor, o arquivo é o mesmo para os dois.
 
 
-O painel busca o disco a cada dez segundos e também quando a aba volta ao foco. Se o outro aparelho respondeu um cartão, ele aparece aqui. Se uma conversa enviou uma dificuldade nova, o aviso diz isso. A gravação também passa pela fusão, então os dois aparelhos não se sobrescrevem. Uma falha passageira de gravação não desliga a sincronização: a próxima leitura tenta de novo.
+O painel consulta a cada dez segundos e quando a aba volta ao foco um pulso leve no host. Só quando o token de um arquivo muda ele busca o estado, as preferências, o simulado ou a lista de fontes correspondente. Se o outro aparelho respondeu um cartão, ele aparece aqui. Se uma conversa enviou uma dificuldade nova, o aviso diz isso. A gravação também passa pela fusão, então os dois aparelhos não se sobrescrevem. Uma falha passageira de gravação não desliga a sincronização: o canal que falhou continua pendente e a próxima checagem tenta de novo.
 
 ## Comando de linha
 

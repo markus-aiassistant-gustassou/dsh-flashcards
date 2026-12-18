@@ -1,7 +1,15 @@
+import { isRecord } from '../../shared/state-types.ts';
+
 export interface PushErrorInfo {
   status: number;
   tooLarge: boolean;
   message: string;
+}
+
+/** Texto de erro de uma excecao ou de um objeto com `message` texto. */
+export function errorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  return isRecord(error) && typeof error.message === 'string' ? error.message : '';
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {

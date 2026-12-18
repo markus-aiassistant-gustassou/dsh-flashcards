@@ -1,4 +1,5 @@
 import { THEME_MAX, applyThemeResult, cleanTag, normalizeThemes, renameTheme, themeKey } from '../shared/themes.ts';
+import { isRecord } from '../shared/state-types.ts';
 import { allCards } from '../shared/logic.ts';
 import { config } from '../shared/config.ts';
 import type { Store } from './store.ts';
@@ -23,9 +24,6 @@ export interface ThemeRecord {
   readonly causas?: CauseCounts;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function toCauseCounts(value: unknown): CauseCounts | undefined {
   if (!isRecord(value)) return undefined;

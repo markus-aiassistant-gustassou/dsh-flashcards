@@ -148,3 +148,28 @@ test('settings grava a data da prova e recusa data inválida', async () => {
     assert.equal(limpo.json.settings.examDate, '');
   });
 });
+
+test('settings grava vários campos do mesmo POST de uma só vez', async () => {
+  await withStore(async (handler, _store, _dir, settings) => {
+    const res = await run(handler, makeReq('POST', PREFIX + '/settings', {
+      submitFromChats: false,
+      dailyLimit: 12,
+      examName: 'Fuvest',
+      examDate: '2027-04-30',
+      allowedDomains: ['exemplo.com.br'],
+      sourcesEnabled: false,
+    }));
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.json.settings.submitFromChats, false);
+    assert.equal(res.json.settings.dailyLimit, 12);
+    assert.equal(res.json.settings.examName, 'Fuvest');
+    assert.equal(res.json.settings.examDate, '2027-04-30');
+    assert.deepEqual(res.json.settings.allowedDomains, ['exemplo.com.br']);
+    assert.equal(res.json.settings.sourcesEnabled, false);
+    assert.equal(settings.submitFromChats, false);
+    assert.equal(settings.dailyLimit, 12);
+    const leitura = await run(handler, makeReq('GET', PREFIX + '/settings'));
+    assert.equal(leitura.json.settings.examName, 'Fuvest');
+    assert.deepEqual(leitura.json.settings.allowedDomains, ['exemplo.com.br']);
+  });
+});

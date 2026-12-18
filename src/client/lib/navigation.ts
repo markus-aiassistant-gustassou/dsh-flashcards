@@ -1,4 +1,5 @@
 import { PACKAGE_NAME } from '../constants.ts';
+import { isRecord } from '../../shared/state-types.ts';
 
 interface PluginNavigation {
   openBundle(packageName: string): unknown;
@@ -21,9 +22,6 @@ export interface OpenPluginSettingsOptions {
   timeoutMs?: unknown;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isElementWithScrollIntoView(value: unknown): value is ElementWithScrollIntoView {
   return isRecord(value) && typeof value.scrollIntoView === 'function';

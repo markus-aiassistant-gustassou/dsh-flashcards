@@ -1,4 +1,5 @@
 import { HOST_IMAGE } from '../constants.ts';
+import { isRecord } from '../../shared/state-types.ts';
 import { defaultT, type Translator } from '../i18n.ts';
 import type { ImageMeta } from '../types.ts';
 
@@ -9,9 +10,6 @@ export interface ImagemComprimida {
   height: number;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /** Reduz a imagem no navegador para nao subir arquivo gigante. */
 export function comprimirImagem(file: File | null | undefined, t: Translator = defaultT): Promise<ImagemComprimida> {

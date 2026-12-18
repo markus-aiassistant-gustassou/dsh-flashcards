@@ -7,6 +7,7 @@
  * arquivar termo de busca ou dado pessoal que veio na URL.
  */
 import path from 'node:path';
+import { isRecord } from '../shared/state-types.ts';
 import { config } from '../shared/config.ts';
 import { readJsonFile, writeAtomic, withLock } from './fs-util.ts';
 import { normalizeHost } from '../shared/sources.ts';
@@ -34,9 +35,6 @@ export interface BlockedAttempt {
   readonly url?: unknown;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /** @param dir */
 function fileOf(dir: string): string {
@@ -130,6 +128,9 @@ export async function recordBlocked(
  * @returns lista vazia
  */
 export async function clearBlocked(dir: string): Promise<[]> {
-  await writeAtomic(fileOf(dir), JSON.stringify({ version: 1, entries: [] }, null, 2) + '\n', { mode: 0o600 });
+  const file = fileOf(dir);
+  await withLock(file + '.lock', async () => {
+    await writeAtomic(file, JSON.stringify({ version: 1, entries: [] }, null, 2) + '\n', { mode: 0o600 });
+  });
   return [];
 }

@@ -40,25 +40,23 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 19-21 | `value: unknown` | Função auxiliar `isRecord`. |
-| `toCount` | 23-26 | `value: unknown` | Função auxiliar `toCount`. |
-| `emptyCausas` | 29-31 | `none` | Contadores zerados, sempre na mesma ordem de chaves. |
-| `toCausas` | 39-44 | `value: unknown` | Le os contadores de qualquer valor conhecido, zerando o que nao serve. |
-| `normalizeCause` | 50-54 | `value: unknown` | Função auxiliar `normalizeCause`. |
-| `causeTotal` | 62-67 | `causas: unknown` | Soma dos motivos registrados. |
+| `toCount` | 21-24 | `value: unknown` | Função auxiliar `toCount`. |
+| `emptyCausas` | 27-29 | `none` | Contadores zerados, sempre na mesma ordem de chaves. |
+| `toCausas` | 37-42 | `value: unknown` | Le os contadores de qualquer valor conhecido, zerando o que nao serve. |
+| `normalizeCause` | 48-52 | `value: unknown` | Função auxiliar `normalizeCause`. |
+| `causeTotal` | 60-65 | `causas: unknown` | Soma dos motivos registrados. |
 
 ### `config.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fail` | 68-70 | `path: string, message: string` | Função auxiliar `fail`. |
-| `isRecord` | 72-74 | `value: unknown` | Função auxiliar `isRecord`. |
-| `objectAt` | 76-80 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `objectAt`. |
-| `positiveInteger` | 82-88 | `parent: Record<string, unknown>, key: string, path: string, min = 1` | Função auxiliar `positiveInteger`. |
-| `positiveList` | 90-99 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `positiveList`. |
-| `nonEmptyTextList` | 101-110 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `nonEmptyTextList`. |
-| `requireOption` | 112-114 | `list: readonly number[], value: number, path: string` | Função auxiliar `requireOption`. |
-| `parseConfig` | 117-220 | `value: unknown` | Valida um objeto no formato de config.json e devolve a configuracao congelada. |
+| `fail` | 69-71 | `path: string, message: string` | Função auxiliar `fail`. |
+| `objectAt` | 74-78 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `objectAt`. |
+| `positiveInteger` | 80-86 | `parent: Record<string, unknown>, key: string, path: string, min = 1` | Função auxiliar `positiveInteger`. |
+| `positiveList` | 88-97 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `positiveList`. |
+| `nonEmptyTextList` | 99-108 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `nonEmptyTextList`. |
+| `requireOption` | 110-112 | `list: readonly number[], value: number, path: string` | Função auxiliar `requireOption`. |
+| `parseConfig` | 115-218 | `value: unknown` | Valida um objeto no formato de config.json e devolve a configuracao congelada. |
 
 ### `daily.ts`
 

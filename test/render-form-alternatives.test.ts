@@ -3,9 +3,6 @@ import assert from 'node:assert';
 import { estadoVazio, montar } from './helpers/render-panel.ts';
 import { acharBotao, acharPorProp, acharTodos, texto } from './helpers/render-tree.ts';
 
-const FORM_INDEX = 6;
-const DRAFT_INDEX = 8;
-
 function draftCom(alternativas: string[], correta: number) {
   return {
     materia: 'Matemática',
@@ -23,8 +20,7 @@ function draftCom(alternativas: string[], correta: number) {
 
 test('o formulário de cartão novo mostra rádio, texto e o botão de acrescentar alternativa', () => {
   const arvore = montar(estadoVazio, {
-    [FORM_INDEX]: true,
-    [DRAFT_INDEX]: draftCom(['20', '30'], 1),
+    base: { showForm: true, draft: draftCom(['20', '30'], 1) },
   });
   const conteudo = texto(arvore);
   assert.match(conteudo, /Alternativas \(marque a correta\)/);
@@ -47,8 +43,7 @@ test('o formulário de cartão novo mostra rádio, texto e o botão de acrescent
 
 test('o formulário limita a cinco alternativas e mostra remover quando há mais de duas', () => {
   const comCinco = montar(estadoVazio, {
-    [FORM_INDEX]: true,
-    [DRAFT_INDEX]: draftCom(['20', '25', '30', '35', '40'], 2),
+    base: { showForm: true, draft: draftCom(['20', '25', '30', '35', '40'], 2) },
   });
   assert.equal(acharBotao(comCinco, 'Adicionar alternativa'), null);
   assert.ok(acharBotao(comCinco, 'Remover alternativa A'));

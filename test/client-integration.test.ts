@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { getClientTestApi, loadClient } from './helpers/client-bundle.ts';
 import { estadoVazio, montarTudo } from './helpers/render-panel.ts';
+import type { FakeComponent } from './helpers/fake-react.ts';
 import { texto } from './helpers/render-tree.ts';
 
 test('versão do painel bate com a do pacote', () => {
@@ -44,4 +45,12 @@ test('o plugin carrega, registra o módulo com os quatro idiomas e renderiza com
   const conteudo = texto(arvore);
   assert.match(conteudo, /Revisões por dia/);
   assert.match(conteudo, /Matemática · Q3/);
+});
+
+test('o componente registrado no slot main renderiza o painel pelo container', () => {
+  const { registros, renderizar, t } = montarTudo(estadoVazio);
+  const main = registros.main as FakeComponent | undefined;
+  assert.ok(main, 'o slot main deveria ter um componente');
+  const arvore = renderizar(main, { t });
+  assert.match(texto(arvore), /Revisões por dia/);
 });

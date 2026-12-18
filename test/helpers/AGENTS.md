@@ -45,8 +45,8 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 151-153 | `value: unknown` | Função auxiliar `isRecord`. |
-| `isClientTestApi` | 155-163 | `value: unknown` | Função auxiliar `isClientTestApi`. |
+| `isRecord` | 158-160 | `value: unknown` | Função auxiliar `isRecord`. |
+| `isClientTestApi` | 162-170 | `value: unknown` | Função auxiliar `isClientTestApi`. |
 
 ### `fake-primitives.ts`
 
@@ -89,19 +89,20 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 41-43 | `value: unknown` | Função auxiliar `isRecord`. |
-| `montarTudo` | 45-108 | `estado: unknown, valores: Record<number, unknown> = {}, servicos: Record<string, unknown> = {}, idioma = 'pt'` | Função auxiliar `montarTudo`. |
-| `addEventListener` | 58-58 | `none` | Função auxiliar `addEventListener`. |
-| `removeEventListener` | 58-58 | `none` | Função auxiliar `removeEventListener`. |
-| `t` | 64-71 | `chave: string, vars?: Record<string, unknown>` | Função auxiliar `t`. |
-| `tempo` | 75-75 | `valor: unknown` | Função auxiliar `tempo`. |
-| `inject` | 78-78 | `_name: string, fn: () => unknown` | Função auxiliar `inject`. |
-| `register` | 79-85 | `slot: unknown, component: unknown` | Função auxiliar `register`. |
-| `effect` | 87-87 | `fn: () => unknown` | Função auxiliar `effect`. |
-| `register` | 89-92 | `ns: string, dicts: Record<string, unknown>` | Função auxiliar `register`. |
-| `renderizar` | 101-105 | `componente: FakeComponent, props: Record<string, unknown>, vals: Record<number, unknown> = {}` | Função auxiliar `renderizar`. |
-| `montar` | 110-116 | `estado: unknown, valores: Record<number, unknown> = {}, servicos: Record<string, unknown> = {}` | Função auxiliar `montar`. |
-| `montarConfig` | 119-132 | `estado: unknown = estadoVazio, valores: Record<number, unknown> = {}` | Monta a seção que este bundle registra na página do plugin, no painel Plugins. |
+| `isRecord` | 48-50 | `value: unknown` | Função auxiliar `isRecord`. |
+| `aplicarAjustes` | 52-81 | `model: RevisaoPanelModel, ajustes: AjustesDeTela, T: ClientTestApi` | Função auxiliar `aplicarAjustes`. |
+| `montarTudo` | 83-149 | `estado: unknown, ajustes: AjustesDeTela = {}, servicos: Record<string, unknown> = {}, idioma = 'pt'` | Função auxiliar `montarTudo`. |
+| `addEventListener` | 96-96 | `none` | Função auxiliar `addEventListener`. |
+| `removeEventListener` | 96-96 | `none` | Função auxiliar `removeEventListener`. |
+| `t` | 102-109 | `chave: string, vars?: Record<string, unknown>` | Função auxiliar `t`. |
+| `tempo` | 113-113 | `valor: unknown` | Função auxiliar `tempo`. |
+| `inject` | 116-116 | `_name: string, fn: () => unknown` | Função auxiliar `inject`. |
+| `register` | 117-123 | `slot: unknown, component: unknown` | Função auxiliar `register`. |
+| `effect` | 125-125 | `fn: () => unknown` | Função auxiliar `effect`. |
+| `register` | 127-130 | `ns: string, dicts: Record<string, unknown>` | Função auxiliar `register`. |
+| `renderizar` | 139-143 | `componente: FakeComponent, props: Record<string, unknown>, vals: Record<number, unknown> = {}` | Função auxiliar `renderizar`. |
+| `montar` | 151-157 | `estado: unknown, ajustes: AjustesDeTela = {}, servicos: Record<string, unknown> = {}` | Função auxiliar `montar`. |
+| `montarConfig` | 160-173 | `estado: unknown = estadoVazio, valores: Record<number, unknown> = {}` | Monta a seção que este bundle registra na página do plugin, no painel Plugins. |
 
 ### `render-tree.ts`
 

@@ -1,10 +1,13 @@
 import { defaultTag, themeKey } from '../../shared/themes.ts';
+import { errorMessage } from '../lib/errors.ts';
+import { isRecord } from '../../shared/state-types.ts';
 import { normalizeCause } from '../../shared/causas.ts';
+import { serviceOf } from '../lib/services.ts';
 import { addDays, adiantarRecord, isDue, normalizeRecord, reviewsToday, todayISO } from '../../shared/logic.ts';
 import { PACKAGE_NAME, HOST_STATE } from '../constants.ts';
 import { causaTexto, defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
-import type { Flashcard, PanelState } from '../types.ts';
+import type { Flashcard, PanelState, ResultadoRevisao } from '../types.ts';
 import { errosDoTema, alvoAdiantavel, upcomingList } from '../lib/card-utils.ts';
 import { abrirConversa } from '../lib/chat.ts';
 import { diasEntre, fmtDate, toLimit } from '../lib/format.ts';
@@ -39,7 +42,12 @@ export interface UseReviewSessionOptions {
 
 export interface ReviewSessionActions {
   abrirConfiguracoes: () => boolean;
-  iniciarChat: (tipo: 'variacao' | 'ajuda' | 'destravar', cardAlvo?: Flashcard | null) => void;
+  iniciarChat: (
+    tipo: 'variacao' | 'ajuda' | 'destravar',
+    cardAlvo?: Flashcard | null,
+    resultadoAlvo?: ResultadoRevisao | null,
+    workspaceRootAlvo?: string,
+  ) => void;
   answer: (ok: boolean, causa?: string) => void;
   snooze: () => void;
   undo: () => void;
@@ -48,14 +56,7 @@ export interface ReviewSessionActions {
   examLoad: { faltam: number | null; carga: { dia: string; count: number }[]; pendentes: number; ritmo: number | null; hoje: string } | null;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
-function errorMessage(error: unknown): string {
-  if (error instanceof Error && error.message) return error.message;
-  return isRecord(error) && typeof error.message === 'string' ? error.message : '';
-}
 
 export function useReviewSession(options: UseReviewSessionOptions): ReviewSessionActions {
   const { React } = getRuntime();
@@ -136,17 +137,19 @@ export function useReviewSession(options: UseReviewSessionOptions): ReviewSessio
 
   const abrirConfiguracoes = (): boolean => openPluginSettings(appCtx, PACKAGE_NAME);
 
-  const serviceOf = (name: string): unknown => {
-    if (!isRecord(appCtx) || typeof appCtx.get !== 'function') return null;
-    return appCtx.get.call(appCtx, name);
-  };
-
-  const iniciarChat = (tipo: 'variacao' | 'ajuda' | 'destravar', cardAlvo?: Flashcard | null): void => {
-    const alvo = cardAlvo || (resultado && resultado.card);
+  const iniciarChat = (
+    tipo: 'variacao' | 'ajuda' | 'destravar',
+    cardAlvo?: Flashcard | null,
+    resultadoAlvo?: ResultadoRevisao | null,
+    workspaceRootAlvo?: string,
+  ): void => {
+    const resultadoAtual = resultadoAlvo === undefined ? resultado : resultadoAlvo;
+    const cwd = workspaceRootAlvo === undefined ? workspaceRoot : workspaceRootAlvo;
+    const alvo = cardAlvo || (resultadoAtual && resultadoAtual.card);
     if (!alvo || enviando !== '') return;
-    const sessions = serviceOf('sessions');
-    const uiWorkspace = serviceOf('uiWorkspace');
-    const workspaces = serviceOf('workspaces');
+    const sessions = serviceOf(appCtx, 'sessions');
+    const uiWorkspace = serviceOf(appCtx, 'uiWorkspace');
+    const workspaces = serviceOf(appCtx, 'workspaces');
     const tema = temaDoCartao(alvo);
     const tag = alvo.tag || defaultTag(alvo.materia, alvo.tema);
     const explicacao = stateRef.current.explicacoes ? stateRef.current.explicacoes[alvo.id] : null;
@@ -158,7 +161,7 @@ export function useReviewSession(options: UseReviewSessionOptions): ReviewSessio
         : montarPromptDestravar({
           card: alvo,
           tema,
-          motivo: resultado ? resultado.causa : '',
+          motivo: resultadoAtual ? resultadoAtual.causa : '',
           erros,
           explicacao,
           t,
@@ -169,7 +172,7 @@ export function useReviewSession(options: UseReviewSessionOptions): ReviewSessio
       : tipo === 'ajuda'
         ? t('noticeChatHelpOpening')
         : t('noticeChatUnlockOpening'));
-    abrirConversa({ sessions, uiWorkspace, workspaces, cwd: workspaceRoot, texto, t })
+    abrirConversa({ sessions, uiWorkspace, workspaces, cwd, texto, t })
       .then(() => setNotice(tipo === 'variacao'
         ? t('noticeChatVariationOpened')
         : tipo === 'ajuda'

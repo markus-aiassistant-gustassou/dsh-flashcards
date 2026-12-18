@@ -34,9 +34,8 @@ const ABERTO = {
   iniciandoChat: false,
 };
 
-// O estado do simulado personalizado é o 54º useState do painel (índice 53).
 function montarCustom(estado: Record<string, unknown>) {
-  return montar(estadoVazio, { 53: estado });
+  return montar(estadoVazio, { custom: estado });
 }
 
 function botoes(arvore: unknown): FakeElement[] {

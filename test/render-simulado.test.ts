@@ -16,7 +16,7 @@ const SIM_ATIVO = {
 };
 
 test('a caixa do mini-simulado oferece quantidade e tempo', () => {
-  const textoRender = texto(montar(estadoVazio, { 32: true }));
+  const textoRender = texto(montar(estadoVazio, { sim: { caixaSimulado: true } }));
   assert.match(textoRender, /Mini-simulado/);
   assert.match(textoRender, /Questões/);
   assert.match(textoRender, /Tempo por item/);
@@ -25,7 +25,7 @@ test('a caixa do mini-simulado oferece quantidade e tempo', () => {
 });
 
 test('o item em andamento mostra relógio e a pergunta', () => {
-  const textoRender = texto(montar(estadoVazio, { 31: SIM_ATIVO }));
+  const textoRender = texto(montar(estadoVazio, { sim: { simulado: SIM_ATIVO } }));
   assert.match(textoRender, /Mini-simulado · 1 de 2/);
   assert.match(textoRender, /2:30/);
   assert.match(textoRender, /Heloisa vai criar uma senha/);
@@ -35,12 +35,14 @@ test('o item em andamento mostra relógio e a pergunta', () => {
 
 test('a lista de perguntas futuras fica escondida no mini-simulado', () => {
   const estado = { ...estadoVazio, progress: { q3: { nextDue: addDays(HOJE, 5) } } };
-  const textoRender = texto(montar(estado, { 31: SIM_ATIVO }));
+  const textoRender = texto(montar(estado, { sim: { simulado: SIM_ATIVO } }));
   assert.doesNotMatch(textoRender, /Perguntas futuras/);
 });
 
 test('revelado, o simulado pede a marcação', () => {
-  const textoRender = texto(montar(estadoVazio, { 31: { ...SIM_ATIVO, fase: 'revelado', restante: 120 } }));
+  const textoRender = texto(montar(estadoVazio, {
+    sim: { simulado: { ...SIM_ATIVO, fase: 'revelado', restante: 120 } },
+  }));
   assert.match(textoRender, /Como foi\?/);
   assert.match(textoRender, /Acertei/);
   assert.match(textoRender, /Lacuna/);
@@ -49,20 +51,24 @@ test('revelado, o simulado pede a marcação', () => {
 
 test('marcado, o simulado oferece a próxima questão', () => {
   const textoRender = texto(montar(estadoVazio, {
-    31: { ...SIM_ATIVO, fase: 'marcado', respostas: [{ cardId: 'q3', ok: true, causa: '', segundos: 30 }] },
+    sim: {
+      simulado: { ...SIM_ATIVO, fase: 'marcado', respostas: [{ cardId: 'q3', ok: true, causa: '', segundos: 30 }] },
+    },
   }));
   assert.match(textoRender, /Próxima questão/);
 });
 
 test('o resumo do simulado mostra os totais', () => {
   const textoRender = texto(montar(estadoVazio, {
-    31: {
-      ...SIM_ATIVO,
-      fase: 'resumo',
-      respostas: [
-        { cardId: 'q3', ok: true, causa: '', segundos: 60, esgotado: false },
-        { cardId: 'q27', ok: null, causa: '', segundos: 90, esgotado: true },
-      ],
+    sim: {
+      simulado: {
+        ...SIM_ATIVO,
+        fase: 'resumo',
+        respostas: [
+          { cardId: 'q3', ok: true, causa: '', segundos: 60, esgotado: false },
+          { cardId: 'q27', ok: null, causa: '', segundos: 90, esgotado: true },
+        ],
+      },
     },
   }));
   assert.match(textoRender, /Simulado concluído/);

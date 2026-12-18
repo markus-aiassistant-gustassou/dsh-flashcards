@@ -9,6 +9,8 @@ import type { PushErrorInfo } from '../../src/client/lib/errors.ts';
 import type { OpenPluginSettingsOptions } from '../../src/client/lib/navigation.ts';
 import type { Translator } from '../../src/client/i18n.ts';
 import type { ProgressRecord, ThemeMap } from '../../src/shared/state-types.ts';
+import type { PanelDerived, PanelDerivedInput } from '../../src/client/hooks/usePanelDerived.ts';
+import type { RevisaoPanelModel } from '../../src/client/hooks/useRevisaoPanel.ts';
 
 export type PromptCardInput = Partial<Flashcard> & { pergunta: string; resposta: string };
 
@@ -135,6 +137,9 @@ export interface ClientTestApi {
     t?: Translator;
   }): string;
   abrirConversa(options: AbrirConversaOptions): Promise<string>;
+  derivePanel(input: PanelDerivedInput): PanelDerived;
+  RevisaoPanelView(props: { model: RevisaoPanelModel; t?: Translator }): unknown;
+  useRevisaoPanel(props: { ctx?: unknown; t?: Translator }): RevisaoPanelModel;
 }
 
 const API_FUNCTIONS = [
@@ -146,6 +151,8 @@ const API_FUNCTIONS = [
   'undoTheme', 'renameThemeInState', 'mergeThemesInState', 'pushErrorInfo', 'dividirMatematica',
   'dividirLacunas', 'quantasLacunas', 'montarPromptVariacao', 'montarPromptDestravar',
   'montarPromptAjuda', 'abrirConversa',
+  'derivePanel',
+  'RevisaoPanelView', 'useRevisaoPanel',
 ] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

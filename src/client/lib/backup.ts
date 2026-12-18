@@ -1,14 +1,19 @@
 import { APP_ID, LEGACY_APP_IDS } from '../constants.ts';
+import { isRecord } from '../../shared/state-types.ts';
 import { defaultT, type Translator } from '../i18n.ts';
 import { mergeExplicacoes, mergeSemanas, normalizeExplicacoes, normalizeSemanas } from '../../shared/anotacoes.ts';
 import { causeTotal } from '../../shared/causas.ts';
 import { dailyFromProgress, mergeDaily, normalizeDaily } from '../../shared/daily.ts';
 import { DEFAULT_TIME_ZONE, isValidTimeZone, normalizeRecord, todayISO } from '../../shared/logic.ts';
 import { STATE_VERSION, mergeDeleted, normalizeDeleted, normalizeProgress } from '../../shared/merge.ts';
-import { applyEdits, isHidden, normalizeEdits, normalizeHidden } from '../../shared/overrides.ts';
+import {
+  applyEdits, isHidden, mergeEdits, mergeHidden, normalizeEdits, normalizeHidden,
+} from '../../shared/overrides.ts';
 import {
   applyThemeTombstones,
   defaultTag,
+  mergeTagOverrides,
+  mergeThemeDeleted,
   mergeThemes,
   normalizeTagOverrides,
   normalizeThemeDeleted,
@@ -40,9 +45,6 @@ export interface BackupData {
   semanas: PanelState['semanas'];
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export function buildBackup(
   state: PanelState,
@@ -197,6 +199,10 @@ export interface ImportState {
   cards: Flashcard[];
   deleted: PanelState['deleted'];
   themes: PanelState['themes'];
+  tags: PanelState['tags'];
+  themeDeleted: PanelState['themeDeleted'];
+  edits: PanelState['edits'];
+  ocultos: PanelState['ocultos'];
   daily: PanelState['daily'];
   explicacoes: PanelState['explicacoes'];
   semanas: PanelState['semanas'];
@@ -213,6 +219,10 @@ export function montarImportacao(base: unknown, imported: PanelState, now: unkno
     cards: imported.cards,
     deleted: mergeDeleted(imported.deleted, tombstones),
     themes: mergeThemes(atual.themes, imported.themes),
+    tags: mergeTagOverrides(atual.tags, imported.tags),
+    themeDeleted: mergeThemeDeleted(atual.themeDeleted, imported.themeDeleted),
+    edits: mergeEdits(atual.edits, imported.edits),
+    ocultos: mergeHidden(atual.ocultos, imported.ocultos),
     daily: mergeDaily(atual.daily, imported.daily),
     explicacoes: mergeExplicacoes(atual.explicacoes, imported.explicacoes),
     semanas: mergeSemanas(atual.semanas, imported.semanas),

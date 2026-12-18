@@ -9,9 +9,8 @@ import {
   texto,
 } from './helpers/render-tree.ts';
 
-// O quadro aberto é o 55º useState do painel (índice 54), depois do simulado do chat.
 function montarComQuadro(estado: unknown = estadoVazio, aberto = true) {
-  return montar(estado, { 54: aberto });
+  return montar(estado, { quadro: { aberto } });
 }
 
 const SIM_ATIVO = {
@@ -56,7 +55,7 @@ test('fechado por padrão, o cartão do dia oferece abrir o quadro e não mostra
 });
 
 test('depois de revelar, o cartão do dia continua com o botão do quadro', () => {
-  const arvore = montar(estadoVazio, { 1: true });
+  const arvore = montar(estadoVazio, { base: { revealed: true } });
   assert.ok(acharBotao(arvore, 'Abrir quadro'), 'o botão do quadro sumiu depois de revelar');
 });
 
@@ -73,7 +72,7 @@ test('com o quadro aberto, os controles aparecem e o botão vira fechar quadro',
 });
 
 test('o quadro oferece as cores do pincel e marca a cor escolhida', () => {
-  const arvore = montar(estadoVazio, { 54: true, 56: 'azul' });
+  const arvore = montar(estadoVazio, { quadro: { aberto: true, cor: 'azul' } });
   for (const nome of ['Tinta', 'Azul', 'Vermelho', 'Verde']) {
     assert.ok(acharBotao(arvore, nome), 'falta o botão de cor: ' + nome);
   }
@@ -124,7 +123,7 @@ test('a área de rolagem do quadro pode receber foco e mostra o foco visível', 
 });
 
 test('Mover tela marca a ferramenta ativa e deixa o toque rolar sem desenhar', () => {
-  const arvore = montar(estadoVazio, { 54: true, 57: 'mover' });
+  const arvore = montar(estadoVazio, { quadro: { aberto: true, ferramenta: 'mover' } });
   const escrever = acharBotao(arvore, 'Escrever');
   const mover = acharBotao(arvore, 'Mover tela');
   assert.ok(escrever, 'falta o botão Escrever');
@@ -157,7 +156,7 @@ test('Mover tela marca a ferramenta ativa e deixa o toque rolar sem desenhar', (
 });
 
 test('em Escrever o canvas continua desenhando e não rola a página', () => {
-  const arvore = montar(estadoVazio, { 54: true, 57: 'escrever' });
+  const arvore = montar(estadoVazio, { quadro: { aberto: true, ferramenta: 'escrever' } });
   const escrever = acharBotao(arvore, 'Escrever');
   const mover = acharBotao(arvore, 'Mover tela');
   assert.equal(escrever?.props['aria-pressed'], true);
@@ -185,21 +184,27 @@ test('o quadro aparece depois da questão ativa e antes das seções seguintes',
 });
 
 test('o mini-simulado e o simulado do chat oferecem o quadro', () => {
-  const mini = montar(estadoVazio, { 31: SIM_ATIVO });
+  const mini = montar(estadoVazio, { sim: { simulado: SIM_ATIVO } });
   assert.ok(acharBotao(mini, 'Abrir quadro'), 'falta o botão no mini-simulado');
-  const miniAberto = texto(montar(estadoVazio, { 31: SIM_ATIVO, 54: true }));
+  const miniAberto = texto(montar(estadoVazio, {
+    sim: { simulado: SIM_ATIVO },
+    quadro: { aberto: true },
+  }));
   assert.match(miniAberto, /Quadro de anotações/);
 
-  const custom = montar(estadoVazio, { 53: CUSTOM_ABERTO });
+  const custom = montar(estadoVazio, { custom: CUSTOM_ABERTO });
   assert.ok(acharBotao(custom, 'Abrir quadro'), 'falta o botão no simulado do chat');
-  const customAberto = texto(montar(estadoVazio, { 53: CUSTOM_ABERTO, 54: true }));
+  const customAberto = texto(montar(estadoVazio, {
+    custom: CUSTOM_ABERTO,
+    quadro: { aberto: true },
+  }));
   assert.match(customAberto, /Quadro de anotações/);
 });
 
 test('o quadro segue o idioma do host', () => {
-  const fechado = texto(montarTudo(estadoVazio, { 54: false }, {}, 'en').arvore);
+  const fechado = texto(montarTudo(estadoVazio, { quadro: { aberto: false } }, {}, 'en').arvore);
   assert.match(fechado, /Open board/);
-  const aberto = texto(montarTudo(estadoVazio, { 54: true }, {}, 'en').arvore);
+  const aberto = texto(montarTudo(estadoVazio, { quadro: { aberto: true } }, {}, 'en').arvore);
   assert.match(aberto, /Notes board/);
   assert.match(aberto, /Write with your finger/);
 });

@@ -58,7 +58,10 @@ import { Cabecalho } from './components/Cabecalho.ts';
 import { ConfiguracoesDoPlugin } from './components/ConfiguracoesDoPlugin.ts';
 import { RevisaoIcon } from './components/RevisaoIcon.ts';
 import { RevisaoPanel } from './components/RevisaoPanel.ts';
+import { RevisaoPanelView } from './components/RevisaoPanelView.ts';
 import { RumoProva } from './components/RumoProva.ts';
+import { derivePanel } from './hooks/usePanelDerived.ts';
+import { useRevisaoPanel } from './hooks/useRevisaoPanel.ts';
 
 interface LocaleLike {
   bind?(ns: string): Translator;
@@ -226,6 +229,9 @@ function testHooks() {
     abrirConversa,
     abrirConfiguracoesDoPlugin,
     rolarParaTopoDoCartao,
+    derivePanel,
+    RevisaoPanelView,
+    useRevisaoPanel,
   };
 }
 

@@ -1,4 +1,5 @@
 import { HOST_SIMULADO } from '../constants.ts';
+import { errorMessage } from '../lib/errors.ts';
 import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
 import { abrirConversa } from '../lib/chat.ts';
@@ -11,6 +12,7 @@ import {
 } from '../lib/simulado-attempt.ts';
 import { normalizarSimuladoCustom, type SimuladoCustom } from '../../shared/simulado-custom.ts';
 import { isRecord } from '../../shared/state-types.ts';
+import { serviceOf } from '../lib/services.ts';
 
 /** Estado do simulado personalizado que veio do chat. */
 export interface SimuladoCustomUiState {
@@ -31,7 +33,7 @@ export interface SimuladoCustomActions {
   avancar: () => void;
   refazer: () => void;
   iniciarChat: () => void;
-  recarregar: () => void;
+  recarregar: () => Promise<boolean>;
 }
 
 export interface SimuladoCustomPanelState extends SimuladoCustomUiState, SimuladoCustomActions {}
@@ -46,10 +48,6 @@ export interface UseSimuladoCustomOptions {
   t?: Translator;
 }
 
-function errorMessage(error: unknown): string {
-  if (error instanceof Error && error.message) return error.message;
-  return isRecord(error) && typeof error.message === 'string' ? error.message : '';
-}
 
 const INICIAL: SimuladoCustomUiState = {
   simulado: null,
@@ -73,18 +71,20 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
   } = options;
   const t = typeof options.t === 'function' ? options.t : defaultT;
   const [ui, setUi] = React.useState<SimuladoCustomUiState>(INICIAL);
+  const aliveRef = React.useRef({ alive: true });
   const idAtualRef = React.useRef('');
   const jaCarregouRef = React.useRef(false);
   const falhaAvisadaRef = React.useRef(false);
 
-  const carregar = (): void => {
-    if (typeof fetch !== 'function') return;
-    fetch(HOST_SIMULADO, { headers: { accept: 'application/json' } })
+  const carregar = (): Promise<boolean> => {
+    if (typeof fetch !== 'function' || !aliveRef.current.alive) return Promise.resolve(false);
+    return fetch(HOST_SIMULADO, { headers: { accept: 'application/json' } })
       .then(async (response) => {
         if (!response.ok) throw new Error('http ' + response.status);
         return response.json() as Promise<unknown>;
       })
       .then((data) => {
+        if (!aliveRef.current.alive) return false;
         if (!isRecord(data) || !Object.prototype.hasOwnProperty.call(data, 'simulado')) {
           throw new Error('resposta sem simulado');
         }
@@ -95,7 +95,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
           setUi((atual) => (atual.simulado === null && atual.tentativa === null && !atual.carregando
             ? atual
             : { ...atual, simulado: null, tentativa: null, carregando: false, avisoRevisao: false }));
-          return;
+          return true;
         }
         const simulado = normalizarSimuladoCustom(data.simulado);
         if (!simulado) throw new Error('simulado invalido');
@@ -120,30 +120,23 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
           }));
         }
         jaCarregouRef.current = true;
+        return true;
       })
       .catch(() => {
+        if (!aliveRef.current.alive) return false;
         setUi((atual) => (atual.carregando ? { ...atual, carregando: false } : atual));
         if (!falhaAvisadaRef.current) {
           falhaAvisadaRef.current = true;
           setNotice(t('noticeCustomSimLoadError'));
         }
+        return false;
       });
   };
 
   React.useEffect(() => {
-    carregar();
-    if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
-    const aoVoltar = (): void => {
-      if (document.visibilityState !== 'hidden') carregar();
-    };
-    const timer = setInterval(aoVoltar, 10000);
-    window.addEventListener('focus', aoVoltar);
-    document.addEventListener('visibilitychange', aoVoltar);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener('focus', aoVoltar);
-      document.removeEventListener('visibilitychange', aoVoltar);
-    };
+    aliveRef.current.alive = true;
+    void carregar();
+    return () => { aliveRef.current.alive = false; };
   }, []);
 
   // Cada resposta confirmada é tratada uma vez só. O contador local cobre
@@ -235,20 +228,15 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
       : atual));
   };
 
-  const serviceOf = (name: string): unknown => {
-    if (!isRecord(appCtx) || typeof appCtx.get !== 'function') return null;
-    return appCtx.get.call(appCtx, name);
-  };
-
   const iniciarChat = (): void => {
     if (ui.iniciandoChat) return;
     if (workspaceRoot === '') {
       setNotice(t('noticeCustomSimNoWorkspace'));
       return;
     }
-    const sessions = serviceOf('sessions');
-    const uiWorkspace = serviceOf('uiWorkspace');
-    const workspaces = serviceOf('workspaces');
+    const sessions = serviceOf(appCtx, 'sessions');
+    const uiWorkspace = serviceOf(appCtx, 'uiWorkspace');
+    const workspaces = serviceOf(appCtx, 'workspaces');
     setUi((atual) => ({ ...atual, iniciandoChat: true }));
     setNotice(t('noticeCustomSimChatOpening'));
     abrirConversa({

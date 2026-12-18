@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isRecord } from '../shared/state-types.ts';
 import { normalizarAlternativas } from '../shared/card-alternativas.ts';
 
 /** Dados limpos usados para montar um cartao novo. */
@@ -39,9 +40,6 @@ export interface BuiltCard {
   at: string;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /**
  * Identificacao de cartao propria, sem depender do relogio. Duas criacoes no

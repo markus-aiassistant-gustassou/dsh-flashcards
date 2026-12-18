@@ -51,7 +51,7 @@ test('sem perguntas futuras a seção não aparece', () => {
 });
 
 test('o limite selecionado usa o Pill ativo e os outros ficam inativos', () => {
-  const arvore = montar(estadoVazio, { 11: true, 12: 10 });
+  const arvore = montar(estadoVazio, { host: { modeLoaded: true, dailyLimit: 10 } });
   const oito = acharBotao(arvore, '8');
   const dez = acharBotao(arvore, '10');
   assert.ok(oito && dez, 'faltam os botões do teto diário');
@@ -60,18 +60,18 @@ test('o limite selecionado usa o Pill ativo e os outros ficam inativos', () => {
 });
 
 test('o nome do vestibular configurado aparece no cabeçalho', () => {
-  const conteudo = texto(montar(estadoVazio, { 11: true, 46: 'Fuvest' }));
+  const conteudo = texto(montar(estadoVazio, { host: { modeLoaded: true }, sources: { examName: 'Fuvest' } }));
   assert.match(conteudo, /Revisão de erros do vestibular Fuvest ·/);
 });
 
 test('sem nome configurado, o cabeçalho fica só com vestibular', () => {
-  const conteudo = texto(montar(estadoVazio, { 11: true }));
+  const conteudo = texto(montar(estadoVazio, { host: { modeLoaded: true } }));
   assert.match(conteudo, /Revisão de erros do vestibular ·/);
   assert.doesNotMatch(conteudo, /vestibular Fuvest/);
 });
 
 test('a pergunta vem antes do envio pelos chats e das fontes', () => {
-  const conteudo = texto(montar(estadoVazio, { 11: true }));
+  const conteudo = texto(montar(estadoVazio, { host: { modeLoaded: true } }));
   const pergunta = conteudo.indexOf('Matemática · Q3');
   const envio = conteudo.indexOf('Envio pelos chats ligado');
   const fontes = conteudo.indexOf('Fontes de consulta');
@@ -144,7 +144,7 @@ test('a página do plugin registra a configuração deste bundle', () => {
 });
 
 test('os controles movidos saíram do painel e viraram estado', () => {
-  const conteudo = texto(montar(estadoVazio, { 11: true }));
+  const conteudo = texto(montar(estadoVazio, { host: { modeLoaded: true } }));
   assert.doesNotMatch(conteudo, /Enviar dificuldades e resultados dos chats/);
   assert.doesNotMatch(conteudo, /Consultar só as fontes de estudo/);
   assert.doesNotMatch(conteudo, /Permitir que o agente peça a liberação de um site/);
@@ -182,7 +182,7 @@ test('os slots usam o namespace de locale e a interface segue o idioma do host',
 });
 
 test('revelado, o painel mostra os três motivos do erro', () => {
-  const textoRender = texto(montar(estadoVazio, { 1: true }));
+  const textoRender = texto(montar(estadoVazio, { base: { revealed: true } }));
   assert.match(textoRender, /Errei por:/);
   assert.match(textoRender, /Lacuna/);
   assert.match(textoRender, /Conta/);

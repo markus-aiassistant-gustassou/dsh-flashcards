@@ -25,7 +25,10 @@ test('com KaTeX, a fórmula vira HTML renderizado', () => {
   const katexFalso = {
     renderToString: (expr: string, opts?: { displayMode?: boolean }) => '<span class="katex-fake">' + expr + (opts && opts.displayMode ? '!' : '') + '</span>',
   };
-  const { arvore } = montarTudo(estadoComMatematica(), { 1: true, 28: katexFalso });
+  const { arvore } = montarTudo(estadoComMatematica(), {
+    base: { revealed: true },
+    display: { katex: katexFalso },
+  });
   const htmls = acharHtml(arvore);
   assert.ok(htmls.some((html) => html.includes('x^2')), 'a fórmula da pergunta deveria ser renderizada');
   assert.ok(htmls.some((html) => html.includes('4')), 'a resposta também deveria renderizar');
@@ -57,7 +60,7 @@ test('a imagem do cartão é passada para o componente', () => {
 });
 
 test('o formulário de criação mostra o campo de imagem', () => {
-  const vazio = texto(montar(estadoVazio, { 6: true }));
+  const vazio = texto(montar(estadoVazio, { base: { showForm: true } }));
   assert.match(vazio, /Imagem \(opcional\)/);
   assert.match(vazio, /Escolher imagem/);
   const comImagem = {
@@ -65,18 +68,20 @@ test('o formulário de criação mostra o campo de imagem', () => {
     alternativas: ['', ''], correta: 0,
     imagem: { id: ID_IMAGEM, mediaType: 'image/png', width: 1, height: 1, alt: '' },
   };
-  const preenchido = texto(montar(estadoVazio, { 6: true, 8: comImagem }));
+  const preenchido = texto(montar(estadoVazio, { base: { showForm: true, draft: comImagem } }));
   assert.match(preenchido, /Remover imagem/);
-  const srcs = acharProps(montar(estadoVazio, { 6: true, 8: comImagem }), 'src')
+  const srcs = acharProps(montar(estadoVazio, { base: { showForm: true, draft: comImagem } }), 'src')
     .filter((src): src is string => typeof src === 'string');
   assert.equal(srcs.some((src) => src.includes(ID_IMAGEM)), true);
 });
 
 test('o formulário de edição também mostra o campo de imagem', () => {
   const textoRender = texto(montar(estadoVazio, {
-    23: TEMA_ANALISE,
-    25: 'q3',
-    26: { pergunta: 'p', resposta: 'r', dica: '', dica2: '', imagem: null },
+    ui: {
+      detalheTema: TEMA_ANALISE,
+      editandoCartao: 'q3',
+      editDraft: { pergunta: 'p', resposta: 'r', dica: '', dica2: '', imagem: null },
+    },
   }));
   assert.match(textoRender, /Imagem \(opcional\)/);
 });

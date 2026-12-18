@@ -1,4 +1,5 @@
 import type * as ReactTypes from 'react';
+import { isRecord } from '../shared/state-types.ts';
 import type { ComponentType } from 'react';
 
 export type PrimitiveProps = Record<string, unknown>;
@@ -27,9 +28,6 @@ export interface ClientRuntime {
 
 let currentRuntime: ClientRuntime | null = null;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 /** Guarda o runtime recebido pelo carregador do DSH antes de qualquer renderizacao. */
 export function initializeRuntime(requireModule: (specifier: string) => unknown): ClientRuntime {

@@ -8,60 +8,65 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useAlternativaDaFila` | 23-40 | `cardId: string, revealed: boolean` | Escolha de alternativa do cartão atual da fila do dia. Fica no fim da |
+| `useAlternativaDaFila` | 21-38 | `cardId: string, revealed: boolean` | Escolha de alternativa do cartão atual da fila do dia. A escolha é |
 
 ### `useCardAdmin.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `errorMessage` | 44-50 | `error: unknown` | Função auxiliar `errorMessage`. |
-| `useCardAdmin` | 52-252 | `options: UseCardAdminOptions` | Função auxiliar `useCardAdmin`. |
-| `abrirEdicao` | 71-81 | `card: Flashcard` | Função auxiliar `abrirEdicao`. |
-| `salvarEdicao` | 83-105 | `cardId: string` | Função auxiliar `salvarEdicao`. |
-| `escolherImagem` | 107-110 | `alvo: string` | Função auxiliar `escolherImagem`. |
-| `anexarImagem` | 112-127 | `file: File \| null, alvo: string` | Função auxiliar `anexarImagem`. |
-| `aoEscolherArquivo` | 129-133 | `event: ChangeEvent<HTMLInputElement>` | Função auxiliar `aoEscolherArquivo`. |
-| `removerImagem` | 135-138 | `alvo: string` | Função auxiliar `removerImagem`. |
-| `colarImagem` | 140-150 | `event: ClipboardEvent<HTMLDivElement>, alvo: string` | Função auxiliar `colarImagem`. |
-| `arquivarCartao` | 152-156 | `cardId: string, oculto: boolean` | Função auxiliar `arquivarCartao`. |
-| `revisarAgora` | 158-161 | `none` | Função auxiliar `revisarAgora`. |
-| `startSmallCard` | 163-172 | `card: Flashcard` | Função auxiliar `startSmallCard`. |
-| `addCard` | 174-224 | `none` | Função auxiliar `addCard`. |
-| `confirmarRemoveCard` | 226-241 | `none` | Função auxiliar `confirmarRemoveCard`. |
-| `pedirRemoveCard` | 243-245 | `id: string` | Função auxiliar `pedirRemoveCard`. |
+| `useCardAdmin` | 46-246 | `options: UseCardAdminOptions` | Função auxiliar `useCardAdmin`. |
+| `abrirEdicao` | 65-75 | `card: Flashcard` | Função auxiliar `abrirEdicao`. |
+| `salvarEdicao` | 77-99 | `cardId: string` | Função auxiliar `salvarEdicao`. |
+| `escolherImagem` | 101-104 | `alvo: string` | Função auxiliar `escolherImagem`. |
+| `anexarImagem` | 106-121 | `file: File \| null, alvo: string` | Função auxiliar `anexarImagem`. |
+| `aoEscolherArquivo` | 123-127 | `event: ChangeEvent<HTMLInputElement>` | Função auxiliar `aoEscolherArquivo`. |
+| `removerImagem` | 129-132 | `alvo: string` | Função auxiliar `removerImagem`. |
+| `colarImagem` | 134-144 | `event: ClipboardEvent<HTMLDivElement>, alvo: string` | Função auxiliar `colarImagem`. |
+| `arquivarCartao` | 146-150 | `cardId: string, oculto: boolean` | Função auxiliar `arquivarCartao`. |
+| `revisarAgora` | 152-155 | `none` | Função auxiliar `revisarAgora`. |
+| `startSmallCard` | 157-166 | `card: Flashcard` | Função auxiliar `startSmallCard`. |
+| `addCard` | 168-218 | `none` | Função auxiliar `addCard`. |
+| `confirmarRemoveCard` | 220-235 | `none` | Função auxiliar `confirmarRemoveCard`. |
+| `pedirRemoveCard` | 237-239 | `id: string` | Função auxiliar `pedirRemoveCard`. |
 
 ### `useConfiguracoes.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 55-57 | `value: unknown` | Função auxiliar `isRecord`. |
-| `settingsOf` | 59-61 | `data: unknown` | Função auxiliar `settingsOf`. |
-| `pastaDe` | 63-67 | `settings: unknown` | Função auxiliar `pastaDe`. |
-| `nomeDe` | 69-71 | `settings: unknown` | Função auxiliar `nomeDe`. |
-| `dataDe` | 73-75 | `settings: unknown` | Função auxiliar `dataDe`. |
-| `errorMessage` | 77-79 | `error: unknown` | Função auxiliar `errorMessage`. |
-| `useConfiguracoes` | 81-380 | `{ appCtx, t = defaultT }: UseConfiguracoesOptions` | Função auxiliar `useConfiguracoes`. |
-| `aplicarAjustes` | 100-111 | `data: unknown` | Função auxiliar `aplicarAjustes`. |
-| `carregar` | 113-145 | `none` | Função auxiliar `carregar`. |
-| `atual` | 121-121 | `none` | Função auxiliar `atual`. |
-| `enviar` | 153-187 | `patch: Record<string, unknown>, mensagem: string, aoConcluir?: (data: unknown) => void` | Função auxiliar `enviar`. |
-| `salvar` | 189-196 | `campo: keyof ConfiguracoesAjustes, valor: boolean` | Função auxiliar `salvar`. |
-| `salvarPasta` | 198-205 | `none` | Função auxiliar `salvarPasta`. |
-| `salvarNome` | 207-213 | `none` | Função auxiliar `salvarNome`. |
-| `salvarDataProva` | 215-221 | `none` | Função auxiliar `salvarDataProva`. |
-| `escolherPasta` | 223-241 | `none` | Função auxiliar `escolherPasta`. |
-| `buscarConfigEEstado` | 243-257 | `none` | Função auxiliar `buscarConfigEEstado`. |
-| `baixarArquivo` | 259-267 | `texto: string, tipo: string, nomeArquivo: string` | Função auxiliar `baixarArquivo`. |
-| `exportar` | 269-287 | `none` | Função auxiliar `exportar`. |
-| `exportarCartoes` | 289-310 | `none` | Função auxiliar `exportarCartoes`. |
-| `importar` | 312-332 | `event: ChangeEvent<HTMLInputElement>` | Função auxiliar `importar`. |
-| `confirmarImportacao` | 334-372 | `none` | Função auxiliar `confirmarImportacao`. |
+| `settingsOf` | 58-60 | `data: unknown` | Função auxiliar `settingsOf`. |
+| `pastaDe` | 62-66 | `settings: unknown` | Função auxiliar `pastaDe`. |
+| `nomeDe` | 68-70 | `settings: unknown` | Função auxiliar `nomeDe`. |
+| `dataDe` | 72-74 | `settings: unknown` | Função auxiliar `dataDe`. |
+| `useConfiguracoes` | 77-376 | `{ appCtx, t = defaultT }: UseConfiguracoesOptions` | Função auxiliar `useConfiguracoes`. |
+| `aplicarAjustes` | 96-107 | `data: unknown` | Função auxiliar `aplicarAjustes`. |
+| `carregar` | 109-141 | `none` | Função auxiliar `carregar`. |
+| `atual` | 117-117 | `none` | Função auxiliar `atual`. |
+| `enviar` | 149-183 | `patch: Record<string, unknown>, mensagem: string, aoConcluir?: (data: unknown) => void` | Função auxiliar `enviar`. |
+| `salvar` | 185-192 | `campo: keyof ConfiguracoesAjustes, valor: boolean` | Função auxiliar `salvar`. |
+| `salvarPasta` | 194-201 | `none` | Função auxiliar `salvarPasta`. |
+| `salvarNome` | 203-209 | `none` | Função auxiliar `salvarNome`. |
+| `salvarDataProva` | 211-217 | `none` | Função auxiliar `salvarDataProva`. |
+| `escolherPasta` | 219-237 | `none` | Função auxiliar `escolherPasta`. |
+| `buscarConfigEEstado` | 239-253 | `none` | Função auxiliar `buscarConfigEEstado`. |
+| `baixarArquivo` | 255-263 | `texto: string, tipo: string, nomeArquivo: string` | Função auxiliar `baixarArquivo`. |
+| `exportar` | 265-283 | `none` | Função auxiliar `exportar`. |
+| `exportarCartoes` | 285-306 | `none` | Função auxiliar `exportarCartoes`. |
+| `importar` | 308-328 | `event: ChangeEvent<HTMLInputElement>` | Função auxiliar `importar`. |
+| `confirmarImportacao` | 330-368 | `none` | Função auxiliar `confirmarImportacao`. |
 
 ### `useDisplayRuntimeState.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `useDisplayRuntimeState` | 17-24 | `none` | Função auxiliar `useDisplayRuntimeState`. |
+
+### `useHostPulse.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `useHostPulse` | 25-72 | `options: UseHostPulseOptions` | Única tarefa de polling do painel: confere o pulso a cada dez segundos e |
+| `check` | 37-60 | `none` | Função auxiliar `check`. |
+| `onWake` | 62-62 | `none` | Função auxiliar `onWake`. |
 
 ### `useHostSettingsState.ts`
 
@@ -73,16 +78,14 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `PushHttpError.constructor` | 18-21 | `message: string, info: PushErrorInfo` | Função auxiliar `PushHttpError.constructor`. |
-| `isRecord` | 40-42 | `value: unknown` | Função auxiliar `isRecord`. |
-| `useHostSync` | 44-326 | `options: UseHostSyncOptions` | Função auxiliar `useHostSync`. |
+| `PushHttpError.constructor` | 19-22 | `message: string, info: PushErrorInfo` | Função auxiliar `PushHttpError.constructor`. |
+| `useHostSync` | 43-317 | `options: UseHostSyncOptions` | Função auxiliar `useHostSync`. |
 | `applySettings` | 58-78 | `data: unknown` | Função auxiliar `applySettings`. |
-| `refreshSettings` | 80-94 | `none` | Função auxiliar `refreshSettings`. |
-| `runPush` | 98-154 | `none` | Função auxiliar `runPush`. |
-| `commit` | 156-163 | `next: PanelState` | Função auxiliar `commit`. |
-| `pull` | 239-287 | `none` | Função auxiliar `pull`. |
-| `onWake` | 289-292 | `none` | Função auxiliar `onWake`. |
-| `changeLimit` | 303-323 | `value: number` | Função auxiliar `changeLimit`. |
+| `refreshSettings` | 80-95 | `none` | Função auxiliar `refreshSettings`. |
+| `runPush` | 99-158 | `none` | Função auxiliar `runPush`. |
+| `pullState` | 160-212 | `none` | Função auxiliar `pullState`. |
+| `commit` | 214-221 | `next: PanelState` | Função auxiliar `commit`. |
+| `changeLimit` | 291-314 | `value: number` | Função auxiliar `changeLimit`. |
 
 ### `usePainelBase.ts`
 
@@ -94,7 +97,14 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `usePanelDerived` | 66-211 | `input: PanelDerivedInput` | Função auxiliar `usePanelDerived`. |
+| `deriveCore` | 74-134 | `input: PanelDerivedInput` | Calcula os valores derivados que dependem do estado, da fila e dos temas. |
+| `totalDeCausas` | 136-138 | `total: Causas, row: ThemeRankingRow, key: (typeof CAUSAS)[number]` | Função auxiliar `totalDeCausas`. |
+| `contarMateriasPorTema` | 140-148 | `temas: ThemeRankingRow[]` | Função auxiliar `contarMateriasPorTema`. |
+| `contarMateriasComErro` | 150-158 | `cards: Flashcard[], progress: PanelState['progress']` | Função auxiliar `contarMateriasComErro`. |
+| `areasComMarcacoes` | 160-167 | `materiasComErro: [string, number][]` | Função auxiliar `areasComMarcacoes`. |
+| `filtrarTemas` | 169-192 | `temas: ThemeRankingRow[], cartoesPorTema: Map<string, Flashcard[]>, temasEmpacotados: Set<string>, statusFiltro: ThemeStatusFilter, materiaFiltro: string, buscaChave: string` | Função auxiliar `filtrarTemas`. |
+| `derivePanel` | 195-210 | `input: PanelDerivedInput` | Calcula o modelo inteiro sem hooks, para os testes montarem a view. |
+| `usePanelDerived` | 212-239 | `input: PanelDerivedInput` | Função auxiliar `usePanelDerived`. |
 
 ### `usePanelRefs.ts`
 
@@ -106,7 +116,13 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useQuadroState` | 25-44 | `none` | Guarda o quadro aberto e os traços da sessão enquanto o painel está montado. |
+| `useQuadroState` | 18-32 | `none` | Guarda o quadro aberto e a ferramenta da sessão; os traços moram no componente do quadro. |
+
+### `useQuadroTracos.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `useQuadroTracos` | 16-25 | `none` | Guarda os traços da sessão perto do canvas, fora do estado raiz do painel. |
 
 ### `useQuestionsState.ts`
 
@@ -118,26 +134,23 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 51-53 | `value: unknown` | Função auxiliar `isRecord`. |
-| `errorMessage` | 55-58 | `error: unknown` | Função auxiliar `errorMessage`. |
-| `useReviewSession` | 60-347 | `options: UseReviewSessionOptions` | Função auxiliar `useReviewSession`. |
-| `tick` | 86-86 | `none` | Função auxiliar `tick`. |
-| `temaDoCartao` | 132-135 | `card: Flashcard \| null` | Função auxiliar `temaDoCartao`. |
-| `abrirConfiguracoes` | 137-137 | `none` | Função auxiliar `abrirConfiguracoes`. |
-| `serviceOf` | 139-142 | `name: string` | Função auxiliar `serviceOf`. |
-| `iniciarChat` | 144-182 | `tipo: 'variacao' \| 'ajuda' \| 'destravar', cardAlvo?: Flashcard \| null` | Função auxiliar `iniciarChat`. |
-| `answer` | 184-204 | `ok: boolean, causa?: string` | Função auxiliar `answer`. |
-| `snooze` | 206-214 | `none` | Função auxiliar `snooze`. |
-| `undo` | 216-230 | `none` | Função auxiliar `undo`. |
-| `lerBaseAtualizada` | 233-250 | `none` | Função auxiliar `lerBaseAtualizada`. |
-| `adiantarUma` | 252-310 | `cardId = ''` | Função auxiliar `adiantarUma`. |
-| `limparFiltros` | 312-316 | `none` | Função auxiliar `limparFiltros`. |
+| `useReviewSession` | 61-350 | `options: UseReviewSessionOptions` | Função auxiliar `useReviewSession`. |
+| `tick` | 87-87 | `none` | Função auxiliar `tick`. |
+| `temaDoCartao` | 133-136 | `card: Flashcard \| null` | Função auxiliar `temaDoCartao`. |
+| `abrirConfiguracoes` | 138-138 | `none` | Função auxiliar `abrirConfiguracoes`. |
+| `iniciarChat` | 140-185 | `tipo: 'variacao' \| 'ajuda' \| 'destravar', cardAlvo?: Flashcard \| null, resultadoAlvo?: ResultadoRevisao \| null, workspaceRootAlvo?: string` | Função auxiliar `iniciarChat`. |
+| `answer` | 187-207 | `ok: boolean, causa?: string` | Função auxiliar `answer`. |
+| `snooze` | 209-217 | `none` | Função auxiliar `snooze`. |
+| `undo` | 219-233 | `none` | Função auxiliar `undo`. |
+| `lerBaseAtualizada` | 236-253 | `none` | Função auxiliar `lerBaseAtualizada`. |
+| `adiantarUma` | 255-313 | `cardId = ''` | Função auxiliar `adiantarUma`. |
+| `limparFiltros` | 315-319 | `none` | Função auxiliar `limparFiltros`. |
 
 ### `useRevisaoPanel.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useRevisaoPanel` | 55-121 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
+| `useRevisaoPanel` | 56-129 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
 
 ### `useRevisaoUiState.ts`
 
@@ -149,18 +162,15 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `errorMessage` | 49-52 | `error: unknown` | Função auxiliar `errorMessage`. |
-| `useSimuladoCustom` | 68-280 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
-| `carregar` | 80-131 | `none` | Função auxiliar `carregar`. |
-| `aoVoltar` | 136-138 | `none` | Função auxiliar `aoVoltar`. |
-| `alternar` | 183-200 | `none` | Função auxiliar `alternar`. |
-| `fechar` | 202-204 | `none` | Função auxiliar `fechar`. |
-| `selecionar` | 206-214 | `indice: number` | Função auxiliar `selecionar`. |
-| `confirmar` | 216-222 | `none` | Função auxiliar `confirmar`. |
-| `avancar` | 224-230 | `none` | Função auxiliar `avancar`. |
-| `refazer` | 232-236 | `none` | Função auxiliar `refazer`. |
-| `serviceOf` | 238-241 | `name: string` | Função auxiliar `serviceOf`. |
-| `iniciarChat` | 243-267 | `none` | Função auxiliar `iniciarChat`. |
+| `useSimuladoCustom` | 66-268 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
+| `carregar` | 79-134 | `none` | Função auxiliar `carregar`. |
+| `alternar` | 176-193 | `none` | Função auxiliar `alternar`. |
+| `fechar` | 195-197 | `none` | Função auxiliar `fechar`. |
+| `selecionar` | 199-207 | `indice: number` | Função auxiliar `selecionar`. |
+| `confirmar` | 209-215 | `none` | Função auxiliar `confirmar`. |
+| `avancar` | 217-223 | `none` | Função auxiliar `avancar`. |
+| `refazer` | 225-229 | `none` | Função auxiliar `refazer`. |
+| `iniciarChat` | 231-255 | `none` | Função auxiliar `iniciarChat`. |
 
 ### `useSimuladoEngine.ts`
 
@@ -187,15 +197,13 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 23-25 | `value: unknown` | Função auxiliar `isRecord`. |
-| `errorMessage` | 27-29 | `error: unknown` | Função auxiliar `errorMessage`. |
-| `useSources` | 31-151 | `options: UseSourcesOptions` | Função auxiliar `useSources`. |
-| `refreshSources` | 43-58 | `none` | Função auxiliar `refreshSources`. |
-| `salvarAjuste` | 72-102 | `patch: Record<string, unknown>, aoFalhar: ((motivo: string) => void) \| undefined, aoConcluir?: () => void` | Função auxiliar `salvarAjuste`. |
-| `addDomain` | 104-116 | `none` | Função auxiliar `addDomain`. |
-| `removeDomain` | 118-123 | `domain: string` | Função auxiliar `removeDomain`. |
-| `allowBlockedHost` | 126-134 | `host: string` | Função auxiliar `allowBlockedHost`. |
-| `clearBlockedList` | 136-148 | `none` | Função auxiliar `clearBlockedList`. |
+| `useSources` | 27-144 | `options: UseSourcesOptions` | Função auxiliar `useSources`. |
+| `refreshSources` | 39-55 | `none` | Função auxiliar `refreshSources`. |
+| `salvarAjuste` | 65-95 | `patch: Record<string, unknown>, aoFalhar: ((motivo: string) => void) \| undefined, aoConcluir?: () => void` | Função auxiliar `salvarAjuste`. |
+| `addDomain` | 97-109 | `none` | Função auxiliar `addDomain`. |
+| `removeDomain` | 111-116 | `domain: string` | Função auxiliar `removeDomain`. |
+| `allowBlockedHost` | 119-127 | `host: string` | Função auxiliar `allowBlockedHost`. |
+| `clearBlockedList` | 129-141 | `none` | Função auxiliar `clearBlockedList`. |
 
 ### `useSourcesState.ts`
 

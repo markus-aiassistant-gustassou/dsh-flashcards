@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
+import { isRecord } from '../shared/state-types.ts';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { config } from '../shared/config.ts';
 import { mediaTypeOf } from './assets.ts';
+import { writeAtomic } from './fs-util.ts';
 
 /** Formatos aceitos. O tipo vem dos primeiros bytes, nunca do nome do arquivo. */
 export const IMAGE_MEDIA: readonly string[] = Object.freeze(['image/png', 'image/jpeg', 'image/webp']);
@@ -32,9 +34,6 @@ interface ImageInventory {
   orfaos: number;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /**
  * Tipo da imagem pelos primeiros bytes.
@@ -75,14 +74,14 @@ export async function saveImage(
   if (mediaType === '') throw new Error('a imagem precisa ser PNG, JPEG ou WebP');
   const id = createHash('sha256').update(bytes).digest('hex');
   const file = path.join(imagesDir, id + '.' + EXT[mediaType]);
-  await fs.mkdir(imagesDir, { recursive: true, mode: 0o700 });
-  let existe = true;
+  let precisaGravar = true;
   try {
-    await fs.access(file);
+    const info = await fs.stat(file);
+    precisaGravar = !info.isFile() || info.size !== bytes.length;
   } catch {
-    existe = false;
+    precisaGravar = true;
   }
-  if (!existe) await fs.writeFile(file, bytes, { mode: 0o600 });
+  if (precisaGravar) await writeAtomic(file, bytes, { mode: 0o600 });
   return { id, mediaType, bytes: bytes.length };
 }
 

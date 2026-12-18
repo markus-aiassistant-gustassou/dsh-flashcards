@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { createSettings } from './settings.ts';
+import type { createSettings, SettingsUpdate } from './settings.ts';
 import { isValidDailyLimit, isValidExamDate } from './settings.ts';
 import { DAILY_LIMIT_MAX } from '../shared/logic.ts';
 import { parseAllowedDomains } from '../shared/sources.ts';
@@ -128,14 +128,15 @@ export async function handleSettingsRoute(
     }
     pastas = parsed.roots;
   }
-  let saved = settings.snapshot();
-  if (temModo) saved = await settings.setSubmitFromChats(body.submitFromChats);
-  if (temLimite) saved = await settings.setDailyLimit(body.dailyLimit);
-  if (temFontes) saved = await settings.setSourcesEnabled(body.sourcesEnabled);
-  if (temPedidos) saved = await settings.setAllowSourceRequests(body.allowSourceRequests);
-  if (temLista) saved = await settings.setAllowedDomains(lista);
-  if (temPastas) saved = await settings.setWorkspaceRoots(pastas, { checkExists: false });
-  if (temNome) saved = await settings.setExamName(nome);
-  if (temData) saved = await settings.setExamDate(dataProva);
+  const patch: SettingsUpdate = {};
+  if (temModo) patch.submitFromChats = body.submitFromChats as boolean;
+  if (temLimite) patch.dailyLimit = Number(body.dailyLimit);
+  if (temFontes) patch.sourcesEnabled = body.sourcesEnabled as boolean;
+  if (temPedidos) patch.allowSourceRequests = body.allowSourceRequests as boolean;
+  if (temLista && lista !== null) patch.allowedDomains = lista;
+  if (temPastas && pastas !== null) patch.workspaceRoots = pastas;
+  if (temNome && nome !== null) patch.examName = nome;
+  if (temData && dataProva !== null) patch.examDate = dataProva;
+  const saved = await settings.update(patch, { checkExists: false });
   return send(res, 200, { ok: true, settings: saved });
 }

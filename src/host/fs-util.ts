@@ -1,4 +1,5 @@
 import { promises as fs } from 'node:fs';
+import { isRecord } from '../shared/state-types.ts';
 import type { FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -10,12 +11,23 @@ export type ReadJsonFileResult =
   | { kind: 'corrupt' }
   | { kind: 'ok'; value: Record<string, unknown> };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function hasErrorCode(error: unknown, code: string): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === code;
+}
+
+/**
+ * Identidade barata do arquivo para o pulso de sincronizacao: nome do inode,
+ * mtime em nanossegundos e tamanho. Ausencia vira `missing`; falha de leitura
+ * vira `null` para o canal ficar indisponivel sem derrubar o pulso.
+ */
+export async function fileToken(file: string): Promise<string | null> {
+  try {
+    const info = await fs.stat(file, { bigint: true });
+    return `${info.ino}:${info.mtimeNs}:${info.size}`;
+  } catch (error) {
+    return hasErrorCode(error, 'ENOENT') ? 'missing' : null;
+  }
 }
 
 /**
@@ -67,7 +79,11 @@ export async function readJsonFile(file: string): Promise<ReadJsonFileResult> {
  * @param text conteudo completo
  * @param options modo do arquivo
  */
-export async function writeAtomic(file: string, text: string, options: { mode?: number } = {}): Promise<void> {
+export async function writeAtomic(
+  file: string,
+  data: string | Uint8Array,
+  options: { mode?: number } = {},
+): Promise<void> {
   const mode = typeof options.mode === 'number' ? options.mode : 0o600;
   const dir = path.dirname(file);
   await fs.mkdir(dir, { recursive: true, mode: 0o700 });
@@ -75,7 +91,8 @@ export async function writeAtomic(file: string, text: string, options: { mode?: 
   let handle: FileHandle | undefined;
   try {
     handle = await fs.open(temporary, 'w', mode);
-    await handle.writeFile(text, 'utf8');
+    if (typeof data === 'string') await handle.writeFile(data, 'utf8');
+    else await handle.writeFile(data);
     await handle.sync();
   } catch (error) {
     if (handle !== undefined) await closeQuietly(handle);

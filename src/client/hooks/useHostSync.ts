@@ -1,4 +1,5 @@
 import { DAILY_LIMIT_MAX, isValidTimeZone } from '../../shared/logic.ts';
+import { isRecord } from '../../shared/state-types.ts';
 import { contentKey } from '../../shared/merge.ts';
 import { themeContentKey as themeContentKeyOf } from '../lib/state.ts';
 import { HOST_SETTINGS, HOST_STATE } from '../constants.ts';
@@ -32,14 +33,12 @@ export interface UseHostSyncOptions {
 
 export interface HostSyncActions {
   applySettings: (data: unknown) => void;
-  refreshSettings: () => void;
+  refreshSettings: () => Promise<boolean>;
+  pullState: () => Promise<boolean>;
   commit: (next: PanelState) => void;
   changeLimit: (value: number) => void;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export function useHostSync(options: UseHostSyncOptions): HostSyncActions {
   const { React } = getRuntime();
@@ -54,6 +53,7 @@ export function useHostSync(options: UseHostSyncOptions): HostSyncActions {
   const { stateRef, hostRef, pushRef } = refs;
   const settingsSeqRef = React.useRef(0);
   const aliveRef = React.useRef({ alive: true });
+  const pullInFlightRef = React.useRef(false);
 
   const applySettings = (data: unknown): void => {
     if (!isRecord(data) || !isRecord(data.settings)) return;
@@ -77,25 +77,27 @@ export function useHostSync(options: UseHostSyncOptions): HostSyncActions {
     }
   };
 
-  const refreshSettings = (): void => {
-    if (typeof fetch !== 'function') return;
+  const refreshSettings = (): Promise<boolean> => {
+    if (typeof fetch !== 'function') return Promise.resolve(false);
     const seq = settingsSeqRef.current + 1;
     settingsSeqRef.current = seq;
-    fetch(HOST_SETTINGS, { headers: { accept: 'application/json' } })
+    return fetch(HOST_SETTINGS, { headers: { accept: 'application/json' } })
       .then((response) => {
         if (!response.ok) throw new Error('http ' + response.status);
         return response.json() as Promise<unknown>;
       })
       .then((data) => {
-        if (!aliveRef.current.alive || settingsSeqRef.current !== seq) return;
+        if (!aliveRef.current.alive || settingsSeqRef.current !== seq) return false;
         applySettings(data);
+        return true;
       })
-      .catch(() => {});
+      .catch(() => false);
   };
 
   // Uma gravacao por vez. Cada envio leva o estado inteiro; o servidor funde
   // com o disco e devolve o resultado, que o painel adota.
   function runPush(): void {
+    if (!aliveRef.current.alive) return;
     if (typeof fetch !== 'function') {
       setSaved('local');
       return;
@@ -118,6 +120,7 @@ export function useHostSync(options: UseHostSyncOptions): HostSyncActions {
       }
       return body;
     }).then((data) => {
+      if (!aliveRef.current.alive) return;
       const payload = isRecord(data) ? data : {};
       hostRef.current.ok = true;
       if (typeof payload.savedAt === 'string') hostRef.current.savedAt = payload.savedAt;
@@ -137,6 +140,7 @@ export function useHostSync(options: UseHostSyncOptions): HostSyncActions {
         pushRef.current.dirty = true;
       }
     }).catch((error: unknown) => {
+      if (!aliveRef.current.alive) return;
       hostRef.current.ok = false;
       setSaved('local');
       if (error instanceof PushHttpError && error.info.tooLarge) {
@@ -146,12 +150,66 @@ export function useHostSync(options: UseHostSyncOptions): HostSyncActions {
       }
     }).finally(() => {
       pushRef.current.running = false;
-      if (pushRef.current.dirty && !pushRef.current.blocked) {
+      if (aliveRef.current.alive && pushRef.current.dirty && !pushRef.current.blocked) {
         pushRef.current.dirty = false;
         runPush();
       }
     });
   }
+
+  const pullState = (): Promise<boolean> => {
+    if (typeof fetch !== 'function' || !aliveRef.current.alive || pullInFlightRef.current) {
+      return Promise.resolve(false);
+    }
+    pullInFlightRef.current = true;
+    return fetch(HOST_STATE, { headers: { accept: 'application/json' } })
+      .then((response) => {
+        if (!response.ok) throw new Error('http ' + response.status);
+        return response.json() as Promise<unknown>;
+      })
+      .then((data) => {
+        if (!aliveRef.current.alive) return false;
+        hostRef.current.ok = true;
+        setSaved('disk');
+        if (!isRecord(data) || !data.state) return true;
+        const diskAt = isRecord(data.state) && typeof data.state.savedAt === 'string' ? data.state.savedAt : '';
+        if (diskAt !== '' && diskAt === hostRef.current.savedAt) return true;
+        hostRef.current.savedAt = diskAt;
+        const local = stateRef.current;
+        const disk = migrateState(data.state);
+        const localIds = new Set((local.cards || []).map((card) => card.id));
+        const chegouDoChat = (disk.cards || []).some((card) => !localIds.has(card.id) && card.origem === 'chat');
+        const temasAntes = themeContentKeyOf(local.themes);
+        const progressoAntes = contentKey({ version: 2, progress: local.progress, cards: [], deleted: [], themes: {} });
+        const merged = mergePanelStates(local, disk);
+        const next: PanelState = { ...merged, last: local.last, updatedAt: new Date().toISOString() };
+        if (contentKey(next) !== contentKey(local)) {
+          stateRef.current = next;
+          setState(next);
+          setLocalSaveOk(saveState(next));
+          const temaMudou = themeContentKeyOf(next.themes) !== temasAntes;
+          const progressoMudou = contentKey({ version: 2, progress: next.progress, cards: [], deleted: [], themes: {} }) !== progressoAntes;
+          setNotice(chegouDoChat
+            ? t('noticeNewChatCard')
+            : (temaMudou && !progressoMudou
+              ? t('noticeThemeProgress')
+              : t('noticeOtherDevice')));
+        }
+        if (!pushRef.current.blocked
+          && contentKey(diskPayload(stateRef.current)) !== contentKey(diskPayload(disk))) {
+          runPush();
+        }
+        return true;
+      })
+      .catch(() => {
+        if (aliveRef.current.alive) {
+          hostRef.current.ok = false;
+          setSaved('local');
+        }
+        return false;
+      })
+      .finally(() => { pullInFlightRef.current = false; });
+  };
 
   const commit = (next: PanelState): void => {
     pushRef.current.blocked = false;
@@ -230,77 +288,8 @@ export function useHostSync(options: UseHostSyncOptions): HostSyncActions {
     return () => { alive = false; };
   }, []);
 
-  // Outro aparelho pode responder enquanto este esta aberto. A cada dez
-  // segundos, e ao voltar o foco, o painel busca o disco e funde.
-  React.useEffect(() => {
-    if (typeof fetch !== 'function' || typeof window === 'undefined') return undefined;
-    let alive = true;
-    let inFlight = false;
-    const pull = (): void => {
-      if (!alive || inFlight) return;
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      inFlight = true;
-      fetch(HOST_STATE, { headers: { accept: 'application/json' } })
-        .then((response) => {
-          if (!response.ok) throw new Error('http ' + response.status);
-          return response.json() as Promise<unknown>;
-        })
-        .then((data) => {
-          if (!alive) return;
-          hostRef.current.ok = true;
-          setSaved('disk');
-          if (!isRecord(data) || !data.state) return;
-          const diskAt = isRecord(data.state) && typeof data.state.savedAt === 'string' ? data.state.savedAt : '';
-          if (diskAt !== '' && diskAt === hostRef.current.savedAt) return;
-          hostRef.current.savedAt = diskAt;
-          const local = stateRef.current;
-          const disk = migrateState(data.state);
-          const localIds = new Set((local.cards || []).map((card) => card.id));
-          const chegouDoChat = (disk.cards || []).some((card) => !localIds.has(card.id) && card.origem === 'chat');
-          const temasAntes = themeContentKeyOf(local.themes);
-          const progressoAntes = contentKey({ version: 2, progress: local.progress, cards: [], deleted: [], themes: {} });
-          const merged = mergePanelStates(local, disk);
-          const next: PanelState = { ...merged, last: local.last, updatedAt: new Date().toISOString() };
-          if (contentKey(next) !== contentKey(local)) {
-            stateRef.current = next;
-            setState(next);
-            setLocalSaveOk(saveState(next));
-            const temaMudou = themeContentKeyOf(next.themes) !== temasAntes;
-            const progressoMudou = contentKey({ version: 2, progress: next.progress, cards: [], deleted: [], themes: {} }) !== progressoAntes;
-            setNotice(chegouDoChat
-              ? t('noticeNewChatCard')
-              : (temaMudou && !progressoMudou
-                ? t('noticeThemeProgress')
-                : t('noticeOtherDevice')));
-          }
-          if (!pushRef.current.blocked
-            && contentKey(diskPayload(stateRef.current)) !== contentKey(diskPayload(disk))) {
-            runPush();
-          }
-        })
-        .catch(() => {
-          if (!alive) return;
-          hostRef.current.ok = false;
-          setSaved('local');
-        })
-        .finally(() => { inFlight = false; });
-    };
-    const timer = setInterval(pull, 10000);
-    const onWake = (): void => {
-      pull();
-      refreshSettings();
-    };
-    window.addEventListener('focus', onWake);
-    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onWake);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-      window.removeEventListener('focus', onWake);
-      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onWake);
-    };
-  }, []);
-
   const changeLimit = (value: number): void => {
+    if (!aliveRef.current.alive) return;
     const limite = Number(value);
     if (!Number.isInteger(limite) || limite < 1 || limite > DAILY_LIMIT_MAX) return;
     const anterior = dailyLimit;
@@ -315,13 +304,14 @@ export function useHostSync(options: UseHostSyncOptions): HostSyncActions {
       if (!response.ok) throw new Error('http ' + response.status);
       return response.json() as Promise<unknown>;
     }).then((data) => {
+      if (!aliveRef.current.alive) return;
       if (isRecord(data) && data.settings) applySettings(data);
     }).catch(() => {
+      if (!aliveRef.current.alive) return;
       setDailyLimit(anterior);
       setNotice(t('errorDailyLimit'));
     });
   };
 
-  return { applySettings, refreshSettings, commit, changeLimit };
+  return { applySettings, refreshSettings, pullState, commit, changeLimit };
 }
-

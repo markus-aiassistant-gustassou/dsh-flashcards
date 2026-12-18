@@ -14,3 +14,4 @@ export const KATEX_CSS = '/dsh-flashcards/vendor/katex/katex.min.css';
 export const KATEX_JS = '/dsh-flashcards/vendor/katex/katex.min.js';
 export const VERSION = __PACKAGE_VERSION__;
 export const HOST_SIMULADO = '/dsh-flashcards/simulado-custom';
+export const HOST_PULSE = '/dsh-flashcards/pulse';

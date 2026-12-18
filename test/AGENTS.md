@@ -76,12 +76,16 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `inject` | 27-27 | `_name: string, fn: () => unknown` | Função auxiliar `inject`. |
-| `register` | 28-31 | `options: { name?: string }, _component: unknown` | Função auxiliar `register`. |
-| `effect` | 33-33 | `fn: () => unknown` | Função auxiliar `effect`. |
-| `register` | 35-35 | `none` | Função auxiliar `register`. |
+| `inject` | 28-28 | `_name: string, fn: () => unknown` | Função auxiliar `inject`. |
+| `register` | 29-32 | `options: { name?: string }, _component: unknown` | Função auxiliar `register`. |
+| `effect` | 34-34 | `fn: () => unknown` | Função auxiliar `effect`. |
+| `register` | 36-36 | `none` | Função auxiliar `register`. |
 
 ### `client-math-image.test.ts`
+
+Sem funções nomeadas.
+
+### `client-migration-parity.test.ts`
 
 Sem funções nomeadas.
 
@@ -91,6 +95,29 @@ Sem funções nomeadas.
 | --- | --- | --- | --- |
 | `openBundle` | 39-39 | `none` | Função auxiliar `openBundle`. |
 | `setItem` | 56-56 | `none` | Função auxiliar `setItem`. |
+
+### `client-pulse.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `criarHarness` | 10-68 | `none` | Função auxiliar `criarHarness`. |
+| `useState` | 18-27 | `initial: unknown` | Função auxiliar `useState`. |
+| `useRef` | 28-32 | `initial: unknown` | Função auxiliar `useRef`. |
+| `useMemo` | 33-36 | `factory: () => unknown` | Função auxiliar `useMemo`. |
+| `useEffect` | 37-45 | `effect: () => unknown, deps?: unknown[]` | Função auxiliar `useEffect`. |
+| `render` | 48-58 | `fn: () => T` | Função auxiliar `render`. |
+| `unmount` | 60-65 | `none` | Função auxiliar `unmount`. |
+| `instalarJanela` | 70-94 | `none` | Função auxiliar `instalarJanela`. |
+| `addEventListener` | 73-77 | `nome: string, fn: () => void` | Função auxiliar `addEventListener`. |
+| `removeEventListener` | 78-78 | `nome: string, fn: () => void` | Função auxiliar `removeEventListener`. |
+| `acordar` | 92-92 | `nome: string` | Função auxiliar `acordar`. |
+| `esperar` | 96-99 | `none` | Função auxiliar `esperar`. |
+| `resposta` | 101-103 | `body: unknown` | Função auxiliar `resposta`. |
+| `handler` | 124-124 | `canal: string` | Função auxiliar `handler`. |
+| `resolver` | 160-160 | `none` | Função auxiliar `resolver`. |
+| `registrar` | 199-199 | `nome: string` | Função auxiliar `registrar`. |
+| `registrar` | 260-260 | `nome: string` | Função auxiliar `registrar`. |
+| `resolverPost` | 267-267 | `none` | Função auxiliar `resolverPost`. |
 
 ### `client-queue.test.ts`
 
@@ -144,6 +171,12 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `panel-derived.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `entrada` | 8-28 | `extra: Partial<PanelDerivedInput> = {}` | Função auxiliar `entrada`. |
+
 ### `quadro.test.ts`
 
 Sem funções nomeadas.
@@ -162,7 +195,7 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `radios` | 9-11 | `arvore: unknown` | Função auxiliar `radios`. |
+| `radios` | 6-8 | `arvore: unknown` | Função auxiliar `radios`. |
 
 ### `render-filters-themes.test.ts`
 
@@ -172,7 +205,7 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `draftCom` | 9-22 | `alternativas: string[], correta: number` | Função auxiliar `draftCom`. |
+| `draftCom` | 6-19 | `alternativas: string[], correta: number` | Função auxiliar `draftCom`. |
 
 ### `render-hints-variations.test.ts`
 
@@ -205,17 +238,17 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `montarComQuadro` | 13-15 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
-| `preventDefault` | 149-149 | `none` | Função auxiliar `preventDefault`. |
-| `getBoundingClientRect` | 151-151 | `none` | Função auxiliar `getBoundingClientRect`. |
-| `setPointerCapture` | 152-152 | `none` | Função auxiliar `setPointerCapture`. |
+| `montarComQuadro` | 12-14 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
+| `preventDefault` | 148-148 | `none` | Função auxiliar `preventDefault`. |
+| `getBoundingClientRect` | 150-150 | `none` | Função auxiliar `getBoundingClientRect`. |
+| `setPointerCapture` | 151-151 | `none` | Função auxiliar `setPointerCapture`. |
 
 ### `render-simulado-custom.test.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `montarCustom` | 38-40 | `estado: Record<string, unknown>` | Função auxiliar `montarCustom`. |
-| `botoes` | 42-44 | `arvore: unknown` | Função auxiliar `botoes`. |
+| `montarCustom` | 37-39 | `estado: Record<string, unknown>` | Função auxiliar `montarCustom`. |
+| `botoes` | 41-43 | `arvore: unknown` | Função auxiliar `botoes`. |
 
 ### `render-simulado.test.ts`
 
@@ -231,6 +264,10 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `route-pulse.test.ts`
+
+Sem funções nomeadas.
+
 ### `route-settings-sources.test.ts`
 
 Sem funções nomeadas.
@@ -238,6 +275,12 @@ Sem funções nomeadas.
 ### `route.test.ts`
 
 Sem funções nomeadas.
+
+### `settings-update.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `tempDir` | 8-10 | `none` | Função auxiliar `tempDir`. |
 
 ### `settings.test.ts`
 
@@ -290,7 +333,9 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `tempDir` | 15-17 | `none` | Função auxiliar `tempDir`. |
+| `tempDir` | 16-18 | `none` | Função auxiliar `tempDir`. |
+| `liberar` | 166-166 | `none` | Função auxiliar `liberar`. |
+| `travou` | 167-167 | `none` | Função auxiliar `travou`. |
 
 ### `sources.test.ts`
 

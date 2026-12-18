@@ -118,6 +118,12 @@
 | --- | --- | --- | --- |
 | `PerguntasFuturas` | 21-64 | `props: PerguntasFuturasProps` | Função auxiliar `PerguntasFuturas`. |
 
+### `QuadroDaSessao.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `QuadroDaSessao` | 22-39 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
+
 ### `QuadroDeAnotacoes.ts`
 
 | Function | Lines | Parameters | Description |
@@ -143,7 +149,13 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanel` | 31-357 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
+| `RevisaoPanel` | 13-18 | `props: RevisaoPanelProps` | Liga os hooks do painel à view puramente apresentacional. |
+
+### `RevisaoPanelView.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `RevisaoPanelView` | 31-352 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
 
 ### `RumoProva.ts`
 

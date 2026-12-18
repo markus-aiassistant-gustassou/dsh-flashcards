@@ -3,9 +3,6 @@ import assert from 'node:assert';
 import { estadoVazio, montar } from './helpers/render-panel.ts';
 import { acharBotao, acharTodos, texto } from './helpers/render-tree.ts';
 
-// A escolha da alternativa é o 59º useState do painel (índice 58), depois do quadro.
-const ESCOLHA = 58;
-
 function radios(arvore: unknown) {
   return acharTodos(arvore, (no) => no.type === 'input' && no.props.type === 'radio');
 }
@@ -25,7 +22,7 @@ test('o cartão de base mostra as alternativas e só habilita Confirmar depois d
   assert.ok(confirmarSem);
   assert.equal(confirmarSem.props.disabled, true);
 
-  const comEscolha = montar(estadoVazio, { [ESCOLHA]: { cardId: 'q3', indice: 1 } });
+  const comEscolha = montar(estadoVazio, { alternativa: { selecionada: 1 } });
   const gruposCom = radios(comEscolha);
   assert.equal(gruposCom[1]?.props.checked, true);
   const confirmarCom = acharBotao(comEscolha, 'Confirmar resposta');
@@ -34,7 +31,7 @@ test('o cartão de base mostra as alternativas e só habilita Confirmar depois d
 });
 
 test('confirmar com a escolha certa destaca a correta e mostra Acertei sem os motivos', () => {
-  const arvore = montar(estadoVazio, { 1: true, [ESCOLHA]: { cardId: 'q3', indice: 0 } });
+  const arvore = montar(estadoVazio, { base: { revealed: true }, alternativa: { selecionada: 0 } });
   const conteudo = texto(arvore);
   assert.match(conteudo, /Resposta correta\./);
   assert.match(conteudo, /Pista 1/);
@@ -48,7 +45,7 @@ test('confirmar com a escolha certa destaca a correta e mostra Acertei sem os mo
 });
 
 test('confirmar com a escolha errada mostra os motivos e esconde Acertei', () => {
-  const arvore = montar(estadoVazio, { 1: true, [ESCOLHA]: { cardId: 'q3', indice: 1 } });
+  const arvore = montar(estadoVazio, { base: { revealed: true }, alternativa: { selecionada: 1 } });
   const conteudo = texto(arvore);
   assert.match(conteudo, /Resposta incorreta\. A correta é A\./);
   assert.match(conteudo, /Errei por:/);
@@ -62,7 +59,7 @@ test('confirmar com a escolha errada mostra os motivos e esconde Acertei', () =>
 });
 
 test('Ver dicas continua mostrando as duas pistas sem confirmar a alternativa', () => {
-  const arvore = montar(estadoVazio, { 2: 1, [ESCOLHA]: { cardId: 'q3', indice: 0 } });
+  const arvore = montar(estadoVazio, { base: { hint: 1 }, alternativa: { selecionada: 0 } });
   const conteudo = texto(arvore);
   assert.match(conteudo, /Pista 1/);
   assert.match(conteudo, /Pista 2, mais perto do primeiro passo/);

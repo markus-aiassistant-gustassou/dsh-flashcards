@@ -1,4 +1,5 @@
 import { promises as fs } from 'node:fs';
+import { isRecord } from '../shared/state-types.ts';
 import path from 'node:path';
 import { BACKUP_NAME, FILE_NAME } from './paths.ts';
 import { saveDaily, savePreMigration } from './backup.ts';
@@ -27,10 +28,6 @@ interface LoadedState {
   needsWrite: boolean;
 }
 
-function isRecord(value: unknown): value is StoredState {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function asStoredState(value: unknown): StoredState {
   return isRecord(value) ? value : {};
 }
@@ -51,8 +48,9 @@ async function ignoreFileCleanup(operation: Promise<void>): Promise<void> {
  *
  * A gravacao passa por uma fila e por uma trava de arquivo: duas chamadas ao
  * mesmo tempo, no mesmo processo ou em processos diferentes, nao escrevem em
- * cima uma da outra. A leitura tambem entra na trava porque a recuperacao de
- * um arquivo quebrado renomeia o original.
+ * cima uma da outra. A leitura comum dispensa a trava porque o rename e
+ * atomico; ela so entra na fila quando precisa migrar ou recuperar um
+ * arquivo quebrado.
  *
  * @param dir pasta onde o estado mora
  * @param options arquivo legado, fuso e relogio
@@ -169,7 +167,13 @@ export function createStore(dir: string, options: CreateStoreOptions = {}) {
     legacyFile,
 
     /** @returns estado atual ou null quando ainda nao existe */
-    read(): Promise<StoredState | null> {
+    async read(): Promise<StoredState | null> {
+      const main = await readJsonFile(file);
+      if (main.kind === 'ok' && !precisaMigrar(main.value)) return main.value;
+      if (main.kind === 'missing') {
+        const legacy = await readLegacy();
+        if (legacy.kind !== 'ok') return null;
+      }
       return serial(() => withLock(lock, async (): Promise<StoredState | null> => {
         const loaded = await loadEffective();
         if (!loaded.state) return null;

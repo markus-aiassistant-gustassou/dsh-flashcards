@@ -148,3 +148,89 @@ test('cartão próprio válido entra na importação', () => {
   assert.equal(parsed.state.cards.length, 1);
   assert.equal(itemDe(parsed.state.cards, 0).tema, 'Frações');
 });
+
+test('a restauração preserva tags, temas apagados, edições e arquivados do backup', () => {
+  const state = T.migrateState({
+    version: 4,
+    progress: {},
+    cards: [],
+    deleted: [],
+    themes: {},
+    tags: { q3: { tag: 'Tema editado no backup', at: '2026-12-09T10:00:00.000Z' } },
+    themeDeleted: [{ key: 'tema-apagado', at: '2026-12-09T10:00:00.000Z' }],
+    edits: {
+      q27: {
+        pergunta: 'Nova pergunta', resposta: 'Nova resposta', dica: 'Nova dica', dica2: 'Nova dica 2',
+        at: '2026-12-09T10:00:00.000Z',
+      },
+    },
+    ocultos: { q28: { at: '2026-12-09T10:00:00.000Z', oculto: true } },
+  });
+  const parsed = T.parseBackup(JSON.stringify(T.buildBackup(state, T.CARDS, '2026-12-09')));
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const next = T.montarImportacao(T.migrateState(undefined), parsed.state, '2026-12-12T00:00:00.000Z');
+  assert.deepEqual(next.tags, state.tags);
+  assert.deepEqual(next.themeDeleted, state.themeDeleted);
+  assert.deepEqual(next.edits, state.edits);
+  assert.deepEqual(next.ocultos, state.ocultos);
+});
+
+test('a restauração funde os quatro campos pelo carimbo mais novo', () => {
+  const base = T.migrateState({
+    version: 4,
+    progress: {},
+    cards: [],
+    deleted: [],
+    themes: {},
+    tags: { q3: { tag: 'Tag local nova', at: '2026-12-10T00:00:00.000Z' } },
+    themeDeleted: [{ key: 'tema-local', at: '2026-12-10T00:00:00.000Z' }],
+    edits: {
+      q27: {
+        pergunta: 'Pergunta local', resposta: 'Resposta local', dica: '', dica2: '',
+        at: '2026-12-10T00:00:00.000Z',
+      },
+    },
+    ocultos: { q28: { at: '2026-12-10T00:00:00.000Z', oculto: true } },
+  });
+  const imported = T.migrateState({
+    version: 4,
+    progress: {},
+    cards: [],
+    deleted: [],
+    themes: {},
+    tags: {
+      q3: { tag: 'Tag antiga do backup', at: '2026-12-09T00:00:00.000Z' },
+      q30: { tag: 'Tag só do backup', at: '2026-12-09T00:00:00.000Z' },
+    },
+    themeDeleted: [
+      { key: 'tema-local', at: '2026-12-09T00:00:00.000Z' },
+      { key: 'tema-do-backup', at: '2026-12-09T00:00:00.000Z' },
+    ],
+    edits: {
+      q27: {
+        pergunta: 'Pergunta antiga', resposta: 'Resposta antiga', dica: '', dica2: '',
+        at: '2026-12-09T00:00:00.000Z',
+      },
+      q35: {
+        pergunta: 'Pergunta só do backup', resposta: 'Resposta', dica: '', dica2: '',
+        at: '2026-12-09T00:00:00.000Z',
+      },
+    },
+    ocultos: {
+      q28: { at: '2026-12-09T00:00:00.000Z', oculto: false },
+      q38: { at: '2026-12-09T00:00:00.000Z', oculto: true },
+    },
+  });
+  const next = T.montarImportacao(base, imported, '2026-12-12T00:00:00.000Z');
+  assert.equal(valorDe(next.tags, 'q3').tag, 'Tag local nova');
+  assert.equal(valorDe(next.tags, 'q30').tag, 'Tag só do backup');
+  assert.deepEqual(next.themeDeleted, [
+    { key: 'tema-do-backup', at: '2026-12-09T00:00:00.000Z' },
+    { key: 'tema-local', at: '2026-12-10T00:00:00.000Z' },
+  ]);
+  assert.equal(valorDe(next.edits, 'q27').pergunta, 'Pergunta local');
+  assert.equal(valorDe(next.edits, 'q35').pergunta, 'Pergunta só do backup');
+  assert.equal(valorDe(next.ocultos, 'q28').oculto, true);
+  assert.equal(valorDe(next.ocultos, 'q38').oculto, true);
+});

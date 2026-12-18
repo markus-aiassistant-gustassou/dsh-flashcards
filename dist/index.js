@@ -1,8 +1,164 @@
 // src/host/index.ts
-import path12 from "node:path";
+import path13 from "node:path";
 
 // src/host/store.ts
 import { promises as fs3 } from "node:fs";
+
+// src/shared/state-types.ts
+var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura"]);
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function asObject(value) {
+  return isRecord(value) ? value : null;
+}
+function asUnknownArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+function toCount(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+function isCausa(value) {
+  return value === "conceito" || value === "conta" || value === "leitura";
+}
+function asCausas(value) {
+  const source = isRecord(value) ? value : {};
+  return {
+    conceito: toCount(source.conceito),
+    conta: toCount(source.conta),
+    leitura: toCount(source.leitura)
+  };
+}
+function asCardImage(value) {
+  if (!isRecord(value)) return null;
+  if (typeof value.id !== "string" || typeof value.mediaType !== "string") return null;
+  return {
+    id: value.id,
+    mediaType: value.mediaType,
+    width: typeof value.width === "number" ? value.width : 0,
+    height: typeof value.height === "number" ? value.height : 0,
+    alt: typeof value.alt === "string" ? value.alt : ""
+  };
+}
+function isCardLike(value) {
+  return isRecord(value) && typeof value.id === "string";
+}
+function asCardList(value) {
+  const out = [];
+  for (const item of asUnknownArray(value)) {
+    if (isCardLike(item)) out.push(item);
+  }
+  return out;
+}
+function asThemeMap(value) {
+  const out = {};
+  if (!isRecord(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    if (!isRecord(raw)) continue;
+    out[key] = {
+      label: typeof raw.label === "string" ? raw.label : "",
+      level: typeof raw.level === "number" ? raw.level : 0,
+      hits: toCount(raw.hits),
+      misses: toCount(raw.misses),
+      at: typeof raw.at === "string" ? raw.at : "",
+      causas: asCausas(raw.causas)
+    };
+  }
+  return out;
+}
+function asDailyMap(value) {
+  const out = {};
+  if (!isRecord(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    const ids = [];
+    for (const item of asUnknownArray(raw)) {
+      if (typeof item === "string") ids.push(item);
+    }
+    out[key] = ids;
+  }
+  return out;
+}
+function asDeletedList(value) {
+  const out = [];
+  for (const item of asUnknownArray(value)) {
+    if (!isRecord(item) || typeof item.id !== "string") continue;
+    out.push({ id: item.id, at: typeof item.at === "string" ? item.at : "" });
+  }
+  return out;
+}
+function asThemeDeletedList(value) {
+  const out = [];
+  for (const item of asUnknownArray(value)) {
+    if (!isRecord(item) || typeof item.key !== "string") continue;
+    out.push({ key: item.key, at: typeof item.at === "string" ? item.at : "" });
+  }
+  return out;
+}
+function asTagOverrides(value) {
+  const out = {};
+  if (!isRecord(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    if (!isRecord(raw) || typeof raw.tag !== "string") continue;
+    out[key] = { tag: raw.tag, at: typeof raw.at === "string" ? raw.at : "" };
+  }
+  return out;
+}
+function asEditMap(value) {
+  const out = {};
+  if (!isRecord(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    if (!isRecord(raw)) continue;
+    if (typeof raw.pergunta !== "string" || typeof raw.resposta !== "string") continue;
+    out[key] = {
+      pergunta: raw.pergunta,
+      resposta: raw.resposta,
+      dica: typeof raw.dica === "string" ? raw.dica : "",
+      dica2: typeof raw.dica2 === "string" ? raw.dica2 : "",
+      imagem: asCardImage(raw.imagem),
+      at: typeof raw.at === "string" ? raw.at : ""
+    };
+  }
+  return out;
+}
+function asHiddenMap(value) {
+  const out = {};
+  if (!isRecord(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    if (!isRecord(raw)) continue;
+    out[key] = {
+      at: typeof raw.at === "string" ? raw.at : "",
+      oculto: raw.oculto === true
+    };
+  }
+  return out;
+}
+function asExplicacoesMap(value) {
+  const out = {};
+  if (!isRecord(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    if (!isRecord(raw) || typeof raw.texto !== "string") continue;
+    out[key] = { texto: raw.texto, at: typeof raw.at === "string" ? raw.at : "" };
+  }
+  return out;
+}
+function asSemanasMap(value) {
+  const out = {};
+  if (!isRecord(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    if (!isRecord(raw)) continue;
+    const temas = {};
+    const origem = isRecord(raw.temas) ? raw.temas : {};
+    for (const [tema, contagem] of Object.entries(origem)) {
+      if (!isRecord(contagem)) continue;
+      temas[tema] = { h: toCount(contagem.h), m: toCount(contagem.m) };
+    }
+    out[key] = { at: typeof raw.at === "string" ? raw.at : "", temas };
+  }
+  return out;
+}
+
+// src/host/store.ts
 import path4 from "node:path";
 
 // src/host/paths.ts
@@ -97,46 +253,43 @@ var config_default = {
 };
 
 // src/shared/config.ts
-function fail(path13, message) {
-  throw new Error("config.json: " + path13 + " " + message);
+function fail(path14, message) {
+  throw new Error("config.json: " + path14 + " " + message);
 }
-function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function objectAt(parent, key, path13) {
+function objectAt(parent, key, path14) {
   const value = parent[key];
-  if (!isRecord(value)) fail(path13, "precisa ser um objeto");
+  if (!isRecord(value)) fail(path14, "precisa ser um objeto");
   return value;
 }
-function positiveInteger(parent, key, path13, min = 1) {
+function positiveInteger(parent, key, path14, min = 1) {
   const value = parent[key];
   if (typeof value !== "number" || !Number.isInteger(value) || value < min) {
-    fail(path13, "precisa ser um numero inteiro maior ou igual a " + min);
+    fail(path14, "precisa ser um numero inteiro maior ou igual a " + min);
   }
   return value;
 }
-function positiveList(parent, key, path13) {
+function positiveList(parent, key, path14) {
   const value = parent[key];
-  if (!Array.isArray(value) || value.length === 0) fail(path13, "precisa ser uma lista nao vazia");
+  if (!Array.isArray(value) || value.length === 0) fail(path14, "precisa ser uma lista nao vazia");
   return value.map((item, index) => {
     if (typeof item !== "number" || !Number.isInteger(item) || item < 1) {
-      fail(path13 + "[" + index + "]", "precisa ser um inteiro positivo");
+      fail(path14 + "[" + index + "]", "precisa ser um inteiro positivo");
     }
     return item;
   });
 }
-function nonEmptyTextList(parent, key, path13) {
+function nonEmptyTextList(parent, key, path14) {
   const value = parent[key];
-  if (!Array.isArray(value) || value.length === 0) fail(path13, "precisa ser uma lista nao vazia");
+  if (!Array.isArray(value) || value.length === 0) fail(path14, "precisa ser uma lista nao vazia");
   return value.map((item, index) => {
     if (typeof item !== "string" || item.trim() === "") {
-      fail(path13 + "[" + index + "]", "precisa ser um texto nao vazio");
+      fail(path14 + "[" + index + "]", "precisa ser um texto nao vazio");
     }
     return item;
   });
 }
-function requireOption(list, value, path13) {
-  if (!list.includes(value)) fail(path13, "precisa aparecer nas opcoes permitidas");
+function requireOption(list, value, path14) {
+  if (!list.includes(value)) fail(path14, "precisa aparecer nas opcoes permitidas");
 }
 function parseConfig(value) {
   if (!isRecord(value)) fail("raiz", "precisa ser um objeto");
@@ -242,11 +395,16 @@ var config = parseConfig(config_default);
 import { promises as fs } from "node:fs";
 import path2 from "node:path";
 var temporaryCounter = 0;
-function isRecord2(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 function hasErrorCode(error, code) {
   return typeof error === "object" && error !== null && "code" in error && error.code === code;
+}
+async function fileToken(file) {
+  try {
+    const info = await fs.stat(file, { bigint: true });
+    return `${info.ino}:${info.mtimeNs}:${info.size}`;
+  } catch (error) {
+    return hasErrorCode(error, "ENOENT") ? "missing" : null;
+  }
 }
 async function closeQuietly(handle) {
   await handle.close().catch(() => {
@@ -266,13 +424,13 @@ async function readJsonFile(file) {
   }
   try {
     const value = JSON.parse(text);
-    if (!isRecord2(value)) return { kind: "corrupt" };
+    if (!isRecord(value)) return { kind: "corrupt" };
     return { kind: "ok", value };
   } catch {
     return { kind: "corrupt" };
   }
 }
-async function writeAtomic(file, text, options = {}) {
+async function writeAtomic(file, data, options = {}) {
   const mode = typeof options.mode === "number" ? options.mode : 384;
   const dir = path2.dirname(file);
   await fs.mkdir(dir, { recursive: true, mode: 448 });
@@ -280,7 +438,8 @@ async function writeAtomic(file, text, options = {}) {
   let handle;
   try {
     handle = await fs.open(temporary, "w", mode);
-    await handle.writeFile(text, "utf8");
+    if (typeof data === "string") await handle.writeFile(data, "utf8");
+    else await handle.writeFile(data);
     await handle.sync();
   } catch (error) {
     if (handle !== void 0) await closeQuietly(handle);
@@ -406,10 +565,7 @@ async function savePreMigration(dir, text, at, options = {}) {
 
 // src/shared/causas.ts
 var CAUSAS = ["conceito", "conta", "leitura"];
-function isRecord3(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function toCount(value) {
+function toCount2(value) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
@@ -418,8 +574,8 @@ function emptyCausas() {
 }
 function toCausas(value) {
   const out = emptyCausas();
-  if (!isRecord3(value)) return out;
-  for (const key of CAUSAS) out[key] = toCount(value[key]);
+  if (!isRecord(value)) return out;
+  for (const key of CAUSAS) out[key] = toCount2(value[key]);
   return out;
 }
 function normalizeCause(value) {
@@ -458,7 +614,7 @@ var LIMITES = Object.freeze({
   dica: config.edits.hint,
   dica2: config.edits.hint2
 });
-function asObject(value) {
+function asObject2(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   return value;
 }
@@ -471,7 +627,7 @@ function carimbo2(value) {
   return typeof value === "string" ? value : "";
 }
 function normalizeImage(raw) {
-  const value = asObject(raw);
+  const value = asObject2(raw);
   if (!value) return null;
   const id = typeof value.id === "string" ? value.id.trim() : "";
   if (!IMAGE_ID.test(id)) return null;
@@ -488,7 +644,7 @@ function normalizeImage(raw) {
   };
 }
 function normalizeEdit(raw) {
-  const value = asObject(raw);
+  const value = asObject2(raw);
   if (!value) return null;
   const pergunta = texto(value.pergunta, LIMITES.pergunta);
   const resposta = texto(value.resposta, LIMITES.resposta);
@@ -504,7 +660,7 @@ function normalizeEdit(raw) {
 }
 function normalizeEdits(raw) {
   const out = {};
-  const source = asObject(raw);
+  const source = asObject2(raw);
   if (!source) return out;
   for (const id of Object.keys(source)) {
     if (id === "" || DANGEROUS.has(id)) continue;
@@ -559,11 +715,11 @@ function applyEdits(cards, edits) {
 }
 function normalizeHidden(raw) {
   const out = {};
-  const source = asObject(raw);
+  const source = asObject2(raw);
   if (!source) return out;
   for (const id of Object.keys(source)) {
     if (id === "" || DANGEROUS.has(id)) continue;
-    const value = asObject(source[id]);
+    const value = asObject2(source[id]);
     if (!value) continue;
     out[id] = {
       at: carimbo2(value.at),
@@ -600,160 +756,6 @@ function isHidden(hidden, cardId) {
 function hiddenCount(hidden) {
   const map = normalizeHidden(hidden);
   return Object.values(map).filter((entry) => entry.oculto).length;
-}
-
-// src/shared/state-types.ts
-var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura"]);
-function isRecord4(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function asObject2(value) {
-  return isRecord4(value) ? value : null;
-}
-function asUnknownArray(value) {
-  return Array.isArray(value) ? value : [];
-}
-function toCount2(value) {
-  const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-}
-function isCausa(value) {
-  return value === "conceito" || value === "conta" || value === "leitura";
-}
-function asCausas(value) {
-  const source = isRecord4(value) ? value : {};
-  return {
-    conceito: toCount2(source.conceito),
-    conta: toCount2(source.conta),
-    leitura: toCount2(source.leitura)
-  };
-}
-function asCardImage(value) {
-  if (!isRecord4(value)) return null;
-  if (typeof value.id !== "string" || typeof value.mediaType !== "string") return null;
-  return {
-    id: value.id,
-    mediaType: value.mediaType,
-    width: typeof value.width === "number" ? value.width : 0,
-    height: typeof value.height === "number" ? value.height : 0,
-    alt: typeof value.alt === "string" ? value.alt : ""
-  };
-}
-function isCardLike(value) {
-  return isRecord4(value) && typeof value.id === "string";
-}
-function asCardList(value) {
-  const out = [];
-  for (const item of asUnknownArray(value)) {
-    if (isCardLike(item)) out.push(item);
-  }
-  return out;
-}
-function asThemeMap(value) {
-  const out = {};
-  if (!isRecord4(value)) return out;
-  for (const [key, raw] of Object.entries(value)) {
-    if (!isRecord4(raw)) continue;
-    out[key] = {
-      label: typeof raw.label === "string" ? raw.label : "",
-      level: typeof raw.level === "number" ? raw.level : 0,
-      hits: toCount2(raw.hits),
-      misses: toCount2(raw.misses),
-      at: typeof raw.at === "string" ? raw.at : "",
-      causas: asCausas(raw.causas)
-    };
-  }
-  return out;
-}
-function asDailyMap(value) {
-  const out = {};
-  if (!isRecord4(value)) return out;
-  for (const [key, raw] of Object.entries(value)) {
-    const ids = [];
-    for (const item of asUnknownArray(raw)) {
-      if (typeof item === "string") ids.push(item);
-    }
-    out[key] = ids;
-  }
-  return out;
-}
-function asDeletedList(value) {
-  const out = [];
-  for (const item of asUnknownArray(value)) {
-    if (!isRecord4(item) || typeof item.id !== "string") continue;
-    out.push({ id: item.id, at: typeof item.at === "string" ? item.at : "" });
-  }
-  return out;
-}
-function asThemeDeletedList(value) {
-  const out = [];
-  for (const item of asUnknownArray(value)) {
-    if (!isRecord4(item) || typeof item.key !== "string") continue;
-    out.push({ key: item.key, at: typeof item.at === "string" ? item.at : "" });
-  }
-  return out;
-}
-function asTagOverrides(value) {
-  const out = {};
-  if (!isRecord4(value)) return out;
-  for (const [key, raw] of Object.entries(value)) {
-    if (!isRecord4(raw) || typeof raw.tag !== "string") continue;
-    out[key] = { tag: raw.tag, at: typeof raw.at === "string" ? raw.at : "" };
-  }
-  return out;
-}
-function asEditMap(value) {
-  const out = {};
-  if (!isRecord4(value)) return out;
-  for (const [key, raw] of Object.entries(value)) {
-    if (!isRecord4(raw)) continue;
-    if (typeof raw.pergunta !== "string" || typeof raw.resposta !== "string") continue;
-    out[key] = {
-      pergunta: raw.pergunta,
-      resposta: raw.resposta,
-      dica: typeof raw.dica === "string" ? raw.dica : "",
-      dica2: typeof raw.dica2 === "string" ? raw.dica2 : "",
-      imagem: asCardImage(raw.imagem),
-      at: typeof raw.at === "string" ? raw.at : ""
-    };
-  }
-  return out;
-}
-function asHiddenMap(value) {
-  const out = {};
-  if (!isRecord4(value)) return out;
-  for (const [key, raw] of Object.entries(value)) {
-    if (!isRecord4(raw)) continue;
-    out[key] = {
-      at: typeof raw.at === "string" ? raw.at : "",
-      oculto: raw.oculto === true
-    };
-  }
-  return out;
-}
-function asExplicacoesMap(value) {
-  const out = {};
-  if (!isRecord4(value)) return out;
-  for (const [key, raw] of Object.entries(value)) {
-    if (!isRecord4(raw) || typeof raw.texto !== "string") continue;
-    out[key] = { texto: raw.texto, at: typeof raw.at === "string" ? raw.at : "" };
-  }
-  return out;
-}
-function asSemanasMap(value) {
-  const out = {};
-  if (!isRecord4(value)) return out;
-  for (const [key, raw] of Object.entries(value)) {
-    if (!isRecord4(raw)) continue;
-    const temas = {};
-    const origem = isRecord4(raw.temas) ? raw.temas : {};
-    for (const [tema, contagem] of Object.entries(origem)) {
-      if (!isRecord4(contagem)) continue;
-      temas[tema] = { h: toCount2(contagem.h), m: toCount2(contagem.m) };
-    }
-    out[key] = { at: typeof raw.at === "string" ? raw.at : "", temas };
-  }
-  return out;
 }
 
 // src/shared/temas/normalizacao.ts
@@ -1090,9 +1092,9 @@ function normalizeRecord(rec) {
     ultimaCausa: "",
     answeredOn: null
   };
-  if (!isRecord4(rec)) return empty;
-  const hits = toCount2(rec.hits);
-  const misses = toCount2(rec.misses);
+  if (!isRecord(rec)) return empty;
+  const hits = toCount(rec.hits);
+  const misses = toCount(rec.misses);
   const hasStreak = Object.prototype.hasOwnProperty.call(rec, "streak") && Number.isFinite(Number(rec.streak));
   const canonical = normalizeCause(rec.ultimaCausa);
   const ultimaCausa = isCausa(canonical) ? canonical : "";
@@ -1102,7 +1104,7 @@ function normalizeRecord(rec) {
     misses,
     nextDue: toISODate(rec.nextDue),
     at: typeof rec.at === "string" ? rec.at : "",
-    streak: hasStreak ? toCount2(rec.streak) : hits === 0 ? misses : 0,
+    streak: hasStreak ? toCount(rec.streak) : hits === 0 ? misses : 0,
     causas: asCausas(toCausas(rec.causas)),
     ultimaCausa,
     answeredOn: toISODate(rec.answeredOn)
@@ -1113,7 +1115,7 @@ function isDue(rec, today) {
   return !r.nextDue || r.nextDue <= today;
 }
 function allCards(state, options = {}) {
-  const source = asObject2(state);
+  const source = asObject(state);
   const custom = asCardList(source && Array.isArray(source.cards) ? source.cards : []);
   const customIds = new Set(custom.map((c) => c.id));
   let list = [...BASE_CARDS.filter((c) => !customIds.has(c.id)), ...custom];
@@ -1124,11 +1126,11 @@ function allCards(state, options = {}) {
   return asCardList(applyEdits(withTags, source?.edits));
 }
 function dueIds(state, today) {
-  const progress = asObject2(asObject2(state)?.progress) ?? {};
+  const progress = asObject(asObject(state)?.progress) ?? {};
   return allCards(state).filter((c) => isDue(progress[c.id], today));
 }
 function upcoming(state, today) {
-  const progress = asObject2(asObject2(state)?.progress) ?? {};
+  const progress = asObject(asObject(state)?.progress) ?? {};
   const out = [];
   allCards(state).forEach((card, index) => {
     const rec = normalizeRecord(progress[card.id]);
@@ -1142,7 +1144,7 @@ function upcoming(state, today) {
   return out;
 }
 function totals(state) {
-  const progress = asObject2(asObject2(state)?.progress) ?? {};
+  const progress = asObject(asObject(state)?.progress) ?? {};
   let hits = 0;
   let misses = 0;
   for (const card of allCards(state)) {
@@ -1213,7 +1215,7 @@ function dailyFromProgress(progress) {
 
 // src/shared/logic-dashboard.ts
 function reviewsToday(progress, today) {
-  const source = asObject2(progress) ?? {};
+  const source = asObject(progress) ?? {};
   let count = 0;
   for (const id of Object.keys(source)) {
     if (normalizeRecord(source[id]).answeredOn === today) count += 1;
@@ -1233,7 +1235,7 @@ function themeLevel(themes, card) {
   return rec ? Number(rec.level) || 0 : 0;
 }
 function queueForToday(progress, cards, themes, today, limit) {
-  const saved = asObject2(progress) ?? {};
+  const saved = asObject(progress) ?? {};
   const map = asThemeMap(normalizeThemes(themes));
   const due = [];
   asCardList(cards).forEach((card, index) => {
@@ -1254,11 +1256,11 @@ function queueForToday(progress, cards, themes, today, limit) {
   return due.slice(0, allowed).map((item) => item.card);
 }
 function themeRanking(themes, cards, progress, today) {
-  const saved = asObject2(progress) ?? {};
+  const saved = asObject(progress) ?? {};
   const counts = /* @__PURE__ */ new Map();
   const list = Array.isArray(cards) ? cards : [];
   for (const card of list) {
-    if (!isRecord4(card)) continue;
+    if (!isRecord(card)) continue;
     const tag = typeof card.tag === "string" ? normalizeTag(card.tag) : "";
     const label = tag || defaultTag(card.materia, card.tema);
     const key = themeKey(label);
@@ -1319,10 +1321,10 @@ function totalCausas(themes) {
   return out;
 }
 function summarize(state, today, options = {}) {
-  const source = asObject2(state) ?? {};
+  const source = asObject(state) ?? {};
   const cards = allCards(state);
   const due = dueIds(state, today);
-  const progress = asObject2(source.progress) ?? {};
+  const progress = asObject(source.progress) ?? {};
   const limit = toLimit(options.limit);
   const queue = queueForToday(progress, cards, source.themes, today, limit);
   const { hits, misses } = totals(state);
@@ -1372,9 +1374,9 @@ function summarize(state, today, options = {}) {
   };
 }
 function diagnosticoCompleto(state, today) {
-  const source = asObject2(state);
+  const source = asObject(state);
   const cards = allCards(state);
-  const progress = asObject2(source?.progress) ?? {};
+  const progress = asObject(source?.progress) ?? {};
   const themes = asThemeMap(normalizeThemes(source?.themes));
   const materiaPorTag = /* @__PURE__ */ new Map();
   const rows = /* @__PURE__ */ new Map();
@@ -1622,11 +1624,11 @@ function emptyState() {
 }
 function normalizeProgress(raw) {
   const out = {};
-  const source = asObject2(raw);
+  const source = asObject(raw);
   if (!source) return out;
   for (const key of Object.keys(source)) {
     if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
-    const value = asObject2(source[key]);
+    const value = asObject(source[key]);
     if (!value) continue;
     out[key] = normalizeRecord(value);
   }
@@ -1636,7 +1638,7 @@ function normalizeCards(raw) {
   if (!Array.isArray(raw)) return [];
   const out = [];
   for (const card of raw) {
-    const value = asObject2(card);
+    const value = asObject(card);
     if (!value) continue;
     if (typeof value.id !== "string" || value.id === "") continue;
     const id = value.id;
@@ -1673,7 +1675,7 @@ function normalizeDeleted(raw) {
   if (!Array.isArray(raw)) return [];
   const map = /* @__PURE__ */ new Map();
   for (const item of raw) {
-    const value = asObject2(item);
+    const value = asObject(item);
     if (!value || typeof value.id !== "string" || value.id === "") continue;
     const id = value.id;
     const at = typeof value.at === "string" ? value.at : "";
@@ -1683,7 +1685,7 @@ function normalizeDeleted(raw) {
   return Array.from(map.entries()).map(([id, at]) => ({ id, at }));
 }
 function normalizeState(raw) {
-  const value = asObject2(raw);
+  const value = asObject(raw);
   if (!value) return emptyState();
   const version = Number(value.version);
   const isVersion2 = Number.isFinite(version) && version >= 2;
@@ -1777,13 +1779,13 @@ function compareCards(a, b) {
 }
 function mergeProgress(local = {}, remote = {}) {
   const out = {};
-  const left = asObject2(local) ?? {};
-  const right = asObject2(remote) ?? {};
+  const left = asObject(local) ?? {};
+  const right = asObject(remote) ?? {};
   const ids = new Set(Object.keys(left).concat(Object.keys(right)));
   for (const id of ids) {
     if (id === "__proto__" || id === "constructor" || id === "prototype") continue;
-    const a = asObject2(left[id]);
-    const b = asObject2(right[id]);
+    const a = asObject(left[id]);
+    const b = asObject(right[id]);
     if (!a && !b) continue;
     if (!a) {
       out[id] = normalizeRecord(b);
@@ -1824,7 +1826,7 @@ function mergeCards(local, remote, deleted) {
 function mergeDeleted(local, remote) {
   const map = /* @__PURE__ */ new Map();
   for (const item of [...asUnknownArray(local), ...asUnknownArray(remote)]) {
-    if (!isRecord4(item) || typeof item.id !== "string" || item.id === "") continue;
+    if (!isRecord(item) || typeof item.id !== "string" || item.id === "") continue;
     const id = item.id;
     const at = typeof item.at === "string" ? item.at : "";
     const previous = map.get(id);
@@ -1865,11 +1867,8 @@ function mergeStates(local, remote) {
 
 // src/host/store.ts
 var APP_ID = "dsh-flashcards";
-function isRecord5(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 function asStoredState(value) {
-  return isRecord5(value) ? value : {};
+  return isRecord(value) ? value : {};
 }
 async function ignoreFileCleanup(operation) {
   await operation.catch(() => {
@@ -1962,7 +1961,13 @@ function createStore(dir, options = {}) {
     backup,
     legacyFile,
     /** @returns estado atual ou null quando ainda nao existe */
-    read() {
+    async read() {
+      const main = await readJsonFile(file);
+      if (main.kind === "ok" && !precisaMigrar(main.value)) return main.value;
+      if (main.kind === "missing") {
+        const legacy = await readLegacy();
+        if (legacy.kind !== "ok") return null;
+      }
       return serial(() => withLock(lock, async () => {
         const loaded = await loadEffective();
         if (!loaded.state) return null;
@@ -2002,7 +2007,7 @@ function createStore(dir, options = {}) {
   };
 }
 function assertState(state) {
-  if (!isRecord5(state)) {
+  if (!isRecord(state)) {
     throw new Error("o estado precisa ser um objeto");
   }
   if (state.progress !== void 0 && (state.progress === null || typeof state.progress !== "object" || Array.isArray(state.progress))) {
@@ -2018,6 +2023,9 @@ function assertState(state) {
     throw new Error("last precisa ser um objeto ou nulo");
   }
 }
+
+// src/host/route.ts
+import path10 from "node:path";
 
 // src/shared/sources.ts
 var MAX_ALLOWED_DOMAINS = config.sources.maxAllowedDomains;
@@ -2151,9 +2159,6 @@ import path5 from "node:path";
 var BLOCKED_NAME = "sources-blocked.json";
 var MAX_BLOCKED_HOSTS = config.sources.maxBlockedHosts;
 var MAX_BLOCKED_URL = config.sources.maxBlockedUrl;
-function isRecord6(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 function fileOf(dir) {
   return path5.join(dir, BLOCKED_NAME);
 }
@@ -2168,7 +2173,7 @@ function sanitizeUrl(rawUrl) {
   }
 }
 function isEntry(value) {
-  return isRecord6(value) && typeof value.host === "string" && value.host.trim() !== "";
+  return isRecord(value) && typeof value.host === "string" && value.host.trim() !== "";
 }
 async function readBlocked(dir) {
   const saved = await readJsonFile(fileOf(dir));
@@ -2208,7 +2213,10 @@ async function recordBlocked(dir, tentativa) {
   });
 }
 async function clearBlocked(dir) {
-  await writeAtomic(fileOf(dir), JSON.stringify({ version: 1, entries: [] }, null, 2) + "\n", { mode: 384 });
+  const file = fileOf(dir);
+  await withLock(file + ".lock", async () => {
+    await writeAtomic(file, JSON.stringify({ version: 1, entries: [] }, null, 2) + "\n", { mode: 384 });
+  });
   return [];
 }
 
@@ -2273,14 +2281,14 @@ async function saveImage(imagesDir, dataBase64) {
   if (mediaType === "") throw new Error("a imagem precisa ser PNG, JPEG ou WebP");
   const id = createHash("sha256").update(bytes).digest("hex");
   const file = path7.join(imagesDir, id + "." + EXT[mediaType]);
-  await fs4.mkdir(imagesDir, { recursive: true, mode: 448 });
-  let existe2 = true;
+  let precisaGravar = true;
   try {
-    await fs4.access(file);
+    const info = await fs4.stat(file);
+    precisaGravar = !info.isFile() || info.size !== bytes.length;
   } catch {
-    existe2 = false;
+    precisaGravar = true;
   }
-  if (!existe2) await fs4.writeFile(file, bytes, { mode: 384 });
+  if (precisaGravar) await writeAtomic(file, bytes, { mode: 384 });
   return { id, mediaType, bytes: bytes.length };
 }
 async function findImage(imagesDir, id) {
@@ -2455,6 +2463,84 @@ function matchesWorkspace(cwd, roots) {
   return roots.some((root) => here === root || here.startsWith(root + path8.sep));
 }
 
+// src/host/settings-patch.ts
+function isValidExamDate(value) {
+  if (value === "") return true;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parts = value.split("-").map(Number);
+  const [ano, mes, dia] = parts;
+  if (ano === void 0 || mes === void 0 || dia === void 0) return false;
+  const data = new Date(Date.UTC(ano, mes - 1, dia));
+  return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia;
+}
+function isValidDailyLimit(value) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= config.daily.maxLimit;
+}
+function normalizeSettingsUpdate(patch, options = {}) {
+  const clean = {};
+  if (patch.submitFromChats !== void 0) {
+    if (typeof patch.submitFromChats !== "boolean") {
+      throw new Error("submitFromChats precisa ser verdadeiro ou falso");
+    }
+    clean.submitFromChats = patch.submitFromChats;
+  }
+  if (patch.timeZone !== void 0) {
+    if (typeof patch.timeZone !== "string" || !isValidTimeZone(patch.timeZone)) {
+      throw new Error("timeZone invalido");
+    }
+    clean.timeZone = patch.timeZone;
+  }
+  if (patch.dailyLimit !== void 0) {
+    if (!isValidDailyLimit(patch.dailyLimit)) {
+      throw new Error("dailyLimit precisa ser um inteiro de 1 a " + config.daily.maxLimit);
+    }
+    clean.dailyLimit = Number(patch.dailyLimit);
+  }
+  if (patch.sourcesEnabled !== void 0) {
+    if (typeof patch.sourcesEnabled !== "boolean") {
+      throw new Error("sourcesEnabled precisa ser verdadeiro ou falso");
+    }
+    clean.sourcesEnabled = patch.sourcesEnabled;
+  }
+  if (patch.allowSourceRequests !== void 0) {
+    if (typeof patch.allowSourceRequests !== "boolean") {
+      throw new Error("allowSourceRequests precisa ser verdadeiro ou falso");
+    }
+    clean.allowSourceRequests = patch.allowSourceRequests;
+  }
+  if (patch.allowedDomains !== void 0) {
+    const parsed = parseAllowedDomains(patch.allowedDomains);
+    if (!parsed.ok) throw new Error(parsed.motivo);
+    clean.allowedDomains = parsed.domains;
+  }
+  if (patch.workspaceRoots !== void 0) {
+    const pastas = parseWorkspaceRoots(patch.workspaceRoots);
+    if (!pastas.ok) throw new Error(pastas.motivo);
+    if (options.checkExists !== false) {
+      const problema = checkWorkspaceRoots(pastas.roots);
+      if (problema) throw new Error(problema);
+    }
+    clean.workspaceRoots = pastas.roots;
+  }
+  if (patch.examName !== void 0) {
+    if (typeof patch.examName !== "string") throw new Error("examName precisa ser texto");
+    const nome = patch.examName.trim();
+    if (nome.length > 80) throw new Error("examName precisa ter at\xE9 80 caracteres");
+    if (/[\r\n]/.test(nome)) throw new Error("examName nao pode ter quebra de linha");
+    clean.examName = nome;
+  }
+  if (patch.examDate !== void 0) {
+    if (typeof patch.examDate !== "string") throw new Error("examDate precisa ser texto");
+    const dia = patch.examDate.trim();
+    if (!isValidExamDate(dia)) {
+      throw new Error("examDate precisa ser uma data AAAA-MM-DD v\xE1lida");
+    }
+    clean.examDate = dia;
+  }
+  return clean;
+}
+
 // src/host/settings.ts
 var SETTINGS_NAME = "settings.json";
 var DEFAULT_SETTINGS = Object.freeze({
@@ -2472,22 +2558,6 @@ var DEFAULT_SETTINGS = Object.freeze({
   examDate: "",
   updatedAt: ""
 });
-function isRecord7(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function isValidExamDate(value) {
-  if (value === "") return true;
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parts = value.split("-").map(Number);
-  const [ano, mes, dia] = parts;
-  if (ano === void 0 || mes === void 0 || dia === void 0) return false;
-  const data = new Date(Date.UTC(ano, mes - 1, dia));
-  return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia;
-}
-function isValidDailyLimit(value) {
-  const n = Number(value);
-  return Number.isInteger(n) && n >= 1 && n <= config.daily.maxLimit;
-}
 function createSettings(dir) {
   const file = path9.join(dir, SETTINGS_NAME);
   const lock = file + ".lock";
@@ -2499,7 +2569,7 @@ function createSettings(dir) {
     return run;
   }
   function applyValue(value) {
-    if (!isRecord7(value)) return;
+    if (!isRecord(value)) return;
     if (typeof value.submitFromChats === "boolean") current.submitFromChats = value.submitFromChats;
     if (typeof value.timeZone === "string" && isValidTimeZone(value.timeZone)) current.timeZone = value.timeZone;
     if (isValidDailyLimit(value.dailyLimit)) current.dailyLimit = Number(value.dailyLimit);
@@ -2598,14 +2668,24 @@ function createSettings(dir) {
       if (saved.kind === "ok") applyValue(saved.value);
       return this.snapshot();
     },
+    /**
+     * Valida todos os campos antes de tocar no disco e aplica o lote em uma
+     * única trava, leitura e escrita atômica. Se algum campo for invalido,
+     * nada muda em memória nem no arquivo.
+     */
+    async update(patch, options = {}) {
+      const clean = normalizeSettingsUpdate(patch, options);
+      const mudou = clean.submitFromChats !== void 0 && clean.submitFromChats !== current.submitFromChats || clean.timeZone !== void 0 && clean.timeZone !== current.timeZone || clean.dailyLimit !== void 0 && clean.dailyLimit !== current.dailyLimit || clean.sourcesEnabled !== void 0 && clean.sourcesEnabled !== current.sourcesEnabled || clean.allowSourceRequests !== void 0 && clean.allowSourceRequests !== current.allowSourceRequests || clean.examName !== void 0 && clean.examName !== current.examName || clean.examDate !== void 0 && clean.examDate !== current.examDate || clean.allowedDomains !== void 0 && clean.allowedDomains.join("\n") !== current.allowedDomains.join("\n") || clean.workspaceRoots !== void 0 && JSON.stringify(clean.workspaceRoots) !== JSON.stringify(this.workspaceRoots);
+      if (!mudou) return this.snapshot();
+      return persist(clean);
+    },
     async setSubmitFromChats(enabled) {
       if (typeof enabled !== "boolean") throw new Error("submitFromChats precisa ser verdadeiro ou falso");
-      return persist({ submitFromChats: enabled });
+      return this.update({ submitFromChats: enabled });
     },
     async setTimeZone(zone) {
       if (typeof zone !== "string" || !isValidTimeZone(zone)) throw new Error("timeZone invalido");
-      if (current.timeZone === zone) return this.snapshot();
-      return persist({ timeZone: zone });
+      return this.update({ timeZone: zone });
     },
     /**
      * Semeia a pasta que veio do patch na primeira execucao, sem sobrescrever
@@ -2617,8 +2697,7 @@ function createSettings(dir) {
       const nome = value.trim();
       if (nome.length > 80) throw new Error("examName precisa ter at\xE9 80 caracteres");
       if (/[\r\n]/.test(nome)) throw new Error("examName nao pode ter quebra de linha");
-      if (current.examName === nome) return this.snapshot();
-      return persist({ examName: nome });
+      return this.update({ examName: nome });
     },
     /**
      * Dia da prova. Vazio desliga a contagem e o bloco de ritmo no painel.
@@ -2627,8 +2706,7 @@ function createSettings(dir) {
       if (typeof value !== "string") throw new Error("examDate precisa ser texto");
       const dia = value.trim();
       if (!isValidExamDate(dia)) throw new Error("examDate precisa ser uma data AAAA-MM-DD v\xE1lida");
-      if (current.examDate === dia) return this.snapshot();
-      return persist({ examDate: dia });
+      return this.update({ examDate: dia });
     },
     seedWorkspaceRoots(value) {
       if (current.workspaceRoots !== void 0) return this.snapshot();
@@ -2648,8 +2726,7 @@ function createSettings(dir) {
         const problema = checkWorkspaceRoots(pastas.roots);
         if (problema) throw new Error(problema);
       }
-      if (JSON.stringify(pastas.roots) === JSON.stringify(this.workspaceRoots)) return this.snapshot();
-      return persist({ workspaceRoots: pastas.roots });
+      return this.update({ workspaceRoots: pastas.roots }, { checkExists: false });
     },
     /**
      * Quantas revisoes o painel mostra por dia. O teto existe para uma prova
@@ -2660,8 +2737,7 @@ function createSettings(dir) {
         throw new Error("dailyLimit precisa ser um inteiro de 1 a " + config.daily.maxLimit);
       }
       const limit = Number(value);
-      if (current.dailyLimit === limit) return this.snapshot();
-      return persist({ dailyLimit: limit });
+      return this.update({ dailyLimit: limit });
     },
     /**
      * Liga ou desliga a trava de fontes. Desligada, o prompt so recomenda as
@@ -2669,8 +2745,7 @@ function createSettings(dir) {
      */
     async setSourcesEnabled(enabled) {
       if (typeof enabled !== "boolean") throw new Error("sourcesEnabled precisa ser verdadeiro ou falso");
-      if (current.sourcesEnabled === enabled) return this.snapshot();
-      return persist({ sourcesEnabled: enabled });
+      return this.update({ sourcesEnabled: enabled });
     },
     /**
      * Permite que o agente peca a liberacao de um dominio pelo chat. O pedido
@@ -2678,8 +2753,7 @@ function createSettings(dir) {
      */
     async setAllowSourceRequests(enabled) {
       if (typeof enabled !== "boolean") throw new Error("allowSourceRequests precisa ser verdadeiro ou falso");
-      if (current.allowSourceRequests === enabled) return this.snapshot();
-      return persist({ allowSourceRequests: enabled });
+      return this.update({ allowSourceRequests: enabled });
     },
     /**
      * Troca a lista inteira. Uma lista vazia e valida e significa que nada
@@ -2688,8 +2762,7 @@ function createSettings(dir) {
     async setAllowedDomains(value) {
       const parsed = parseAllowedDomains(value);
       if (!parsed.ok) throw new Error(parsed.motivo);
-      if (parsed.domains.join("\n") === current.allowedDomains.join("\n")) return this.snapshot();
-      return persist({ allowedDomains: parsed.domains });
+      return this.update({ allowedDomains: parsed.domains });
     }
   };
 }
@@ -2795,15 +2868,16 @@ async function handleSettingsRoute(req, res, settings) {
     }
     pastas = parsed.roots;
   }
-  let saved = settings.snapshot();
-  if (temModo) saved = await settings.setSubmitFromChats(body.submitFromChats);
-  if (temLimite) saved = await settings.setDailyLimit(body.dailyLimit);
-  if (temFontes) saved = await settings.setSourcesEnabled(body.sourcesEnabled);
-  if (temPedidos) saved = await settings.setAllowSourceRequests(body.allowSourceRequests);
-  if (temLista) saved = await settings.setAllowedDomains(lista);
-  if (temPastas) saved = await settings.setWorkspaceRoots(pastas, { checkExists: false });
-  if (temNome) saved = await settings.setExamName(nome);
-  if (temData) saved = await settings.setExamDate(dataProva);
+  const patch = {};
+  if (temModo) patch.submitFromChats = body.submitFromChats;
+  if (temLimite) patch.dailyLimit = Number(body.dailyLimit);
+  if (temFontes) patch.sourcesEnabled = body.sourcesEnabled;
+  if (temPedidos) patch.allowSourceRequests = body.allowSourceRequests;
+  if (temLista && lista !== null) patch.allowedDomains = lista;
+  if (temPastas && pastas !== null) patch.workspaceRoots = pastas;
+  if (temNome && nome !== null) patch.examName = nome;
+  if (temData && dataProva !== null) patch.examDate = dataProva;
+  const saved = await settings.update(patch, { checkExists: false });
   return send(res, 200, { ok: true, settings: saved });
 }
 
@@ -2844,6 +2918,17 @@ function createHandler({
         return send(res, 403, { error: { code: "forbidden", message: "origem nao confiavel" } });
       }
       const route = url.pathname.slice(PREFIX.length) || "/";
+      if (route === "/pulse") {
+        if (req.method !== "GET") return methodNotAllowed(res, "GET");
+        const [state, settingsToken, simulado, blocked] = await Promise.all([
+          fileToken(store.file),
+          fileToken(settings.file),
+          simuladoStore ? fileToken(simuladoStore.file) : Promise.resolve(null),
+          dataDir2 ? fileToken(path10.join(dataDir2, BLOCKED_NAME)) : Promise.resolve(null)
+        ]);
+        const sources = blocked === null || settingsToken === null ? null : blocked + "|" + settingsToken;
+        return send(res, 200, { ok: true, tokens: { state, settings: settingsToken, simulado, sources } });
+      }
       if (route.startsWith(VENDOR_PREFIX)) {
         if (req.method !== "GET" && req.method !== "HEAD") return methodNotAllowed(res, "GET, HEAD");
         const alvo = vendorDir ? vendorKatexFile(vendorDir, route.slice(VENDOR_PREFIX.length)) : null;
@@ -3019,9 +3104,6 @@ function blockedMessage(settings) {
 
 // src/host/card.ts
 import { randomUUID } from "node:crypto";
-function isRecord8(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 function newCardId() {
   return "c" + randomUUID();
 }
@@ -3029,7 +3111,7 @@ function nextNumero(cards, prefix) {
   const pattern = new RegExp("^" + prefix + " (\\d+)$");
   let max = 0;
   for (const card of Array.isArray(cards) ? cards : []) {
-    if (!isRecord8(card) || typeof card.numero !== "string") continue;
+    if (!isRecord(card) || typeof card.numero !== "string") continue;
     const match = pattern.exec(card.numero);
     if (match) max = Math.max(max, Number(match[1]));
   }
@@ -3061,9 +3143,6 @@ function buildCard(clean, cards, now, options = {}) {
 
 // src/host/submit.ts
 var TIPOS = /* @__PURE__ */ new Set(["questao_errada", "tema_dificil", "duvida", "outro"]);
-function isRecord9(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 function singleLine(value, label, max) {
   if (typeof value !== "string" || value.trim() === "") {
     throw new Error("informe " + label);
@@ -3081,7 +3160,7 @@ function multiLine(value, label, max) {
   return clean;
 }
 function normalizeSubmission(input) {
-  if (!isRecord9(input)) {
+  if (!isRecord(input)) {
     throw new Error("os dados da dificuldade precisam ser um objeto");
   }
   const tipo = typeof input.tipo === "string" && TIPOS.has(input.tipo) ? input.tipo : "outro";
@@ -3127,7 +3206,7 @@ function resolverVariacao(state, entrada) {
   if (!clean.variacaoDe) return { clean, parentNumero: "" };
   let parent = null;
   for (const candidate of allCards(state)) {
-    if (isRecord9(candidate) && candidate.id === clean.variacaoDe) {
+    if (isRecord(candidate) && candidate.id === clean.variacaoDe) {
       parent = candidate;
       break;
     }
@@ -3177,17 +3256,14 @@ async function submitDifficulty({ store, input, now = /* @__PURE__ */ new Date()
 
 // src/host/results.ts
 var MAX_BATCH = config.themes.maxBatch;
-function isRecord10(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 function toCauseCounts(value) {
-  if (!isRecord10(value)) return void 0;
+  if (!isRecord(value)) return void 0;
   const { conceito, conta, leitura } = value;
   if (typeof conceito !== "number" || typeof conta !== "number" || typeof leitura !== "number") return void 0;
   return { conceito, conta, leitura };
 }
 function toThemeRecord(value) {
-  if (!isRecord10(value)) return null;
+  if (!isRecord(value)) return null;
   if (typeof value.label !== "string" || typeof value.level !== "number" || typeof value.hits !== "number" || typeof value.misses !== "number" || typeof value.at !== "string") return null;
   const causas = toCauseCounts(value.causas);
   if (causas === void 0) {
@@ -3204,7 +3280,7 @@ function batch(value, label) {
   return n;
 }
 function normalizeResult(input) {
-  if (!isRecord10(input)) {
+  if (!isRecord(input)) {
     throw new Error("os dados do resultado precisam ser um objeto");
   }
   const tag = typeof input.tag === "string" && input.tag.trim() !== "" ? cleanTag(input.tag) : "";
@@ -3225,7 +3301,7 @@ async function submitResult({ store, input, now = /* @__PURE__ */ new Date() }) 
       erros: clean.erros,
       at: stamp
     });
-    const updated = isRecord10(themes) ? themes[themeKey(clean.tag)] : void 0;
+    const updated = isRecord(themes) ? themes[themeKey(clean.tag)] : void 0;
     holder.theme = toThemeRecord(updated);
     return { ...state, version: 2, themes };
   });
@@ -3242,7 +3318,7 @@ function plural(quantidade, singular, pluralForm) {
   return quantidade + " " + (quantidade === 1 ? singular : pluralForm);
 }
 function outputText(value, field, fallback) {
-  const record = asObject2(value);
+  const record = asObject(value);
   if (!record) return fallback;
   const text = record[field];
   return typeof text === "string" ? text : fallback;
@@ -3391,7 +3467,7 @@ function makeTools({
         const theme = result.theme;
         const partes = [];
         if (theme.hits > 0 || theme.misses > 0) {
-          const entrada = asObject2(args) ?? {};
+          const entrada = asObject(args) ?? {};
           const acertos = Number(entrada.acertos) > 0 ? Number(entrada.acertos) : 0;
           const erros = Number(entrada.erros) > 0 ? Number(entrada.erros) : 0;
           if (acertos > 0) partes.push(plural(acertos, "acerto", "acertos"));
@@ -3475,7 +3551,7 @@ function makeReadTool({
     },
     async execute(args) {
       settings.refreshSync();
-      const entrada = asObject2(args) ?? {};
+      const entrada = asObject(args) ?? {};
       const tipo = typeof entrada.tipo === "string" && tipos.includes(entrada.tipo) ? entrada.tipo : "resumo";
       const pedido = Number(entrada.limite);
       const limite = Number.isInteger(pedido) && pedido >= 1 && pedido <= 20 ? pedido : 5;
@@ -3612,7 +3688,7 @@ function makeSourceTool({ settings }) {
       if (!settings.allowSourceRequests) {
         throw new Error("o pedido de libera\xE7\xE3o pelo chat est\xE1 desligado no painel do dsh-flashcards");
       }
-      const parsed = normalizeDomain(asObject2(args)?.dominio);
+      const parsed = normalizeDomain(asObject(args)?.dominio);
       if (!parsed.ok) throw new Error("Dom\xEDnio inv\xE1lido: " + parsed.motivo + ".");
       if (settings.allowedDomains.includes(parsed.domain)) {
         return {
@@ -3636,11 +3712,11 @@ function makeSourceTool({ settings }) {
 // src/host/sources-guard.ts
 var GUARDED_TOOLS = /* @__PURE__ */ new Set(["web_fetch", "modlens_read_image"]);
 function guardedUrlOf(exec) {
-  const record = asObject2(exec);
+  const record = asObject(exec);
   if (!record) return "";
   const name2 = typeof record.name === "string" ? record.name : "";
   if (!GUARDED_TOOLS.has(name2)) return "";
-  const args = asObject2(record.arguments);
+  const args = asObject(record.arguments);
   if (!args) return "";
   if (name2 === "web_fetch") return typeof args.url === "string" ? args.url : "";
   const value = typeof args.path === "string" ? args.path : "";
@@ -3668,10 +3744,10 @@ function makeSourcesGuard({ settings, dir }) {
 }
 function makeSourceRequestGate({ settings }) {
   return async function ask(exec, next) {
-    const record = asObject2(exec);
+    const record = asObject(exec);
     if (!record || record.name !== "liberar_fonte") return next();
     settings.refreshSync();
-    const args = asObject2(record.arguments) ?? {};
+    const args = asObject(record.arguments) ?? {};
     const parsed = normalizeDomain(args.dominio);
     if (!parsed.ok) return { kind: "deny", reason: "Dom\xEDnio inv\xE1lido: " + parsed.motivo + "." };
     if (settings.allowedDomains.includes(parsed.domain)) return next();
@@ -3862,10 +3938,10 @@ function mountAgentLifecycle({
 
 // src/host/plugin-root.ts
 import { existsSync, readFileSync as readFileSync2 } from "node:fs";
-import path10 from "node:path";
+import path11 from "node:path";
 var PACKAGE_NAME = "@local/dsh-flashcards";
 function isPluginRoot(dir) {
-  const packageFile = path10.join(dir, "package.json");
+  const packageFile = path11.join(dir, "package.json");
   if (!existsSync(packageFile)) return false;
   try {
     const parsed = JSON.parse(readFileSync2(packageFile, "utf8"));
@@ -3876,10 +3952,10 @@ function isPluginRoot(dir) {
   }
 }
 function findPluginRoot(startDir) {
-  let current = path10.resolve(startDir);
+  let current = path11.resolve(startDir);
   for (; ; ) {
     if (isPluginRoot(current)) return current;
-    const parent = path10.dirname(current);
+    const parent = path11.dirname(current);
     if (parent === current) {
       throw new Error("nao encontrei o package.json do dsh-flashcards a partir de " + startDir);
     }
@@ -3887,12 +3963,12 @@ function findPluginRoot(startDir) {
   }
 }
 function katexVendorDir(startDir = import.meta.dirname) {
-  return path10.join(findPluginRoot(startDir), "vendor", "katex");
+  return path11.join(findPluginRoot(startDir), "vendor", "katex");
 }
 
 // src/host/simulado-custom-store.ts
 import { randomUUID as randomUUID2 } from "node:crypto";
-import path11 from "node:path";
+import path12 from "node:path";
 
 // src/shared/simulado-custom.ts
 var LIMITES3 = config.simulado;
@@ -3918,7 +3994,7 @@ function texto2(value, label, max, opcoes) {
   return clean;
 }
 function parseSimuladoCustomInput(raw) {
-  if (!isRecord4(raw)) throw new Error("os dados do simulado precisam ser um objeto");
+  if (!isRecord(raw)) throw new Error("os dados do simulado precisam ser um objeto");
   const titulo = texto2(raw.titulo, "o t\xEDtulo", LIMITES3.maxTitle, { obrigatorio: true, umaLinha: true });
   if (!Array.isArray(raw.questoes)) throw new Error("informe a lista de quest\xF5es");
   if (raw.questoes.length < 1) throw new Error("informe pelo menos 1 quest\xE3o");
@@ -3928,7 +4004,7 @@ function parseSimuladoCustomInput(raw) {
   const questoes = [];
   raw.questoes.forEach((item, indice) => {
     const numero = "quest\xE3o " + (indice + 1);
-    if (!isRecord4(item)) throw new Error(numero + ": os dados precisam ser um objeto");
+    if (!isRecord(item)) throw new Error(numero + ": os dados precisam ser um objeto");
     const enunciado = texto2(item.enunciado, "o enunciado", LIMITES3.maxQuestion, { obrigatorio: true, prefixo: numero });
     if (!Array.isArray(item.alternativas)) {
       throw new Error(numero + ": informe de " + LIMITES3.minAlternatives + " a " + LIMITES3.maxAlternatives + " alternativas");
@@ -3960,7 +4036,7 @@ function parseSimuladoCustomInput(raw) {
   return { titulo, questoes };
 }
 function parseSimuladoCustom(raw) {
-  if (!isRecord4(raw)) throw new Error("o simulado precisa ser um objeto");
+  if (!isRecord(raw)) throw new Error("o simulado precisa ser um objeto");
   if (raw.version !== 1) throw new Error("vers\xE3o do simulado desconhecida");
   if (typeof raw.id !== "string" || raw.id.trim() === "") throw new Error("o simulado n\xE3o tem identificador");
   if (typeof raw.criadoEm !== "string" || Number.isNaN(Date.parse(raw.criadoEm))) {
@@ -3979,7 +4055,7 @@ function parseSimuladoCustom(raw) {
 // src/host/simulado-custom-store.ts
 var SIMULADO_CUSTOM_FILE = "simulado-custom.json";
 function createSimuladoCustomStore(dir) {
-  const file = path11.join(dir, SIMULADO_CUSTOM_FILE);
+  const file = path12.join(dir, SIMULADO_CUSTOM_FILE);
   const lock = file + ".lock";
   return {
     file,
@@ -4010,7 +4086,7 @@ function createSimuladoCustomStore(dir) {
 var name = "dsh-flashcards";
 var inject = ["webServer", "connection", "systemPrompt", "tools", "agents"];
 function configValue(config2, key) {
-  const record = asObject2(config2);
+  const record = asObject(config2);
   return record ? record[key] : void 0;
 }
 function pickTimeZone(config2) {
@@ -4027,7 +4103,7 @@ function persistInitialTimeZone(settings, timeZone) {
 }
 function apply(ctx, config2 = {}) {
   const dir = dataDir();
-  const imagesDir = path12.join(dir, "images");
+  const imagesDir = path13.join(dir, "images");
   const vendorDir = katexVendorDir();
   const settings = createSettings(dir);
   const simuladoStore = createSimuladoCustomStore(dir);

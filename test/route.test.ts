@@ -115,6 +115,38 @@ test('POST do painel funde com o cartão que o chat acabou de criar', async () =
   });
 });
 
+test('POST state preserva tag, tema apagado, edição e arquivamento no disco', async () => {
+  await withStore(async (handler) => {
+    const posted = await run(handler, makeReq('POST', PREFIX + '/state', {
+      state: {
+        version: 4,
+        progress: {},
+        cards: [],
+        deleted: [],
+        themes: {},
+        tags: { q3: { tag: 'Tema restaurado', at: '2026-12-09T10:00:00.000Z' } },
+        themeDeleted: [{ key: 'tema-antigo', at: '2026-12-09T10:00:00.000Z' }],
+        edits: {
+          q27: {
+            pergunta: 'Pergunta restaurada', resposta: 'Resposta restaurada', dica: '', dica2: '',
+            at: '2026-12-09T10:00:00.000Z',
+          },
+        },
+        ocultos: { q28: { at: '2026-12-09T10:00:00.000Z', oculto: true } },
+      },
+    }));
+    assert.equal(posted.statusCode, 200);
+    assert.equal(posted.json.state.tags.q3.tag, 'Tema restaurado');
+    assert.deepEqual(posted.json.state.themeDeleted, [{ key: 'tema-antigo', at: '2026-12-09T10:00:00.000Z' }]);
+    assert.equal(posted.json.state.edits.q27.pergunta, 'Pergunta restaurada');
+    assert.equal(posted.json.state.ocultos.q28.oculto, true);
+    const read = await run(handler, makeReq('GET', PREFIX + '/state'));
+    assert.equal(read.json.state.tags.q3.tag, 'Tema restaurado');
+    assert.equal(read.json.state.edits.q27.pergunta, 'Pergunta restaurada');
+    assert.equal(read.json.state.ocultos.q28.oculto, true);
+  });
+});
+
 test('caminho desconhecido devolve 404 e prefixo parecido não é aceito', async () => {
   await withStore(async (handler) => {
     const unknown = await run(handler, makeReq('GET', PREFIX + '/nao-existe'));

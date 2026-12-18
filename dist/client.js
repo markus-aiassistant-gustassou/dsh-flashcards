@@ -1,10 +1,161 @@
 "use strict";
 (() => {
+  // src/shared/state-types.ts
+  var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura"]);
+  function isRecord(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+  function asObject(value) {
+    return isRecord(value) ? value : null;
+  }
+  function asUnknownArray(value) {
+    return Array.isArray(value) ? value : [];
+  }
+  function toCount(value) {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+  function isCausa(value) {
+    return value === "conceito" || value === "conta" || value === "leitura";
+  }
+  function asCausas(value) {
+    const source = isRecord(value) ? value : {};
+    return {
+      conceito: toCount(source.conceito),
+      conta: toCount(source.conta),
+      leitura: toCount(source.leitura)
+    };
+  }
+  function asCardImage(value) {
+    if (!isRecord(value)) return null;
+    if (typeof value.id !== "string" || typeof value.mediaType !== "string") return null;
+    return {
+      id: value.id,
+      mediaType: value.mediaType,
+      width: typeof value.width === "number" ? value.width : 0,
+      height: typeof value.height === "number" ? value.height : 0,
+      alt: typeof value.alt === "string" ? value.alt : ""
+    };
+  }
+  function isCardLike(value) {
+    return isRecord(value) && typeof value.id === "string";
+  }
+  function asCardList(value) {
+    const out = [];
+    for (const item of asUnknownArray(value)) {
+      if (isCardLike(item)) out.push(item);
+    }
+    return out;
+  }
+  function asThemeMap(value) {
+    const out = {};
+    if (!isRecord(value)) return out;
+    for (const [key, raw] of Object.entries(value)) {
+      if (!isRecord(raw)) continue;
+      out[key] = {
+        label: typeof raw.label === "string" ? raw.label : "",
+        level: typeof raw.level === "number" ? raw.level : 0,
+        hits: toCount(raw.hits),
+        misses: toCount(raw.misses),
+        at: typeof raw.at === "string" ? raw.at : "",
+        causas: asCausas(raw.causas)
+      };
+    }
+    return out;
+  }
+  function asDailyMap(value) {
+    const out = {};
+    if (!isRecord(value)) return out;
+    for (const [key, raw] of Object.entries(value)) {
+      const ids = [];
+      for (const item of asUnknownArray(raw)) {
+        if (typeof item === "string") ids.push(item);
+      }
+      out[key] = ids;
+    }
+    return out;
+  }
+  function asDeletedList(value) {
+    const out = [];
+    for (const item of asUnknownArray(value)) {
+      if (!isRecord(item) || typeof item.id !== "string") continue;
+      out.push({ id: item.id, at: typeof item.at === "string" ? item.at : "" });
+    }
+    return out;
+  }
+  function asThemeDeletedList(value) {
+    const out = [];
+    for (const item of asUnknownArray(value)) {
+      if (!isRecord(item) || typeof item.key !== "string") continue;
+      out.push({ key: item.key, at: typeof item.at === "string" ? item.at : "" });
+    }
+    return out;
+  }
+  function asTagOverrides(value) {
+    const out = {};
+    if (!isRecord(value)) return out;
+    for (const [key, raw] of Object.entries(value)) {
+      if (!isRecord(raw) || typeof raw.tag !== "string") continue;
+      out[key] = { tag: raw.tag, at: typeof raw.at === "string" ? raw.at : "" };
+    }
+    return out;
+  }
+  function asEditMap(value) {
+    const out = {};
+    if (!isRecord(value)) return out;
+    for (const [key, raw] of Object.entries(value)) {
+      if (!isRecord(raw)) continue;
+      if (typeof raw.pergunta !== "string" || typeof raw.resposta !== "string") continue;
+      out[key] = {
+        pergunta: raw.pergunta,
+        resposta: raw.resposta,
+        dica: typeof raw.dica === "string" ? raw.dica : "",
+        dica2: typeof raw.dica2 === "string" ? raw.dica2 : "",
+        imagem: asCardImage(raw.imagem),
+        at: typeof raw.at === "string" ? raw.at : ""
+      };
+    }
+    return out;
+  }
+  function asHiddenMap(value) {
+    const out = {};
+    if (!isRecord(value)) return out;
+    for (const [key, raw] of Object.entries(value)) {
+      if (!isRecord(raw)) continue;
+      out[key] = {
+        at: typeof raw.at === "string" ? raw.at : "",
+        oculto: raw.oculto === true
+      };
+    }
+    return out;
+  }
+  function asExplicacoesMap(value) {
+    const out = {};
+    if (!isRecord(value)) return out;
+    for (const [key, raw] of Object.entries(value)) {
+      if (!isRecord(raw) || typeof raw.texto !== "string") continue;
+      out[key] = { texto: raw.texto, at: typeof raw.at === "string" ? raw.at : "" };
+    }
+    return out;
+  }
+  function asSemanasMap(value) {
+    const out = {};
+    if (!isRecord(value)) return out;
+    for (const [key, raw] of Object.entries(value)) {
+      if (!isRecord(raw)) continue;
+      const temas = {};
+      const origem = isRecord(raw.temas) ? raw.temas : {};
+      for (const [tema, contagem] of Object.entries(origem)) {
+        if (!isRecord(contagem)) continue;
+        temas[tema] = { h: toCount(contagem.h), m: toCount(contagem.m) };
+      }
+      out[key] = { at: typeof raw.at === "string" ? raw.at : "", temas };
+    }
+    return out;
+  }
+
   // src/client/runtime.ts
   var currentRuntime = null;
-  function isRecord(value) {
-    return typeof value === "object" && value !== null;
-  }
   function initializeRuntime(requireModule) {
     const reactValue = requireModule("react");
     const reactRecord = isRecord(reactValue) ? reactValue : {};
@@ -99,12 +250,9 @@
   function fail(path, message) {
     throw new Error("config.json: " + path + " " + message);
   }
-  function isRecord2(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
   function objectAt(parent, key, path) {
     const value = parent[key];
-    if (!isRecord2(value)) fail(path, "precisa ser um objeto");
+    if (!isRecord(value)) fail(path, "precisa ser um objeto");
     return value;
   }
   function positiveInteger(parent, key, path, min = 1) {
@@ -138,7 +286,7 @@
     if (!list.includes(value)) fail(path, "precisa aparecer nas opcoes permitidas");
   }
   function parseConfig(value) {
-    if (!isRecord2(value)) fail("raiz", "precisa ser um objeto");
+    if (!isRecord(value)) fail("raiz", "precisa ser um objeto");
     const reviewRaw = objectAt(value, "review", "review");
     const dailyRaw = objectAt(value, "daily", "daily");
     const historyRaw = objectAt(value, "history", "history");
@@ -242,7 +390,7 @@
   var DAILY_MAX_IDS = config.history.dailyMaxIds;
   var DIA = /^\d{4}-\d{2}-\d{2}$/;
   var PROIBIDAS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
-  function asObject(value) {
+  function asObject2(value) {
     if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
     return value;
   }
@@ -251,7 +399,7 @@
   }
   function normalizeDaily(raw) {
     const out = {};
-    const source = asObject(raw);
+    const source = asObject2(raw);
     if (!source) return out;
     const keys = Object.keys(source).filter((key) => DIA.test(key)).sort();
     for (const key of keys.slice(-DAILY_HISTORY_DAYS)) {
@@ -289,11 +437,11 @@
     return normalizeDaily({ ...base, [dia]: Array.from(ids) });
   }
   function dailyFromProgress(progress) {
-    const source = asObject(progress) ?? {};
+    const source = asObject2(progress) ?? {};
     const out = {};
     for (const id of Object.keys(source)) {
       if (PROIBIDAS.has(id)) continue;
-      const rec = asObject(source[id]);
+      const rec = asObject2(source[id]);
       const dia = rec ? toISODay(rec.answeredOn) : null;
       if (!dia) continue;
       const ids = out[dia] ?? [];
@@ -305,10 +453,7 @@
 
   // src/shared/causas.ts
   var CAUSAS = ["conceito", "conta", "leitura"];
-  function isRecord3(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
-  function toCount(value) {
+  function toCount2(value) {
     const n = Number(value);
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
@@ -317,8 +462,8 @@
   }
   function toCausas(value) {
     const out = emptyCausas();
-    if (!isRecord3(value)) return out;
-    for (const key of CAUSAS) out[key] = toCount(value[key]);
+    if (!isRecord(value)) return out;
+    for (const key of CAUSAS) out[key] = toCount2(value[key]);
     return out;
   }
   function normalizeCause(value) {
@@ -357,7 +502,7 @@
     dica: config.edits.hint,
     dica2: config.edits.hint2
   });
-  function asObject2(value) {
+  function asObject3(value) {
     if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
     return value;
   }
@@ -370,7 +515,7 @@
     return typeof value === "string" ? value : "";
   }
   function normalizeImage(raw) {
-    const value = asObject2(raw);
+    const value = asObject3(raw);
     if (!value) return null;
     const id = typeof value.id === "string" ? value.id.trim() : "";
     if (!IMAGE_ID.test(id)) return null;
@@ -387,7 +532,7 @@
     };
   }
   function normalizeEdit(raw) {
-    const value = asObject2(raw);
+    const value = asObject3(raw);
     if (!value) return null;
     const pergunta = texto(value.pergunta, LIMITES.pergunta);
     const resposta = texto(value.resposta, LIMITES.resposta);
@@ -403,7 +548,7 @@
   }
   function normalizeEdits(raw) {
     const out = {};
-    const source = asObject2(raw);
+    const source = asObject3(raw);
     if (!source) return out;
     for (const id of Object.keys(source)) {
       if (id === "" || DANGEROUS.has(id)) continue;
@@ -458,11 +603,11 @@
   }
   function normalizeHidden(raw) {
     const out = {};
-    const source = asObject2(raw);
+    const source = asObject3(raw);
     if (!source) return out;
     for (const id of Object.keys(source)) {
       if (id === "" || DANGEROUS.has(id)) continue;
-      const value = asObject2(source[id]);
+      const value = asObject3(source[id]);
       if (!value) continue;
       out[id] = {
         at: carimbo(value.at),
@@ -501,160 +646,6 @@
     const map = { ...normalizeHidden(hidden) };
     map[cardId] = { at: carimbo(at), oculto: oculto === true };
     return map;
-  }
-
-  // src/shared/state-types.ts
-  var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura"]);
-  function isRecord4(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
-  function asObject3(value) {
-    return isRecord4(value) ? value : null;
-  }
-  function asUnknownArray(value) {
-    return Array.isArray(value) ? value : [];
-  }
-  function toCount2(value) {
-    const n = Number(value);
-    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-  }
-  function isCausa(value) {
-    return value === "conceito" || value === "conta" || value === "leitura";
-  }
-  function asCausas(value) {
-    const source = isRecord4(value) ? value : {};
-    return {
-      conceito: toCount2(source.conceito),
-      conta: toCount2(source.conta),
-      leitura: toCount2(source.leitura)
-    };
-  }
-  function asCardImage(value) {
-    if (!isRecord4(value)) return null;
-    if (typeof value.id !== "string" || typeof value.mediaType !== "string") return null;
-    return {
-      id: value.id,
-      mediaType: value.mediaType,
-      width: typeof value.width === "number" ? value.width : 0,
-      height: typeof value.height === "number" ? value.height : 0,
-      alt: typeof value.alt === "string" ? value.alt : ""
-    };
-  }
-  function isCardLike(value) {
-    return isRecord4(value) && typeof value.id === "string";
-  }
-  function asCardList(value) {
-    const out = [];
-    for (const item of asUnknownArray(value)) {
-      if (isCardLike(item)) out.push(item);
-    }
-    return out;
-  }
-  function asThemeMap(value) {
-    const out = {};
-    if (!isRecord4(value)) return out;
-    for (const [key, raw] of Object.entries(value)) {
-      if (!isRecord4(raw)) continue;
-      out[key] = {
-        label: typeof raw.label === "string" ? raw.label : "",
-        level: typeof raw.level === "number" ? raw.level : 0,
-        hits: toCount2(raw.hits),
-        misses: toCount2(raw.misses),
-        at: typeof raw.at === "string" ? raw.at : "",
-        causas: asCausas(raw.causas)
-      };
-    }
-    return out;
-  }
-  function asDailyMap(value) {
-    const out = {};
-    if (!isRecord4(value)) return out;
-    for (const [key, raw] of Object.entries(value)) {
-      const ids = [];
-      for (const item of asUnknownArray(raw)) {
-        if (typeof item === "string") ids.push(item);
-      }
-      out[key] = ids;
-    }
-    return out;
-  }
-  function asDeletedList(value) {
-    const out = [];
-    for (const item of asUnknownArray(value)) {
-      if (!isRecord4(item) || typeof item.id !== "string") continue;
-      out.push({ id: item.id, at: typeof item.at === "string" ? item.at : "" });
-    }
-    return out;
-  }
-  function asThemeDeletedList(value) {
-    const out = [];
-    for (const item of asUnknownArray(value)) {
-      if (!isRecord4(item) || typeof item.key !== "string") continue;
-      out.push({ key: item.key, at: typeof item.at === "string" ? item.at : "" });
-    }
-    return out;
-  }
-  function asTagOverrides(value) {
-    const out = {};
-    if (!isRecord4(value)) return out;
-    for (const [key, raw] of Object.entries(value)) {
-      if (!isRecord4(raw) || typeof raw.tag !== "string") continue;
-      out[key] = { tag: raw.tag, at: typeof raw.at === "string" ? raw.at : "" };
-    }
-    return out;
-  }
-  function asEditMap(value) {
-    const out = {};
-    if (!isRecord4(value)) return out;
-    for (const [key, raw] of Object.entries(value)) {
-      if (!isRecord4(raw)) continue;
-      if (typeof raw.pergunta !== "string" || typeof raw.resposta !== "string") continue;
-      out[key] = {
-        pergunta: raw.pergunta,
-        resposta: raw.resposta,
-        dica: typeof raw.dica === "string" ? raw.dica : "",
-        dica2: typeof raw.dica2 === "string" ? raw.dica2 : "",
-        imagem: asCardImage(raw.imagem),
-        at: typeof raw.at === "string" ? raw.at : ""
-      };
-    }
-    return out;
-  }
-  function asHiddenMap(value) {
-    const out = {};
-    if (!isRecord4(value)) return out;
-    for (const [key, raw] of Object.entries(value)) {
-      if (!isRecord4(raw)) continue;
-      out[key] = {
-        at: typeof raw.at === "string" ? raw.at : "",
-        oculto: raw.oculto === true
-      };
-    }
-    return out;
-  }
-  function asExplicacoesMap(value) {
-    const out = {};
-    if (!isRecord4(value)) return out;
-    for (const [key, raw] of Object.entries(value)) {
-      if (!isRecord4(raw) || typeof raw.texto !== "string") continue;
-      out[key] = { texto: raw.texto, at: typeof raw.at === "string" ? raw.at : "" };
-    }
-    return out;
-  }
-  function asSemanasMap(value) {
-    const out = {};
-    if (!isRecord4(value)) return out;
-    for (const [key, raw] of Object.entries(value)) {
-      if (!isRecord4(raw)) continue;
-      const temas = {};
-      const origem = isRecord4(raw.temas) ? raw.temas : {};
-      for (const [tema, contagem] of Object.entries(origem)) {
-        if (!isRecord4(contagem)) continue;
-        temas[tema] = { h: toCount2(contagem.h), m: toCount2(contagem.m) };
-      }
-      out[key] = { at: typeof raw.at === "string" ? raw.at : "", temas };
-    }
-    return out;
   }
 
   // src/shared/temas/normalizacao.ts
@@ -1086,9 +1077,9 @@
       ultimaCausa: "",
       answeredOn: null
     };
-    if (!isRecord4(rec)) return empty;
-    const hits = toCount2(rec.hits);
-    const misses = toCount2(rec.misses);
+    if (!isRecord(rec)) return empty;
+    const hits = toCount(rec.hits);
+    const misses = toCount(rec.misses);
     const hasStreak = Object.prototype.hasOwnProperty.call(rec, "streak") && Number.isFinite(Number(rec.streak));
     const canonical = normalizeCause(rec.ultimaCausa);
     const ultimaCausa = isCausa(canonical) ? canonical : "";
@@ -1098,7 +1089,7 @@
       misses,
       nextDue: toISODate(rec.nextDue),
       at: typeof rec.at === "string" ? rec.at : "",
-      streak: hasStreak ? toCount2(rec.streak) : hits === 0 ? misses : 0,
+      streak: hasStreak ? toCount(rec.streak) : hits === 0 ? misses : 0,
       causas: asCausas(toCausas(rec.causas)),
       ultimaCausa,
       answeredOn: toISODate(rec.answeredOn)
@@ -1109,7 +1100,7 @@
     return !r.nextDue || r.nextDue <= today;
   }
   function allCards(state, options = {}) {
-    const source = asObject3(state);
+    const source = asObject(state);
     const custom = asCardList(source && Array.isArray(source.cards) ? source.cards : []);
     const customIds = new Set(custom.map((c) => c.id));
     let list = [...BASE_CARDS.filter((c) => !customIds.has(c.id)), ...custom];
@@ -1222,7 +1213,7 @@
 
   // src/shared/logic-dashboard.ts
   function reviewsToday(progress, today) {
-    const source = asObject3(progress) ?? {};
+    const source = asObject(progress) ?? {};
     let count = 0;
     for (const id of Object.keys(source)) {
       if (normalizeRecord(source[id]).answeredOn === today) count += 1;
@@ -1270,7 +1261,7 @@
     return rec ? Number(rec.level) || 0 : 0;
   }
   function queueForToday(progress, cards, themes, today, limit) {
-    const saved = asObject3(progress) ?? {};
+    const saved = asObject(progress) ?? {};
     const map = asThemeMap(normalizeThemes(themes));
     const due = [];
     asCardList(cards).forEach((card, index) => {
@@ -1291,11 +1282,11 @@
     return due.slice(0, allowed).map((item) => item.card);
   }
   function themeRanking(themes, cards, progress, today) {
-    const saved = asObject3(progress) ?? {};
+    const saved = asObject(progress) ?? {};
     const counts = /* @__PURE__ */ new Map();
     const list = Array.isArray(cards) ? cards : [];
     for (const card of list) {
-      if (!isRecord4(card)) continue;
+      if (!isRecord(card)) continue;
       const tag = typeof card.tag === "string" ? normalizeTag(card.tag) : "";
       const label = tag || defaultTag(card.materia, card.tema);
       const key = themeKey(label);
@@ -1349,7 +1340,7 @@
     return rows;
   }
   function diagnosticoPorMateria(cards, progress, today) {
-    const saved = asObject3(progress) ?? {};
+    const saved = asObject(progress) ?? {};
     const map = /* @__PURE__ */ new Map();
     for (const card of asCardList(cards)) {
       const materia = typeof card.materia === "string" && card.materia !== "" ? card.materia : "Geral";
@@ -1375,9 +1366,9 @@
     return rows;
   }
   function diagnosticoCompleto(state, today) {
-    const source = asObject3(state);
+    const source = asObject(state);
     const cards = allCards(state);
-    const progress = asObject3(source?.progress) ?? {};
+    const progress = asObject(source?.progress) ?? {};
     const themes = asThemeMap(normalizeThemes(source?.themes));
     const materiaPorTag = /* @__PURE__ */ new Map();
     const rows = /* @__PURE__ */ new Map();
@@ -1464,7 +1455,7 @@
     const quantidade = toQuantidade(options.quantidade);
     const semente = Number.isFinite(Number(options.semente)) ? Number(options.semente) : Date.now();
     const sorteio = mulberry32(semente);
-    const saved = asObject3(progress) ?? {};
+    const saved = asObject(progress) ?? {};
     const materiaFiltro = typeof options.materia === "string" ? options.materia : "";
     const areaFiltro = typeof options.area === "string" ? options.area : "";
     const statusBruto = options.status;
@@ -1529,20 +1520,20 @@
     };
   }
   function ticSimulado(simulado) {
-    if (!isRecord4(simulado)) return null;
+    if (!isRecord(simulado)) return null;
     if (simulado.fase !== "pergunta") return null;
     const restante = Math.max(0, (Number(simulado.restante) || 0) - 1);
     if (restante === 0) return { ...simulado, restante: 0, fase: "revelado", esgotado: true };
     return { ...simulado, restante, fase: "pergunta" };
   }
   function segundosUsados(simulado) {
-    if (!isRecord4(simulado)) return 0;
+    if (!isRecord(simulado)) return 0;
     const duracao = Math.max(0, Number(simulado.duracao) || 0);
     const restante = Math.max(0, Math.min(duracao, Number(simulado.restante) || 0));
     return Math.max(0, duracao - restante);
   }
   function resumirSimulado(simulado, cards) {
-    const sim = asObject3(simulado) ?? {};
+    const sim = asObject(simulado) ?? {};
     const byId = /* @__PURE__ */ new Map();
     for (const card of asCardList(cards)) {
       byId.set(card.id, card);
@@ -1554,7 +1545,7 @@
       const rawId = itens[i];
       const cardId = typeof rawId === "string" ? rawId : "";
       const card = byId.get(cardId) ?? null;
-      const resposta = asObject3(respostas[i]);
+      const resposta = asObject(respostas[i]);
       const brutoOk = resposta ? resposta.ok : void 0;
       const ok = brutoOk === true ? true : brutoOk === false ? false : brutoOk === null ? null : void 0;
       const materia = card && typeof card.materia === "string" && card.materia !== "" ? card.materia : "Geral";
@@ -1891,11 +1882,11 @@
   }
   function normalizeProgress(raw) {
     const out = {};
-    const source = asObject3(raw);
+    const source = asObject(raw);
     if (!source) return out;
     for (const key of Object.keys(source)) {
       if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
-      const value = asObject3(source[key]);
+      const value = asObject(source[key]);
       if (!value) continue;
       out[key] = normalizeRecord(value);
     }
@@ -1905,7 +1896,7 @@
     if (!Array.isArray(raw)) return [];
     const out = [];
     for (const card of raw) {
-      const value = asObject3(card);
+      const value = asObject(card);
       if (!value) continue;
       if (typeof value.id !== "string" || value.id === "") continue;
       const id = value.id;
@@ -1942,7 +1933,7 @@
     if (!Array.isArray(raw)) return [];
     const map = /* @__PURE__ */ new Map();
     for (const item of raw) {
-      const value = asObject3(item);
+      const value = asObject(item);
       if (!value || typeof value.id !== "string" || value.id === "") continue;
       const id = value.id;
       const at = typeof value.at === "string" ? value.at : "";
@@ -1952,7 +1943,7 @@
     return Array.from(map.entries()).map(([id, at]) => ({ id, at }));
   }
   function normalizeState(raw) {
-    const value = asObject3(raw);
+    const value = asObject(raw);
     if (!value) return emptyState();
     const version = Number(value.version);
     const isVersion2 = Number.isFinite(version) && version >= 2;
@@ -2046,13 +2037,13 @@
   }
   function mergeProgress(local = {}, remote = {}) {
     const out = {};
-    const left = asObject3(local) ?? {};
-    const right = asObject3(remote) ?? {};
+    const left = asObject(local) ?? {};
+    const right = asObject(remote) ?? {};
     const ids = new Set(Object.keys(left).concat(Object.keys(right)));
     for (const id of ids) {
       if (id === "__proto__" || id === "constructor" || id === "prototype") continue;
-      const a = asObject3(left[id]);
-      const b = asObject3(right[id]);
+      const a = asObject(left[id]);
+      const b = asObject(right[id]);
       if (!a && !b) continue;
       if (!a) {
         out[id] = normalizeRecord(b);
@@ -2093,7 +2084,7 @@
   function mergeDeleted(local, remote) {
     const map = /* @__PURE__ */ new Map();
     for (const item of [...asUnknownArray(local), ...asUnknownArray(remote)]) {
-      if (!isRecord4(item) || typeof item.id !== "string" || item.id === "") continue;
+      if (!isRecord(item) || typeof item.id !== "string" || item.id === "") continue;
       const id = item.id;
       const at = typeof item.at === "string" ? item.at : "";
       const previous = map.get(id);
@@ -2162,6 +2153,7 @@
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
   var VERSION = "0.29.0";
   var HOST_SIMULADO = "/dsh-flashcards/simulado-custom";
+  var HOST_PULSE = "/dsh-flashcards/pulse";
 
   // src/client/locales/en.json
   var en_default = {
@@ -4846,6 +4838,10 @@
   }
 
   // src/client/lib/errors.ts
+  function errorMessage(error) {
+    if (error instanceof Error && error.message) return error.message;
+    return isRecord(error) && typeof error.message === "string" ? error.message : "";
+  }
   function asRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value) ? value : null;
   }
@@ -4950,15 +4946,96 @@
     };
   }
 
-  // src/client/lib/card-utils.ts
-  function isRecord5(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
+  // src/client/lib/state.ts
+  function normalizeLast(raw) {
+    if (!isRecord(raw) || typeof raw.cardId !== "string") return null;
+    return {
+      cardId: raw.cardId,
+      previous: raw.previous ? normalizeRecord(raw.previous) : null,
+      themes: normalizeThemes(raw.themes),
+      themeKey: typeof raw.themeKey === "string" ? raw.themeKey : void 0
+    };
   }
+  function migrateState(raw) {
+    const normalized = normalizeState(raw);
+    if (!isRecord(raw)) return { ...normalized, last: null };
+    const version = Number(raw.version);
+    const last = Number.isFinite(version) && version >= 2 ? normalizeLast(raw.last) : null;
+    return { ...normalized, last };
+  }
+  function mergePanelStates(local, remote) {
+    const fundido = mergeStates(local, remote);
+    return migrateState({ ...fundido, last: local.last });
+  }
+  function loadState() {
+    try {
+      const raw = window.localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          ...migrateState(parsed),
+          updatedAt: isRecord(parsed) && typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
+          last: null
+        };
+      }
+    } catch (e) {
+    }
+    for (const key of LEGACY_KEYS) {
+      try {
+        const legacy = window.localStorage.getItem(key);
+        if (!legacy) continue;
+        const parsed = JSON.parse(legacy);
+        return {
+          ...migrateState(parsed),
+          updatedAt: isRecord(parsed) && typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
+          last: null
+        };
+      } catch (e) {
+      }
+    }
+    return migrateState(void 0);
+  }
+  function saveState(state, at) {
+    try {
+      const mirror = { ...isRecord(state) ? state : {}, updatedAt: at || (/* @__PURE__ */ new Date()).toISOString() };
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(mirror));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function diskPayload(state) {
+    return {
+      version: STATE_VERSION,
+      progress: state.progress || {},
+      cards: state.cards || [],
+      deleted: state.deleted || [],
+      themes: normalizeThemes(state.themes),
+      tags: normalizeTagOverrides(state.tags),
+      themeDeleted: normalizeThemeDeleted(state.themeDeleted),
+      edits: normalizeEdits(state.edits),
+      ocultos: normalizeHidden(state.ocultos),
+      daily: normalizeDaily(state.daily),
+      explicacoes: normalizeExplicacoes(state.explicacoes),
+      semanas: normalizeSemanas(state.semanas),
+      last: null
+    };
+  }
+  function tombstonesForImport(currentCards, importedCards, at) {
+    const known = new Set((importedCards || []).map((card) => card.id));
+    return (currentCards || []).filter((card) => !known.has(card.id)).map((card) => ({ id: card.id, at }));
+  }
+  function themeContentKey(themes) {
+    const map = normalizeThemes(themes);
+    return Object.keys(map).sort().map((key) => key + "=" + JSON.stringify(map[key])).join(";");
+  }
+
+  // src/client/lib/card-utils.ts
   function isRealCard(card) {
-    return isRecord5(card) && typeof card.pergunta === "string" && card.pergunta.trim() !== "" && typeof card.resposta === "string" && card.resposta.trim() !== "";
+    return isRecord(card) && typeof card.pergunta === "string" && card.pergunta.trim() !== "" && typeof card.resposta === "string" && card.resposta.trim() !== "";
   }
   function isFlashcard(value) {
-    if (!isRecord5(value)) return false;
+    if (!isRecord(value)) return false;
     for (const key of ["id", "numero", "materia", "tema", "tag", "pergunta", "resposta", "dica", "dica2"]) {
       if (typeof value[key] !== "string") return false;
     }
@@ -4968,17 +5045,17 @@
     return value.filter(isFlashcard);
   }
   function cardDica(card) {
-    return isRecord5(card) && typeof card.dica === "string" ? card.dica.trim() : "";
+    return isRecord(card) && typeof card.dica === "string" ? card.dica.trim() : "";
   }
   function cardDica2(card) {
-    return isRecord5(card) && typeof card.dica2 === "string" ? card.dica2.trim() : "";
+    return isRecord(card) && typeof card.dica2 === "string" ? card.dica2.trim() : "";
   }
   function normalizeCustomCards(list, reserved) {
     if (!Array.isArray(list)) return [];
     const out = [];
     const seen = new Set(reserved || []);
     for (const item of list) {
-      if (!isRecord5(item) || !isRealCard(item)) continue;
+      if (!isRecord(item) || !isRealCard(item)) continue;
       let id = typeof item.id === "string" && item.id ? item.id : newId();
       if (seen.has(id)) id = newId();
       seen.add(id);
@@ -5014,14 +5091,14 @@
     return (cards || []).find((candidate) => candidate && candidate.id === card.variacaoDe) || null;
   }
   function variacoesDoCartao(cards, progress, cardId) {
-    const saved = isRecord5(progress) ? progress : {};
+    const saved = isRecord(progress) ? progress : {};
     return (cards || []).filter((card) => card && card.variacaoDe === cardId).map((card) => ({ card, rec: normalizeRecord(saved[card.id]) }));
   }
   function variacaoPendenteDe(cards, progress, cardId) {
     return variacoesDoCartao(cards, progress, cardId).find((item) => item.rec.answeredOn === null) || null;
   }
   function errosDoTema(cards, progress, tag, limite) {
-    const saved = isRecord5(progress) ? progress : {};
+    const saved = isRecord(progress) ? progress : {};
     const key = themeKey(tag);
     const linhas = [];
     for (const card of Array.isArray(cards) ? cards : []) {
@@ -5036,11 +5113,11 @@
     return linhas.slice(0, limite);
   }
   function dueCards(progress, cards, today) {
-    const map = isRecord5(progress) ? progress : {};
+    const map = isRecord(progress) ? progress : {};
     return (cards || []).filter((card) => isDue(map[card.id], today));
   }
   function upcomingList(progress, cards, today) {
-    const map = isRecord5(progress) ? progress : {};
+    const map = isRecord(progress) ? progress : {};
     const out = [];
     (cards || []).forEach((card, index) => {
       const rec = normalizeRecord(map[card.id]);
@@ -5054,7 +5131,7 @@
     return out;
   }
   function alvoAdiantavel(futuros, progress, today, cardId, options = {}) {
-    const saved = isRecord5(progress) ? progress : {};
+    const saved = isRecord(progress) ? progress : {};
     const desejado = typeof cardId === "string" ? cardId : "";
     const permitirRespondidaHoje = options && options.permitirRespondidaHoje === true;
     for (const item of Array.isArray(futuros) ? futuros : []) {
@@ -5070,153 +5147,6 @@
   }
   function primeiroAdiantavel(futuros, progress, today) {
     return alvoAdiantavel(futuros, progress, today, "");
-  }
-
-  // src/client/lib/state.ts
-  function isRecord6(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
-  function normalizeLast(raw) {
-    if (!isRecord6(raw) || typeof raw.cardId !== "string") return null;
-    return {
-      cardId: raw.cardId,
-      previous: raw.previous ? normalizeRecord(raw.previous) : null,
-      themes: normalizeThemes(raw.themes),
-      themeKey: typeof raw.themeKey === "string" ? raw.themeKey : void 0
-    };
-  }
-  function progressOf(raw) {
-    return normalizeProgress(raw);
-  }
-  var EMPTY_THEMES = normalizeThemes({});
-  function migrateState(raw) {
-    if (!isRecord6(raw)) {
-      return {
-        version: STATE_VERSION,
-        progress: {},
-        cards: [],
-        deleted: [],
-        themes: EMPTY_THEMES,
-        tags: {},
-        themeDeleted: [],
-        edits: {},
-        ocultos: {},
-        daily: {},
-        explicacoes: {},
-        semanas: {},
-        last: null
-      };
-    }
-    const version = Number(raw.version);
-    if (Number.isFinite(version) && version >= 2) {
-      const last = normalizeLast(raw.last);
-      const progress = progressOf(raw.progress);
-      const cards = normalizeCustomCards(raw.cards);
-      const tags = normalizeTagOverrides(raw.tags);
-      const themeDeleted = normalizeThemeDeleted(raw.themeDeleted);
-      const temMapa = Object.prototype.hasOwnProperty.call(raw, "themes");
-      const temasGravados = temMapa ? normalizeThemes(raw.themes) : {};
-      const deveSemear = !temMapa || Object.keys(temasGravados).length === 0 && Object.keys(progress).length > 0;
-      const base = deveSemear ? seedThemes(withTagOverrides(CARDS.concat(cards), tags), progress) : temasGravados;
-      const daily = mergeDaily(normalizeDaily(raw.daily), dailyFromProgress(progress));
-      return {
-        version: STATE_VERSION,
-        progress,
-        cards,
-        deleted: normalizeDeleted(raw.deleted),
-        themes: applyThemeTombstones(base, themeDeleted),
-        tags,
-        themeDeleted,
-        edits: normalizeEdits(raw.edits),
-        ocultos: normalizeHidden(raw.ocultos),
-        daily,
-        explicacoes: normalizeExplicacoes(raw.explicacoes),
-        semanas: normalizeSemanas(raw.semanas),
-        last
-      };
-    }
-    const progressoAntigo = progressOf(raw);
-    return {
-      version: STATE_VERSION,
-      progress: progressoAntigo,
-      cards: [],
-      deleted: [],
-      themes: seedThemes(CARDS, progressoAntigo),
-      tags: {},
-      themeDeleted: [],
-      edits: {},
-      ocultos: {},
-      daily: dailyFromProgress(progressoAntigo),
-      explicacoes: {},
-      semanas: {},
-      last: null
-    };
-  }
-  function mergePanelStates(local, remote) {
-    const fundido = mergeStates(local, remote);
-    return migrateState({ ...fundido, last: local.last });
-  }
-  function loadState() {
-    try {
-      const raw = window.localStorage.getItem(STORE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          ...migrateState(parsed),
-          updatedAt: isRecord6(parsed) && typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
-          last: null
-        };
-      }
-    } catch (e) {
-    }
-    for (const key of LEGACY_KEYS) {
-      try {
-        const legacy = window.localStorage.getItem(key);
-        if (!legacy) continue;
-        const parsed = JSON.parse(legacy);
-        return {
-          ...migrateState(parsed),
-          updatedAt: isRecord6(parsed) && typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
-          last: null
-        };
-      } catch (e) {
-      }
-    }
-    return migrateState(void 0);
-  }
-  function saveState(state, at) {
-    try {
-      const mirror = { ...isRecord6(state) ? state : {}, updatedAt: at || (/* @__PURE__ */ new Date()).toISOString() };
-      window.localStorage.setItem(STORE_KEY, JSON.stringify(mirror));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-  function diskPayload(state) {
-    return {
-      version: STATE_VERSION,
-      progress: state.progress || {},
-      cards: state.cards || [],
-      deleted: state.deleted || [],
-      themes: normalizeThemes(state.themes),
-      tags: normalizeTagOverrides(state.tags),
-      themeDeleted: normalizeThemeDeleted(state.themeDeleted),
-      edits: normalizeEdits(state.edits),
-      ocultos: normalizeHidden(state.ocultos),
-      daily: normalizeDaily(state.daily),
-      explicacoes: normalizeExplicacoes(state.explicacoes),
-      semanas: normalizeSemanas(state.semanas),
-      last: null
-    };
-  }
-  function tombstonesForImport(currentCards, importedCards, at) {
-    const known = new Set((importedCards || []).map((card) => card.id));
-    return (currentCards || []).filter((card) => !known.has(card.id)).map((card) => ({ id: card.id, at }));
-  }
-  function themeContentKey(themes) {
-    const map = normalizeThemes(themes);
-    return Object.keys(map).sort().map((key) => key + "=" + JSON.stringify(map[key])).join(";");
   }
 
   // src/client/lib/simulado-attempt.ts
@@ -5268,9 +5198,6 @@
   }
 
   // src/client/lib/backup.ts
-  function isRecord7(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
   function buildBackup(state, cards, today) {
     const progress = {};
     for (const key of Object.keys(state.progress || {})) {
@@ -5321,9 +5248,9 @@
       "correta"
     ];
     const linhas = [colunas.join(",")];
-    const progresso = isRecord7(progress) ? progress : {};
+    const progresso = isRecord(progress) ? progress : {};
     for (const item of Array.isArray(cards) ? cards : []) {
-      if (!isRecord7(item) || typeof item.id !== "string") continue;
+      if (!isRecord(item) || typeof item.id !== "string") continue;
       const rec = normalizeRecord(progresso[item.id]);
       const materia = item.materia;
       const tema = item.tema;
@@ -5359,11 +5286,11 @@
     } catch (e) {
       return { ok: false, error: t("backupInvalidJson") };
     }
-    if (!isRecord7(data)) return { ok: false, error: t("backupNotBackup") };
+    if (!isRecord(data)) return { ok: false, error: t("backupNotBackup") };
     if (data.app !== APP_ID && !(typeof data.app === "string" && LEGACY_APP_IDS.includes(data.app))) {
       return { ok: false, error: t("backupWrongApp") };
     }
-    if (!isRecord7(data.progress)) {
+    if (!isRecord(data.progress)) {
       return { ok: false, error: t("backupNoProgress") };
     }
     if (data.cards !== void 0 && !Array.isArray(data.cards)) {
@@ -5406,7 +5333,7 @@
     const cards = applyEdits(
       withTagOverrides(CARDS.concat(atual.cards || []), atual.tags),
       atual.edits
-    ).filter((card) => isRecord7(card) && typeof card.id === "string" && !isHidden(atual.ocultos, card.id));
+    ).filter((card) => isRecord(card) && typeof card.id === "string" && !isHidden(atual.ocultos, card.id));
     return { today, backup: buildBackup(atual, cards, today) };
   }
   function montarImportacao(base, imported, now) {
@@ -5419,6 +5346,10 @@
       cards: imported.cards,
       deleted: mergeDeleted(imported.deleted, tombstones),
       themes: mergeThemes(atual.themes, imported.themes),
+      tags: mergeTagOverrides(atual.tags, imported.tags),
+      themeDeleted: mergeThemeDeleted(atual.themeDeleted, imported.themeDeleted),
+      edits: mergeEdits(atual.edits, imported.edits),
+      ocultos: mergeHidden(atual.ocultos, imported.ocultos),
       daily: mergeDaily(atual.daily, imported.daily),
       explicacoes: mergeExplicacoes(atual.explicacoes, imported.explicacoes),
       semanas: mergeSemanas(atual.semanas, imported.semanas),
@@ -5831,11 +5762,8 @@
   }
 
   // src/client/lib/chat.ts
-  function isRecord8(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
   function messageOf(value) {
-    return isRecord8(value) && typeof value.message === "string" ? value.message : "";
+    return isRecord(value) && typeof value.message === "string" ? value.message : "";
   }
   async function abrirConversa({
     sessions,
@@ -5845,17 +5773,17 @@
     texto: texto3,
     t = defaultT
   }) {
-    if (!isRecord8(sessions) || typeof sessions.create !== "function") {
+    if (!isRecord(sessions) || typeof sessions.create !== "function") {
       throw new Error(t("chatServiceMissing"));
     }
-    if (!isRecord8(uiWorkspace) || typeof uiWorkspace.openSession !== "function") {
+    if (!isRecord(uiWorkspace) || typeof uiWorkspace.openSession !== "function") {
       throw new Error(t("chatNavigatorMissing"));
     }
     let destino = cwd ? { cwd } : {};
-    if (cwd && isRecord8(workspaces) && typeof workspaces.create === "function") {
+    if (cwd && isRecord(workspaces) && typeof workspaces.create === "function") {
       try {
         const workspace = await workspaces.create.call(workspaces, { path: cwd });
-        if (isRecord8(workspace) && typeof workspace.workspaceId === "string" && workspace.workspaceId !== "") {
+        if (isRecord(workspace) && typeof workspace.workspaceId === "string" && workspace.workspaceId !== "") {
           destino = { workspaceId: workspace.workspaceId };
         }
       } catch (error) {
@@ -5868,8 +5796,8 @@
       referencia = sessions.retain.call(sessions, sessionId, { source: "gateway" });
       await referencia.ready;
       const resultado = await referencia.binding.session.prompt([{ type: "text", text: texto3 }], "queue");
-      if (!isRecord8(resultado) || resultado.ok !== true) {
-        const detalhe = isRecord8(resultado) && resultado.error ? messageOf(resultado.error) : "";
+      if (!isRecord(resultado) || resultado.ok !== true) {
+        const detalhe = isRecord(resultado) && resultado.error ? messageOf(resultado.error) : "";
         throw new Error(detalhe || t("chatSendRefused"));
       }
     } finally {
@@ -5880,20 +5808,17 @@
   }
 
   // src/client/lib/navigation.ts
-  function isRecord9(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
   function isElementWithScrollIntoView(value) {
-    return isRecord9(value) && typeof value.scrollIntoView === "function";
+    return isRecord(value) && typeof value.scrollIntoView === "function";
   }
   function isElementWithScrollTo(value) {
-    return isRecord9(value) && typeof value.scrollTo === "function";
+    return isRecord(value) && typeof value.scrollTo === "function";
   }
   function isSettingsDocument(value) {
-    return isRecord9(value) && typeof value.querySelector === "function";
+    return isRecord(value) && typeof value.querySelector === "function";
   }
   function isPluginNavigation(value) {
-    return isRecord9(value) && typeof value.openBundle === "function";
+    return isRecord(value) && typeof value.openBundle === "function";
   }
   function scrollToPluginSettings(documentRef, timeoutMs) {
     if (documentRef === null || documentRef === void 0) return;
@@ -5910,7 +5835,7 @@
   }
   function openPluginSettings(ctx, packageName, options = {}) {
     try {
-      if (!isRecord9(ctx) || typeof ctx.get !== "function") return false;
+      if (!isRecord(ctx) || typeof ctx.get !== "function") return false;
       const get = ctx.get;
       const navigationValue = get.call(ctx, "pluginNavigation");
       if (!isPluginNavigation(navigationValue)) return false;
@@ -6012,25 +5937,19 @@
   }
 
   // src/client/hooks/useConfiguracoes.ts
-  function isRecord10(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
   function settingsOf(data) {
-    return isRecord10(data) ? data.settings : void 0;
+    return isRecord(data) ? data.settings : void 0;
   }
   function pastaDe(settings) {
-    if (!isRecord10(settings) || !Array.isArray(settings.workspaceRoots)) return "";
+    if (!isRecord(settings) || !Array.isArray(settings.workspaceRoots)) return "";
     const roots = settings.workspaceRoots;
     return typeof roots[0] === "string" ? roots[0] : "";
   }
   function nomeDe(settings) {
-    return isRecord10(settings) && typeof settings.examName === "string" ? settings.examName : "";
+    return isRecord(settings) && typeof settings.examName === "string" ? settings.examName : "";
   }
   function dataDe(settings) {
-    return isRecord10(settings) && typeof settings.examDate === "string" ? settings.examDate : "";
-  }
-  function errorMessage(error) {
-    return isRecord10(error) && typeof error.message === "string" ? error.message : "";
+    return isRecord(settings) && typeof settings.examDate === "string" ? settings.examDate : "";
   }
   function useConfiguracoes({ appCtx, t = defaultT }) {
     const { React } = getRuntime();
@@ -6054,7 +5973,7 @@
     const loadSeqRef = React.useRef(0);
     const aplicarAjustes = (data) => {
       const settings = settingsOf(data);
-      if (!isRecord10(settings)) return;
+      if (!isRecord(settings)) return;
       setAjustes((atual) => ({
         submitFromChats: typeof settings.submitFromChats === "boolean" ? settings.submitFromChats : atual.submitFromChats,
         sourcesEnabled: typeof settings.sourcesEnabled === "boolean" ? settings.sourcesEnabled : atual.sourcesEnabled,
@@ -6111,7 +6030,7 @@
         body: JSON.stringify(patch)
       }).then((response) => response.json().catch(() => null).then((data) => {
         if (!response.ok) {
-          const erro = isRecord10(data) && isRecord10(data.error) ? data.error : null;
+          const erro = isRecord(data) && isRecord(data.error) ? data.error : null;
           const motivo = erro && typeof erro.message === "string" ? erro.message : "http " + response.status;
           throw new Error(motivo);
         }
@@ -6155,8 +6074,8 @@
       );
     };
     const escolherPasta = async () => {
-      const uiWorkspace = isRecord10(appCtx) && typeof appCtx.get === "function" ? appCtx.get.call(appCtx, "uiWorkspace") : null;
-      if (!isRecord10(uiWorkspace) || typeof uiWorkspace.pickDirectory !== "function") {
+      const uiWorkspace = isRecord(appCtx) && typeof appCtx.get === "function" ? appCtx.get.call(appCtx, "uiWorkspace") : null;
+      if (!isRecord(uiWorkspace) || typeof uiWorkspace.pickDirectory !== "function") {
         setAviso(t("noticePickerUnavailable"));
         return;
       }
@@ -6179,9 +6098,9 @@
       if (!configResp.ok || !stateResp.ok) throw new Error("http");
       const configData = await configResp.json();
       const stateData = await stateResp.json();
-      if (!isRecord10(stateData) || !stateData.state) throw new Error("sem estado");
+      if (!isRecord(stateData) || !stateData.state) throw new Error("sem estado");
       const settings = settingsOf(configData);
-      const zone = isRecord10(settings) && isValidTimeZone(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
+      const zone = isRecord(settings) && isValidTimeZone(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
       return { zone, state: stateData.state };
     };
     const baixarArquivo = (texto3, tipo, nomeArquivo) => {
@@ -6271,7 +6190,7 @@
           const response2 = await fetch(HOST_STATE, { headers: { accept: "application/json" } });
           if (response2.ok) {
             const data = await response2.json();
-            if (isRecord10(data) && data.state) base = data.state;
+            if (isRecord(data) && data.state) base = data.state;
           }
         } catch (e) {
         }
@@ -6964,39 +6883,19 @@
   }
 
   // src/client/hooks/usePanelDerived.ts
-  function usePanelDerived(input) {
-    const { React } = getRuntime();
-    const {
-      state,
-      today,
-      dailyLimit,
-      extraToday,
-      focoFuturo,
-      statusFiltro,
-      materiaFiltro,
-      busca,
-      faixaDias
-    } = input;
-    const cartoesTodos = React.useMemo(
-      () => asFlashcards(applyEdits(withTagOverrides(CARDS.concat(state.cards || []), state.tags), state.edits)),
-      [state.cards, state.tags, state.edits]
-    );
-    const cards = React.useMemo(
-      () => cartoesTodos.filter((card) => !isHidden(state.ocultos, card.id)),
-      [cartoesTodos, state.ocultos]
-    );
-    const cartoesPorTema = React.useMemo(() => {
-      const map = /* @__PURE__ */ new Map();
-      for (const card of cartoesTodos) {
-        const label = card.tag || defaultTag(card.materia, card.tema);
-        const key = themeKey(label);
-        if (!key) continue;
-        const list = map.get(key);
-        if (list) list.push(card);
-        else map.set(key, [card]);
-      }
-      return map;
-    }, [cartoesTodos]);
+  function deriveCore(input) {
+    const { state, today, dailyLimit, extraToday, focoFuturo } = input;
+    const cartoesTodos = asFlashcards(applyEdits(withTagOverrides(CARDS.concat(state.cards || []), state.tags), state.edits));
+    const cards = cartoesTodos.filter((card) => !isHidden(state.ocultos, card.id));
+    const cartoesPorTema = /* @__PURE__ */ new Map();
+    for (const card of cartoesTodos) {
+      const label = card.tag || defaultTag(card.materia, card.tema);
+      const key = themeKey(label);
+      if (!key) continue;
+      const list = cartoesPorTema.get(key);
+      if (list) list.push(card);
+      else cartoesPorTema.set(key, [card]);
+    }
     const limiteHoje = toLimit2(dailyLimit) + extraToday;
     const todasVencidas = dueCards(state.progress, cards, today);
     const respondidasHoje = reviewsToday(state.progress, today);
@@ -7004,85 +6903,24 @@
     const upcoming2 = upcomingList(state.progress, cards, today);
     const foco = focoFuturo ? cards.find((card) => card.id === focoFuturo) || null : null;
     const current = (foco && isDue(state.progress[foco.id], today) ? foco : null) || due[0] || null;
-    const temas = React.useMemo(
-      () => themeRanking(state.themes, cards, state.progress, today),
-      [state.themes, cards, state.progress, today]
-    );
-    const leeches = React.useMemo(
-      () => cards.map((card) => ({ card, rec: normalizeRecord(state.progress[card.id]) })).filter((item) => item.rec.streak >= LEECH_AT),
-      [cards, state.progress]
-    );
-    const variacoesPendentes = React.useMemo(
-      () => cards.filter((card) => Boolean(card.variacaoDe) && normalizeRecord(state.progress[card.id]).answeredOn === null).map((card) => ({ card, pai: cardPai(cards, card) })),
-      [cards, state.progress]
-    );
+    const temas = themeRanking(state.themes, cards, state.progress, today);
+    const leeches = cards.map((card) => ({ card, rec: normalizeRecord(state.progress[card.id]) })).filter((item) => item.rec.streak >= LEECH_AT);
+    const variacoesPendentes = cards.filter((card) => Boolean(card.variacaoDe) && normalizeRecord(state.progress[card.id]).answeredOn === null).map((card) => ({ card, pai: cardPai(cards, card) }));
     const idsNaFila = new Set(due.map((card) => card.id));
     const variacoesForaDoTeto = variacoesPendentes.filter((item) => !idsNaFila.has(item.card.id) && todasVencidas.some((vencida) => vencida.id === item.card.id));
-    const causasGerais = React.useMemo(() => {
-      const total = emptyCausas();
-      for (const row of temas) {
-        for (const key of CAUSAS) total[key] += toCausas(row.causas)[key];
-      }
-      return total;
-    }, [temas]);
-    const materiasDisponiveis = React.useMemo(() => {
-      const contagem = /* @__PURE__ */ new Map();
-      for (const row of temas) {
-        for (const materia of row.materias || []) {
-          contagem.set(materia, (contagem.get(materia) || 0) + 1);
-        }
-      }
-      return [...contagem.entries()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-    }, [temas]);
-    const temasEmpacotados = React.useMemo(() => {
-      const chaves = /* @__PURE__ */ new Set();
-      for (const item of leeches) {
-        chaves.add(themeKey(item.card.tag || defaultTag(item.card.materia, item.card.tema)));
-      }
-      return chaves;
-    }, [leeches]);
-    const buscaChave = normalizaBusca(busca);
-    const temasFiltrados = React.useMemo(() => temas.filter((row) => {
-      if (statusFiltro === "atencao" && !(row.level <= 1 && row.misses > 0)) return false;
-      if (statusFiltro === "hoje" && row.due === 0) return false;
-      if (statusFiltro === "dominados" && row.level !== THEME_MAX) return false;
-      if (statusFiltro === "empacotados" && !temasEmpacotados.has(row.key)) return false;
-      if (materiaFiltro !== "" && !(row.materias || []).includes(materiaFiltro)) return false;
-      if (buscaChave !== "") {
-        const doTema = cartoesPorTema.get(row.key) || [];
-        const casa = normalizaBusca(row.label).includes(buscaChave) || (row.materias || []).some((materia) => normalizaBusca(materia).includes(buscaChave)) || doTema.some((card) => normalizaBusca(card.pergunta).includes(buscaChave));
-        if (!casa) return false;
-      }
-      return true;
-    }), [temas, statusFiltro, materiaFiltro, buscaChave, temasEmpacotados, cartoesPorTema]);
-    const diagnostico = React.useMemo(() => diagnosticoCompleto(state, today), [state, today]);
+    const causasGerais = emptyCausas();
+    for (const row of temas) {
+      for (const key of CAUSAS) totalDeCausas(causasGerais, row, key);
+    }
+    const materiasDisponiveis = contarMateriasPorTema(temas);
+    const temasEmpacotados = /* @__PURE__ */ new Set();
+    for (const item of leeches) {
+      temasEmpacotados.add(themeKey(item.card.tag || defaultTag(item.card.materia, item.card.tema)));
+    }
+    const diagnostico = diagnosticoCompleto(state, today);
     const piorMateria = diagnostico.find((row) => row.taxa !== null) || null;
-    const materiasComErro = React.useMemo(() => {
-      const contagem = /* @__PURE__ */ new Map();
-      for (const card of cards) {
-        if (normalizeRecord(state.progress[card.id]).misses <= 0) continue;
-        const materia = typeof card.materia === "string" && card.materia !== "" ? card.materia : "Geral";
-        contagem.set(materia, (contagem.get(materia) || 0) + 1);
-      }
-      return [...contagem.entries()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-    }, [cards, state.progress]);
-    const areasComErro = React.useMemo(() => {
-      const vistas = /* @__PURE__ */ new Set();
-      for (const [materia] of materiasComErro) {
-        const area2 = areaDaMateria(materia);
-        if (area2 !== "") vistas.add(area2);
-      }
-      return Object.keys(AREAS).concat("Outras").filter((area2) => vistas.has(area2));
-    }, [materiasComErro]);
-    const faixaConstancia = React.useMemo(
-      () => constancia(state.daily, today, { janela: faixaDias }),
-      [state.daily, today, faixaDias]
-    );
-    const evolucao = React.useMemo(
-      () => evolucaoSemanal(state.semanas, today, state.themes),
-      [state.semanas, today, state.themes]
-    );
-    const filtrosAtivos = statusFiltro !== "todos" || materiaFiltro !== "" || busca !== "";
+    const materiasComErro = contarMateriasComErro(cards, state.progress);
+    const areasComErro = areasComMarcacoes(materiasComErro);
     let hits = 0;
     let misses = 0;
     for (const card of cards) {
@@ -7109,17 +6947,113 @@
       causasGerais,
       materiasDisponiveis,
       temasEmpacotados,
-      buscaChave,
-      temasFiltrados,
       diagnostico,
       piorMateria,
       materiasComErro,
       areasComErro,
-      faixaConstancia,
-      evolucao,
-      filtrosAtivos,
       hits,
       misses
+    };
+  }
+  function totalDeCausas(total, row, key) {
+    total[key] += toCausas(row.causas)[key];
+  }
+  function contarMateriasPorTema(temas) {
+    const contagem = /* @__PURE__ */ new Map();
+    for (const row of temas) {
+      for (const materia of row.materias || []) {
+        contagem.set(materia, (contagem.get(materia) || 0) + 1);
+      }
+    }
+    return [...contagem.entries()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  }
+  function contarMateriasComErro(cards, progress) {
+    const contagem = /* @__PURE__ */ new Map();
+    for (const card of cards) {
+      if (normalizeRecord(progress[card.id]).misses <= 0) continue;
+      const materia = typeof card.materia === "string" && card.materia !== "" ? card.materia : "Geral";
+      contagem.set(materia, (contagem.get(materia) || 0) + 1);
+    }
+    return [...contagem.entries()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  }
+  function areasComMarcacoes(materiasComErro) {
+    const vistas = /* @__PURE__ */ new Set();
+    for (const [materia] of materiasComErro) {
+      const area2 = areaDaMateria(materia);
+      if (area2 !== "") vistas.add(area2);
+    }
+    return Object.keys(AREAS).concat("Outras").filter((area2) => vistas.has(area2));
+  }
+  function filtrarTemas(temas, cartoesPorTema, temasEmpacotados, statusFiltro, materiaFiltro, buscaChave) {
+    return temas.filter((row) => {
+      if (statusFiltro === "atencao" && !(row.level <= 1 && row.misses > 0)) return false;
+      if (statusFiltro === "hoje" && row.due === 0) return false;
+      if (statusFiltro === "dominados" && row.level !== THEME_MAX) return false;
+      if (statusFiltro === "empacotados" && !temasEmpacotados.has(row.key)) return false;
+      if (materiaFiltro !== "" && !(row.materias || []).includes(materiaFiltro)) return false;
+      if (buscaChave !== "") {
+        const doTema = cartoesPorTema.get(row.key) || [];
+        const casa = normalizaBusca(row.label).includes(buscaChave) || (row.materias || []).some((materia) => normalizaBusca(materia).includes(buscaChave)) || doTema.some((card) => normalizaBusca(card.pergunta).includes(buscaChave));
+        if (!casa) return false;
+      }
+      return true;
+    });
+  }
+  function derivePanel(input) {
+    const core = deriveCore(input);
+    const buscaChave = normalizaBusca(input.busca);
+    const temasFiltrados = filtrarTemas(
+      core.temas,
+      core.cartoesPorTema,
+      core.temasEmpacotados,
+      input.statusFiltro,
+      input.materiaFiltro,
+      buscaChave
+    );
+    return {
+      ...core,
+      buscaChave,
+      temasFiltrados,
+      faixaConstancia: constancia(input.state.daily, input.today, { janela: input.faixaDias }),
+      evolucao: evolucaoSemanal(input.state.semanas, input.today, input.state.themes),
+      filtrosAtivos: input.statusFiltro !== "todos" || input.materiaFiltro !== "" || input.busca !== ""
+    };
+  }
+  function usePanelDerived(input) {
+    const { React } = getRuntime();
+    const { state, today, faixaDias, statusFiltro, materiaFiltro, busca } = input;
+    const core = React.useMemo(
+      () => deriveCore(input),
+      [state, today, input.dailyLimit, input.extraToday, input.focoFuturo]
+    );
+    const faixaConstancia = React.useMemo(
+      () => constancia(state.daily, today, { janela: faixaDias }),
+      [state.daily, today, faixaDias]
+    );
+    const evolucao = React.useMemo(
+      () => evolucaoSemanal(state.semanas, today, state.themes),
+      [state.semanas, today, state.themes]
+    );
+    const buscaChave = normalizaBusca(busca);
+    const temasFiltrados = React.useMemo(
+      () => filtrarTemas(
+        core.temas,
+        core.cartoesPorTema,
+        core.temasEmpacotados,
+        statusFiltro,
+        materiaFiltro,
+        buscaChave
+      ),
+      [core.temas, core.cartoesPorTema, core.temasEmpacotados, statusFiltro, materiaFiltro, buscaChave]
+    );
+    const filtrosAtivos = statusFiltro !== "todos" || materiaFiltro !== "" || busca !== "";
+    return {
+      ...core,
+      buscaChave,
+      temasFiltrados,
+      faixaConstancia,
+      evolucao,
+      filtrosAtivos
     };
   }
 
@@ -7131,9 +7065,6 @@
       this.info = info;
     }
   };
-  function isRecord11(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
   function useHostSync(options) {
     const { React } = getRuntime();
     const { base, host, sources, questions, refs } = options;
@@ -7152,8 +7083,9 @@
     const { stateRef, hostRef, pushRef } = refs;
     const settingsSeqRef = React.useRef(0);
     const aliveRef = React.useRef({ alive: true });
+    const pullInFlightRef = React.useRef(false);
     const applySettings = (data) => {
-      if (!isRecord11(data) || !isRecord11(data.settings)) return;
+      if (!isRecord(data) || !isRecord(data.settings)) return;
       const settings = data.settings;
       if (typeof settings.submitFromChats === "boolean") setMode(settings.submitFromChats);
       if (isValidTimeZone(settings.timeZone)) setZone(settings.timeZone);
@@ -7174,19 +7106,20 @@
       }
     };
     const refreshSettings = () => {
-      if (typeof fetch !== "function") return;
+      if (typeof fetch !== "function") return Promise.resolve(false);
       const seq = settingsSeqRef.current + 1;
       settingsSeqRef.current = seq;
-      fetch(HOST_SETTINGS, { headers: { accept: "application/json" } }).then((response) => {
+      return fetch(HOST_SETTINGS, { headers: { accept: "application/json" } }).then((response) => {
         if (!response.ok) throw new Error("http " + response.status);
         return response.json();
       }).then((data) => {
-        if (!aliveRef.current.alive || settingsSeqRef.current !== seq) return;
+        if (!aliveRef.current.alive || settingsSeqRef.current !== seq) return false;
         applySettings(data);
-      }).catch(() => {
-      });
+        return true;
+      }).catch(() => false);
     };
     function runPush() {
+      if (!aliveRef.current.alive) return;
       if (typeof fetch !== "function") {
         setSaved("local");
         return;
@@ -7209,7 +7142,8 @@
         }
         return body;
       }).then((data) => {
-        const payload = isRecord11(data) ? data : {};
+        if (!aliveRef.current.alive) return;
+        const payload = isRecord(data) ? data : {};
         hostRef.current.ok = true;
         if (typeof payload.savedAt === "string") hostRef.current.savedAt = payload.savedAt;
         if (payload.state) {
@@ -7228,6 +7162,7 @@
           pushRef.current.dirty = true;
         }
       }).catch((error) => {
+        if (!aliveRef.current.alive) return;
         hostRef.current.ok = false;
         setSaved("local");
         if (error instanceof PushHttpError && error.info.tooLarge) {
@@ -7237,12 +7172,58 @@
         }
       }).finally(() => {
         pushRef.current.running = false;
-        if (pushRef.current.dirty && !pushRef.current.blocked) {
+        if (aliveRef.current.alive && pushRef.current.dirty && !pushRef.current.blocked) {
           pushRef.current.dirty = false;
           runPush();
         }
       });
     }
+    const pullState = () => {
+      if (typeof fetch !== "function" || !aliveRef.current.alive || pullInFlightRef.current) {
+        return Promise.resolve(false);
+      }
+      pullInFlightRef.current = true;
+      return fetch(HOST_STATE, { headers: { accept: "application/json" } }).then((response) => {
+        if (!response.ok) throw new Error("http " + response.status);
+        return response.json();
+      }).then((data) => {
+        if (!aliveRef.current.alive) return false;
+        hostRef.current.ok = true;
+        setSaved("disk");
+        if (!isRecord(data) || !data.state) return true;
+        const diskAt = isRecord(data.state) && typeof data.state.savedAt === "string" ? data.state.savedAt : "";
+        if (diskAt !== "" && diskAt === hostRef.current.savedAt) return true;
+        hostRef.current.savedAt = diskAt;
+        const local = stateRef.current;
+        const disk = migrateState(data.state);
+        const localIds = new Set((local.cards || []).map((card) => card.id));
+        const chegouDoChat = (disk.cards || []).some((card) => !localIds.has(card.id) && card.origem === "chat");
+        const temasAntes = themeContentKey(local.themes);
+        const progressoAntes = contentKey({ version: 2, progress: local.progress, cards: [], deleted: [], themes: {} });
+        const merged = mergePanelStates(local, disk);
+        const next = { ...merged, last: local.last, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+        if (contentKey(next) !== contentKey(local)) {
+          stateRef.current = next;
+          setState(next);
+          setLocalSaveOk(saveState(next));
+          const temaMudou = themeContentKey(next.themes) !== temasAntes;
+          const progressoMudou = contentKey({ version: 2, progress: next.progress, cards: [], deleted: [], themes: {} }) !== progressoAntes;
+          setNotice(chegouDoChat ? t("noticeNewChatCard") : temaMudou && !progressoMudou ? t("noticeThemeProgress") : t("noticeOtherDevice"));
+        }
+        if (!pushRef.current.blocked && contentKey(diskPayload(stateRef.current)) !== contentKey(diskPayload(disk))) {
+          runPush();
+        }
+        return true;
+      }).catch(() => {
+        if (aliveRef.current.alive) {
+          hostRef.current.ok = false;
+          setSaved("local");
+        }
+        return false;
+      }).finally(() => {
+        pullInFlightRef.current = false;
+      });
+    };
     const commit = (next) => {
       pushRef.current.blocked = false;
       const stamped = { ...next, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
@@ -7268,12 +7249,12 @@
         if (!alive) return;
         hostRef.current.ok = true;
         setSaved("disk");
-        if (!isRecord11(data) || !data.state) {
+        if (!isRecord(data) || !data.state) {
           runPush();
           return;
         }
         const disk = migrateState(data.state);
-        hostRef.current.savedAt = isRecord11(data.state) && typeof data.state.savedAt === "string" ? data.state.savedAt : "";
+        hostRef.current.savedAt = isRecord(data.state) && typeof data.state.savedAt === "string" ? data.state.savedAt : "";
         const local = stateRef.current;
         const merged = mergePanelStates(local, disk);
         const next = { ...merged, last: local.last, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
@@ -7317,67 +7298,8 @@
         alive = false;
       };
     }, []);
-    React.useEffect(() => {
-      if (typeof fetch !== "function" || typeof window === "undefined") return void 0;
-      let alive = true;
-      let inFlight = false;
-      const pull = () => {
-        if (!alive || inFlight) return;
-        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-        inFlight = true;
-        fetch(HOST_STATE, { headers: { accept: "application/json" } }).then((response) => {
-          if (!response.ok) throw new Error("http " + response.status);
-          return response.json();
-        }).then((data) => {
-          if (!alive) return;
-          hostRef.current.ok = true;
-          setSaved("disk");
-          if (!isRecord11(data) || !data.state) return;
-          const diskAt = isRecord11(data.state) && typeof data.state.savedAt === "string" ? data.state.savedAt : "";
-          if (diskAt !== "" && diskAt === hostRef.current.savedAt) return;
-          hostRef.current.savedAt = diskAt;
-          const local = stateRef.current;
-          const disk = migrateState(data.state);
-          const localIds = new Set((local.cards || []).map((card) => card.id));
-          const chegouDoChat = (disk.cards || []).some((card) => !localIds.has(card.id) && card.origem === "chat");
-          const temasAntes = themeContentKey(local.themes);
-          const progressoAntes = contentKey({ version: 2, progress: local.progress, cards: [], deleted: [], themes: {} });
-          const merged = mergePanelStates(local, disk);
-          const next = { ...merged, last: local.last, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
-          if (contentKey(next) !== contentKey(local)) {
-            stateRef.current = next;
-            setState(next);
-            setLocalSaveOk(saveState(next));
-            const temaMudou = themeContentKey(next.themes) !== temasAntes;
-            const progressoMudou = contentKey({ version: 2, progress: next.progress, cards: [], deleted: [], themes: {} }) !== progressoAntes;
-            setNotice(chegouDoChat ? t("noticeNewChatCard") : temaMudou && !progressoMudou ? t("noticeThemeProgress") : t("noticeOtherDevice"));
-          }
-          if (!pushRef.current.blocked && contentKey(diskPayload(stateRef.current)) !== contentKey(diskPayload(disk))) {
-            runPush();
-          }
-        }).catch(() => {
-          if (!alive) return;
-          hostRef.current.ok = false;
-          setSaved("local");
-        }).finally(() => {
-          inFlight = false;
-        });
-      };
-      const timer = setInterval(pull, 1e4);
-      const onWake = () => {
-        pull();
-        refreshSettings();
-      };
-      window.addEventListener("focus", onWake);
-      if (typeof document !== "undefined") document.addEventListener("visibilitychange", onWake);
-      return () => {
-        alive = false;
-        clearInterval(timer);
-        window.removeEventListener("focus", onWake);
-        if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onWake);
-      };
-    }, []);
     const changeLimit = (value) => {
+      if (!aliveRef.current.alive) return;
       const limite = Number(value);
       if (!Number.isInteger(limite) || limite < 1 || limite > DAILY_LIMIT_MAX) return;
       const anterior = dailyLimit;
@@ -7392,22 +7314,18 @@
         if (!response.ok) throw new Error("http " + response.status);
         return response.json();
       }).then((data) => {
-        if (isRecord11(data) && data.settings) applySettings(data);
+        if (!aliveRef.current.alive) return;
+        if (isRecord(data) && data.settings) applySettings(data);
       }).catch(() => {
+        if (!aliveRef.current.alive) return;
         setDailyLimit(anterior);
         setNotice(t("errorDailyLimit"));
       });
     };
-    return { applySettings, refreshSettings, commit, changeLimit };
+    return { applySettings, refreshSettings, pullState, commit, changeLimit };
   }
 
   // src/client/hooks/useSources.ts
-  function isRecord12(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
-  function errorMessage2(error) {
-    return isRecord12(error) && typeof error.message === "string" ? error.message : "";
-  }
   function useSources(options) {
     const { React } = getRuntime();
     const { base, sources, applySettings } = options;
@@ -7422,26 +7340,24 @@
     const refreshSeqRef = React.useRef(0);
     const aliveRef = React.useRef({ alive: true });
     const refreshSources = () => {
-      if (typeof fetch !== "function") return;
+      if (typeof fetch !== "function" || !aliveRef.current.alive) return Promise.resolve(false);
       const seq = refreshSeqRef.current + 1;
       refreshSeqRef.current = seq;
-      fetch(HOST_SOURCES, { headers: { accept: "application/json" } }).then((response) => {
+      return fetch(HOST_SOURCES, { headers: { accept: "application/json" } }).then((response) => {
         if (!response.ok) throw new Error("http " + response.status);
         return response.json();
       }).then((data) => {
-        if (!aliveRef.current.alive || seq !== refreshSeqRef.current) return;
-        const lista = isRecord12(data) && Array.isArray(data.blocked) ? data.blocked : [];
-        setSourcesBlocked(lista.filter((item) => isRecord12(item) && typeof item.host === "string"));
-      }).catch(() => {
-      });
+        if (!aliveRef.current.alive || seq !== refreshSeqRef.current) return false;
+        const lista = isRecord(data) && Array.isArray(data.blocked) ? data.blocked : [];
+        setSourcesBlocked(lista.filter((item) => isRecord(item) && typeof item.host === "string"));
+        return true;
+      }).catch(() => false);
     };
     React.useEffect(() => {
       aliveRef.current.alive = true;
-      refreshSources();
-      const timer = setInterval(refreshSources, 3e4);
+      void refreshSources();
       return () => {
         aliveRef.current.alive = false;
-        clearInterval(timer);
       };
     }, []);
     const salvarAjuste = (patch, aoFalhar, aoConcluir) => {
@@ -7455,16 +7371,16 @@
         body: JSON.stringify(patch)
       }).then((response) => response.json().catch(() => null).then((data) => {
         if (!response.ok) {
-          const erro = isRecord12(data) && isRecord12(data.error) ? data.error : null;
+          const erro = isRecord(data) && isRecord(data.error) ? data.error : null;
           const motivo = erro && typeof erro.message === "string" ? erro.message : "http " + response.status;
           throw new Error(motivo);
         }
         return data;
       })).then((data) => {
-        if (isRecord12(data) && data.settings) applySettings(data);
+        if (isRecord(data) && data.settings) applySettings(data);
         if (aoConcluir) aoConcluir();
       }).catch((error) => {
-        if (aoFalhar) aoFalhar(errorMessage2(error));
+        if (aoFalhar) aoFalhar(errorMessage(error));
       });
     };
     const addDomain = () => {
@@ -7508,14 +7424,13 @@
     return { refreshSources, addDomain, removeDomain, allowBlockedHost, clearBlockedList };
   }
 
+  // src/client/lib/services.ts
+  function serviceOf(ctx, name) {
+    if (!isRecord(ctx) || typeof ctx.get !== "function") return null;
+    return ctx.get.call(ctx, name);
+  }
+
   // src/client/hooks/useReviewSession.ts
-  function isRecord13(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
-  function errorMessage3(error) {
-    if (error instanceof Error && error.message) return error.message;
-    return isRecord13(error) && typeof error.message === "string" ? error.message : "";
-  }
   function useReviewSession(options) {
     const { React } = getRuntime();
     const { appCtx, base, host, ui, display, sources, questions, refs, derived, commit } = options;
@@ -7584,16 +7499,14 @@
       return temas.find((row) => row.key === themeKey(label)) || null;
     };
     const abrirConfiguracoes = () => openPluginSettings(appCtx, PACKAGE_NAME);
-    const serviceOf = (name) => {
-      if (!isRecord13(appCtx) || typeof appCtx.get !== "function") return null;
-      return appCtx.get.call(appCtx, name);
-    };
-    const iniciarChat = (tipo, cardAlvo) => {
-      const alvo = cardAlvo || resultado && resultado.card;
+    const iniciarChat = (tipo, cardAlvo, resultadoAlvo, workspaceRootAlvo) => {
+      const resultadoAtual = resultadoAlvo === void 0 ? resultado : resultadoAlvo;
+      const cwd = workspaceRootAlvo === void 0 ? workspaceRoot : workspaceRootAlvo;
+      const alvo = cardAlvo || resultadoAtual && resultadoAtual.card;
       if (!alvo || enviando !== "") return;
-      const sessions = serviceOf("sessions");
-      const uiWorkspace = serviceOf("uiWorkspace");
-      const workspaces = serviceOf("workspaces");
+      const sessions = serviceOf(appCtx, "sessions");
+      const uiWorkspace = serviceOf(appCtx, "uiWorkspace");
+      const workspaces = serviceOf(appCtx, "workspaces");
       const tema = temaDoCartao(alvo);
       const tag = alvo.tag || defaultTag(alvo.materia, alvo.tema);
       const explicacao = stateRef.current.explicacoes ? stateRef.current.explicacoes[alvo.id] : null;
@@ -7601,15 +7514,15 @@
       const texto3 = tipo === "variacao" ? montarPromptVariacao({ card: alvo, tema, t }) : tipo === "ajuda" ? montarPromptAjuda({ card: alvo, tema, erros, explicacao, t }) : montarPromptDestravar({
         card: alvo,
         tema,
-        motivo: resultado ? resultado.causa : "",
+        motivo: resultadoAtual ? resultadoAtual.causa : "",
         erros,
         explicacao,
         t
       });
       setEnviando(tipo);
       setNotice(tipo === "variacao" ? t("noticeChatVariationOpening") : tipo === "ajuda" ? t("noticeChatHelpOpening") : t("noticeChatUnlockOpening"));
-      abrirConversa({ sessions, uiWorkspace, workspaces, cwd: workspaceRoot, texto: texto3, t }).then(() => setNotice(tipo === "variacao" ? t("noticeChatVariationOpened") : tipo === "ajuda" ? t("noticeChatHelpOpened") : t("noticeChatUnlockOpened"))).catch((error) => setNotice(t("noticeChatOpenError", {
-        message: errorMessage3(error) || t("noticeUnknownError")
+      abrirConversa({ sessions, uiWorkspace, workspaces, cwd, texto: texto3, t }).then(() => setNotice(tipo === "variacao" ? t("noticeChatVariationOpened") : tipo === "ajuda" ? t("noticeChatHelpOpened") : t("noticeChatUnlockOpened"))).catch((error) => setNotice(t("noticeChatOpenError", {
+        message: errorMessage(error) || t("noticeUnknownError")
       }))).finally(() => setEnviando(""));
     };
     const answer = (ok, causa) => {
@@ -7659,7 +7572,7 @@
           const response = await fetch(HOST_STATE, { headers: { accept: "application/json" } });
           if (response.ok) {
             const data = await response.json();
-            if (isRecord13(data) && data.state) {
+            if (isRecord(data) && data.state) {
               const disco = migrateState(data.state);
               baseState = { ...mergePanelStates(baseState, disco), last: baseState.last, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
             }
@@ -7991,9 +7904,6 @@
   }
 
   // src/client/lib/image.ts
-  function isRecord14(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
   function comprimirImagem(file, t = defaultT) {
     return new Promise((resolve, reject) => {
       if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) {
@@ -8054,12 +7964,12 @@
     });
     const corpo = await resposta.json().catch(() => null);
     if (!resposta.ok) {
-      const erro = isRecord14(corpo) && isRecord14(corpo.error) ? corpo.error : null;
+      const erro = isRecord(corpo) && isRecord(corpo.error) ? corpo.error : null;
       const detalhe = erro && typeof erro.message === "string" ? erro.message : "";
       throw new Error(detalhe || t("imageUploadFailed"));
     }
-    const payload = isRecord14(corpo) ? corpo : null;
-    const image = payload && isRecord14(payload.image) ? payload.image : null;
+    const payload = isRecord(corpo) ? corpo : null;
+    const image = payload && isRecord(payload.image) ? payload.image : null;
     const id = image ? image.id : null;
     if (typeof id !== "string") {
       throw new Error(t("imageServerMissing"));
@@ -8074,10 +7984,6 @@
   }
 
   // src/client/hooks/useCardAdmin.ts
-  function errorMessage4(error) {
-    if (error instanceof Error && error.message) return error.message;
-    return typeof error === "object" && error !== null && "message" in error && typeof error.message === "string" ? String(error.message) : "";
-  }
   function useCardAdmin(options) {
     const { base, host, ui, display, questions, refs, commit } = options;
     const t = typeof options.t === "function" ? options.t : defaultT;
@@ -8145,7 +8051,7 @@
         else setDraft((atual) => ({ ...atual, imagem }));
         setNotice(t("noticeImageAttached"));
       }).catch((error) => setNotice(t("noticeImageAttachError", {
-        message: errorMessage4(error) || t("noticeUnknownError")
+        message: errorMessage(error) || t("noticeUnknownError")
       }))).finally(() => setEnviandoImagem(""));
     };
     const aoEscolherArquivo = (event) => {
@@ -8311,7 +8217,7 @@
     return clean;
   }
   function parseSimuladoCustomInput(raw) {
-    if (!isRecord4(raw)) throw new Error("os dados do simulado precisam ser um objeto");
+    if (!isRecord(raw)) throw new Error("os dados do simulado precisam ser um objeto");
     const titulo = texto2(raw.titulo, "o t\xEDtulo", LIMITES2.maxTitle, { obrigatorio: true, umaLinha: true });
     if (!Array.isArray(raw.questoes)) throw new Error("informe a lista de quest\xF5es");
     if (raw.questoes.length < 1) throw new Error("informe pelo menos 1 quest\xE3o");
@@ -8321,7 +8227,7 @@
     const questoes = [];
     raw.questoes.forEach((item, indice) => {
       const numero = "quest\xE3o " + (indice + 1);
-      if (!isRecord4(item)) throw new Error(numero + ": os dados precisam ser um objeto");
+      if (!isRecord(item)) throw new Error(numero + ": os dados precisam ser um objeto");
       const enunciado = texto2(item.enunciado, "o enunciado", LIMITES2.maxQuestion, { obrigatorio: true, prefixo: numero });
       if (!Array.isArray(item.alternativas)) {
         throw new Error(numero + ": informe de " + LIMITES2.minAlternatives + " a " + LIMITES2.maxAlternatives + " alternativas");
@@ -8353,7 +8259,7 @@
     return { titulo, questoes };
   }
   function parseSimuladoCustom(raw) {
-    if (!isRecord4(raw)) throw new Error("o simulado precisa ser um objeto");
+    if (!isRecord(raw)) throw new Error("o simulado precisa ser um objeto");
     if (raw.version !== 1) throw new Error("vers\xE3o do simulado desconhecida");
     if (typeof raw.id !== "string" || raw.id.trim() === "") throw new Error("o simulado n\xE3o tem identificador");
     if (typeof raw.criadoEm !== "string" || Number.isNaN(Date.parse(raw.criadoEm))) {
@@ -8377,10 +8283,6 @@
   }
 
   // src/client/hooks/useSimuladoCustom.ts
-  function errorMessage5(error) {
-    if (error instanceof Error && error.message) return error.message;
-    return isRecord4(error) && typeof error.message === "string" ? error.message : "";
-  }
   var INICIAL = {
     simulado: null,
     aberto: false,
@@ -8401,16 +8303,18 @@
     } = options;
     const t = typeof options.t === "function" ? options.t : defaultT;
     const [ui, setUi] = React.useState(INICIAL);
+    const aliveRef = React.useRef({ alive: true });
     const idAtualRef = React.useRef("");
     const jaCarregouRef = React.useRef(false);
     const falhaAvisadaRef = React.useRef(false);
     const carregar = () => {
-      if (typeof fetch !== "function") return;
-      fetch(HOST_SIMULADO, { headers: { accept: "application/json" } }).then(async (response) => {
+      if (typeof fetch !== "function" || !aliveRef.current.alive) return Promise.resolve(false);
+      return fetch(HOST_SIMULADO, { headers: { accept: "application/json" } }).then(async (response) => {
         if (!response.ok) throw new Error("http " + response.status);
         return response.json();
       }).then((data) => {
-        if (!isRecord4(data) || !Object.prototype.hasOwnProperty.call(data, "simulado")) {
+        if (!aliveRef.current.alive) return false;
+        if (!isRecord(data) || !Object.prototype.hasOwnProperty.call(data, "simulado")) {
           throw new Error("resposta sem simulado");
         }
         falhaAvisadaRef.current = false;
@@ -8418,7 +8322,7 @@
           idAtualRef.current = "";
           jaCarregouRef.current = true;
           setUi((atual) => atual.simulado === null && atual.tentativa === null && !atual.carregando ? atual : { ...atual, simulado: null, tentativa: null, carregando: false, avisoRevisao: false });
-          return;
+          return true;
         }
         const simulado = normalizarSimuladoCustom(data.simulado);
         if (!simulado) throw new Error("simulado invalido");
@@ -8443,27 +8347,22 @@
           }));
         }
         jaCarregouRef.current = true;
+        return true;
       }).catch(() => {
+        if (!aliveRef.current.alive) return false;
         setUi((atual) => atual.carregando ? { ...atual, carregando: false } : atual);
         if (!falhaAvisadaRef.current) {
           falhaAvisadaRef.current = true;
           setNotice(t("noticeCustomSimLoadError"));
         }
+        return false;
       });
     };
     React.useEffect(() => {
-      carregar();
-      if (typeof window === "undefined" || typeof document === "undefined") return void 0;
-      const aoVoltar = () => {
-        if (document.visibilityState !== "hidden") carregar();
-      };
-      const timer = setInterval(aoVoltar, 1e4);
-      window.addEventListener("focus", aoVoltar);
-      document.addEventListener("visibilitychange", aoVoltar);
+      aliveRef.current.alive = true;
+      void carregar();
       return () => {
-        clearInterval(timer);
-        window.removeEventListener("focus", aoVoltar);
-        document.removeEventListener("visibilitychange", aoVoltar);
+        aliveRef.current.alive = false;
       };
     }, []);
     const processadasRef = React.useRef(0);
@@ -8544,19 +8443,15 @@
     const refazer = () => {
       setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false } : atual);
     };
-    const serviceOf = (name) => {
-      if (!isRecord4(appCtx) || typeof appCtx.get !== "function") return null;
-      return appCtx.get.call(appCtx, name);
-    };
     const iniciarChat = () => {
       if (ui.iniciandoChat) return;
       if (workspaceRoot === "") {
         setNotice(t("noticeCustomSimNoWorkspace"));
         return;
       }
-      const sessions = serviceOf("sessions");
-      const uiWorkspace = serviceOf("uiWorkspace");
-      const workspaces = serviceOf("workspaces");
+      const sessions = serviceOf(appCtx, "sessions");
+      const uiWorkspace = serviceOf(appCtx, "uiWorkspace");
+      const workspaces = serviceOf(appCtx, "workspaces");
       setUi((atual) => ({ ...atual, iniciandoChat: true }));
       setNotice(t("noticeCustomSimChatOpening"));
       abrirConversa({
@@ -8567,7 +8462,7 @@
         texto: t("promptCreateSimulado"),
         t
       }).then(() => setNotice(t("noticeCustomSimChatOpened"))).catch((error) => setNotice(t("noticeCustomSimChatError", {
-        message: errorMessage5(error) || t("noticeUnknownError")
+        message: errorMessage(error) || t("noticeUnknownError")
       }))).finally(() => setUi((atual) => ({ ...atual, iniciandoChat: false })));
     };
     return {
@@ -8627,21 +8522,16 @@
   function useQuadroState() {
     const { React } = getRuntime();
     const [aberto, setAberto] = React.useState(false);
-    const [tracos, setTracos] = React.useState([]);
     const [cor, setCor] = React.useState("tinta");
     const [ferramenta, setFerramenta] = React.useState("escrever");
     return {
       aberto,
       alternar: () => setAberto((atual) => !atual),
       fechar: () => setAberto(false),
-      tracos,
       cor,
       selecionarCor: (escolhida) => setCor(escolhida),
       ferramenta,
-      selecionarFerramenta: (escolhida) => setFerramenta(escolhida),
-      adicionarTraco: (traco) => setTracos((atuais) => acrescentarTraco(atuais, traco)),
-      desfazer: () => setTracos((atuais) => desfazerUltimoTraco(atuais)),
-      limpar: () => setTracos([])
+      selecionarFerramenta: (escolhida) => setFerramenta(escolhida)
     };
   }
 
@@ -8660,6 +8550,57 @@
       selecionada,
       selecionar: (indice) => setEscolha({ cardId, indice })
     };
+  }
+
+  // src/client/hooks/useHostPulse.ts
+  var CANAIS = ["state", "settings", "simulado", "sources"];
+  function useHostPulse(options) {
+    const { React } = getRuntime();
+    const handlersRef = React.useRef(options.handlers);
+    handlersRef.current = options.handlers;
+    const tokensRef = React.useRef({});
+    const busyRef = React.useRef(false);
+    const aliveRef = React.useRef({ alive: true });
+    const intervalMs = options.intervalMs ?? 1e4;
+    React.useEffect(() => {
+      if (typeof fetch !== "function" || typeof window === "undefined") return void 0;
+      aliveRef.current.alive = true;
+      const check = () => {
+        if (!aliveRef.current.alive || busyRef.current) return;
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        busyRef.current = true;
+        fetch(HOST_PULSE, { headers: { accept: "application/json" } }).then((response) => {
+          if (!response.ok) throw new Error("http " + response.status);
+          return response.json();
+        }).then(async (data) => {
+          if (!aliveRef.current.alive) return;
+          const tokens = isRecord(data) && isRecord(data.tokens) ? data.tokens : {};
+          for (const canal of CANAIS) {
+            const valor = tokens[canal];
+            if (typeof valor !== "string") continue;
+            if (tokensRef.current[canal] === valor) continue;
+            const ok = await handlersRef.current[canal]().catch(() => false);
+            if (!aliveRef.current.alive) return;
+            if (ok) tokensRef.current = { ...tokensRef.current, [canal]: valor };
+          }
+        }).catch(() => {
+        }).finally(() => {
+          busyRef.current = false;
+        });
+      };
+      const timer = setInterval(check, intervalMs);
+      const onWake = () => {
+        check();
+      };
+      window.addEventListener("focus", onWake);
+      if (typeof document !== "undefined") document.addEventListener("visibilitychange", onWake);
+      return () => {
+        aliveRef.current.alive = false;
+        clearInterval(timer);
+        window.removeEventListener("focus", onWake);
+        if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onWake);
+      };
+    }, [intervalMs]);
   }
 
   // src/client/lib/simulado-review.ts
@@ -8796,6 +8737,7 @@
       commit: hostSync.commit,
       t
     });
+    const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : "", base.revealed);
     const custom = useSimuladoCustom({
       appCtx,
       workspaceRoot: host.workspaceRoot,
@@ -8818,7 +8760,14 @@
       t
     });
     const quadro = useQuadroState();
-    const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : "", base.revealed);
+    useHostPulse({
+      handlers: {
+        state: hostSync.pullState,
+        settings: hostSync.refreshSettings,
+        simulado: custom.recarregar,
+        sources: sourcesActions.refreshSources
+      }
+    });
     return {
       base,
       host,
@@ -10478,6 +10427,18 @@
     );
   }
 
+  // src/client/hooks/useQuadroTracos.ts
+  function useQuadroTracos() {
+    const { React } = getRuntime();
+    const [tracos, setTracos] = React.useState([]);
+    return {
+      tracos,
+      adicionar: (traco) => setTracos((atuais) => acrescentarTraco(atuais, traco)),
+      desfazer: () => setTracos((atuais) => desfazerUltimoTraco(atuais)),
+      limpar: () => setTracos([])
+    };
+  }
+
   // src/client/components/ControlesDoQuadro.ts
   var NOMES_DAS_CORES = Object.freeze({
     tinta: "boardColorInk",
@@ -10879,6 +10840,26 @@
         botaoClaro(t("btnClose"), props.aoFechar)
       )
     );
+  }
+
+  // src/client/components/QuadroDaSessao.ts
+  function QuadroDaSessao(props) {
+    const { h } = getRuntime();
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const tracos = useQuadroTracos();
+    if (!props.aberto) return null;
+    return h(QuadroDeAnotacoes, {
+      tracos: tracos.tracos,
+      cor: props.cor,
+      aoSelecionarCor: props.aoSelecionarCor,
+      ferramenta: props.ferramenta,
+      aoSelecionarFerramenta: props.aoSelecionarFerramenta,
+      aoTerminarTraco: tracos.adicionar,
+      aoDesfazer: tracos.desfazer,
+      aoLimpar: tracos.limpar,
+      aoFechar: props.aoFechar,
+      t
+    });
   }
 
   // src/client/components/RumoProva.ts
@@ -11401,11 +11382,11 @@
     );
   }
 
-  // src/client/components/RevisaoPanel.ts
-  function RevisaoPanel(props) {
+  // src/client/components/RevisaoPanelView.ts
+  function RevisaoPanelView(props) {
     const { h, primitives } = getRuntime();
     const t = typeof props.t === "function" ? props.t : defaultT;
-    const model = useRevisaoPanel(props);
+    const model = props.model;
     const {
       base,
       host,
@@ -11475,8 +11456,8 @@
           setResultado(null);
           cardAdmin.revisarAgora();
         },
-        aoGerarVariacao: () => review.iniciarChat("variacao"),
-        aoDestravar: () => review.iniciarChat("destravar"),
+        aoGerarVariacao: () => review.iniciarChat("variacao", null, ui.resultado, host.workspaceRoot),
+        aoDestravar: () => review.iniciarChat("destravar", null, ui.resultado, host.workspaceRoot),
         aoFechar: () => setResultado(null),
         t
       }),
@@ -11544,23 +11525,20 @@
         lacunasVisiveis: questions.lacunasVisiveis,
         setLacunasVisiveis: questions.setLacunasVisiveis,
         enviando: ui.enviando,
-        aoPedirAjuda: () => review.iniciarChat("ajuda", derived.current),
+        aoPedirAjuda: () => review.iniciarChat("ajuda", derived.current, void 0, host.workspaceRoot),
         quadroAberto: quadro.aberto,
         alternarQuadro: quadro.alternar,
         t
       }),
-      quadro.aberto ? h(QuadroDeAnotacoes, {
-        tracos: quadro.tracos,
+      h(QuadroDaSessao, {
+        aberto: quadro.aberto,
         cor: quadro.cor,
         aoSelecionarCor: quadro.selecionarCor,
         ferramenta: quadro.ferramenta,
         aoSelecionarFerramenta: quadro.selecionarFerramenta,
-        aoTerminarTraco: quadro.adicionarTraco,
-        aoDesfazer: quadro.desfazer,
-        aoLimpar: quadro.limpar,
         aoFechar: quadro.fechar,
         t
-      }) : null,
+      }),
       sim.simulado || customAberto ? null : h(PerguntasFuturas, {
         upcoming: derived.upcoming,
         mostrarTodasFuturas: questions.mostrarTodasFuturas,
@@ -11747,6 +11725,14 @@
     );
   }
 
+  // src/client/components/RevisaoPanel.ts
+  function RevisaoPanel(props) {
+    const { h } = getRuntime();
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const model = useRevisaoPanel(props);
+    return h(RevisaoPanelView, { model, t });
+  }
+
   // src/client/plugin.ts
   function testHooks() {
     return {
@@ -11897,7 +11883,10 @@
       montarPromptAjuda,
       abrirConversa,
       abrirConfiguracoesDoPlugin,
-      rolarParaTopoDoCartao
+      rolarParaTopoDoCartao,
+      derivePanel,
+      RevisaoPanelView,
+      useRevisaoPanel
     };
   }
   function createPlugin() {

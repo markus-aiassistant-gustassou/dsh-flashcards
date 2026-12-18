@@ -1,4 +1,5 @@
 import { buildCard } from './card.ts';
+import { isRecord } from '../shared/state-types.ts';
 import type { BuiltCard } from './card.ts';
 import type { Store, StoredState } from './store.ts';
 import { config } from '../shared/config.ts';
@@ -24,10 +25,6 @@ export interface Submission {
   referencia: string;
   causa: string;
   variacaoDe: string;
-}
-
-function isRecord(value: unknown): value is StoredState {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function singleLine(value: unknown, label: string, max: number): string {

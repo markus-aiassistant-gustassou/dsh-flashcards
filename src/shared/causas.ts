@@ -3,6 +3,8 @@
  * cadastro usam a mesma lista, e um deles nao pode importar o outro.
  */
 
+import { isRecord } from './state-types.ts';
+
 /** Motivos aceitos pelo painel e pelas ferramentas. Vazio significa "sem marcar". */
 export const CAUSAS = ['conceito', 'conta', 'leitura'] as const;
 
@@ -14,10 +16,6 @@ export interface Causas {
   conceito: number;
   conta: number;
   leitura: number;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function toCount(value: unknown): number {

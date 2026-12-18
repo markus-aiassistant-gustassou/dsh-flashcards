@@ -17,6 +17,7 @@ import { useCardAdmin, type CardAdminActions } from './useCardAdmin.ts';
 import { useSimuladoCustom, type SimuladoCustomPanelState } from './useSimuladoCustom.ts';
 import { useQuadroState, type QuadroPanelState } from './useQuadroState.ts';
 import { useAlternativaDaFila, type AlternativaDaFilaState } from './useAlternativaDaFila.ts';
+import { useHostPulse } from './useHostPulse.ts';
 import { registrarRespostaDoSimulado } from '../lib/simulado-review.ts';
 import type { PainelBaseState } from './usePainelBase.ts';
 import type { HostSettingsState } from './useHostSettingsState.ts';
@@ -55,7 +56,6 @@ export interface RevisaoPanelModel {
 export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel {
   const appCtx = props && props.ctx ? props.ctx : null;
   const t = typeof props.t === 'function' ? props.t : defaultT;
-  // A ordem dos hooks de estado e a ordem dos indices usados no teste de renderizacao.
   const base = usePainelBase();
   const host = useHostSettingsState();
   const ui = useRevisaoUiState();
@@ -91,6 +91,7 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
   const cardAdmin = useCardAdmin({
     base, host, ui, display, questions, refs, commit: hostSync.commit, t,
   });
+  const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : '', base.revealed);
   const custom = useSimuladoCustom({
     appCtx,
     workspaceRoot: host.workspaceRoot,
@@ -113,7 +114,14 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     t,
   });
   const quadro = useQuadroState();
-  const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : '', base.revealed);
+  useHostPulse({
+    handlers: {
+      state: hostSync.pullState,
+      settings: hostSync.refreshSettings,
+      simulado: custom.recarregar,
+      sources: sourcesActions.refreshSources,
+    },
+  });
   return {
     base, host, ui, display, sim, sources, questions, refs, derived,
     hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin, custom, quadro, alternativa,

@@ -48,9 +48,8 @@ test('a caixa do simulado oferece matéria, área, foco e treino livre', () => {
     },
   };
   const textoRender = texto(montar(estado, {
-    32: true,
-    18: 'x',
-    19: 'todos',
+    sim: { caixaSimulado: true },
+    ui: { busca: 'x', statusFiltro: 'todos' },
   }));
   assert.match(textoRender, /Área/);
   assert.match(textoRender, /Matéria/);
@@ -62,13 +61,13 @@ test('a caixa do simulado oferece matéria, área, foco e treino livre', () => {
 
 test('a bateria em treino livre avisa que nada foi gravado', () => {
   const textoRender = texto(montar(estadoVazio, {
-    31: {
+    sim: { simulado: {
       ...SIM_ATIVO,
       fase: 'resumo',
       livre: true,
       filtros: { materia: 'Matemática', area: '', status: 'todos' },
       respostas: [{ cardId: 'q3', ok: true, causa: '', segundos: 60 }],
-    },
+    } },
   }));
   assert.match(textoRender, /Matemática · treino livre/);
   assert.match(textoRender, /Modo treino livre/);
@@ -89,7 +88,7 @@ test('a faixa de constância mostra volume, sequência e o alternador', () => {
   const texto60 = texto(montar({
     ...estadoVazio,
     daily: { [hoje]: ['q3'] },
-  }, { 39: 60 }));
+  }, { sim: { faixaDias: 60 } }));
   assert.match(texto60, /Constância · 1 revisão em 60 dias/);
 });
 
@@ -102,18 +101,18 @@ test('sem histórico, a faixa explica em vez de desenhar zeros', () => {
 });
 
 test('o modo local avisa que não há disco nem backup', () => {
-  const textoRender = texto(montar(estadoVazio, { 9: 'local' }));
+  const textoRender = texto(montar(estadoVazio, { host: { saved: 'local' } }));
   assert.match(textoRender, /O disco não respondeu/);
   assert.match(textoRender, /Nada está sendo gravado/);
 
-  const comDisco = texto(montar(estadoVazio, { 9: 'disk' }));
+  const comDisco = texto(montar(estadoVazio, { host: { saved: 'disk' } }));
   assert.doesNotMatch(comDisco, /O disco não respondeu/);
 });
 
 test('sem cópia local, o rodapé e o aviso dizem que é só nesta sessão', () => {
   const arvore = montar(
     { version: 3, progress: {}, cards: [], deleted: [], themes: {}, daily: {} },
-    { 9: 'local', 40: false },
+    { host: { saved: 'local' }, sources: { localSaveOk: false } },
   );
   const conteudo = texto(arvore);
   assert.match(conteudo, /só nesta sessão/);
@@ -130,11 +129,13 @@ test('o painel traz foco visível e o atributo próprio', () => {
 
 test('a caixa de fontes lista os domínios, o campo e as tentativas bloqueadas', () => {
   const conteudo = texto(montar(estadoVazio, {
-    11: true,
-    41: true,
-    42: ['exemplo.com.br', 'foo.com'],
-    43: true,
-    44: [{ host: 'google.com', count: 2 }],
+    host: { modeLoaded: true },
+    sources: {
+      sourcesEnabled: true,
+      allowedDomains: ['exemplo.com.br', 'foo.com'],
+      allowSourceRequests: true,
+      sourcesBlocked: [{ host: 'google.com', count: 2 }],
+    },
   }));
   assert.match(conteudo, /Fontes de consulta/);
   assert.match(conteudo, /2 domínios/);
@@ -151,14 +152,20 @@ test('a caixa de fontes lista os domínios, o campo e as tentativas bloqueadas',
 });
 
 test('sem domínio, a caixa de fontes avisa que nada pode ser aberto', () => {
-  const conteudo = texto(montar(estadoVazio, { 11: true, 41: true, 42: [] }));
+  const conteudo = texto(montar(estadoVazio, {
+    host: { modeLoaded: true },
+    sources: { sourcesEnabled: true, allowedDomains: [] },
+  }));
   assert.match(conteudo, /0 domínios/);
   assert.match(conteudo, /lista está vazia/);
   assert.match(conteudo, /Nenhum domínio na lista/);
 });
 
 test('com a trava desligada, a caixa de fontes diz que a lista continua guardada', () => {
-  const conteudo = texto(montar(estadoVazio, { 11: true, 41: false, 42: ['exemplo.com.br'] }));
+  const conteudo = texto(montar(estadoVazio, {
+    host: { modeLoaded: true },
+    sources: { sourcesEnabled: false, allowedDomains: ['exemplo.com.br'] },
+  }));
   assert.match(conteudo, /Desligada: o agente pode abrir qualquer site/);
   assert.match(conteudo, /exemplo\.com\.br/);
   assert.doesNotMatch(conteudo, /lista está vazia/);
