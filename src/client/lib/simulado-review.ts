@@ -46,10 +46,6 @@ export function montarCartaoDoSimulado(
   const alternativaCorreta = questao.alternativas[questao.correta];
   if (alternativaCorreta === undefined) return null;
   const titulo = normalizeTag(simulado.titulo) || 'Simulado';
-  const linhas = questao.alternativas.map((alternativa, posicao) => (
-    letraAlternativa(posicao) + ') ' + alternativa
-  ));
-  const pergunta = questao.enunciado + '\n\n' + linhas.join('\n');
   const gabarito = 'Resposta correta: ' + letraAlternativa(questao.correta) + ') ' + alternativaCorreta;
   const explicacao = questao.explicacao.trim();
   const resposta = explicacao !== '' ? gabarito + '\n\n' + explicacao : gabarito;
@@ -59,7 +55,9 @@ export function montarCartaoDoSimulado(
     materia: 'Simulado',
     tema: titulo,
     tag: defaultTag('Simulado', titulo),
-    pergunta,
+    pergunta: questao.enunciado,
+    alternativas: questao.alternativas.slice(),
+    correta: questao.correta,
     resposta,
     dica: '',
     dica2: '',

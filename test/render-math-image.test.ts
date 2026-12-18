@@ -62,6 +62,7 @@ test('o formulário de criação mostra o campo de imagem', () => {
   assert.match(vazio, /Escolher imagem/);
   const comImagem = {
     materia: '', tema: '', tag: '', pergunta: '', resposta: '', dica: '', dica2: '',
+    alternativas: ['', ''], correta: 0,
     imagem: { id: ID_IMAGEM, mediaType: 'image/png', width: 1, height: 1, alt: '' },
   };
   const preenchido = texto(montar(estadoVazio, { 6: true, 8: comImagem }));

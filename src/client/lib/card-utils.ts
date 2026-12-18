@@ -1,4 +1,5 @@
 import { normalizeCause } from '../../shared/causas.ts';
+import { normalizarCamposDeAlternativas } from '../../shared/card-alternativas.ts';
 import { isDue, normalizeRecord } from '../../shared/logic.ts';
 import { normalizeImage } from '../../shared/overrides.ts';
 import { defaultTag, normalizeTag, themeKey } from '../../shared/themes.ts';
@@ -51,16 +52,20 @@ export function normalizeCustomCards(list: unknown, reserved?: Iterable<string>)
     const tema = typeof item.tema === 'string' && item.tema.trim() ? item.tema.trim() : 'Sem tema';
     const pergunta = typeof item.pergunta === 'string' ? item.pergunta : '';
     const resposta = typeof item.resposta === 'string' ? item.resposta : '';
+    const campos = normalizarCamposDeAlternativas(item, pergunta.trim(), resposta.trim(), id);
     out.push({
       id,
       numero: typeof item.numero === 'string' && item.numero ? item.numero : 'Extra',
       materia,
       tema,
       tag: normalizeTag(item.tag) || defaultTag(materia, tema),
-      pergunta: pergunta.trim(),
+      pergunta: campos.pergunta,
       resposta: resposta.trim(),
       dica: cardDica(item),
       dica2: cardDica2(item),
+      ...(campos.alternativas && campos.correta !== undefined
+        ? { alternativas: campos.alternativas, correta: campos.correta }
+        : {}),
       tipo: typeof item.tipo === 'string' && item.tipo ? item.tipo : 'outro',
       referencia: typeof item.referencia === 'string' ? item.referencia : '',
       origem: item.origem === 'chat' ? 'chat' : 'manual',

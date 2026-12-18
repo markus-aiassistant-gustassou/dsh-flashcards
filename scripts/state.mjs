@@ -1585,6 +1585,69 @@ function normalizeSemanas(raw) {
   return out;
 }
 
+// src/shared/card-alternativas.ts
+function textoDaAlternativa(valor) {
+  if (typeof valor !== "string") return null;
+  const limpo = valor.replace(/\r\n?/g, "\n").split("\n").map((linha) => linha.replace(/\s+$/, "")).join("\n").trim();
+  if (limpo === "" || limpo.length > config.simulado.maxAlternative) return null;
+  return limpo;
+}
+function normalizarAlternativas(alternativas, correta) {
+  if (!Array.isArray(alternativas)) return null;
+  if (alternativas.length < config.simulado.minAlternatives) return null;
+  if (alternativas.length > config.simulado.maxAlternatives) return null;
+  if (typeof correta !== "number" || !Number.isInteger(correta)) return null;
+  if (correta < 0 || correta >= alternativas.length) return null;
+  const limpas = [];
+  for (const alternativa of alternativas) {
+    const limpa = textoDaAlternativa(alternativa);
+    if (limpa === null) return null;
+    limpas.push(limpa);
+  }
+  return { alternativas: limpas, correta };
+}
+function separarAlternativasLegadas(pergunta, resposta) {
+  if (typeof pergunta !== "string" || typeof resposta !== "string") return null;
+  const inicio = pergunta.lastIndexOf("\n\nA) ");
+  if (inicio < 0) return null;
+  const enunciado = pergunta.slice(0, inicio).trim();
+  if (enunciado === "") return null;
+  const linhas = pergunta.slice(inicio + 2).split("\n");
+  const alternativas = [];
+  let atual = "";
+  let proxima = 0;
+  for (const linha of linhas) {
+    const esperada = String.fromCharCode(65 + proxima);
+    if (linha.startsWith(esperada + ") ")) {
+      if (proxima > 0) alternativas.push(atual);
+      atual = linha.slice(3);
+      proxima += 1;
+    } else if (proxima > 0) {
+      atual += "\n" + linha;
+    } else {
+      return null;
+    }
+  }
+  if (proxima > 0) alternativas.push(atual);
+  const gabarito = /^Resposta correta:\s*([A-E])\)\s*/.exec(resposta.trimStart());
+  if (!gabarito) return null;
+  const letra = gabarito[1] ?? "";
+  const correta = letra.charCodeAt(0) - 65;
+  const validadas = normalizarAlternativas(alternativas, correta);
+  if (!validadas) return null;
+  return { pergunta: enunciado, ...validadas };
+}
+function normalizarCamposDeAlternativas(item, pergunta, resposta, id) {
+  const estruturadas = normalizarAlternativas(item.alternativas, item.correta);
+  if (estruturadas) return { pergunta, ...estruturadas };
+  const referencia = typeof item.referencia === "string" ? item.referencia : "";
+  if (id.startsWith("sim-") && referencia.startsWith("Simulado:")) {
+    const legado = separarAlternativasLegadas(pergunta, resposta);
+    if (legado) return legado;
+  }
+  return { pergunta };
+}
+
 // src/shared/merge-normalize.ts
 var STATE_VERSION = 4;
 function emptyState() {
@@ -1630,16 +1693,18 @@ function normalizeCards(raw) {
     if (resposta === "") continue;
     const materia = typeof value.materia === "string" && value.materia.trim() ? value.materia.trim() : "Geral";
     const tema = typeof value.tema === "string" && value.tema.trim() ? value.tema.trim() : "Sem tema";
+    const campos = normalizarCamposDeAlternativas(value, pergunta, resposta, id);
     out.push({
       id,
       numero: typeof value.numero === "string" && value.numero ? value.numero : "Extra",
       materia,
       tema,
       tag: normalizeTag(value.tag) || defaultTag(materia, tema),
-      pergunta,
+      pergunta: campos.pergunta,
       resposta,
       dica: typeof value.dica === "string" ? value.dica.trim() : "",
       dica2: typeof value.dica2 === "string" ? value.dica2.trim() : "",
+      ...campos.alternativas && campos.correta !== void 0 ? { alternativas: campos.alternativas, correta: campos.correta } : {},
       tipo: typeof value.tipo === "string" && value.tipo ? value.tipo : "outro",
       referencia: typeof value.referencia === "string" ? value.referencia : "",
       origem: value.origem === "chat" ? "chat" : "manual",
@@ -2293,6 +2358,7 @@ function nextNumero(cards, prefix) {
 function buildCard(clean, cards, now, options = {}) {
   const stamp = now instanceof Date && Number.isFinite(now.getTime()) ? now : /* @__PURE__ */ new Date();
   const origem = options.origem === "manual" ? "manual" : "chat";
+  const alternativas = normalizarAlternativas(clean.alternativas, clean.correta);
   return {
     id: newCardId(),
     numero: nextNumero(cards, options.prefix || "Chat"),
@@ -2303,6 +2369,7 @@ function buildCard(clean, cards, now, options = {}) {
     resposta: clean.resposta,
     dica: typeof clean.dica === "string" ? clean.dica : "",
     dica2: typeof clean.dica2 === "string" ? clean.dica2 : "",
+    ...alternativas ? alternativas : {},
     tipo: clean.tipo,
     referencia: clean.referencia,
     causaOriginal: typeof clean.causa === "string" ? clean.causa : "",
@@ -2347,6 +2414,16 @@ function normalizeSubmission(input) {
   if (causaBruta !== "" && causa === "") {
     throw new Error("a causa precisa ser " + CAUSAS.join(", ") + " ou ficar em branco");
   }
+  let alternativas;
+  let correta;
+  if (input.alternativas !== void 0 || input.correta !== void 0) {
+    const lidas = normalizarAlternativas(input.alternativas, input.correta);
+    if (!lidas) {
+      throw new Error("informe de 2 a 5 alternativas n\xE3o vazias e o \xEDndice correto come\xE7ando em zero");
+    }
+    alternativas = lidas.alternativas;
+    correta = lidas.correta;
+  }
   const materia = singleLine(input.materia, "a materia", 60);
   const tema = singleLine(input.tema, "o tema", config.themes.maxLabelLength);
   const tag = typeof input.tag === "string" && input.tag.trim() !== "" ? cleanTag(input.tag) : defaultTag(materia, tema);
@@ -2358,6 +2435,7 @@ function normalizeSubmission(input) {
     resposta: multiLine(input.resposta, "a resposta", config.edits.answer),
     dica,
     dica2,
+    ...alternativas && correta !== void 0 ? { alternativas, correta } : {},
     tipo,
     referencia,
     causa,

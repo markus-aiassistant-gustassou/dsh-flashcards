@@ -30,7 +30,97 @@ const DICAS2: Record<string, string> = {
   q55: 'Desenhe o espelho como uma linha. A imagem fica atrás, na mesma distância do objeto. Marque 8 cm atrás, depois 10 e depois 7.',
 };
 
-for (const card of CARDS) card.dica2 = DICAS2[card.id] || '';
+const ALTERNATIVAS: Record<string, { alternativas: string[]; correta: number }> = {
+  q3: {
+    alternativas: ['240', '216', '180', '150', '120'],
+    correta: 0,
+  },
+  q27: {
+    alternativas: [
+      'Garantia a escolha de representantes pelo povo',
+      'Opunha-se à exploração do trabalho escravo',
+      'Restringia-se à camada militar da população',
+      'Baseava-se na participação direta dos cidadãos',
+      'Permitia o acesso de mulheres e estrangeiros',
+    ],
+    correta: 3,
+  },
+  q28: {
+    alternativas: [
+      'Produção de elementos culturais nacionalistas nos países europeus',
+      'Elaboração de um sentimento de ruptura com a Antiguidade',
+      'Geração de um progresso material ilimitado na Europa',
+      'Incompreensão da estética criada no mundo greco-romano',
+      'Rejeição das expressões artísticas elaboradas na Idade Média',
+    ],
+    correta: 4,
+  },
+  q30: {
+    alternativas: [
+      'Sucesso na substituição da mão de obra escrava',
+      'Sistema de parceria na lavoura cafeeira',
+      'Repressão aos refugiados vindos da Europa',
+      'Regime do colonato nas regiões litorâneas',
+      'Intervenção do Estado nas relações de trabalho',
+    ],
+    correta: 1,
+  },
+  q35: {
+    alternativas: [
+      'Protocolo de Kyoto',
+      'Agenda 21',
+      'Convenção do Clima',
+      'Acordo de Paris',
+      'Acordo de Escazú',
+    ],
+    correta: 2,
+  },
+  q38: {
+    alternativas: [
+      'Cartografia tradicional',
+      'Anamorfoses',
+      'Sensoriamento remoto',
+      'Mapas de isotermas',
+      'Projeções cônicas',
+    ],
+    correta: 2,
+  },
+  q40: {
+    alternativas: ['Éster', 'Ácido carboxílico', 'Éter', 'Álcool', 'Amida'],
+    correta: 1,
+  },
+  q43: {
+    alternativas: ['4 e sal', '6 e óxido', '4 e base', '6 e sal', '4 e óxido'],
+    correta: 3,
+  },
+  q49: {
+    alternativas: [
+      'Possui mitocôndrias',
+      'É acelular',
+      'É isento de proteínas',
+      'Possui metabolismo próprio',
+      'É unicelular',
+    ],
+    correta: 1,
+  },
+  q52: {
+    alternativas: ['25 J', '50 J', '100 J', '200 J', '400 J'],
+    correta: 3,
+  },
+  q55: {
+    alternativas: ['1 cm', '2 cm', '3 cm', '4 cm', '6 cm'],
+    correta: 2,
+  },
+};
+
+for (const card of CARDS) {
+  card.dica2 = DICAS2[card.id] || '';
+  const alternativas = ALTERNATIVAS[card.id];
+  if (alternativas) {
+    card.alternativas = alternativas.alternativas.slice();
+    card.correta = alternativas.correta;
+  }
+}
 
 // Identificacoes que nenhum cartao proprio pode reutilizar.
 export const BASE_IDS = new Set(CARDS.map((card) => card.id));

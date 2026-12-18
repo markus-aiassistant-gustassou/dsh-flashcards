@@ -905,3 +905,32 @@ Na ferramenta **Escrever**, o canvas continua com bloqueio de rolagem por toque,
 - Exportar o desenho como imagem e guardar o quadro junto do cartão.
 - Escolher se o Simulado também deve registrar acertos em cartões que já existem.
 - Editar a matéria e o tema do simulado direto no arquivo criado pelo chat.
+
+## Atualização 0.29.0 (2026-12-18)
+
+Todos os cartões da fila do dia passaram a mostrar alternativas clicáveis e a corrigir a escolha como no Simulado. As dicas continuam com o mesmo texto, botão e regra de exibição da 0.28. Os 11 cartões de base ganharam as alternativas da prova de 2026, com o índice correto conferido contra o gabarito da resposta. Os cartões novos passam a receber alternativas pelo chat ou pelo formulário.
+
+#### Campos opcionais e leitura do formato antigo
+
+`alternativas` (de 2 a 5 textos) e `correta` (índice começando em zero) entram como campos opcionais do cartão no estado e nos tipos compartilhados. A versão do estado continua 4. A normalização do host e do client valida os dois campos, aceita cartões sem eles e inclui os campos na chave de conteúdo da mescla, para dois aparelhos convergirem quando só as alternativas diferem.
+
+Na 0.28, o cartão criado por erro no Simulado guardava o bloco de alternativas dentro de `pergunta`. Na 0.29, os cartões novos guardam o enunciado sozinho em `pergunta` e as alternativas nos campos próprios. Para não perder cartões já gravados com o formato anterior, a leitura reconhece cartões com id `sim-` e referência `Simulado:`, separa o bloco `A) ...` até `E)` e lê o índice na linha `Resposta correta: X)`. Texto editado ou fora desse formato fica como estava e segue no fluxo de resposta aberta.
+
+`registrar_dificuldade` ganhou `alternativas` e `correta` obrigatórios no schema, e o prompt orienta o agente a fornecer distratores plausíveis e uma única correta. A validação compartilhada aceita a ausência dos dois apenas para backups, importação e CLI antigos; se um deles vier, os dois são validados. O formulário de cartão novo começou a pedir de duas a cinco alternativas e a marcar a correta, e `CardDraft` ganhou os dois campos. Editar o texto de um cartão existente não altera as alternativas.
+
+O CSV ganhou as colunas `alternativas` e `correta` no fim, com as opções em linhas `A) ...` e a letra da correta. O backup JSON já preserva os campos pelos normalizadores.
+
+#### Como a fila do dia corrige
+
+O grupo de alternativas do Simulado personalizado foi extraído para `AlternativasDaQuestao`, usado pelo Simulado e pela fila do dia. Antes de revelar, a escolha fica em azul. Depois de revelar, a correta fica verde e a escolha errada em vermelho, usando as mesmas cores de estado do tema do Simulado.
+
+Na fila do dia, cartões com alternativas válidas mostram o grupo de rádio depois do enunciado e antes dos blocos de dica. Enquanto não confirmado, **Mostrar resposta** vira **Confirmar resposta**, desabilitado sem escolha. Confirmar marca a revisão como revelada e trava as alternativas. Se a escolha foi correta, aparecem a mensagem de acerto, **Acertei** e a explicação; a linha de motivos fica escondida. Se foi errada, aparece a mensagem de erro com a letra correta, escondem-se **Acertei** e mostram-se Lacuna, Conta e Enunciado, que continuam chamando a mesma gravação de resposta. Ajuda, Adiar, Quadro, o campo de explicação e a explicação anterior continuam iguais.
+
+As dicas não foram alteradas. **Ver dicas** continua antes de revelar, mostra as duas camadas juntas e não é acionado pela escolha da alternativa. Confirmar segue a regra que já existia ao revelar: as pistas passam a aparecer e permanecem na tela. Cartões sem alternativas válidas, inclusive os revelados sem escolha, mantêm o fluxo antigo inteiro.
+
+O estado da escolha mora em `useAlternativaDaFila`, chamado depois de `useQuadroState` no painel, para não deslocar os índices usados nos testes de renderização. A escolha é associada ao id do cartão e descartada quando o cartão muda ou quando a revisão deixa de estar revelada. O estado da fila continua só na tela, sem entrar no backup ou na sincronização.
+
+#### O que fica
+
+- Editar as alternativas de um cartão já criado pelo painel.
+- Gerar alternativas automaticamente para cartões antigos restaurados de backups que não tenham os campos.

@@ -24,6 +24,8 @@ export interface Flashcard {
   resposta: string;
   dica: string;
   dica2: string;
+  alternativas?: string[];
+  correta?: number;
   tipo?: string;
   referencia?: string;
   origem?: string;
@@ -68,6 +70,8 @@ export interface CardDraft {
   resposta: string;
   dica: string;
   dica2: string;
+  alternativas: string[];
+  correta: number;
   imagem: ImageMeta | null;
 }
 

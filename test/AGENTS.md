@@ -25,6 +25,14 @@ Sem funções nomeadas.
 | `tempDir` | 10-12 | `none` | Função auxiliar `tempDir`. |
 | `relogio` | 15-17 | `dia: number` | Relógio fixo por dia: o backup diário usa o dia local do fuso do estudo. |
 
+### `base-card-alternatives.test.ts`
+
+Sem funções nomeadas.
+
+### `card-alternatives.test.ts`
+
+Sem funções nomeadas.
+
 ### `cli-manutencao.test.ts`
 
 | Function | Lines | Parameters | Description |
@@ -126,7 +134,7 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `semTag` | 149-149 | `none` | Função auxiliar `semTag`. |
+| `semTag` | 177-177 | `none` | Função auxiliar `semTag`. |
 
 ### `merge.test.ts`
 
@@ -150,9 +158,21 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `render-fila-alternativas.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `radios` | 9-11 | `arvore: unknown` | Função auxiliar `radios`. |
+
 ### `render-filters-themes.test.ts`
 
 Sem funções nomeadas.
+
+### `render-form-alternatives.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `draftCom` | 9-22 | `alternativas: string[], correta: number` | Função auxiliar `draftCom`. |
 
 ### `render-hints-variations.test.ts`
 
@@ -299,6 +319,12 @@ Sem funções nomeadas.
 | --- | --- | --- | --- |
 | `tempDir` | 11-13 | `none` | Função auxiliar `tempDir`. |
 | `rodarWorker` | 253-265 | `dir: string, tag: string` | Função auxiliar `rodarWorker`. |
+
+### `submit-alternatives.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `tempDir` | 10-12 | `none` | Função auxiliar `tempDir`. |
 
 ### `submit.test.ts`
 

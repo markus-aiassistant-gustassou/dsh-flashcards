@@ -97,6 +97,7 @@ test('o CSV de cartões traz BOM, cabeçalho e o progresso', () => {
       id: 'c1', numero: 'Chat 1', materia: 'Matemática', tema: 'Porcentagem',
       tag: 'Matemática - Porcentagem', pergunta: 'Quanto é "20%" de 150?',
       resposta: '30', dica: 'Divida por 5.', dica2: '',
+      alternativas: ['20', '30', '40'], correta: 1,
     },
     {
       id: 'c2', numero: 'Q3', materia: 'Matemática', tema: 'Combinatória',
@@ -108,12 +109,12 @@ test('o CSV de cartões traz BOM, cabeçalho e o progresso', () => {
   }, { c2: { at: 't1', oculto: true } });
 
   assert.ok(csv.startsWith('\ufeff'), 'falta o BOM para o Excel');
-  assert.match(csv.slice(1), /^numero,materia,tema,tag,pergunta,resposta,dica,dica2,degrau,acertos,erros,proxima_revisao,sequencia_erros,arquivado/);
-  assert.match(csv, /Chat 1,Matemática,Porcentagem,Matemática - Porcentagem,"Quanto é ""20%"" de 150\?",30,Divida por 5\.,,2,3,1,2026-12-20,0,nao/);
+  assert.match(csv.slice(1), /^numero,materia,tema,tag,pergunta,resposta,dica,dica2,degrau,acertos,erros,proxima_revisao,sequencia_erros,arquivado,alternativas,correta/);
+  assert.match(csv, /Chat 1,Matemática,Porcentagem,Matemática - Porcentagem,"Quanto é ""20%"" de 150\?",30,Divida por 5\.,,2,3,1,2026-12-20,0,nao,"A\) 20\nB\) 30\nC\) 40",B/);
   assert.match(csv, /"Senha\ncom 3 letras\?"/);
   const linhas = csv.split('\r\n').filter(Boolean);
   assert.equal(linhas.length, 3);
   assert.equal(linhas[2]?.startsWith('Q3,Matemática,Combinatória'), true);
-  assert.equal(linhas[2]?.endsWith(',0,sim'), true);
+  assert.equal(linhas[2]?.endsWith(',0,sim,,'), true);
   assert.ok(csv.endsWith('\r\n'));
 });

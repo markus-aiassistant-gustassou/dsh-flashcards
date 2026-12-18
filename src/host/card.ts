@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { normalizarAlternativas } from '../shared/card-alternativas.ts';
 
 /** Dados limpos usados para montar um cartao novo. */
 export interface CardSeed {
@@ -11,6 +12,8 @@ export interface CardSeed {
   referencia: string;
   dica?: string;
   dica2?: string;
+  alternativas?: string[];
+  correta?: number;
   causa?: string;
   variacaoDe?: string;
 }
@@ -26,6 +29,8 @@ export interface BuiltCard {
   resposta: string;
   dica: string;
   dica2: string;
+  alternativas?: string[];
+  correta?: number;
   tipo: string;
   referencia: string;
   causaOriginal: string;
@@ -84,6 +89,7 @@ export function buildCard(
 ): BuiltCard {
   const stamp = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
   const origem: 'chat' | 'manual' = options.origem === 'manual' ? 'manual' : 'chat';
+  const alternativas = normalizarAlternativas(clean.alternativas, clean.correta);
   return {
     id: newCardId(),
     numero: nextNumero(cards, options.prefix || 'Chat'),
@@ -94,6 +100,7 @@ export function buildCard(
     resposta: clean.resposta,
     dica: typeof clean.dica === 'string' ? clean.dica : '',
     dica2: typeof clean.dica2 === 'string' ? clean.dica2 : '',
+    ...(alternativas ? alternativas : {}),
     tipo: clean.tipo,
     referencia: clean.referencia,
     causaOriginal: typeof clean.causa === 'string' ? clean.causa : '',

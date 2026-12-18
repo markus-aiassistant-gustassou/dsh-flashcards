@@ -35,7 +35,8 @@ export function usePainelBase(): PainelBaseState {
   const [showForm, setShowForm] = React.useState(false);
   const [notice, setNotice] = React.useState('');
   const [draft, setDraft] = React.useState<CardDraft>({
-    materia: '', tema: '', tag: '', pergunta: '', resposta: '', dica: '', dica2: '', imagem: null,
+    materia: '', tema: '', tag: '', pergunta: '', resposta: '', dica: '', dica2: '',
+    alternativas: ['', ''], correta: 0, imagem: null,
   });
   return {
     state, setState, revealed, setRevealed, hint, setHint, showAllThemes, setShowAllThemes,

@@ -8,33 +8,33 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 42-44 | `value: unknown` | Função auxiliar `isRecord`. |
-| `buildBackup` | 46-75 | `state: PanelState, cards: readonly unknown[] \| null \| undefined, today: string` | Função auxiliar `buildBackup`. |
-| `campoCsv` | 78-81 | `valor: unknown` | Escapa um campo CSV: aspas, virgula e quebra de linha. |
-| `csvDeCartoes` | 83-113 | `cards: unknown, progress: unknown, ocultos: unknown` | Função auxiliar `csvDeCartoes`. |
-| `parseBackup` | 119-169 | `text: string, t: Translator = defaultT` | Função auxiliar `parseBackup`. |
-| `montarBackup` | 171-179 | `state: unknown, zone: unknown` | Função auxiliar `montarBackup`. |
-| `montarImportacao` | 193-208 | `base: unknown, imported: PanelState, now: unknown` | Função auxiliar `montarImportacao`. |
+| `isRecord` | 43-45 | `value: unknown` | Função auxiliar `isRecord`. |
+| `buildBackup` | 47-76 | `state: PanelState, cards: readonly unknown[] \| null \| undefined, today: string` | Função auxiliar `buildBackup`. |
+| `campoCsv` | 79-82 | `valor: unknown` | Escapa um campo CSV: aspas, virgula e quebra de linha. |
+| `csvDeCartoes` | 84-126 | `cards: unknown, progress: unknown, ocultos: unknown` | Função auxiliar `csvDeCartoes`. |
+| `parseBackup` | 132-182 | `text: string, t: Translator = defaultT` | Função auxiliar `parseBackup`. |
+| `montarBackup` | 184-192 | `state: unknown, zone: unknown` | Função auxiliar `montarBackup`. |
+| `montarImportacao` | 206-221 | `base: unknown, imported: PanelState, now: unknown` | Função auxiliar `montarImportacao`. |
 
 ### `card-utils.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 8-10 | `value: unknown` | Função auxiliar `isRecord`. |
-| `isRealCard` | 12-16 | `card: unknown` | Função auxiliar `isRealCard`. |
-| `isFlashcard` | 19-25 | `value: unknown` | Confere se o objeto ja tem a forma completa de um Flashcard. |
-| `asFlashcards` | 27-29 | `value: readonly unknown[]` | Função auxiliar `asFlashcards`. |
-| `cardDica` | 32-34 | `card: unknown` | A dica e opcional: cartao antigo ou importado sem ela continua valendo. |
-| `cardDica2` | 36-38 | `card: unknown` | Função auxiliar `cardDica2`. |
-| `normalizeCustomCards` | 40-74 | `list: unknown, reserved?: Iterable<string>` | Função auxiliar `normalizeCustomCards`. |
-| `cardPai` | 76-79 | `cards: readonly T[] \| null \| undefined, card: T \| null \| undefined` | Função auxiliar `cardPai`. |
-| `variacoesDoCartao` | 81-90 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, cardId: string` | Função auxiliar `variacoesDoCartao`. |
-| `variacaoPendenteDe` | 92-99 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, cardId: string` | Função auxiliar `variacaoPendenteDe`. |
-| `errosDoTema` | 101-120 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, tag: string, limite: number` | Função auxiliar `errosDoTema`. |
-| `dueCards` | 122-125 | `progress: unknown, cards: readonly Flashcard[] \| null \| undefined, today: string` | Função auxiliar `dueCards`. |
-| `upcomingList` | 133-150 | `progress: unknown, cards: readonly T[] \| null \| undefined, today: string` | Função auxiliar `upcomingList`. |
-| `alvoAdiantavel` | 152-172 | `futuros: readonly T[] \| null \| undefined, progress: unknown, today: string, cardId: unknown, options: { permitirRespondidaHoje?: boolean } = {}` | Função auxiliar `alvoAdiantavel`. |
-| `primeiroAdiantavel` | 174-180 | `futuros: readonly T[] \| null \| undefined, progress: unknown, today: string` | Função auxiliar `primeiroAdiantavel`. |
+| `isRecord` | 9-11 | `value: unknown` | Função auxiliar `isRecord`. |
+| `isRealCard` | 13-17 | `card: unknown` | Função auxiliar `isRealCard`. |
+| `isFlashcard` | 20-26 | `value: unknown` | Confere se o objeto ja tem a forma completa de um Flashcard. |
+| `asFlashcards` | 28-30 | `value: readonly unknown[]` | Função auxiliar `asFlashcards`. |
+| `cardDica` | 33-35 | `card: unknown` | A dica e opcional: cartao antigo ou importado sem ela continua valendo. |
+| `cardDica2` | 37-39 | `card: unknown` | Função auxiliar `cardDica2`. |
+| `normalizeCustomCards` | 41-79 | `list: unknown, reserved?: Iterable<string>` | Função auxiliar `normalizeCustomCards`. |
+| `cardPai` | 81-84 | `cards: readonly T[] \| null \| undefined, card: T \| null \| undefined` | Função auxiliar `cardPai`. |
+| `variacoesDoCartao` | 86-95 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, cardId: string` | Função auxiliar `variacoesDoCartao`. |
+| `variacaoPendenteDe` | 97-104 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, cardId: string` | Função auxiliar `variacaoPendenteDe`. |
+| `errosDoTema` | 106-125 | `cards: readonly Flashcard[] \| null \| undefined, progress: unknown, tag: string, limite: number` | Função auxiliar `errosDoTema`. |
+| `dueCards` | 127-130 | `progress: unknown, cards: readonly Flashcard[] \| null \| undefined, today: string` | Função auxiliar `dueCards`. |
+| `upcomingList` | 138-155 | `progress: unknown, cards: readonly T[] \| null \| undefined, today: string` | Função auxiliar `upcomingList`. |
+| `alvoAdiantavel` | 157-177 | `futuros: readonly T[] \| null \| undefined, progress: unknown, today: string, cardId: unknown, options: { permitirRespondidaHoje?: boolean } = {}` | Função auxiliar `alvoAdiantavel`. |
+| `primeiroAdiantavel` | 179-185 | `futuros: readonly T[] \| null \| undefined, progress: unknown, today: string` | Função auxiliar `primeiroAdiantavel`. |
 
 ### `cards.ts`
 
@@ -140,8 +140,8 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `idDoCartaoDoSimulado` | 25-27 | `simulado: SimuladoCustom, indice: number` | Identificador estável de um cartão de revisão para uma questão do simulado. |
-| `montarCartaoDoSimulado` | 39-74 | `simulado: SimuladoCustom, indice: number, at: string` | Monta o cartão de revisão com o texto que a questão tinha no simulado. |
-| `registrarRespostaDoSimulado` | 88-129 | `state: PanelState, simulado: SimuladoCustom, indice: number, correta: boolean, today: string, at: string` | Só a resposta errada entra na revisão. Acerto não cria cartão e não mexe em |
+| `montarCartaoDoSimulado` | 39-72 | `simulado: SimuladoCustom, indice: number, at: string` | Monta o cartão de revisão com o texto que a questão tinha no simulado. |
+| `registrarRespostaDoSimulado` | 86-127 | `state: PanelState, simulado: SimuladoCustom, indice: number, correta: boolean, today: string, at: string` | Só a resposta errada entra na revisão. Acerto não cria cartão e não mexe em |
 
 ### `state-ops.ts`
 

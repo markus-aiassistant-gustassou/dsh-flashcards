@@ -3,6 +3,7 @@ import type { BuiltCard } from './card.ts';
 import type { Store, StoredState } from './store.ts';
 import { config } from '../shared/config.ts';
 import { CAUSAS, normalizeCause } from '../shared/causas.ts';
+import { normalizarAlternativas } from '../shared/card-alternativas.ts';
 import { allCards } from '../shared/logic.ts';
 import { applyThemeResult, cleanTag, defaultTag } from '../shared/themes.ts';
 
@@ -17,6 +18,8 @@ export interface Submission {
   resposta: string;
   dica: string;
   dica2: string;
+  alternativas?: string[];
+  correta?: number;
   tipo: string;
   referencia: string;
   causa: string;
@@ -85,6 +88,16 @@ export function normalizeSubmission(input: unknown): Submission {
   if (causaBruta !== '' && causa === '') {
     throw new Error('a causa precisa ser ' + CAUSAS.join(', ') + ' ou ficar em branco');
   }
+  let alternativas: string[] | undefined;
+  let correta: number | undefined;
+  if (input.alternativas !== undefined || input.correta !== undefined) {
+    const lidas = normalizarAlternativas(input.alternativas, input.correta);
+    if (!lidas) {
+      throw new Error('informe de 2 a 5 alternativas não vazias e o índice correto começando em zero');
+    }
+    alternativas = lidas.alternativas;
+    correta = lidas.correta;
+  }
   const materia = singleLine(input.materia, 'a materia', 60);
   const tema = singleLine(input.tema, 'o tema', config.themes.maxLabelLength);
   const tag = typeof input.tag === 'string' && input.tag.trim() !== ''
@@ -98,6 +111,7 @@ export function normalizeSubmission(input: unknown): Submission {
     resposta: multiLine(input.resposta, 'a resposta', config.edits.answer),
     dica,
     dica2,
+    ...(alternativas && correta !== undefined ? { alternativas, correta } : {}),
     tipo,
     referencia,
     causa,

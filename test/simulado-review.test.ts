@@ -67,10 +67,9 @@ test('a questão errada vira um cartão da revisão com enunciado, alternativas,
   assert.equal(card.materia, 'Simulado');
   assert.equal(card.tema, SIMULADO.titulo);
   assert.equal(card.tag, defaultTag('Simulado', SIMULADO.titulo));
-  assert.equal(
-    card.pergunta,
-    'Quanto é 20% de 150?\n\nA) Vinte\nB) Vinte e cinco\nC) Trinta',
-  );
+  assert.equal(card.pergunta, 'Quanto é 20% de 150?');
+  assert.deepEqual(card.alternativas, ['Vinte', 'Vinte e cinco', 'Trinta']);
+  assert.equal(card.correta, 2);
   assert.equal(
     card.resposta,
     'Resposta correta: C) Trinta\n\nVinte por cento de 150 é 30.',
@@ -154,6 +153,9 @@ test('questão sem explicação guarda só o gabarito e questão inexistente nã
   const base = estadoVazio();
   const semExplicacao = registrarRespostaDoSimulado(base, SIMULADO, 1, false, HOJE, AGORA);
   const card = semExplicacao.state.cards[0]!;
+  assert.equal(card.pergunta, 'Qual é a capital de Minas Gerais?');
+  assert.deepEqual(card.alternativas, ['São Paulo', 'Belo Horizonte']);
+  assert.equal(card.correta, 1);
   assert.equal(card.resposta, 'Resposta correta: B) Belo Horizonte');
   assert.equal(card.numero, 'Q2');
   assert.equal(idDoCartaoDoSimulado(SIMULADO, 1), card.id);

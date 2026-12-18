@@ -61,7 +61,8 @@ function compareRecords(a: ProgressRecord, b: ProgressRecord): number {
 function cardKey(card: Card): string {
   return [card.id, card.numero, card.materia, card.tema, card.tag || '', card.pergunta, card.resposta,
     card.tipo || '', card.referencia || '', card.origem || '', card.at || '', card.dica || '',
-    card.causaOriginal || '', card.dica2 || '', card.variacaoDe || '',
+    card.causaOriginal || '', card.dica2 || '', Array.isArray(card.alternativas) ? card.alternativas.join('\u0002') : '',
+    typeof card.correta === 'number' ? String(card.correta) : '', card.variacaoDe || '',
     card.imagem && card.imagem.id ? card.imagem.id : ''].join('\u0001');
 }
 

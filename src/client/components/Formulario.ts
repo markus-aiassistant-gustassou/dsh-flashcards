@@ -3,6 +3,7 @@ import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
 import { AZUL, estilos } from '../styles.ts';
 import type { CardDraft } from '../types.ts';
+import { EditorDeAlternativas } from './EditorDeAlternativas.ts';
 import { area, botao, botaoClaro, campo, campoImagem } from './ui.ts';
 
 export interface FormularioProps {
@@ -35,6 +36,12 @@ export function Formulario(props: FormularioProps): ReactElement | null {
     campo(t('formLabelTag'), draft.tag, (v) => setDraft({ ...draft, tag: v }), t('formPlaceholderTag'), 80),
     area(t('formLabelStatement'), draft.pergunta, (v) => setDraft({ ...draft, pergunta: v }), t('formPlaceholderStatement'), 6),
     area(t('formLabelResolution'), draft.resposta, (v) => setDraft({ ...draft, resposta: v }), t('formPlaceholderResolution')),
+    h(EditorDeAlternativas, {
+      alternativas: draft.alternativas,
+      correta: draft.correta,
+      onChange: (alternativas, correta) => setDraft({ ...draft, alternativas, correta }),
+      t,
+    }),
     campo(t('formLabelHint'), draft.dica, (v) => setDraft({ ...draft, dica: v }), t('formPlaceholderHint'), 400),
     campo(t('formLabelHint2'), draft.dica2, (v) => setDraft({ ...draft, dica2: v }), t('formPlaceholderHint2'), 400),
     campoImagem(draft.imagem, enviandoImagem === 'nova', () => escolherImagem('nova'), () => removerImagem('nova'), t),

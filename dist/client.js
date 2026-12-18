@@ -1807,6 +1807,69 @@
     };
   }
 
+  // src/shared/card-alternativas.ts
+  function textoDaAlternativa(valor) {
+    if (typeof valor !== "string") return null;
+    const limpo = valor.replace(/\r\n?/g, "\n").split("\n").map((linha) => linha.replace(/\s+$/, "")).join("\n").trim();
+    if (limpo === "" || limpo.length > config.simulado.maxAlternative) return null;
+    return limpo;
+  }
+  function normalizarAlternativas(alternativas, correta) {
+    if (!Array.isArray(alternativas)) return null;
+    if (alternativas.length < config.simulado.minAlternatives) return null;
+    if (alternativas.length > config.simulado.maxAlternatives) return null;
+    if (typeof correta !== "number" || !Number.isInteger(correta)) return null;
+    if (correta < 0 || correta >= alternativas.length) return null;
+    const limpas = [];
+    for (const alternativa of alternativas) {
+      const limpa = textoDaAlternativa(alternativa);
+      if (limpa === null) return null;
+      limpas.push(limpa);
+    }
+    return { alternativas: limpas, correta };
+  }
+  function separarAlternativasLegadas(pergunta, resposta) {
+    if (typeof pergunta !== "string" || typeof resposta !== "string") return null;
+    const inicio = pergunta.lastIndexOf("\n\nA) ");
+    if (inicio < 0) return null;
+    const enunciado = pergunta.slice(0, inicio).trim();
+    if (enunciado === "") return null;
+    const linhas = pergunta.slice(inicio + 2).split("\n");
+    const alternativas = [];
+    let atual = "";
+    let proxima = 0;
+    for (const linha of linhas) {
+      const esperada = String.fromCharCode(65 + proxima);
+      if (linha.startsWith(esperada + ") ")) {
+        if (proxima > 0) alternativas.push(atual);
+        atual = linha.slice(3);
+        proxima += 1;
+      } else if (proxima > 0) {
+        atual += "\n" + linha;
+      } else {
+        return null;
+      }
+    }
+    if (proxima > 0) alternativas.push(atual);
+    const gabarito = /^Resposta correta:\s*([A-E])\)\s*/.exec(resposta.trimStart());
+    if (!gabarito) return null;
+    const letra = gabarito[1] ?? "";
+    const correta = letra.charCodeAt(0) - 65;
+    const validadas = normalizarAlternativas(alternativas, correta);
+    if (!validadas) return null;
+    return { pergunta: enunciado, ...validadas };
+  }
+  function normalizarCamposDeAlternativas(item, pergunta, resposta, id) {
+    const estruturadas = normalizarAlternativas(item.alternativas, item.correta);
+    if (estruturadas) return { pergunta, ...estruturadas };
+    const referencia = typeof item.referencia === "string" ? item.referencia : "";
+    if (id.startsWith("sim-") && referencia.startsWith("Simulado:")) {
+      const legado = separarAlternativasLegadas(pergunta, resposta);
+      if (legado) return legado;
+    }
+    return { pergunta };
+  }
+
   // src/shared/merge-normalize.ts
   var STATE_VERSION = 4;
   function emptyState() {
@@ -1852,16 +1915,18 @@
       if (resposta === "") continue;
       const materia = typeof value.materia === "string" && value.materia.trim() ? value.materia.trim() : "Geral";
       const tema = typeof value.tema === "string" && value.tema.trim() ? value.tema.trim() : "Sem tema";
+      const campos = normalizarCamposDeAlternativas(value, pergunta, resposta, id);
       out.push({
         id,
         numero: typeof value.numero === "string" && value.numero ? value.numero : "Extra",
         materia,
         tema,
         tag: normalizeTag(value.tag) || defaultTag(materia, tema),
-        pergunta,
+        pergunta: campos.pergunta,
         resposta,
         dica: typeof value.dica === "string" ? value.dica.trim() : "",
         dica2: typeof value.dica2 === "string" ? value.dica2.trim() : "",
+        ...campos.alternativas && campos.correta !== void 0 ? { alternativas: campos.alternativas, correta: campos.correta } : {},
         tipo: typeof value.tipo === "string" && value.tipo ? value.tipo : "outro",
         referencia: typeof value.referencia === "string" ? value.referencia : "",
         origem: value.origem === "chat" ? "chat" : "manual",
@@ -1964,6 +2029,8 @@
       card.dica || "",
       card.causaOriginal || "",
       card.dica2 || "",
+      Array.isArray(card.alternativas) ? card.alternativas.join("") : "",
+      typeof card.correta === "number" ? String(card.correta) : "",
       card.variacaoDe || "",
       card.imagem && card.imagem.id ? card.imagem.id : ""
     ].join("");
@@ -2093,7 +2160,7 @@
   var HOST_IMAGE = "/dsh-flashcards/image";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
-  var VERSION = "0.28.0";
+  var VERSION = "0.29.0";
   var HOST_SIMULADO = "/dsh-flashcards/simulado-custom";
 
   // src/client/locales/en.json
@@ -2205,6 +2272,11 @@
     formPlaceholderHint: "A short hint, without the answer.",
     formLabelHint2: "Hint 2 (optional)",
     formPlaceholderHint2: "The first step or the formula.",
+    formAlternativesTitle: "Options (mark the correct one)",
+    formAlternativeLabel: "Option {letter}",
+    formAlternativeCorrect: "Mark option {letter} as correct",
+    formAlternativeAdd: "Add option",
+    formAlternativeRemove: "Remove option {letter}",
     formLabelSubject: "Subject",
     formPlaceholderSubject: "e.g. Mathematics",
     formLabelTopic: "Topic",
@@ -2471,6 +2543,7 @@
     noticeMerged: "Topics merged. Level, correct answers and mistakes were combined.",
     noticeSmallCard: "Write a smaller question on the same topic.",
     noticeAddRequired: "Fill in the question and answer for the new difficulty.",
+    noticeAlternativesRequired: "Enter at least two options and mark the correct one.",
     noticeCardAdded: "Difficulty added. It's already in today's queue.",
     noticeCardRemoved: "Difficulty removed.",
     removeCardTitle: "Remove difficulty?",
@@ -2746,6 +2819,11 @@
     formPlaceholderHint: "Una pista corta, sin la respuesta.",
     formLabelHint2: "Pista 2 (opcional)",
     formPlaceholderHint2: "El primer paso o la f\xF3rmula.",
+    formAlternativesTitle: "Alternativas (marca la correcta)",
+    formAlternativeLabel: "Alternativa {letter}",
+    formAlternativeCorrect: "Marcar alternativa {letter} como correcta",
+    formAlternativeAdd: "A\xF1adir alternativa",
+    formAlternativeRemove: "Quitar alternativa {letter}",
     formLabelSubject: "Materia",
     formPlaceholderSubject: "Ej.: Matem\xE1tica",
     formLabelTopic: "Tema",
@@ -3012,6 +3090,7 @@
     noticeMerged: "Temas fusionados. El nivel, los aciertos y los errores se sumaron.",
     noticeSmallCard: "Escribe una pregunta m\xE1s peque\xF1a sobre el mismo tema.",
     noticeAddRequired: "Completa la pregunta y la respuesta de la nueva dificultad.",
+    noticeAlternativesRequired: "Indica al menos dos alternativas y marca la correcta.",
     noticeCardAdded: "Dificultad a\xF1adida. Ya est\xE1 en la cola de hoy.",
     noticeCardRemoved: "Dificultad quitada.",
     removeCardTitle: "\xBFQuitar dificultad?",
@@ -3287,6 +3366,11 @@
     formPlaceholderHint: "Uma pista curta, sem o gabarito.",
     formLabelHint2: "Pista 2 (opcional)",
     formPlaceholderHint2: "O primeiro passo ou a f\xF3rmula.",
+    formAlternativesTitle: "Alternativas (marque a correta)",
+    formAlternativeLabel: "Alternativa {letter}",
+    formAlternativeCorrect: "Marcar alternativa {letter} como correta",
+    formAlternativeAdd: "Adicionar alternativa",
+    formAlternativeRemove: "Remover alternativa {letter}",
     formLabelSubject: "Mat\xE9ria",
     formPlaceholderSubject: "Ex.: Matem\xE1tica",
     formLabelTopic: "Tema",
@@ -3553,6 +3637,7 @@
     noticeMerged: "Temas mesclados. O n\xEDvel, os acertos e os erros foram somados.",
     noticeSmallCard: "Escreva uma pergunta menor sobre o mesmo tema.",
     noticeAddRequired: "Preencha a pergunta e a resposta da dificuldade nova.",
+    noticeAlternativesRequired: "Informe pelo menos duas alternativas e marque a correta.",
     noticeCardAdded: "Dificuldade inclu\xEDda. Ela j\xE1 est\xE1 na fila de hoje.",
     noticeCardRemoved: "Dificuldade removida.",
     removeCardTitle: "Remover dificuldade?",
@@ -3828,6 +3913,11 @@
     formPlaceholderHint: "\u7B80\u77ED\u7684\u63D0\u793A\uFF0C\u4E0D\u7ED9\u51FA\u7B54\u6848\u3002",
     formLabelHint2: "\u63D0\u793A2\uFF08\u53EF\u9009\uFF09",
     formPlaceholderHint2: "\u7B2C\u4E00\u6B65\u6216\u516C\u5F0F\u3002",
+    formAlternativesTitle: "\u9009\u9879\uFF08\u9009\u62E9\u6B63\u786E\u7684\u4E00\u9879\uFF09",
+    formAlternativeLabel: "\u9009\u9879 {letter}",
+    formAlternativeCorrect: "\u5C06\u9009\u9879 {letter} \u6807\u8BB0\u4E3A\u6B63\u786E",
+    formAlternativeAdd: "\u6DFB\u52A0\u9009\u9879",
+    formAlternativeRemove: "\u5220\u9664\u9009\u9879 {letter}",
     formLabelSubject: "\u79D1\u76EE",
     formPlaceholderSubject: "\u4F8B\uFF1A\u6570\u5B66",
     formLabelTopic: "\u4E3B\u9898",
@@ -4094,6 +4184,7 @@
     noticeMerged: "\u4E3B\u9898\u5DF2\u5408\u5E76\u3002\u7B49\u7EA7\u3001\u7B54\u5BF9\u548C\u7B54\u9519\u6B21\u6570\u5DF2\u7D2F\u52A0\u3002",
     noticeSmallCard: "\u8BF7\u5C31\u540C\u4E00\u4E3B\u9898\u5199\u4E00\u9053\u66F4\u5C0F\u7684\u9898\u76EE\u3002",
     noticeAddRequired: "\u8BF7\u586B\u5199\u65B0\u9519\u9898\u7684\u95EE\u9898\u548C\u7B54\u6848\u3002",
+    noticeAlternativesRequired: "\u8BF7\u81F3\u5C11\u586B\u5199\u4E24\u4E2A\u9009\u9879\u5E76\u9009\u62E9\u6B63\u786E\u7684\u4E00\u9879\u3002",
     noticeCardAdded: "\u9519\u9898\u5DF2\u6DFB\u52A0\uFF0C\u5DF2\u5728\u4ECA\u65E5\u961F\u5217\u4E2D\u3002",
     noticeCardRemoved: "\u9519\u9898\u5DF2\u79FB\u9664\u3002",
     removeCardTitle: "\u79FB\u9664\u9519\u9898\uFF1F",
@@ -4592,7 +4683,96 @@
     q52: "A conta \xE9 m vezes g vezes h. Se s\xF3 h dobra e o resto fica igual, o produto acompanha a mudan\xE7a de h.",
     q55: "Desenhe o espelho como uma linha. A imagem fica atr\xE1s, na mesma dist\xE2ncia do objeto. Marque 8 cm atr\xE1s, depois 10 e depois 7."
   };
-  for (const card of CARDS) card.dica2 = DICAS2[card.id] || "";
+  var ALTERNATIVAS = {
+    q3: {
+      alternativas: ["240", "216", "180", "150", "120"],
+      correta: 0
+    },
+    q27: {
+      alternativas: [
+        "Garantia a escolha de representantes pelo povo",
+        "Opunha-se \xE0 explora\xE7\xE3o do trabalho escravo",
+        "Restringia-se \xE0 camada militar da popula\xE7\xE3o",
+        "Baseava-se na participa\xE7\xE3o direta dos cidad\xE3os",
+        "Permitia o acesso de mulheres e estrangeiros"
+      ],
+      correta: 3
+    },
+    q28: {
+      alternativas: [
+        "Produ\xE7\xE3o de elementos culturais nacionalistas nos pa\xEDses europeus",
+        "Elabora\xE7\xE3o de um sentimento de ruptura com a Antiguidade",
+        "Gera\xE7\xE3o de um progresso material ilimitado na Europa",
+        "Incompreens\xE3o da est\xE9tica criada no mundo greco-romano",
+        "Rejei\xE7\xE3o das express\xF5es art\xEDsticas elaboradas na Idade M\xE9dia"
+      ],
+      correta: 4
+    },
+    q30: {
+      alternativas: [
+        "Sucesso na substitui\xE7\xE3o da m\xE3o de obra escrava",
+        "Sistema de parceria na lavoura cafeeira",
+        "Repress\xE3o aos refugiados vindos da Europa",
+        "Regime do colonato nas regi\xF5es litor\xE2neas",
+        "Interven\xE7\xE3o do Estado nas rela\xE7\xF5es de trabalho"
+      ],
+      correta: 1
+    },
+    q35: {
+      alternativas: [
+        "Protocolo de Kyoto",
+        "Agenda 21",
+        "Conven\xE7\xE3o do Clima",
+        "Acordo de Paris",
+        "Acordo de Escaz\xFA"
+      ],
+      correta: 2
+    },
+    q38: {
+      alternativas: [
+        "Cartografia tradicional",
+        "Anamorfoses",
+        "Sensoriamento remoto",
+        "Mapas de isotermas",
+        "Proje\xE7\xF5es c\xF4nicas"
+      ],
+      correta: 2
+    },
+    q40: {
+      alternativas: ["\xC9ster", "\xC1cido carbox\xEDlico", "\xC9ter", "\xC1lcool", "Amida"],
+      correta: 1
+    },
+    q43: {
+      alternativas: ["4 e sal", "6 e \xF3xido", "4 e base", "6 e sal", "4 e \xF3xido"],
+      correta: 3
+    },
+    q49: {
+      alternativas: [
+        "Possui mitoc\xF4ndrias",
+        "\xC9 acelular",
+        "\xC9 isento de prote\xEDnas",
+        "Possui metabolismo pr\xF3prio",
+        "\xC9 unicelular"
+      ],
+      correta: 1
+    },
+    q52: {
+      alternativas: ["25 J", "50 J", "100 J", "200 J", "400 J"],
+      correta: 3
+    },
+    q55: {
+      alternativas: ["1 cm", "2 cm", "3 cm", "4 cm", "6 cm"],
+      correta: 2
+    }
+  };
+  for (const card of CARDS) {
+    card.dica2 = DICAS2[card.id] || "";
+    const alternativas = ALTERNATIVAS[card.id];
+    if (alternativas) {
+      card.alternativas = alternativas.alternativas.slice();
+      card.correta = alternativas.correta;
+    }
+  }
   var BASE_IDS = new Set(CARDS.map((card) => card.id));
 
   // src/client/lib/format.ts
@@ -4806,16 +4986,18 @@
       const tema = typeof item.tema === "string" && item.tema.trim() ? item.tema.trim() : "Sem tema";
       const pergunta = typeof item.pergunta === "string" ? item.pergunta : "";
       const resposta = typeof item.resposta === "string" ? item.resposta : "";
+      const campos = normalizarCamposDeAlternativas(item, pergunta.trim(), resposta.trim(), id);
       out.push({
         id,
         numero: typeof item.numero === "string" && item.numero ? item.numero : "Extra",
         materia,
         tema,
         tag: normalizeTag(item.tag) || defaultTag(materia, tema),
-        pergunta: pergunta.trim(),
+        pergunta: campos.pergunta,
         resposta: resposta.trim(),
         dica: cardDica(item),
         dica2: cardDica2(item),
+        ...campos.alternativas && campos.correta !== void 0 ? { alternativas: campos.alternativas, correta: campos.correta } : {},
         tipo: typeof item.tipo === "string" && item.tipo ? item.tipo : "outro",
         referencia: typeof item.referencia === "string" ? item.referencia : "",
         origem: item.origem === "chat" ? "chat" : "manual",
@@ -5037,6 +5219,54 @@
     return Object.keys(map).sort().map((key) => key + "=" + JSON.stringify(map[key])).join(";");
   }
 
+  // src/client/lib/simulado-attempt.ts
+  function criarTentativa() {
+    return { indice: 0, selecionada: null, fase: "respondendo", respostas: [] };
+  }
+  function selecionarAlternativa(tentativa, indice, totalAlternativas) {
+    if (tentativa.fase !== "respondendo") return tentativa;
+    if (!Number.isInteger(indice) || indice < 0 || indice >= totalAlternativas) return tentativa;
+    if (tentativa.selecionada === indice) return tentativa;
+    return { ...tentativa, selecionada: indice };
+  }
+  function confirmarResposta(tentativa, simulado) {
+    if (tentativa.fase !== "respondendo" || tentativa.selecionada === null) return tentativa;
+    const questao = simulado.questoes[tentativa.indice];
+    if (!questao) return tentativa;
+    const escolhida = tentativa.selecionada;
+    if (escolhida < 0 || escolhida >= questao.alternativas.length) return tentativa;
+    return {
+      ...tentativa,
+      fase: "corrigida",
+      respostas: tentativa.respostas.concat([{ escolhida, correta: escolhida === questao.correta }])
+    };
+  }
+  function avancarQuestao(tentativa, totalQuestoes) {
+    if (tentativa.fase !== "corrigida") return tentativa;
+    if (tentativa.indice + 1 >= totalQuestoes) {
+      return { ...tentativa, fase: "resumo" };
+    }
+    return {
+      ...tentativa,
+      indice: tentativa.indice + 1,
+      selecionada: null,
+      fase: "respondendo"
+    };
+  }
+  function resumirTentativa(tentativa) {
+    const total = tentativa.respostas.length;
+    const acertos = tentativa.respostas.filter((resposta) => resposta.correta).length;
+    return {
+      acertos,
+      total,
+      percentual: total === 0 ? 0 : Math.round(acertos / total * 100)
+    };
+  }
+  function letraAlternativa(indice) {
+    if (indice >= 0 && indice < 26) return String.fromCharCode(65 + indice);
+    return String(indice + 1);
+  }
+
   // src/client/lib/backup.ts
   function isRecord7(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -5086,7 +5316,9 @@
       "erros",
       "proxima_revisao",
       "sequencia_erros",
-      "arquivado"
+      "arquivado",
+      "alternativas",
+      "correta"
     ];
     const linhas = [colunas.join(",")];
     const progresso = isRecord7(progress) ? progress : {};
@@ -5095,6 +5327,10 @@
       const rec = normalizeRecord(progresso[item.id]);
       const materia = item.materia;
       const tema = item.tema;
+      const brutas = item.alternativas;
+      const alternativas = Array.isArray(brutas) ? brutas : [];
+      const lista = alternativas.map((alternativa, posicao) => letraAlternativa(posicao) + ") " + (typeof alternativa === "string" ? alternativa : "")).join("\n");
+      const correta = typeof item.correta === "number" && Number.isInteger(item.correta) && item.correta >= 0 && item.correta < alternativas.length ? letraAlternativa(item.correta) : "";
       linhas.push([
         item.numero,
         materia,
@@ -5109,7 +5345,9 @@
         rec.misses,
         rec.nextDue || "",
         rec.streak,
-        isHidden(ocultos, item.id) ? "sim" : "nao"
+        isHidden(ocultos, item.id) ? "sim" : "nao",
+        lista,
+        correta
       ].map(campoCsv).join(","));
     }
     return "\uFEFF" + linhas.join("\r\n") + "\r\n";
@@ -6507,6 +6745,8 @@
       resposta: "",
       dica: "",
       dica2: "",
+      alternativas: ["", ""],
+      correta: 0,
       imagem: null
     });
     return {
@@ -7938,7 +8178,18 @@
     const startSmallCard = (card) => {
       if (!card) return;
       const tag = card.tag || defaultTag(card.materia, card.tema);
-      setDraft({ materia: card.materia, tema: card.tema, tag, pergunta: "", resposta: "", dica: "", dica2: "", imagem: null });
+      setDraft({
+        materia: card.materia,
+        tema: card.tema,
+        tag,
+        pergunta: "",
+        resposta: "",
+        dica: "",
+        dica2: "",
+        alternativas: ["", ""],
+        correta: 0,
+        imagem: null
+      });
       setShowForm(true);
       setNotice(t("noticeSmallCard"));
     };
@@ -7947,6 +8198,15 @@
       const resposta = draft.resposta.trim();
       if (!pergunta || !resposta) {
         setNotice(t("noticeAddRequired"));
+        return;
+      }
+      const alternativas = draft.alternativas.map((valor) => valor.trim());
+      while (alternativas.length > config.simulado.minAlternatives && alternativas[alternativas.length - 1] === "") {
+        alternativas.pop();
+      }
+      const lidas = normalizarAlternativas(alternativas, draft.correta);
+      if (!lidas) {
+        setNotice(t("noticeAlternativesRequired"));
         return;
       }
       const state = stateRef.current;
@@ -7964,6 +8224,8 @@
         resposta,
         dica: draft.dica.trim(),
         dica2: draft.dica2.trim(),
+        alternativas: lidas.alternativas,
+        correta: lidas.correta,
         imagem: draft.imagem || null,
         tipo: "outro",
         referencia: "",
@@ -7975,7 +8237,18 @@
         cards: state.cards.concat(card),
         themes: applyThemeResult(state.themes, { tag, acertos: 0, erros: 0, at })
       });
-      setDraft({ materia: "", tema: "", tag: "", pergunta: "", resposta: "", dica: "", dica2: "", imagem: null });
+      setDraft({
+        materia: "",
+        tema: "",
+        tag: "",
+        pergunta: "",
+        resposta: "",
+        dica: "",
+        dica2: "",
+        alternativas: ["", ""],
+        correta: 0,
+        imagem: null
+      });
       setShowForm(false);
       setNotice(t("noticeCardAdded"));
     };
@@ -8012,54 +8285,6 @@
       confirmarRemoveCard,
       pedirRemoveCard
     };
-  }
-
-  // src/client/lib/simulado-attempt.ts
-  function criarTentativa() {
-    return { indice: 0, selecionada: null, fase: "respondendo", respostas: [] };
-  }
-  function selecionarAlternativa(tentativa, indice, totalAlternativas) {
-    if (tentativa.fase !== "respondendo") return tentativa;
-    if (!Number.isInteger(indice) || indice < 0 || indice >= totalAlternativas) return tentativa;
-    if (tentativa.selecionada === indice) return tentativa;
-    return { ...tentativa, selecionada: indice };
-  }
-  function confirmarResposta(tentativa, simulado) {
-    if (tentativa.fase !== "respondendo" || tentativa.selecionada === null) return tentativa;
-    const questao = simulado.questoes[tentativa.indice];
-    if (!questao) return tentativa;
-    const escolhida = tentativa.selecionada;
-    if (escolhida < 0 || escolhida >= questao.alternativas.length) return tentativa;
-    return {
-      ...tentativa,
-      fase: "corrigida",
-      respostas: tentativa.respostas.concat([{ escolhida, correta: escolhida === questao.correta }])
-    };
-  }
-  function avancarQuestao(tentativa, totalQuestoes) {
-    if (tentativa.fase !== "corrigida") return tentativa;
-    if (tentativa.indice + 1 >= totalQuestoes) {
-      return { ...tentativa, fase: "resumo" };
-    }
-    return {
-      ...tentativa,
-      indice: tentativa.indice + 1,
-      selecionada: null,
-      fase: "respondendo"
-    };
-  }
-  function resumirTentativa(tentativa) {
-    const total = tentativa.respostas.length;
-    const acertos = tentativa.respostas.filter((resposta) => resposta.correta).length;
-    return {
-      acertos,
-      total,
-      percentual: total === 0 ? 0 : Math.round(acertos / total * 100)
-    };
-  }
-  function letraAlternativa(indice) {
-    if (indice >= 0 && indice < 26) return String.fromCharCode(65 + indice);
-    return String(indice + 1);
   }
 
   // src/shared/simulado-custom.ts
@@ -8420,6 +8645,23 @@
     };
   }
 
+  // src/client/hooks/useAlternativaDaFila.ts
+  function useAlternativaDaFila(cardId, revealed) {
+    const { React } = getRuntime();
+    const [escolha, setEscolha] = React.useState(null);
+    React.useEffect(() => {
+      setEscolha(null);
+    }, [cardId]);
+    React.useEffect(() => {
+      if (!revealed) setEscolha(null);
+    }, [revealed]);
+    const selecionada = escolha && escolha.cardId === cardId ? escolha.indice : null;
+    return {
+      selecionada,
+      selecionar: (indice) => setEscolha({ cardId, indice })
+    };
+  }
+
   // src/client/lib/simulado-review.ts
   function idDoCartaoDoSimulado(simulado, indice) {
     return "sim-" + simulado.id + "-q" + (indice + 1);
@@ -8430,8 +8672,6 @@
     const alternativaCorreta = questao.alternativas[questao.correta];
     if (alternativaCorreta === void 0) return null;
     const titulo = normalizeTag(simulado.titulo) || "Simulado";
-    const linhas = questao.alternativas.map((alternativa, posicao) => letraAlternativa(posicao) + ") " + alternativa);
-    const pergunta = questao.enunciado + "\n\n" + linhas.join("\n");
     const gabarito = "Resposta correta: " + letraAlternativa(questao.correta) + ") " + alternativaCorreta;
     const explicacao = questao.explicacao.trim();
     const resposta = explicacao !== "" ? gabarito + "\n\n" + explicacao : gabarito;
@@ -8441,7 +8681,9 @@
       materia: "Simulado",
       tema: titulo,
       tag: defaultTag("Simulado", titulo),
-      pergunta,
+      pergunta: questao.enunciado,
+      alternativas: questao.alternativas.slice(),
+      correta: questao.correta,
       resposta,
       dica: "",
       dica2: "",
@@ -8576,6 +8818,7 @@
       t
     });
     const quadro = useQuadroState();
+    const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : "", base.revealed);
     return {
       base,
       host,
@@ -8593,7 +8836,8 @@
       themeAdmin,
       cardAdmin,
       custom,
-      quadro
+      quadro,
+      alternativa
     };
   }
 
@@ -9463,6 +9707,75 @@
     );
   }
 
+  // src/client/components/AlternativasDaQuestao.ts
+  var BORDA_NEUTRA = "var(--dsw-alias-border-l2, rgba(127,127,127,0.35))";
+  var FUNDO_AZUL = "color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent)";
+  var FUNDO_VERDE = "color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent)";
+  var FUNDO_VERMELHO = "color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent)";
+  function estiloDaAlternativa(indice, selecionada, revelada, correta) {
+    if (!revelada) {
+      return selecionada === indice ? { borderColor: AZUL, background: FUNDO_AZUL } : { borderColor: BORDA_NEUTRA, background: "transparent" };
+    }
+    if (indice === correta) return { borderColor: VERDE, background: FUNDO_VERDE };
+    if (indice === selecionada) return { borderColor: VERMELHO, background: FUNDO_VERMELHO };
+    return { borderColor: BORDA_NEUTRA, background: "transparent" };
+  }
+  function estiloLinhaAlternativa(base, desabilitada) {
+    return {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "8px",
+      padding: "10px 12px",
+      marginTop: "6px",
+      borderRadius: "8px",
+      borderWidth: "1px",
+      borderStyle: "solid",
+      borderColor: base.borderColor,
+      background: base.background,
+      cursor: desabilitada ? "default" : "pointer",
+      lineHeight: 1.45,
+      fontSize: "14px"
+    };
+  }
+  function AlternativasDaQuestao(props) {
+    const { h } = getRuntime();
+    const {
+      alternativas,
+      correta,
+      selecionada,
+      revelada,
+      nome,
+      aoSelecionar,
+      katex
+    } = props;
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    return h(
+      "fieldset",
+      { style: { borderWidth: 0, borderStyle: "none", padding: 0, margin: 0 } },
+      h("legend", { style: { ...estilos.muted, padding: 0, marginBottom: "2px" } }, t("customSimAlternatives")),
+      alternativas.map((alternativa, indice) => {
+        const estilo = estiloDaAlternativa(indice, selecionada, revelada, correta);
+        return h(
+          "label",
+          {
+            key: "alternativa-" + nome + "-" + indice,
+            style: estiloLinhaAlternativa(estilo, revelada)
+          },
+          h("input", {
+            type: "radio",
+            name: nome,
+            checked: selecionada === indice,
+            disabled: revelada,
+            onChange: () => aoSelecionar(indice),
+            style: { marginTop: "3px" }
+          }),
+          h("span", { style: { fontWeight: 600, minWidth: "18px" } }, letraAlternativa(indice) + "."),
+          h("span", { style: { whiteSpace: "pre-wrap" } }, ...renderizarTexto(alternativa, katex))
+        );
+      })
+    );
+  }
+
   // src/client/components/ImagemDoCartao.ts
   function ImagemDoCartao(props) {
     const { React, h } = getRuntime();
@@ -9513,6 +9826,8 @@
       setHint,
       revealed,
       setRevealed,
+      alternativaSelecionada,
+      selecionarAlternativa: selecionarAlternativa2,
       answer,
       snooze,
       startSmallCard,
@@ -9594,6 +9909,12 @@
         );
       }
     } else {
+      const alternativas = normalizarAlternativas(current.alternativas, current.correta);
+      const selecionada = alternativas !== null && alternativaSelecionada !== null && alternativaSelecionada >= 0 && alternativaSelecionada < alternativas.alternativas.length ? alternativaSelecionada : null;
+      const confirmada = alternativas !== null && revealed && selecionada !== null;
+      const acertou = confirmada && alternativas !== null && selecionada === alternativas.correta;
+      const mostrarAcertei = !confirmada || acertou;
+      const mostrarMotivos = !confirmada || !acertou;
       const dica = cardDica(current);
       const dica2 = cardDica2(current);
       const lacunasNaPergunta = quantasLacunas(current.pergunta);
@@ -9650,6 +9971,10 @@
       const acoes = revealed ? h(
         "div",
         {},
+        confirmada && alternativas ? h("div", {
+          "aria-live": "polite",
+          style: { marginTop: "12px", fontWeight: 600, color: acertou ? VERDE : VERMELHO }
+        }, acertou ? t("customSimCorrect") : t("customSimWrong", { letter: letraAlternativa(alternativas.correta) })) : null,
         h("div", { style: estilos.resposta }, ...renderizarTexto(current.resposta, katex)),
         explicacaoAnterior ? h(
           "div",
@@ -9677,12 +10002,12 @@
         h(
           "div",
           { style: estilos.linha },
-          botao(t("btnCorrect"), VERDE, () => answer(true)),
+          mostrarAcertei ? botao(t("btnCorrect"), VERDE, () => answer(true)) : null,
           botaoClaro(enviando === "ajuda" ? t("btnOpeningConversation") : t("btnAskHelp"), aoPedirAjuda),
           botaoClaro(t("btnSnooze"), snooze),
           botaoQuadro
         ),
-        h(
+        mostrarMotivos ? h(
           "div",
           { style: estilos.motivo },
           h("span", { style: estilos.muted }, t("wrongFor")),
@@ -9693,14 +10018,18 @@
             title: causaTexto(t, causa, "title"),
             onClick: () => answer(false, causa)
           }, causaTexto(t, causa, "label")))
-        )
+        ) : null
       ) : h(
         "div",
         { style: estilos.linha },
         hint < 1 && (dica !== "" || dica2 !== "") ? botaoClaro(dica !== "" && dica2 !== "" ? t("btnShowHintsPlural") : t("btnShowHintsSingle"), () => setHint(1)) : null,
         lacunasNaPergunta > 0 && !lacunasVisiveis ? botaoClaro(lacunasNaPergunta === 1 ? t("btnShowGapOne") : t("btnShowGapMany"), () => setLacunasVisiveis(true)) : null,
         botaoClaro(enviando === "ajuda" ? t("btnOpeningConversation") : t("btnAskHelp"), aoPedirAjuda),
-        botao(t("btnShowAnswer"), AZUL, () => setRevealed(true)),
+        alternativas ? h(primitives.Button, {
+          variant: "primary",
+          disabled: selecionada === null,
+          onClick: () => setRevealed(true)
+        }, t("btnConfirmAnswer")) : botao(t("btnShowAnswer"), AZUL, () => setRevealed(true)),
         botaoClaro(t("btnSnooze"), snooze),
         botaoQuadro
       );
@@ -9725,6 +10054,18 @@
           t("writeOnPaper"),
           ...trechosDoEnunciado(current.pergunta, katex, lacunasVisiveis || revealed, "dia")
         ),
+        alternativas ? h(AlternativasDaQuestao, {
+          alternativas: alternativas.alternativas,
+          correta: alternativas.correta,
+          selecionada,
+          revelada: revealed,
+          nome: "dia-" + current.id,
+          aoSelecionar: (indice) => {
+            if (!revealed) selecionarAlternativa2(indice);
+          },
+          katex,
+          t
+        }) : null,
         blocoDica,
         blocoDica2,
         acoes
@@ -9878,6 +10219,72 @@
     );
   }
 
+  // src/client/components/EditorDeAlternativas.ts
+  function letraDaAlternativa(indice) {
+    return String.fromCharCode(65 + indice);
+  }
+  function EditorDeAlternativas(props) {
+    const { h } = getRuntime();
+    const { alternativas, correta, onChange } = props;
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const minimo = config.simulado.minAlternatives;
+    const maximo = config.simulado.maxAlternatives;
+    const alterarTexto = (indice, valor) => {
+      onChange(alternativas.map((alternativa, posicao) => posicao === indice ? valor : alternativa), correta);
+    };
+    const remover = (indice) => {
+      if (alternativas.length <= minimo) return;
+      const restantes = alternativas.filter((_, posicao) => posicao !== indice);
+      let novaCorreta = correta;
+      if (indice < correta) novaCorreta -= 1;
+      else if (indice === correta) novaCorreta = 0;
+      onChange(restantes, Math.min(Math.max(novaCorreta, 0), restantes.length - 1));
+    };
+    return h(
+      "fieldset",
+      { style: { borderWidth: 0, borderStyle: "none", padding: 0, margin: "0 0 10px" } },
+      h("legend", { style: { ...estilos.muted, padding: 0, marginBottom: "4px" } }, t("formAlternativesTitle")),
+      alternativas.map((alternativa, indice) => {
+        const letra = letraDaAlternativa(indice);
+        const rotulo = t("formAlternativeLabel", { letter: letra });
+        return h(
+          "div",
+          {
+            key: "form-alternativa-" + indice,
+            style: { display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "6px" }
+          },
+          h("input", {
+            type: "radio",
+            name: "form-alternativa-correta",
+            checked: correta === indice,
+            "aria-label": t("formAlternativeCorrect", { letter: letra }),
+            onChange: () => onChange(alternativas.slice(), indice),
+            style: { marginTop: "22px" }
+          }),
+          h(
+            "label",
+            { style: { flex: 1 } },
+            h("div", { style: { ...estilos.muted, marginBottom: "3px" } }, rotulo),
+            h("input", {
+              className: "fc-input",
+              "aria-label": rotulo,
+              value: alternativa,
+              maxLength: config.simulado.maxAlternative,
+              onChange: (event) => alterarTexto(indice, event.target.value),
+              style: { ...estilos.entrada, width: "100%", boxSizing: "border-box" }
+            })
+          ),
+          alternativas.length > minimo ? botaoClaro(t("formAlternativeRemove", { letter: letra }), () => remover(indice)) : null
+        );
+      }),
+      alternativas.length < maximo ? h(
+        "div",
+        { style: estilos.linha },
+        botaoClaro(t("formAlternativeAdd"), () => onChange(alternativas.concat([""]), correta))
+      ) : null
+    );
+  }
+
   // src/client/components/Formulario.ts
   function Formulario(props) {
     const { h } = getRuntime();
@@ -9904,6 +10311,12 @@
       campo(t("formLabelTag"), draft.tag, (v) => setDraft({ ...draft, tag: v }), t("formPlaceholderTag"), 80),
       area(t("formLabelStatement"), draft.pergunta, (v) => setDraft({ ...draft, pergunta: v }), t("formPlaceholderStatement"), 6),
       area(t("formLabelResolution"), draft.resposta, (v) => setDraft({ ...draft, resposta: v }), t("formPlaceholderResolution")),
+      h(EditorDeAlternativas, {
+        alternativas: draft.alternativas,
+        correta: draft.correta,
+        onChange: (alternativas, correta) => setDraft({ ...draft, alternativas, correta }),
+        t
+      }),
       campo(t("formLabelHint"), draft.dica, (v) => setDraft({ ...draft, dica: v }), t("formPlaceholderHint"), 400),
       campo(t("formLabelHint2"), draft.dica2, (v) => setDraft({ ...draft, dica2: v }), t("formPlaceholderHint2"), 400),
       campoImagem(draft.imagem, enviandoImagem === "nova", () => escolherImagem("nova"), () => removerImagem("nova"), t),
@@ -10771,35 +11184,6 @@
   }
 
   // src/client/components/SimuladoCustomBloco.ts
-  var BORDA_NEUTRA = "var(--dsw-alias-border-l2, rgba(127,127,127,0.35))";
-  var FUNDO_AZUL = "color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent)";
-  var FUNDO_VERDE = "color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent)";
-  var FUNDO_VERMELHO = "color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent)";
-  function estiloDaAlternativa(indice, tentativa, correta) {
-    if (tentativa.fase === "respondendo") {
-      return tentativa.selecionada === indice ? { borderColor: AZUL, background: FUNDO_AZUL } : { borderColor: BORDA_NEUTRA, background: "transparent" };
-    }
-    if (indice === correta) return { borderColor: VERDE, background: FUNDO_VERDE };
-    if (indice === tentativa.selecionada) return { borderColor: VERMELHO, background: FUNDO_VERMELHO };
-    return { borderColor: BORDA_NEUTRA, background: "transparent" };
-  }
-  function estiloLinhaAlternativa(base, desabilitada) {
-    return {
-      display: "flex",
-      alignItems: "flex-start",
-      gap: "8px",
-      padding: "10px 12px",
-      marginTop: "6px",
-      borderRadius: "8px",
-      borderWidth: "1px",
-      borderStyle: "solid",
-      borderColor: base.borderColor,
-      background: base.background,
-      cursor: desabilitada ? "default" : "pointer",
-      lineHeight: 1.45,
-      fontSize: "14px"
-    };
-  }
   function SimuladoCustomBloco(props) {
     const { h, primitives, React } = getRuntime();
     const {
@@ -10919,31 +11303,16 @@
         total: simulado.questoes.length
       })),
       h("div", { style: estilos.pergunta }, ...renderizarTexto(questao.enunciado, katex)),
-      h(
-        "fieldset",
-        { style: { borderWidth: 0, borderStyle: "none", padding: 0, margin: 0 } },
-        h("legend", { style: { ...estilos.muted, padding: 0, marginBottom: "2px" } }, t("customSimAlternatives")),
-        questao.alternativas.map((alternativa, indice) => {
-          const estilo = estiloDaAlternativa(indice, tentativa, questao.correta);
-          return h(
-            "label",
-            {
-              key: "custom-sim-alt-" + indice,
-              style: estiloLinhaAlternativa(estilo, !respondendo)
-            },
-            h("input", {
-              type: "radio",
-              name: "custom-sim-" + simulado.id,
-              checked: tentativa.selecionada === indice,
-              disabled: !respondendo,
-              onChange: () => selecionar(indice),
-              style: { marginTop: "3px" }
-            }),
-            h("span", { style: { fontWeight: 600, minWidth: "18px" } }, letraAlternativa(indice) + "."),
-            h("span", { style: { whiteSpace: "pre-wrap" } }, ...renderizarTexto(alternativa, katex))
-          );
-        })
-      ),
+      h(AlternativasDaQuestao, {
+        alternativas: questao.alternativas,
+        correta: questao.correta,
+        selecionada: tentativa.selecionada,
+        revelada: !respondendo,
+        nome: "custom-sim-" + simulado.id,
+        aoSelecionar: selecionar,
+        katex,
+        t
+      }),
       respondendo ? h(
         "div",
         { style: { ...estilos.linha, marginTop: "12px" } },
@@ -11043,7 +11412,8 @@
       themeAdmin,
       cardAdmin,
       custom,
-      quadro
+      quadro,
+      alternativa
     } = model;
     const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
     const { setResultado } = ui;
@@ -11151,6 +11521,8 @@
         setHint: base.setHint,
         revealed: base.revealed,
         setRevealed: base.setRevealed,
+        alternativaSelecionada: alternativa.selecionada,
+        selecionarAlternativa: alternativa.selecionar,
         answer: review.answer,
         snooze: review.snooze,
         startSmallCard: cardAdmin.startSmallCard,

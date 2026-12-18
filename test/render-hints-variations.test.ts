@@ -44,7 +44,7 @@ test('um toque em Ver dicas mostra as duas pistas juntas', () => {
   assert.match(textoRender, /Pista 1/);
   assert.match(textoRender, /Pista 2, mais perto do primeiro passo/);
   assert.equal(/Mais uma pista/.test(textoRender), false);
-  assert.match(textoRender, /Mostrar resposta/);
+  assert.match(textoRender, /Confirmar resposta/);
 });
 
 test('revelar a resposta mantém as duas pistas na tela', () => {

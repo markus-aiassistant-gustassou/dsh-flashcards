@@ -19,7 +19,7 @@ test('o painel renderiza o cartão do dia e o seletor de revisões por dia', () 
   const textoRender = texto(montar(estadoVazio));
   assert.match(textoRender, /Revisões por dia/);
   assert.match(textoRender, /8 de 11 pendentes hoje/);
-  assert.match(textoRender, /Mostrar resposta/);
+  assert.match(textoRender, /Confirmar resposta/);
   assert.ok(textoRender.includes('v' + versaoDoPacote), 'o painel deve mostrar a versão do pacote');
   assert.match(textoRender, /O que passar do teto/);
 });

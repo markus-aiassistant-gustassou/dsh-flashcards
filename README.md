@@ -65,9 +65,19 @@ Continuar errando o mesmo cartão costuma ser sinal de que a pergunta pede muita
 
 Cada questão tem duas camadas de pista, feitas para forçar a recuperação ativa antes de entregar a resposta.
 
-No cartão do dia, **Ver dicas** mostra as duas camadas de uma vez: o caminho sem o gabarito e, logo abaixo, o primeiro passo, a fórmula ou o conceito-chave. O botão só aparece enquanto as pistas estão escondidas. **Mostrar resposta** continua separado, e ao revelar as duas pistas permanecem na tela, com os rótulos "Pista 1" e "Pista 2", para comparar o seu raciocínio.
+No cartão do dia, **Ver dicas** mostra as duas camadas de uma vez: o caminho sem o gabarito e, logo abaixo, o primeiro passo, a fórmula ou o conceito-chave. O botão só aparece enquanto as pistas estão escondidas. A confirmação da resposta continua separada: nos cartões com alternativas ela é **Confirmar resposta**, e nos cartões sem alternativas continua **Mostrar resposta**. Ao revelar, as duas pistas permanecem na tela, com os rótulos "Pista 1" e "Pista 2", para comparar o seu raciocínio.
 
 As 11 questões da prova 2026 têm as duas camadas escritas a partir do enunciado real da prova. Cartões novos recebem as pistas do agente quando a dificuldade é registrada pela conversa, ou de você no formulário. Cartão com uma camada só continua funcionando, e o botão aparece no singular, **Ver dica**.
+
+## Alternativas no cartão do dia
+
+Os 11 cartões de base, os erros do Simulado e os cartões novos criados pelo chat ou pelo formulário têm de 2 a 5 alternativas, com uma única correta.
+
+Antes de confirmar, as alternativas aparecem como um grupo de rádio. **Confirmar resposta** só é habilitado depois que você escolhe uma. **Ver dicas** continua funcionando como antes: escolher uma alternativa não revela as pistas, e confirmar segue a mesma regra de hoje, em que as pistas passam a aparecer junto com a resolução.
+
+Ao confirmar, as alternativas ficam travadas, a correta fica verde e a escolha errada fica vermelha. A mensagem de acerto ou de erro e a resolução aparecem na tela. Se a escolha foi correta, aparece **Acertei**; se foi errada, aparecem **Errei por** com Lacuna, Conta e Enunciado, e você escolhe o motivo para salvar. O campo **Como eu resolvi**, a explicação anterior, **Pedir ajuda**, **Adiar para amanhã** e o quadro continuam funcionando como hoje.
+
+Cartões antigos ou importados que ainda não tenham alternativas válidas continuam no fluxo de **Mostrar resposta**, sem alterar a revisão. As alternativas dos cartões novos são geradas pelo assistente no chat ou marcadas no editor do formulário, que permite acrescentar até cinco opções e escolher a correta.
 
 ## Escrever como você resolveu
 
@@ -213,7 +223,7 @@ Quando dois chats criam nomes parecidos para o mesmo assunto, o botão **mesclar
 
 O botão **cartões (N)** abre a lista dos cartões daquele tema, com pergunta curta, próxima revisão, acertos, erros e sequência de erros.
 
-- **editar** troca pergunta, resolução, dica e pista 2. A edição vale para cartão de base e para cartão próprio, e não mexe no degrau, na agenda nem nos contadores.
+- **editar** troca pergunta, resolução, dica e pista 2. A edição vale para cartão de base e para cartão próprio, e não mexe no degrau, na agenda nem nos contadores. As alternativas são definidas na criação e não mudam por essa edição.
 - **revisar agora** libera mais 5 revisões no dia para aquele cartão aparecer.
 - **arquivar** tira o cartão da fila e da lista, mas guarda o progresso. **Ver arquivados (N)** mostra os arquivados, com **restaurar**.
 - Arquivar é diferente de remover: remover apaga o cartão próprio; arquivar só esconde e pode ser desfeito.
@@ -254,7 +264,7 @@ O botão azul **Simulado** fica à esquerda de **Mini-simulado**. Ele abre o sim
 - Ao abrir, a pessoa escolhe uma alternativa e confirma. A correta fica destacada em verde, a escolha errada em vermelho e a explicação aparece abaixo. Depois vem a próxima questão ou o resultado.
 - O resumo mostra acertos, percentual e cada questão com a resposta dada e a correta. Dá para **Tentar de novo** ou fechar.
 - O simulado não tem cronômetro. Acertar não cria cartão nem altera a revisão. A tentativa fica na memória da página; recarregar reinicia.
-- Confirmar uma resposta errada envia a questão para a revisão diária como um cartão comum: na revisão aparecem o enunciado com as alternativas e, ao revelar, a alternativa correta e a explicação. O cartão é gravado na hora na matéria **Simulado**, com o título do simulado como tema e a referência da questão.
+- Confirmar uma resposta errada envia a questão para a revisão diária como um cartão comum: na revisão aparecem o enunciado com as alternativas clicáveis e, ao confirmar uma escolha, a alternativa correta e a explicação. O cartão é gravado na hora na matéria **Simulado**, com o título do simulado como tema e a referência da questão.
 - O cartão errado segue a mesma regra de um erro sem motivo escolhido: volta no dia seguinte, conta como erro no tema e como revisão do dia e aparece em **Meus cartões** e em **Perguntas futuras**. Errar a mesma questão de novo atualiza o mesmo cartão, sem duplicar. Um cartão removido ou arquivado continua fora da revisão.
 - Existe um simulado personalizado ativo por vez. Pedir outro no chat substitui o anterior. O conteúdo fica em `simulado-custom.json`, separado do estado de revisão.
 - O simulado personalizado e o mini-simulado não ficam abertos juntos. Com um mini-simulado em andamento, o botão Simulado pede para terminar ou fechar o mini antes.
@@ -370,6 +380,7 @@ Toda tentativa barrada entra numa lista no disco, por domínio, com o endereço 
 - LaTeX nas perguntas, resoluções e dicas, com o KaTeX embarcado.
 - Uma imagem por cartão, por arquivo ou colada no formulário.
 - Mini-simulado cronometrado com os erros acumulados, misturando matérias.
+- Alternativas clicáveis no cartão do dia, com correção, motivo do erro e as dicas preservadas.
 - Simulado objetivo criado pelo chat, com todas as alternativas visíveis, correção e resumo.
 - Quadro de anotações embaixo da questão para escrever com o dedo no celular, com desfazer, limpar e fechar.
 - Diagnóstico de acerto por matéria, com a pior no resumo da seção Temas.
@@ -413,7 +424,7 @@ Em **Nome do vestibular**, digite o nome que aparece no topo do painel, depois d
 
 Em **Data da prova**, escolha o dia no seletor de data. Deixe vazio para esconder a contagem regressiva e o bloco de ritmo.
 
-No mesmo lugar ficam **Exportar progresso** e **Importar**, que guardam e restauram cartões, progresso, temas e constância em um arquivo JSON, e **Exportar cartões (CSV)**, que baixa uma linha por cartão com matéria, tema, tag, enunciado, resolução, dicas, degrau, acertos, erros, próxima revisão, sequência de erros e se está arquivado. O CSV sai em UTF-8 com BOM, para abrir certo no Excel, e não substitui o backup: ele é para ler e conferir, não para voltar atrás.
+No mesmo lugar ficam **Exportar progresso** e **Importar**, que guardam e restauram cartões, progresso, temas e constância em um arquivo JSON, e **Exportar cartões (CSV)**, que baixa uma linha por cartão com matéria, tema, tag, enunciado, resolução, dicas, degrau, acertos, erros, próxima revisão, sequência de erros, se está arquivado, as alternativas e a letra da correta. O CSV sai em UTF-8 com BOM, para abrir certo no Excel, e não substitui o backup: ele é para ler e conferir, não para voltar atrás.
 
 A atualização do plugin aparece quando o DSH oferece uma versão mais nova; como este plugin está instalado por link da pasta local, hoje o DSH não tem versão para oferecer e o botão de atualizar não aparece. Para atualizar manualmente, use o Git na pasta do projeto e recarregue a página.
 
@@ -424,6 +435,8 @@ A atualização do plugin aparece quando o DSH oferece uma versão mais nova; co
 O host do plugin grava o progresso em `~/.dsh/storages/dsh-flashcards/state.json` e as preferências em `~/.dsh/storages/dsh-flashcards/settings.json`. As tentativas barradas pela lista de fontes ficam em `~/.dsh/storages/dsh-flashcards/sources-blocked.json`. O navegador mantém uma cópia na chave `dsh-flashcards:v2`, usada quando o host não responde.
 
 Cada cartão no progresso guarda o degrau, os acertos, os erros, a data da próxima revisão, a sequência de erros seguidos, os motivos contados e o dia da última resposta. O mesmo arquivo guarda o mapa de temas, com nível, acertos, erros e motivos por tag, as trocas de nome de tema, as lápides dos nomes antigos, as edições de texto por cartão, o mapa de cartões arquivados, o mapa de constância, que guarda os cartões revisados em cada dia, a **explicação escrita** de cada cartão e o **retrato semanal** do placar dos temas.
+
+Os cartões próprios podem guardar também `alternativas` e `correta`, com o índice da alternativa certa começando em zero. São campos opcionais: cartões antigos sem eles continuam válidos e aparecem no fluxo de **Mostrar resposta**.
 
 O retrato semanal é tirado na primeira gravação de cada semana e guarda o placar daquele momento. Comparar a semana passada com a de agora é o que alimenta a linha de evolução no painel. Ficam as 12 semanas mais recentes. Na fusão entre computador e celular, a mesma semana fica com o retrato mais antigo, que é a base mais honesta.
 

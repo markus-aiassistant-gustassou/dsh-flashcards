@@ -35,7 +35,7 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
   const {
     base, host, ui, display, sim, sources, questions, refs, derived,
     hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin,
-    custom, quadro,
+    custom, quadro, alternativa,
   } = model;
   const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
   const { setResultado } = ui;
@@ -144,6 +144,8 @@ export function RevisaoPanel(props: RevisaoPanelProps): ReactElement {
           setHint: base.setHint,
           revealed: base.revealed,
           setRevealed: base.setRevealed,
+          alternativaSelecionada: alternativa.selecionada,
+          selecionarAlternativa: alternativa.selecionar,
           answer: review.answer,
           snooze: review.snooze,
           startSmallCard: cardAdmin.startSmallCard,

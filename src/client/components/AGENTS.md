@@ -4,6 +4,14 @@
 
 ## Index
 
+### `AlternativasDaQuestao.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `estiloDaAlternativa` | 29-43 | `indice: number, selecionada: number \| null, revelada: boolean, correta: number` | Função auxiliar `estiloDaAlternativa`. |
+| `estiloLinhaAlternativa` | 45-61 | `base: EstiloAlternativa, desabilitada: boolean` | Função auxiliar `estiloLinhaAlternativa`. |
+| `AlternativasDaQuestao` | 71-96 | `props: AlternativasDaQuestaoProps` | Grupo de alternativas compartilhado pelo Simulado do chat e pela fila do |
+
 ### `AvisoLocal.ts`
 
 | Function | Lines | Parameters | Description |
@@ -53,6 +61,15 @@
 | --- | --- | --- | --- |
 | `DashboardTemas` | 66-220 | `props: DashboardTemasProps` | Função auxiliar `DashboardTemas`. |
 
+### `EditorDeAlternativas.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `letraDaAlternativa` | 15-17 | `indice: number` | Função auxiliar `letraDaAlternativa`. |
+| `EditorDeAlternativas` | 26-81 | `props: EditorDeAlternativasProps` | Editor usado no formulário de cartão novo. Começa com duas alternativas e |
+| `alterarTexto` | 33-35 | `indice: number, valor: string` | Função auxiliar `alterarTexto`. |
+| `remover` | 37-44 | `indice: number` | Função auxiliar `remover`. |
+
 ### `Ferramentas.ts`
 
 | Function | Lines | Parameters | Description |
@@ -63,7 +80,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `FilaDoDia` | 54-213 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
+| `FilaDoDia` | 59-260 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
 
 ### `Fontes.ts`
 
@@ -75,7 +92,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `Formulario` | 22-44 | `props: FormularioProps` | Função auxiliar `Formulario`. |
+| `Formulario` | 23-51 | `props: FormularioProps` | Função auxiliar `Formulario`. |
 
 ### `ImagemDoCartao.ts`
 
@@ -126,7 +143,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanel` | 31-355 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
+| `RevisaoPanel` | 31-357 | `props: RevisaoPanelProps` | Função auxiliar `RevisaoPanel`. |
 
 ### `RumoProva.ts`
 
@@ -150,9 +167,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `estiloDaAlternativa` | 38-51 | `indice: number, tentativa: SimuladoCustomTentativa, correta: number` | Função auxiliar `estiloDaAlternativa`. |
-| `estiloLinhaAlternativa` | 53-69 | `base: EstiloAlternativa, desabilitada: boolean` | Função auxiliar `estiloLinhaAlternativa`. |
-| `SimuladoCustomBloco` | 76-215 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
+| `SimuladoCustomBloco` | 34-164 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
 
 ### `TemaCartaoLinha.ts`
 

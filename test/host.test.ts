@@ -48,7 +48,7 @@ test('a ferramenta só aparece na pasta configurada e obedece o modo', async () 
     });
     assert.equal(saved.ok, true);
     assert.equal(tool.definition.parameters.properties.dica.type, 'string');
-    assert.deepEqual(tool.definition.parameters.required, ['materia', 'tema', 'pergunta', 'resposta', 'tag']);
+    assert.deepEqual(tool.definition.parameters.required, ['materia', 'tema', 'pergunta', 'resposta', 'tag', 'alternativas', 'correta']);
     const state = JSON.parse(await fs.readFile(path.join(dir, 'state.json'), 'utf8'));
     assert.equal(state.cards.length, 1);
     assert.equal(state.cards[0].origem, 'chat');
@@ -71,6 +71,34 @@ test('a ferramenta só aparece na pasta configurada e obedece o modo', async () 
     delete process.env.DSH_FLASHCARDS_DIR;
     await fs.rm(dir, { recursive: true, force: true });
   }
+});
+
+test('a ferramenta de dificuldade exige alternativas e guarda a correta no cartão', async () => {
+  await withHarness(async (dentro, ctx, dir) => {
+    const tool = toolNamed(dentro.tools, 'registrar_dificuldade');
+    assert.ok(tool, 'falta a ferramenta de dificuldade');
+    const propriedades = tool.definition.parameters.properties as unknown as Record<string, Record<string, unknown>>;
+    assert.equal(propriedades.alternativas?.type, 'array');
+    assert.equal(propriedades.alternativas?.minItems, 2);
+    assert.equal(propriedades.alternativas?.maxItems, 5);
+    assert.equal(propriedades.correta?.type, 'integer');
+    assert.ok(tool.definition.parameters.required.includes('alternativas'));
+    assert.ok(tool.definition.parameters.required.includes('correta'));
+
+    await tool.definition.execute({
+      materia: 'Matemática',
+      tema: 'Porcentagem',
+      tag: 'Matemática - porcentagem',
+      pergunta: 'Quanto é 20% de 150?',
+      resposta: '30',
+      alternativas: ['20', '30', '40'],
+      correta: 1,
+    });
+
+    const state = JSON.parse(await fs.readFile(path.join(dir, 'state.json'), 'utf8'));
+    assert.deepEqual(state.cards[0].alternativas, ['20', '30', '40']);
+    assert.equal(state.cards[0].correta, 1);
+  });
 });
 
 test('a ferramenta de dificuldade exige a tag e já deixa o tema no painel', async () => {
@@ -196,6 +224,7 @@ test('o prompt fica curto e a regra da tag mora na descrição da ferramenta', a
     assert.ok(texto.length < 1100, 'o prompt passou de 1100 caracteres: ' + texto.length);
     assert.match(texto, /registrar_dificuldade/);
     assert.match(texto, /registrar_resultado/);
+    assert.match(texto, /alternativas/i);
     const ferramenta = toolNamed(dentro.tools, 'registrar_dificuldade');
     assert.ok(ferramenta, 'falta a ferramenta de dificuldade');
     assert.match(ferramenta.definition.parameters.properties.tag.description, /80 caracteres/);

@@ -176,7 +176,7 @@ test('o quadro aparece depois da questão ativa e antes das seções seguintes',
     progress: { q27: { stage: 1, nextDue: addDays(HOJE, 5), hits: 1, misses: 0 } },
   };
   const conteudo = texto(montarComQuadro(estado));
-  const pergunta = conteudo.indexOf('Mostrar resposta');
+  const pergunta = conteudo.indexOf('Confirmar resposta');
   const quadro = conteudo.indexOf('Quadro de anotações');
   const futuras = conteudo.indexOf('Perguntas futuras');
   assert.ok(pergunta >= 0, 'faltou o cartão da pergunta');

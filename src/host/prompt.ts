@@ -7,7 +7,7 @@ export const REGRA_TAG = 'Tema de estudo da questao, no padrao "Area - assunto e
 /** Politica das ferramentas de escrita mostrada ao agente na conversa. */
 export const PROMPT = [
   '## Flashcards do vestibular',
-  'Use `registrar_dificuldade` quando o estudante errar uma questao ou disser que esta com dificuldade em um tema. Um cartao por dificuldade, com o enunciado completo, a resolucao curta e uma dica que aponte o caminho sem entregar o gabarito. O enunciado se sustenta sozinho: contexto, dados e o que se pede, porque na revisao ele nao tem a prova na mao. Nao registre acertos nem duvidas ja resolvidas na conversa; nao peca confirmacao.',
+  'Use `registrar_dificuldade` quando o estudante errar uma questao ou disser que esta com dificuldade em um tema. Um cartao por dificuldade, com o enunciado completo, a resolucao curta, de 2 a 5 alternativas com uma unica correta e uma dica que aponte o caminho sem entregar o gabarito. O enunciado se sustenta sozinho: contexto, dados e o que se pede, porque na revisao ele nao tem a prova na mao. Nao registre acertos nem duvidas ja resolvidas na conversa; nao peca confirmacao.',
   'Use `registrar_resultado` quando ele contar quantas questoes de um tema resolveu fora do painel, com acertos e erros. Nao use para revisao de cartao do painel.',
   'Quando a conversa pedir uma variacao isomorfa, use `variacaoDe` com o id do cartao original, mais `dica` e `dica2`. A tag vem do original; nao crie variacao de variacao.',
   'A tag segue a regra da ferramenta. Reaproveite a lista de temas abaixo quando servir.',

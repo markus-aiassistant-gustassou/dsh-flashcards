@@ -35,6 +35,8 @@ export interface Card {
   resposta?: string;
   dica?: string;
   dica2?: string;
+  alternativas?: string[];
+  correta?: number;
   tipo?: string;
   referencia?: string;
   origem?: string;

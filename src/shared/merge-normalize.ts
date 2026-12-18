@@ -1,4 +1,5 @@
 import { normalizeExplicacoes, normalizeSemanas } from './anotacoes.ts';
+import { normalizarCamposDeAlternativas } from './card-alternativas.ts';
 import { normalizeCause } from './causas.ts';
 import { dailyFromProgress, mergeDaily, normalizeDaily } from './daily.ts';
 import { allCards, normalizeRecord } from './logic-agenda.ts';
@@ -85,16 +86,20 @@ export function normalizeCards(raw: unknown): Card[] {
     if (resposta === '') continue;
     const materia = typeof value.materia === 'string' && value.materia.trim() ? value.materia.trim() : 'Geral';
     const tema = typeof value.tema === 'string' && value.tema.trim() ? value.tema.trim() : 'Sem tema';
+    const campos = normalizarCamposDeAlternativas(value, pergunta, resposta, id);
     out.push({
       id,
       numero: typeof value.numero === 'string' && value.numero ? value.numero : 'Extra',
       materia,
       tema,
       tag: normalizeTag(value.tag) || defaultTag(materia, tema),
-      pergunta,
+      pergunta: campos.pergunta,
       resposta,
       dica: typeof value.dica === 'string' ? value.dica.trim() : '',
       dica2: typeof value.dica2 === 'string' ? value.dica2.trim() : '',
+      ...(campos.alternativas && campos.correta !== undefined
+        ? { alternativas: campos.alternativas, correta: campos.correta }
+        : {}),
       tipo: typeof value.tipo === 'string' && value.tipo ? value.tipo : 'outro',
       referencia: typeof value.referencia === 'string' ? value.referencia : '',
       origem: value.origem === 'chat' ? 'chat' : 'manual',

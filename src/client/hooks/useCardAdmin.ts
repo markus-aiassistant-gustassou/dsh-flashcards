@@ -1,5 +1,6 @@
 import type { ChangeEvent, ClipboardEvent } from 'react';
 import { config } from '../../shared/config.ts';
+import { normalizarAlternativas } from '../../shared/card-alternativas.ts';
 import { normalizeTag, defaultTag, applyThemeResult } from '../../shared/themes.ts';
 import { setHidden, normalizeEdits, normalizeImage } from '../../shared/overrides.ts';
 import { defaultT, type Translator } from '../i18n.ts';
@@ -162,7 +163,10 @@ export function useCardAdmin(options: UseCardAdminOptions): CardAdminActions {
   const startSmallCard = (card: Flashcard): void => {
     if (!card) return;
     const tag = card.tag || defaultTag(card.materia, card.tema);
-    setDraft({ materia: card.materia, tema: card.tema, tag, pergunta: '', resposta: '', dica: '', dica2: '', imagem: null });
+    setDraft({
+      materia: card.materia, tema: card.tema, tag, pergunta: '', resposta: '', dica: '', dica2: '',
+      alternativas: ['', ''], correta: 0, imagem: null,
+    });
     setShowForm(true);
     setNotice(t('noticeSmallCard'));
   };
@@ -172,6 +176,15 @@ export function useCardAdmin(options: UseCardAdminOptions): CardAdminActions {
     const resposta = draft.resposta.trim();
     if (!pergunta || !resposta) {
       setNotice(t('noticeAddRequired'));
+      return;
+    }
+    const alternativas = draft.alternativas.map((valor) => valor.trim());
+    while (alternativas.length > config.simulado.minAlternatives && alternativas[alternativas.length - 1] === '') {
+      alternativas.pop();
+    }
+    const lidas = normalizarAlternativas(alternativas, draft.correta);
+    if (!lidas) {
+      setNotice(t('noticeAlternativesRequired'));
       return;
     }
     const state = stateRef.current;
@@ -189,6 +202,8 @@ export function useCardAdmin(options: UseCardAdminOptions): CardAdminActions {
       resposta,
       dica: draft.dica.trim(),
       dica2: draft.dica2.trim(),
+      alternativas: lidas.alternativas,
+      correta: lidas.correta,
       imagem: draft.imagem || null,
       tipo: 'outro',
       referencia: '',
@@ -200,7 +215,10 @@ export function useCardAdmin(options: UseCardAdminOptions): CardAdminActions {
       cards: state.cards.concat(card),
       themes: applyThemeResult(state.themes, { tag, acertos: 0, erros: 0, at }),
     });
-    setDraft({ materia: '', tema: '', tag: '', pergunta: '', resposta: '', dica: '', dica2: '', imagem: null });
+    setDraft({
+      materia: '', tema: '', tag: '', pergunta: '', resposta: '', dica: '', dica2: '',
+      alternativas: ['', ''], correta: 0, imagem: null,
+    });
     setShowForm(false);
     setNotice(t('noticeCardAdded'));
   };

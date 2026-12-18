@@ -102,6 +102,26 @@ test('exportar e importar fazem ida e volta', () => {
   assert.equal(valorDe(parsed.state.progress, 'q3').misses, 1);
 });
 
+test('o backup preserva as alternativas dos cartões próprios', () => {
+  const state = T.migrateState({
+    version: 2,
+    progress: {},
+    cards: [{
+      id: 'c1', numero: 'Chat 1', materia: 'Matemática', tema: 'Porcentagem',
+      pergunta: 'Quanto é 20% de 150?', resposta: '30',
+      alternativas: ['20', '30', '40'], correta: 1,
+    }],
+    deleted: [],
+  });
+  const backup = T.buildBackup(state, T.CARDS, '2026-12-09');
+  const parsed = T.parseBackup(JSON.stringify(backup));
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  const card = itemDe(parsed.state.cards, 0);
+  assert.deepEqual(card.alternativas, ['20', '30', '40']);
+  assert.equal(card.correta, 1);
+});
+
 test('arquivo que não é JSON é recusado', () => {
   assert.equal(T.parseBackup('nao e json').ok, false);
 });

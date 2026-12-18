@@ -47,6 +47,19 @@ export function makeTools(
           },
           pergunta: { type: 'string', description: 'Enunciado completo e autossuficiente da questao, do jeito que ele vai reler na revisao: a situacao ou o texto-base em uma ou duas frases, os dados numericos, os nomes e a pergunta no fim. Quem abre o cartao nao tem a prova na mao, entao nao resuma nem escreva so o assunto. Ate 2000 caracteres.' },
           resposta: { type: 'string', description: 'A resolucao curta e o gabarito que ele pode conferir no papel.' },
+          alternativas: {
+            type: 'array',
+            items: { type: 'string' },
+            minItems: 2,
+            maxItems: 5,
+            description: 'De 2 a 5 alternativas distintas, na ordem em que devem aparecer no cartão. Uma delas precisa ser a correta.',
+          },
+          correta: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 4,
+            description: 'Índice da alternativa correta, começando em zero.',
+          },
           dica: { type: 'string', description: 'Opcional: a pista curta que o painel mostra antes da resposta. Uma ou duas frases que apontam o caminho, sem entregar o gabarito. Ate 400 caracteres.' },
           dica2: { type: 'string', description: 'Opcional: a segunda pista, mais perto da resolucao. Uma formula, o conceito-chave ou o primeiro passo. Ate 400 caracteres.' },
           tipo: {
@@ -62,7 +75,7 @@ export function makeTools(
           referencia: { type: 'string', description: 'Opcional: prova, ano e numero da questao, ou o trecho da conversa.' },
           variacaoDe: { type: 'string', description: 'Opcional: o id do cartao original, quando esta dificuldade e uma variacao isomorfa criada para validar o conceito. A materia, o tema e a tag vem do original.' },
         },
-        required: ['materia', 'tema', 'pergunta', 'resposta', 'tag'],
+        required: ['materia', 'tema', 'pergunta', 'resposta', 'tag', 'alternativas', 'correta'],
         additionalProperties: false,
       },
       output: {

@@ -4,25 +4,31 @@
 
 ## Index
 
+### `useAlternativaDaFila.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `useAlternativaDaFila` | 23-40 | `cardId: string, revealed: boolean` | Escolha de alternativa do cartão atual da fila do dia. Fica no fim da |
+
 ### `useCardAdmin.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `errorMessage` | 43-49 | `error: unknown` | Função auxiliar `errorMessage`. |
-| `useCardAdmin` | 51-234 | `options: UseCardAdminOptions` | Função auxiliar `useCardAdmin`. |
-| `abrirEdicao` | 70-80 | `card: Flashcard` | Função auxiliar `abrirEdicao`. |
-| `salvarEdicao` | 82-104 | `cardId: string` | Função auxiliar `salvarEdicao`. |
-| `escolherImagem` | 106-109 | `alvo: string` | Função auxiliar `escolherImagem`. |
-| `anexarImagem` | 111-126 | `file: File \| null, alvo: string` | Função auxiliar `anexarImagem`. |
-| `aoEscolherArquivo` | 128-132 | `event: ChangeEvent<HTMLInputElement>` | Função auxiliar `aoEscolherArquivo`. |
-| `removerImagem` | 134-137 | `alvo: string` | Função auxiliar `removerImagem`. |
-| `colarImagem` | 139-149 | `event: ClipboardEvent<HTMLDivElement>, alvo: string` | Função auxiliar `colarImagem`. |
-| `arquivarCartao` | 151-155 | `cardId: string, oculto: boolean` | Função auxiliar `arquivarCartao`. |
-| `revisarAgora` | 157-160 | `none` | Função auxiliar `revisarAgora`. |
-| `startSmallCard` | 162-168 | `card: Flashcard` | Função auxiliar `startSmallCard`. |
-| `addCard` | 170-206 | `none` | Função auxiliar `addCard`. |
-| `confirmarRemoveCard` | 208-223 | `none` | Função auxiliar `confirmarRemoveCard`. |
-| `pedirRemoveCard` | 225-227 | `id: string` | Função auxiliar `pedirRemoveCard`. |
+| `errorMessage` | 44-50 | `error: unknown` | Função auxiliar `errorMessage`. |
+| `useCardAdmin` | 52-252 | `options: UseCardAdminOptions` | Função auxiliar `useCardAdmin`. |
+| `abrirEdicao` | 71-81 | `card: Flashcard` | Função auxiliar `abrirEdicao`. |
+| `salvarEdicao` | 83-105 | `cardId: string` | Função auxiliar `salvarEdicao`. |
+| `escolherImagem` | 107-110 | `alvo: string` | Função auxiliar `escolherImagem`. |
+| `anexarImagem` | 112-127 | `file: File \| null, alvo: string` | Função auxiliar `anexarImagem`. |
+| `aoEscolherArquivo` | 129-133 | `event: ChangeEvent<HTMLInputElement>` | Função auxiliar `aoEscolherArquivo`. |
+| `removerImagem` | 135-138 | `alvo: string` | Função auxiliar `removerImagem`. |
+| `colarImagem` | 140-150 | `event: ClipboardEvent<HTMLDivElement>, alvo: string` | Função auxiliar `colarImagem`. |
+| `arquivarCartao` | 152-156 | `cardId: string, oculto: boolean` | Função auxiliar `arquivarCartao`. |
+| `revisarAgora` | 158-161 | `none` | Função auxiliar `revisarAgora`. |
+| `startSmallCard` | 163-172 | `card: Flashcard` | Função auxiliar `startSmallCard`. |
+| `addCard` | 174-224 | `none` | Função auxiliar `addCard`. |
+| `confirmarRemoveCard` | 226-241 | `none` | Função auxiliar `confirmarRemoveCard`. |
+| `pedirRemoveCard` | 243-245 | `id: string` | Função auxiliar `pedirRemoveCard`. |
 
 ### `useConfiguracoes.ts`
 
@@ -82,7 +88,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `usePainelBase` | 27-45 | `none` | Função auxiliar `usePainelBase`. |
+| `usePainelBase` | 27-46 | `none` | Função auxiliar `usePainelBase`. |
 
 ### `usePanelDerived.ts`
 
@@ -131,7 +137,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useRevisaoPanel` | 53-118 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
+| `useRevisaoPanel` | 55-121 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
 
 ### `useRevisaoUiState.ts`
 

@@ -16,6 +16,7 @@ import { useThemeAdmin, type ThemeAdminActions } from './useThemeAdmin.ts';
 import { useCardAdmin, type CardAdminActions } from './useCardAdmin.ts';
 import { useSimuladoCustom, type SimuladoCustomPanelState } from './useSimuladoCustom.ts';
 import { useQuadroState, type QuadroPanelState } from './useQuadroState.ts';
+import { useAlternativaDaFila, type AlternativaDaFilaState } from './useAlternativaDaFila.ts';
 import { registrarRespostaDoSimulado } from '../lib/simulado-review.ts';
 import type { PainelBaseState } from './usePainelBase.ts';
 import type { HostSettingsState } from './useHostSettingsState.ts';
@@ -48,6 +49,7 @@ export interface RevisaoPanelModel {
   cardAdmin: CardAdminActions;
   custom: SimuladoCustomPanelState;
   quadro: QuadroPanelState;
+  alternativa: AlternativaDaFilaState;
 }
 
 export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel {
@@ -111,8 +113,9 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     t,
   });
   const quadro = useQuadroState();
+  const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : '', base.revealed);
   return {
     base, host, ui, display, sim, sources, questions, refs, derived,
-    hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin, custom, quadro,
+    hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin, custom, quadro, alternativa,
   };
 }

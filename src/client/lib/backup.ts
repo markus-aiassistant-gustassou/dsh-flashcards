@@ -19,6 +19,7 @@ import {
 import type { Flashcard, PanelState } from '../types.ts';
 import { BASE_IDS, CARDS } from './cards.ts';
 import { isRealCard, normalizeCustomCards } from './card-utils.ts';
+import { letraAlternativa } from './simulado-attempt.ts';
 import { migrateState, tombstonesForImport } from './state.ts';
 
 export interface BackupData {
@@ -84,6 +85,7 @@ export function csvDeCartoes(cards: unknown, progress: unknown, ocultos: unknown
   const colunas = [
     'numero', 'materia', 'tema', 'tag', 'pergunta', 'resposta', 'dica', 'dica2',
     'degrau', 'acertos', 'erros', 'proxima_revisao', 'sequencia_erros', 'arquivado',
+    'alternativas', 'correta',
   ];
   const linhas = [colunas.join(',')];
   const progresso = isRecord(progress) ? progress : {};
@@ -92,6 +94,15 @@ export function csvDeCartoes(cards: unknown, progress: unknown, ocultos: unknown
     const rec = normalizeRecord(progresso[item.id]);
     const materia = item.materia;
     const tema = item.tema;
+    const brutas = item.alternativas;
+    const alternativas: unknown[] = Array.isArray(brutas) ? brutas as unknown[] : [];
+    const lista = alternativas
+      .map((alternativa, posicao) => letraAlternativa(posicao) + ') ' + (typeof alternativa === 'string' ? alternativa : ''))
+      .join('\n');
+    const correta = typeof item.correta === 'number' && Number.isInteger(item.correta)
+      && item.correta >= 0 && item.correta < alternativas.length
+      ? letraAlternativa(item.correta)
+      : '';
     linhas.push([
       item.numero,
       materia,
@@ -107,6 +118,8 @@ export function csvDeCartoes(cards: unknown, progress: unknown, ocultos: unknown
       rec.nextDue || '',
       rec.streak,
       isHidden(ocultos, item.id) ? 'sim' : 'nao',
+      lista,
+      correta,
     ].map(campoCsv).join(','));
   }
   return '\ufeff' + linhas.join('\r\n') + '\r\n';

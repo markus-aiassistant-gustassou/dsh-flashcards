@@ -27,6 +27,15 @@
 
 Sem funções nomeadas.
 
+### `card-alternativas.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `textoDaAlternativa` | 21-31 | `valor: unknown` | Função auxiliar `textoDaAlternativa`. |
+| `normalizarAlternativas` | 41-57 | `alternativas: unknown, correta: unknown` | Lê alternativas estruturadas de um cartão. Qualquer dado fora do formato |
+| `separarAlternativasLegadas` | 68-101 | `pergunta: unknown, resposta: unknown` | Converte o cartão antigo gerado pelo Simulado, em que o bloco `A) ...` até |
+| `normalizarCamposDeAlternativas` | 113-127 | `item: Record<string, unknown>, pergunta: string, resposta: string, id: string` | Lê as alternativas de um cartão em qualquer um dos formatos conhecidos. |
+
 ### `causas.ts`
 
 | Function | Lines | Parameters | Description |
@@ -139,11 +148,11 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `emptyState` | 37-53 | `none` | Função auxiliar `emptyState`. |
-| `normalizeProgress` | 58-69 | `raw: unknown` | Função auxiliar `normalizeProgress`. |
-| `normalizeCards` | 74-108 | `raw: unknown` | Função auxiliar `normalizeCards`. |
-| `normalizeDeleted` | 113-125 | `raw: unknown` | Função auxiliar `normalizeDeleted`. |
-| `normalizeState` | 134-173 | `raw: unknown` | Le qualquer formato conhecido sem descartar o que ja existe. |
+| `emptyState` | 38-54 | `none` | Função auxiliar `emptyState`. |
+| `normalizeProgress` | 59-70 | `raw: unknown` | Função auxiliar `normalizeProgress`. |
+| `normalizeCards` | 75-113 | `raw: unknown` | Função auxiliar `normalizeCards`. |
+| `normalizeDeleted` | 118-130 | `raw: unknown` | Função auxiliar `normalizeDeleted`. |
+| `normalizeState` | 139-178 | `raw: unknown` | Le qualquer formato conhecido sem descartar o que ja existe. |
 
 ### `merge-ops.ts`
 
@@ -151,14 +160,14 @@ Sem funções nomeadas.
 | --- | --- | --- | --- |
 | `compareText` | 29-32 | `left: string, right: string` | Função auxiliar `compareText`. |
 | `compareRecords` | 34-59 | `a: ProgressRecord, b: ProgressRecord` | Função auxiliar `compareRecords`. |
-| `cardKey` | 61-66 | `card: Card` | Função auxiliar `cardKey`. |
-| `compareCards` | 68-76 | `a: Card, b: Card` | Função auxiliar `compareCards`. |
-| `mergeProgress` | 82-105 | `local: unknown = {}, remote: unknown = {}` | Função auxiliar `mergeProgress`. |
-| `mergeCards` | 112-133 | `local: unknown, remote: unknown, deleted: unknown` | Função auxiliar `mergeCards`. |
-| `mergeDeleted` | 139-149 | `local: unknown, remote: unknown` | Função auxiliar `mergeDeleted`. |
-| `mergeStates` | 157-190 | `local: unknown, remote: unknown` | Funde dois estados do mesmo jeito, qualquer que seja a ordem. |
-| `semRestos` | 169-173 | `map: Record<string, T>` | Função auxiliar `semRestos`. |
-| `contentKey` | 197-247 | `state: unknown` | Compara conteudo sem depender da ordem das chaves. |
+| `cardKey` | 61-67 | `card: Card` | Função auxiliar `cardKey`. |
+| `compareCards` | 69-77 | `a: Card, b: Card` | Função auxiliar `compareCards`. |
+| `mergeProgress` | 83-106 | `local: unknown = {}, remote: unknown = {}` | Função auxiliar `mergeProgress`. |
+| `mergeCards` | 113-134 | `local: unknown, remote: unknown, deleted: unknown` | Função auxiliar `mergeCards`. |
+| `mergeDeleted` | 140-150 | `local: unknown, remote: unknown` | Função auxiliar `mergeDeleted`. |
+| `mergeStates` | 158-191 | `local: unknown, remote: unknown` | Funde dois estados do mesmo jeito, qualquer que seja a ordem. |
+| `semRestos` | 170-174 | `map: Record<string, T>` | Função auxiliar `semRestos`. |
+| `contentKey` | 198-248 | `state: unknown` | Compara conteudo sem depender da ordem das chaves. |
 
 ### `merge.ts`
 
@@ -210,24 +219,24 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 132-134 | `value: unknown` | Função auxiliar `isRecord`. |
-| `asObject` | 136-138 | `value: unknown` | Função auxiliar `asObject`. |
-| `asUnknownArray` | 140-142 | `value: unknown` | Função auxiliar `asUnknownArray`. |
-| `toCount` | 144-147 | `value: unknown` | Função auxiliar `toCount`. |
-| `isCausa` | 149-151 | `value: unknown` | Função auxiliar `isCausa`. |
-| `asCausas` | 153-160 | `value: unknown` | Função auxiliar `asCausas`. |
-| `asCardImage` | 162-172 | `value: unknown` | Função auxiliar `asCardImage`. |
-| `isCardLike` | 174-176 | `value: unknown` | Função auxiliar `isCardLike`. |
-| `asCardList` | 178-184 | `value: unknown` | Função auxiliar `asCardList`. |
-| `asThemeMap` | 186-201 | `value: unknown` | Função auxiliar `asThemeMap`. |
-| `asDailyMap` | 203-214 | `value: unknown` | Função auxiliar `asDailyMap`. |
-| `asDeletedList` | 216-223 | `value: unknown` | Função auxiliar `asDeletedList`. |
-| `asThemeDeletedList` | 225-232 | `value: unknown` | Função auxiliar `asThemeDeletedList`. |
-| `asTagOverrides` | 234-242 | `value: unknown` | Função auxiliar `asTagOverrides`. |
-| `asEditMap` | 244-260 | `value: unknown` | Função auxiliar `asEditMap`. |
-| `asHiddenMap` | 262-273 | `value: unknown` | Função auxiliar `asHiddenMap`. |
-| `asExplicacoesMap` | 275-283 | `value: unknown` | Função auxiliar `asExplicacoesMap`. |
-| `asSemanasMap` | 285-299 | `value: unknown` | Função auxiliar `asSemanasMap`. |
+| `isRecord` | 134-136 | `value: unknown` | Função auxiliar `isRecord`. |
+| `asObject` | 138-140 | `value: unknown` | Função auxiliar `asObject`. |
+| `asUnknownArray` | 142-144 | `value: unknown` | Função auxiliar `asUnknownArray`. |
+| `toCount` | 146-149 | `value: unknown` | Função auxiliar `toCount`. |
+| `isCausa` | 151-153 | `value: unknown` | Função auxiliar `isCausa`. |
+| `asCausas` | 155-162 | `value: unknown` | Função auxiliar `asCausas`. |
+| `asCardImage` | 164-174 | `value: unknown` | Função auxiliar `asCardImage`. |
+| `isCardLike` | 176-178 | `value: unknown` | Função auxiliar `isCardLike`. |
+| `asCardList` | 180-186 | `value: unknown` | Função auxiliar `asCardList`. |
+| `asThemeMap` | 188-203 | `value: unknown` | Função auxiliar `asThemeMap`. |
+| `asDailyMap` | 205-216 | `value: unknown` | Função auxiliar `asDailyMap`. |
+| `asDeletedList` | 218-225 | `value: unknown` | Função auxiliar `asDeletedList`. |
+| `asThemeDeletedList` | 227-234 | `value: unknown` | Função auxiliar `asThemeDeletedList`. |
+| `asTagOverrides` | 236-244 | `value: unknown` | Função auxiliar `asTagOverrides`. |
+| `asEditMap` | 246-262 | `value: unknown` | Função auxiliar `asEditMap`. |
+| `asHiddenMap` | 264-275 | `value: unknown` | Função auxiliar `asHiddenMap`. |
+| `asExplicacoesMap` | 277-285 | `value: unknown` | Função auxiliar `asExplicacoesMap`. |
+| `asSemanasMap` | 287-301 | `value: unknown` | Função auxiliar `asSemanasMap`. |
 
 ### `themes.ts`
 

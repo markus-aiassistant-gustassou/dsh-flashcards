@@ -12,7 +12,10 @@ import { cardDica, cardDica2, cardPai, normalizeCustomCards, variacoesDoCartao }
 import type { UpcomingEntry } from '../lib/card-utils.ts';
 import { fmtDate } from '../lib/format.ts';
 import { normalizeExplicacao } from '../../shared/anotacoes.ts';
+import { normalizarAlternativas } from '../../shared/card-alternativas.ts';
 import { quantasLacunas, renderizarTexto, trechosDoEnunciado, type KatexEngine } from '../lib/math.ts';
+import { letraAlternativa } from '../lib/simulado-attempt.ts';
+import { AlternativasDaQuestao } from './AlternativasDaQuestao.ts';
 import { ImagemDoCartao } from './ImagemDoCartao.ts';
 import { botao, botaoClaro } from './ui.ts';
 
@@ -35,6 +38,8 @@ export interface FilaDoDiaProps {
   setHint: (value: number) => void;
   revealed: boolean;
   setRevealed: (value: boolean) => void;
+  alternativaSelecionada: number | null;
+  selecionarAlternativa: (indice: number) => void;
   answer: (ok: boolean, causa?: string) => void;
   snooze: () => void;
   startSmallCard: (card: Flashcard) => void;
@@ -57,6 +62,7 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
     current, pendentes, feitasHoje, limiteHoje, upcoming, today,
     extraToday, setExtraToday, setNotice, adiantarUma, setCaixaSimulado,
     progress, cards, katex, hint, setHint, revealed, setRevealed,
+    alternativaSelecionada, selecionarAlternativa,
     answer, snooze, startSmallCard, explicacoes, explicacaoRef, cartaoRef, zone,
     lacunasVisiveis, setLacunasVisiveis, enviando, aoPedirAjuda,
     quadroAberto, alternarQuadro,
@@ -103,6 +109,17 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
           botaoClaro(t('btnOpenMiniTest'), () => setCaixaSimulado(true))));
     }
   } else {
+    const alternativas = normalizarAlternativas(current.alternativas, current.correta);
+    const selecionada = alternativas !== null
+      && alternativaSelecionada !== null
+      && alternativaSelecionada >= 0
+      && alternativaSelecionada < alternativas.alternativas.length
+      ? alternativaSelecionada
+      : null;
+    const confirmada = alternativas !== null && revealed && selecionada !== null;
+    const acertou = confirmada && alternativas !== null && selecionada === alternativas.correta;
+    const mostrarAcertei = !confirmada || acertou;
+    const mostrarMotivos = !confirmada || !acertou;
     const dica = cardDica(current);
     const dica2 = cardDica2(current);
     const lacunasNaPergunta = quantasLacunas(current.pergunta);
@@ -143,6 +160,14 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
 
     const acoes = revealed
       ? h('div', {},
+          confirmada && alternativas
+            ? h('div', {
+                'aria-live': 'polite',
+                style: { marginTop: '12px', fontWeight: 600, color: acertou ? VERDE : VERMELHO },
+              }, acertou
+                ? t('customSimCorrect')
+                : t('customSimWrong', { letter: letraAlternativa(alternativas.correta) }))
+            : null,
           h('div', { style: estilos.resposta }, ...renderizarTexto(current.resposta, katex)),
           explicacaoAnterior
             ? h('div', { style: estilos.dica },
@@ -161,19 +186,21 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
               style: { ...estilos.entrada, resize: 'vertical', fontFamily: 'inherit' },
             })),
           h('div', { style: estilos.linha },
-            botao(t('btnCorrect'), VERDE, () => answer(true)),
+            mostrarAcertei ? botao(t('btnCorrect'), VERDE, () => answer(true)) : null,
             botaoClaro(enviando === 'ajuda' ? t('btnOpeningConversation') : t('btnAskHelp'), aoPedirAjuda),
             botaoClaro(t('btnSnooze'), snooze),
             botaoQuadro),
-          h('div', { style: estilos.motivo },
-            h('span', { style: estilos.muted }, t('wrongFor')),
-            CAUSAS.map((causa) => h(primitives.Button, {
-              key: causa,
-              variant: 'outline',
-              size: 'sm',
-              title: causaTexto(t, causa, 'title'),
-              onClick: () => answer(false, causa),
-            }, causaTexto(t, causa, 'label')))))
+          mostrarMotivos
+            ? h('div', { style: estilos.motivo },
+                h('span', { style: estilos.muted }, t('wrongFor')),
+                CAUSAS.map((causa) => h(primitives.Button, {
+                  key: causa,
+                  variant: 'outline',
+                  size: 'sm',
+                  title: causaTexto(t, causa, 'title'),
+                  onClick: () => answer(false, causa),
+                }, causaTexto(t, causa, 'label'))))
+            : null)
       : h('div', { style: estilos.linha },
           hint < 1 && (dica !== '' || dica2 !== '')
             ? botaoClaro(dica !== '' && dica2 !== '' ? t('btnShowHintsPlural') : t('btnShowHintsSingle'), () => setHint(1))
@@ -182,7 +209,13 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
             ? botaoClaro(lacunasNaPergunta === 1 ? t('btnShowGapOne') : t('btnShowGapMany'), () => setLacunasVisiveis(true))
             : null,
           botaoClaro(enviando === 'ajuda' ? t('btnOpeningConversation') : t('btnAskHelp'), aoPedirAjuda),
-          botao(t('btnShowAnswer'), AZUL, () => setRevealed(true)),
+          alternativas
+            ? h(primitives.Button, {
+                variant: 'primary',
+                disabled: selecionada === null,
+                onClick: () => setRevealed(true),
+              }, t('btnConfirmAnswer'))
+            : botao(t('btnShowAnswer'), AZUL, () => setRevealed(true)),
           botaoClaro(t('btnSnooze'), snooze),
           botaoQuadro);
 
@@ -204,6 +237,20 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
       avisoEmpacado,
       h('div', { style: estilos.pergunta }, t('writeOnPaper'),
         ...trechosDoEnunciado(current.pergunta, katex, lacunasVisiveis || revealed, 'dia')),
+      alternativas
+        ? h(AlternativasDaQuestao, {
+            alternativas: alternativas.alternativas,
+            correta: alternativas.correta,
+            selecionada,
+            revelada: revealed,
+            nome: 'dia-' + current.id,
+            aoSelecionar: (indice: number) => {
+              if (!revealed) selecionarAlternativa(indice);
+            },
+            katex,
+            t,
+          })
+        : null,
       blocoDica,
       blocoDica2,
       acoes);

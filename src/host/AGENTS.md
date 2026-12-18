@@ -40,10 +40,10 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 37-39 | `value: unknown` | Função auxiliar `isRecord`. |
-| `newCardId` | 47-49 | `none` | Identificacao de cartao propria, sem depender do relogio. Duas criacoes no |
-| `nextNumero` | 59-68 | `cards: unknown, prefix: string` | Proximo numero da serie, a partir do maior que ja existe. Assim remover um |
-| `buildCard` | 79-104 | `clean: CardSeed, cards: unknown, now: Date, options: { prefix?: string; origem?: 'chat' \| 'manual' } = {}` | Monta o cartao no mesmo formato dos erros proprios. |
+| `isRecord` | 42-44 | `value: unknown` | Função auxiliar `isRecord`. |
+| `newCardId` | 52-54 | `none` | Identificacao de cartao propria, sem depender do relogio. Duas criacoes no |
+| `nextNumero` | 64-73 | `cards: unknown, prefix: string` | Proximo numero da serie, a partir do maior que ja existe. Assim remover um |
+| `buildCard` | 84-111 | `clean: CardSeed, cards: unknown, now: Date, options: { prefix?: string; origem?: 'chat' \| 'manual' } = {}` | Monta o cartao no mesmo formato dos erros proprios. |
 
 ### `dsh-types.ts`
 
@@ -260,12 +260,12 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isRecord` | 26-28 | `value: unknown` | Função auxiliar `isRecord`. |
-| `singleLine` | 30-37 | `value: unknown, label: string, max: number` | Função auxiliar `singleLine`. |
-| `multiLine` | 43-56 | `value: unknown, label: string, max: number` | Texto de resolucao conserva as quebras de linha. Uma conta em tres passos |
-| `normalizeSubmission` | 66-106 | `input: unknown` | Confere e limpa o que o agente mandou. A ferramenta so aceita um cartao |
-| `resolverVariacao` | 115-139 | `state: unknown, entrada: Submission` | Resolve a variacao isomorfa contra o estado. Vale para o chat e para o |
-| `submitDifficulty` | 147-180 | `{ store, input, now = new Date() }: { store: Store; input: unknown; now?: Date }` | Acrescenta uma dificuldade enviada por uma conversa e devolve o cartao |
+| `isRecord` | 29-31 | `value: unknown` | Função auxiliar `isRecord`. |
+| `singleLine` | 33-40 | `value: unknown, label: string, max: number` | Função auxiliar `singleLine`. |
+| `multiLine` | 46-59 | `value: unknown, label: string, max: number` | Texto de resolucao conserva as quebras de linha. Uma conta em tres passos |
+| `normalizeSubmission` | 69-120 | `input: unknown` | Confere e limpa o que o agente mandou. A ferramenta so aceita um cartao |
+| `resolverVariacao` | 129-153 | `state: unknown, entrada: Submission` | Resolve a variacao isomorfa contra o estado. Vale para o chat e para o |
+| `submitDifficulty` | 161-194 | `{ store, input, now = new Date() }: { store: Store; input: unknown; now?: Date }` | Acrescenta uma dificuldade enviada por uma conversa e devolve o cartao |
 
 ### `tool-helpers.ts`
 
@@ -279,11 +279,11 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `causaLabel` | 11-13 | `causa: string` | Função auxiliar `causaLabel`. |
-| `makeTools` | 22-178 | `{ store, settings, refresh, }: { store: Store; settings: ReturnType<typeof createSettings>; refresh: () => Promise<void>; }` | As ferramentas fecham sobre a loja e as preferencias desta aplicacao, em vez |
-| `render` | 80-83 | `_args: unknown, value: unknown` | Função auxiliar `render`. |
-| `execute` | 85-101 | `args: unknown` | Função auxiliar `execute`. |
-| `render` | 147-150 | `_args: unknown, value: unknown` | Função auxiliar `render`. |
-| `execute` | 152-175 | `args: unknown` | Função auxiliar `execute`. |
+| `makeTools` | 22-191 | `{ store, settings, refresh, }: { store: Store; settings: ReturnType<typeof createSettings>; refresh: () => Promise<void>; }` | As ferramentas fecham sobre a loja e as preferencias desta aplicacao, em vez |
+| `render` | 93-96 | `_args: unknown, value: unknown` | Função auxiliar `render`. |
+| `execute` | 98-114 | `args: unknown` | Função auxiliar `execute`. |
+| `render` | 160-163 | `_args: unknown, value: unknown` | Função auxiliar `render`. |
+| `execute` | 165-188 | `args: unknown` | Função auxiliar `execute`. |
 
 ### `workspace.ts`
 
