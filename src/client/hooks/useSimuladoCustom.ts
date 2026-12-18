@@ -62,8 +62,8 @@ const INICIAL: SimuladoCustomUiState = {
 
 /**
  * Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do
- * servidor e controla a tentativa em memória. Nenhuma resposta daqui grava no
- * estado de revisão.
+ * servidor e controla a tentativa em memória. A resposta errada confirmada é
+ * encaminhada ao estado de revisão pelo callback; acerto não grava.
  */
 export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCustomPanelState {
   const { React } = getRuntime();

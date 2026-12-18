@@ -5199,7 +5199,7 @@
   var AMBAR = "var(--dsw-alias-state-warn-primary)";
   var AMBAR_TEXTO = "var(--dsw-alias-state-warn-label)";
   var VERMELHO = "var(--dsw-alias-state-error-primary)";
-  var FOCO_CSS = "[data-flashcards-panel] button:focus-visible,[data-flashcards-panel] input:focus-visible,[data-flashcards-panel] textarea:focus-visible,[data-flashcards-panel] a:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}.fc-input{display:flex;width:100%;box-sizing:border-box;}.fc-input>input{width:100%;min-width:0;}[data-plugin-settings] button:focus-visible,[data-plugin-settings] input:focus-visible,[data-plugin-settings] textarea:focus-visible,[data-plugin-settings] a:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}";
+  var FOCO_CSS = "[data-flashcards-panel] button:focus-visible,[data-flashcards-panel] input:focus-visible,[data-flashcards-panel] textarea:focus-visible,[data-flashcards-panel] a:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}[data-flashcards-panel] [data-quadro-rolagem]:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}.fc-input{display:flex;width:100%;box-sizing:border-box;}.fc-input>input{width:100%;min-width:0;}[data-plugin-settings] button:focus-visible,[data-plugin-settings] input:focus-visible,[data-plugin-settings] textarea:focus-visible,[data-plugin-settings] a:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}";
   var estilos = {
     // O painel precisa rolar por conta propria: a coluna do DSH tem
     // overflow escondido, entao sem height e overflow aqui o conteudo que

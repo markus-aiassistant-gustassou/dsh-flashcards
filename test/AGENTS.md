@@ -186,9 +186,9 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `montarComQuadro` | 13-15 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
-| `preventDefault` | 135-135 | `none` | Função auxiliar `preventDefault`. |
-| `getBoundingClientRect` | 137-137 | `none` | Função auxiliar `getBoundingClientRect`. |
-| `setPointerCapture` | 138-138 | `none` | Função auxiliar `setPointerCapture`. |
+| `preventDefault` | 149-149 | `none` | Função auxiliar `preventDefault`. |
+| `getBoundingClientRect` | 151-151 | `none` | Função auxiliar `getBoundingClientRect`. |
+| `setPointerCapture` | 152-152 | `none` | Função auxiliar `setPointerCapture`. |
 
 ### `render-simulado-custom.test.ts`
 
@@ -228,6 +228,26 @@ Sem funções nomeadas.
 ### `simulado-attempt.test.ts`
 
 Sem funções nomeadas.
+
+### `simulado-custom-hook.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `mesmoDeps` | 30-37 | `anterior: readonly unknown[] \| undefined, atual: readonly unknown[] \| undefined` | Função auxiliar `mesmoDeps`. |
+| `createHarness` | 40-140 | `useHook: (options: HookOptions) => HookState, options: HookOptions` | React mínimo com efeitos: re-renderiza ao mudar estado e roda efeitos pendentes. |
+| `render` | 46-64 | `none` | Função auxiliar `render`. |
+| `createElement` | 67-67 | `none` | Função auxiliar `createElement`. |
+| `useState` | 68-89 | `initial: unknown` | Função auxiliar `useState`. |
+| `useRef` | 90-100 | `initial: unknown` | Função auxiliar `useRef`. |
+| `useEffect` | 101-116 | `effect: () => unknown, deps?: readonly unknown[]` | Função auxiliar `useEffect`. |
+| `estado` | 119-122 | `none` | Função auxiliar `estado`. |
+| `act` | 128-131 | `acao: (valor: HookState) => void` | Função auxiliar `act`. |
+| `settle` | 132-138 | `voltas = 10` | Função auxiliar `settle`. |
+| `carregarHook` | 144-148 | `none` | Função auxiliar `carregarHook`. |
+| `preparar` | 180-214 | `simuladoInicial: SimuladoCustom, retornoInicial = true` | Função auxiliar `preparar`. |
+| `mudarSimulado` | 210-210 | `simulado: SimuladoCustom` | Função auxiliar `mudarSimulado`. |
+| `mudarRetorno` | 211-211 | `valor: boolean` | Função auxiliar `mudarRetorno`. |
+| `restaurar` | 212-212 | `none` | Função auxiliar `restaurar`. |
 
 ### `simulado-custom.test.ts`
 

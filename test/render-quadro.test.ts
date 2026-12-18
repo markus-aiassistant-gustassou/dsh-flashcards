@@ -109,6 +109,20 @@ test('o quadro tem uma folha alta dentro de uma área de rolagem interna', () =>
   assert.equal(estiloCanvas.height, '1200px');
 });
 
+test('a área de rolagem do quadro pode receber foco e mostra o foco visível', () => {
+  const arvore = montarComQuadro();
+  const rolagem = acharPorProp(arvore, 'data-quadro-rolagem', '');
+  assert.ok(rolagem, 'falta a área de rolagem do quadro');
+  assert.equal(rolagem.props.role, 'region');
+  assert.equal(rolagem.props.tabIndex, 0);
+  assert.equal(rolagem.props['aria-label'], 'Área de rolagem do quadro');
+  const estilo = acharTipo(arvore, 'style');
+  const css = (estilo ? estilo.children : [])
+    .filter((filho): filho is string => typeof filho === 'string')
+    .join('');
+  assert.match(css, /\[data-flashcards-panel\] \[data-quadro-rolagem\]:focus-visible\{/);
+});
+
 test('Mover tela marca a ferramenta ativa e deixa o toque rolar sem desenhar', () => {
   const arvore = montar(estadoVazio, { 54: true, 57: 'mover' });
   const escrever = acharBotao(arvore, 'Escrever');
