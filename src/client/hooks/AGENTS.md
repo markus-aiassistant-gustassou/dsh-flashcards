@@ -64,9 +64,9 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useHostPulse` | 25-72 | `options: UseHostPulseOptions` | Única tarefa de polling do painel: confere o pulso a cada dez segundos e |
-| `check` | 37-60 | `none` | Função auxiliar `check`. |
-| `onWake` | 62-62 | `none` | Função auxiliar `onWake`. |
+| `useHostPulse` | 25-86 | `options: UseHostPulseOptions` | Única tarefa de polling do painel: confere o pulso a cada dez segundos e |
+| `check` | 38-74 | `none` | Função auxiliar `check`. |
+| `onWake` | 76-76 | `none` | Função auxiliar `onWake`. |
 
 ### `useHostSettingsState.ts`
 

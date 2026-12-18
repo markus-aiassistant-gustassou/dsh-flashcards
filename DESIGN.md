@@ -949,11 +949,11 @@ O painel virou dois componentes: `RevisaoPanel` chama os hooks e `RevisaoPanelVi
 
 Os cálculos derivados do estado e da fila ficaram em `deriveCore`, memorizado por estado, dia, teto, extra e foco; busca, filtros, constância e evolução têm memo própria. Terminar um traço do quadro atualiza só `QuadroDaSessao` e o canvas, que guardam os traços da sessão sem passarem pelo estado raiz.
 
-As três tarefas de polling viraram uma: `GET /dsh-flashcards/pulse` devolve tokens de arquivo para estado, preferências, simulado e fontes (o de fontes combina o arquivo de bloqueios e o de preferências), e `useHostPulse` mantém um único temporizador de dez segundos e um único par de ouvintes de foco e visibilidade. Um canal que falha mantém o token antigo para tentar de novo; respostas depois de desmontar são ignoradas, inclusive nos envios de `useHostSync`.
+As três tarefas de polling viraram uma: `GET /dsh-flashcards/pulse` devolve tokens de arquivo para estado, preferências, simulado e fontes (o de fontes combina o arquivo de bloqueios e o de preferências), e `useHostPulse` mantém um único temporizador de dez segundos e um único par de ouvintes de foco e visibilidade. Como os quatro canais já são carregados na montagem do painel, o primeiro pulso só guarda os tokens como linha de base e não repete as buscas; um pulso com erro ou sem tokens não grava a linha de base. Um canal que falha mantém o token antigo para tentar de novo; respostas depois de desmontar são ignoradas, inclusive nos envios de `useHostSync`.
 
 #### Escritas do host
 
-`settings.update(patch)` valida o lote inteiro antes do I/O e aplica todos os campos em uma única trava, leitura e escrita atômica; a rota `POST /settings` usa uma chamada só. `store.read` dispensa a trava quando o arquivo está na versão atual e só migra ou põe em quarentena dentro da trava, relendo o disco na dupla checagem. `saveImage` grava com `writeAtomic` e regrava arquivo de tamanho diferente, e `clearBlocked` usa a mesma trava de `recordBlocked`.
+`settings.update(patch)` valida o lote inteiro antes do I/O e aplica todos os campos em uma única trava, leitura e escrita atômica; a rota `POST /settings` só recusa corpo sem campo conhecido e delega a validação a `normalizeSettingsUpdate`, convertendo `SettingsValidationError` em 400 e deixando falhas internas subirem como 500. `store.read` dispensa a trava quando o arquivo está na versão atual e só migra ou põe em quarentena dentro da trava, relendo o disco na dupla checagem. `saveImage` grava com `writeAtomic` e regrava arquivo de tamanho diferente, e `clearBlocked` usa a mesma trava de `recordBlocked`.
 
 #### Duplicação
 

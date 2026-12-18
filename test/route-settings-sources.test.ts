@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { PREFIX } from '../src/host/route.ts';
+import { SettingsValidationError } from '../src/host/settings.ts';
 import { makeReq, run, withStore } from './fixtures/route-harness.ts';
 
 test('as preferências de fontes são lidas e gravadas pela rota', async () => {
@@ -171,5 +172,32 @@ test('settings grava vários campos do mesmo POST de uma só vez', async () => {
     const leitura = await run(handler, makeReq('GET', PREFIX + '/settings'));
     assert.equal(leitura.json.settings.examName, 'Fuvest');
     assert.deepEqual(leitura.json.settings.allowedDomains, ['exemplo.com.br']);
+  });
+});
+
+test('settings recusa corpo só com campo desconhecido', async () => {
+  await withStore(async (handler) => {
+    const res = await run(handler, makeReq('POST', PREFIX + '/settings', { desconhecido: true }));
+    assert.equal(res.statusCode, 400);
+    assert.match(res.json.error.message, /falta/);
+  });
+});
+
+test('settings converte erro de validação de update em 400', async () => {
+  await withStore(async (handler, _store, _dir, settings) => {
+    settings.update = async () => { throw new SettingsValidationError('campo recusado'); };
+    const res = await run(handler, makeReq('POST', PREFIX + '/settings', { dailyLimit: 9 }));
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.json.error.code, 'bad-body');
+    assert.equal(res.json.error.message, 'campo recusado');
+  });
+});
+
+test('settings mantém erro interno de update como 500', async () => {
+  await withStore(async (handler, _store, _dir, settings) => {
+    settings.update = async () => { throw new Error('falha de disco'); };
+    const res = await run(handler, makeReq('POST', PREFIX + '/settings', { dailyLimit: 9 }));
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.json.error.message, 'falha de disco');
   });
 });

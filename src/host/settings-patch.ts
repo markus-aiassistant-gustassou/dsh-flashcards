@@ -3,6 +3,9 @@ import { isValidTimeZone } from '../shared/logic.ts';
 import { parseAllowedDomains } from '../shared/sources.ts';
 import { checkWorkspaceRoots, parseWorkspaceRoots } from './workspace.ts';
 
+/** Erro de campo invalido em um ajuste em lote, distinguido pela rota. */
+export class SettingsValidationError extends Error {}
+
 /** Campos que um ajuste atomico pode atualizar de uma vez. */
 export interface SettingsUpdate {
   submitFromChats?: boolean;
@@ -57,60 +60,60 @@ export function normalizeSettingsUpdate(
   const clean: SettingsPatch = {};
   if (patch.submitFromChats !== undefined) {
     if (typeof patch.submitFromChats !== 'boolean') {
-      throw new Error('submitFromChats precisa ser verdadeiro ou falso');
+      throw new SettingsValidationError('submitFromChats precisa ser verdadeiro ou falso');
     }
     clean.submitFromChats = patch.submitFromChats;
   }
   if (patch.timeZone !== undefined) {
     if (typeof patch.timeZone !== 'string' || !isValidTimeZone(patch.timeZone)) {
-      throw new Error('timeZone invalido');
+      throw new SettingsValidationError('timeZone invalido');
     }
     clean.timeZone = patch.timeZone;
   }
   if (patch.dailyLimit !== undefined) {
     if (!isValidDailyLimit(patch.dailyLimit)) {
-      throw new Error('dailyLimit precisa ser um inteiro de 1 a ' + config.daily.maxLimit);
+      throw new SettingsValidationError('dailyLimit precisa ser um inteiro de 1 a ' + config.daily.maxLimit);
     }
     clean.dailyLimit = Number(patch.dailyLimit);
   }
   if (patch.sourcesEnabled !== undefined) {
     if (typeof patch.sourcesEnabled !== 'boolean') {
-      throw new Error('sourcesEnabled precisa ser verdadeiro ou falso');
+      throw new SettingsValidationError('sourcesEnabled precisa ser verdadeiro ou falso');
     }
     clean.sourcesEnabled = patch.sourcesEnabled;
   }
   if (patch.allowSourceRequests !== undefined) {
     if (typeof patch.allowSourceRequests !== 'boolean') {
-      throw new Error('allowSourceRequests precisa ser verdadeiro ou falso');
+      throw new SettingsValidationError('allowSourceRequests precisa ser verdadeiro ou falso');
     }
     clean.allowSourceRequests = patch.allowSourceRequests;
   }
   if (patch.allowedDomains !== undefined) {
     const parsed = parseAllowedDomains(patch.allowedDomains);
-    if (!parsed.ok) throw new Error(parsed.motivo);
+    if (!parsed.ok) throw new SettingsValidationError(parsed.motivo);
     clean.allowedDomains = parsed.domains;
   }
   if (patch.workspaceRoots !== undefined) {
     const pastas = parseWorkspaceRoots(patch.workspaceRoots);
-    if (!pastas.ok) throw new Error(pastas.motivo);
+    if (!pastas.ok) throw new SettingsValidationError(pastas.motivo);
     if (options.checkExists !== false) {
       const problema = checkWorkspaceRoots(pastas.roots);
-      if (problema) throw new Error(problema);
+      if (problema) throw new SettingsValidationError(problema);
     }
     clean.workspaceRoots = pastas.roots;
   }
   if (patch.examName !== undefined) {
-    if (typeof patch.examName !== 'string') throw new Error('examName precisa ser texto');
+    if (typeof patch.examName !== 'string') throw new SettingsValidationError('examName precisa ser texto');
     const nome = patch.examName.trim();
-    if (nome.length > 80) throw new Error('examName precisa ter até 80 caracteres');
-    if (/[\r\n]/.test(nome)) throw new Error('examName nao pode ter quebra de linha');
+    if (nome.length > 80) throw new SettingsValidationError('examName precisa ter até 80 caracteres');
+    if (/[\r\n]/.test(nome)) throw new SettingsValidationError('examName nao pode ter quebra de linha');
     clean.examName = nome;
   }
   if (patch.examDate !== undefined) {
-    if (typeof patch.examDate !== 'string') throw new Error('examDate precisa ser texto');
+    if (typeof patch.examDate !== 'string') throw new SettingsValidationError('examDate precisa ser texto');
     const dia = patch.examDate.trim();
     if (!isValidExamDate(dia)) {
-      throw new Error('examDate precisa ser uma data AAAA-MM-DD válida');
+      throw new SettingsValidationError('examDate precisa ser vazio ou uma data AAAA-MM-DD válida');
     }
     clean.examDate = dia;
   }

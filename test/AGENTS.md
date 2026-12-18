@@ -114,10 +114,11 @@ Sem funções nomeadas.
 | `esperar` | 96-99 | `none` | Função auxiliar `esperar`. |
 | `resposta` | 101-103 | `body: unknown` | Função auxiliar `resposta`. |
 | `handler` | 124-124 | `canal: string` | Função auxiliar `handler`. |
-| `resolver` | 160-160 | `none` | Função auxiliar `resolver`. |
-| `registrar` | 199-199 | `nome: string` | Função auxiliar `registrar`. |
-| `registrar` | 260-260 | `nome: string` | Função auxiliar `registrar`. |
-| `resolverPost` | 267-267 | `none` | Função auxiliar `resolverPost`. |
+| `handler` | 174-174 | `canal: string` | Função auxiliar `handler`. |
+| `resolver` | 202-202 | `none` | Função auxiliar `resolver`. |
+| `registrar` | 241-241 | `nome: string` | Função auxiliar `registrar`. |
+| `registrar` | 302-302 | `nome: string` | Função auxiliar `registrar`. |
+| `resolverPost` | 309-309 | `none` | Função auxiliar `resolverPost`. |
 
 ### `client-queue.test.ts`
 

@@ -14,7 +14,7 @@ import {
   type SettingsUpdate,
 } from './settings-patch.ts';
 
-export { isValidDailyLimit, isValidExamDate } from './settings-patch.ts';
+export { isValidDailyLimit, isValidExamDate, SettingsValidationError } from './settings-patch.ts';
 export type { SettingsUpdate } from './settings-patch.ts';
 
 export const SETTINGS_NAME = 'settings.json';

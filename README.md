@@ -464,7 +464,7 @@ No topo do painel aparece onde está salvando: "salvo no disco", "salvo no naveg
 Os dois aparelhos precisam abrir o mesmo DSH. Como o progresso fica no disco desse servidor, o arquivo é o mesmo para os dois.
 
 
-O painel consulta a cada dez segundos e quando a aba volta ao foco um pulso leve no host. Só quando o token de um arquivo muda ele busca o estado, as preferências, o simulado ou a lista de fontes correspondente. Se o outro aparelho respondeu um cartão, ele aparece aqui. Se uma conversa enviou uma dificuldade nova, o aviso diz isso. A gravação também passa pela fusão, então os dois aparelhos não se sobrescrevem. Uma falha passageira de gravação não desliga a sincronização: o canal que falhou continua pendente e a próxima checagem tenta de novo.
+O painel consulta a cada dez segundos e quando a aba volta ao foco um pulso leve no host. O primeiro pulso só registra os tokens como linha de base, porque o painel já carrega estado, preferências, simulado e fontes ao abrir. Depois disso, só quando o token de um arquivo muda ele busca o estado, as preferências, o simulado ou a lista de fontes correspondente. Se o outro aparelho respondeu um cartão, ele aparece aqui. Se uma conversa enviou uma dificuldade nova, o aviso diz isso. A gravação também passa pela fusão, então os dois aparelhos não se sobrescrevem. Uma falha passageira de gravação não desliga a sincronização: o canal que falhou continua pendente e a próxima checagem tenta de novo.
 
 ## Comando de linha
 

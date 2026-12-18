@@ -157,16 +157,16 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `isValidExamDate` | 33-41 | `value: unknown` | Data de prova: vazio ou uma data real no formato AAAA-MM-DD. |
-| `isValidDailyLimit` | 44-47 | `value: unknown` | Função auxiliar `isValidDailyLimit`. |
-| `normalizeSettingsUpdate` | 53-118 | `patch: SettingsUpdate, options: { checkExists?: boolean } = {}` | Valida e normaliza todos os campos de um lote antes de qualquer I/O. |
+| `isValidExamDate` | 36-44 | `value: unknown` | Data de prova: vazio ou uma data real no formato AAAA-MM-DD. |
+| `isValidDailyLimit` | 47-50 | `value: unknown` | Função auxiliar `isValidDailyLimit`. |
+| `normalizeSettingsUpdate` | 56-121 | `patch: SettingsUpdate, options: { checkExists?: boolean } = {}` | Valida e normaliza todos os campos de um lote antes de qualquer I/O. |
 
 ### `settings-route.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `hasOwn` | 15-17 | `body: Record<string, unknown>, key: string` | Função auxiliar `hasOwn`. |
-| `handleSettingsRoute` | 28-142 | `req: IncomingMessage, res: ServerResponse, settings: ReturnType<typeof createSettings>` | Atende GET e POST de /settings. O POST valida todos os campos presentes |
+| `hasOwn` | 12-14 | `body: Record<string, unknown>, key: string` | Função auxiliar `hasOwn`. |
+| `handleSettingsRoute` | 25-71 | `req: IncomingMessage, res: ServerResponse, settings: ReturnType<typeof createSettings>` | Atende GET e POST de /settings. O POST entrega o lote ao settings.update, que |
 
 ### `settings.ts`
 

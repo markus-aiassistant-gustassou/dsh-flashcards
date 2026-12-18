@@ -8559,6 +8559,7 @@
     const handlersRef = React.useRef(options.handlers);
     handlersRef.current = options.handlers;
     const tokensRef = React.useRef({});
+    const linhaDeBaseRef = React.useRef(false);
     const busyRef = React.useRef(false);
     const aliveRef = React.useRef({ alive: true });
     const intervalMs = options.intervalMs ?? 1e4;
@@ -8574,7 +8575,18 @@
           return response.json();
         }).then(async (data) => {
           if (!aliveRef.current.alive) return;
-          const tokens = isRecord(data) && isRecord(data.tokens) ? data.tokens : {};
+          if (!isRecord(data) || !isRecord(data.tokens)) return;
+          const tokens = data.tokens;
+          if (!linhaDeBaseRef.current) {
+            linhaDeBaseRef.current = true;
+            const base = {};
+            for (const canal of CANAIS) {
+              const valor = tokens[canal];
+              if (typeof valor === "string") base[canal] = valor;
+            }
+            tokensRef.current = base;
+            return;
+          }
           for (const canal of CANAIS) {
             const valor = tokens[canal];
             if (typeof valor !== "string") continue;

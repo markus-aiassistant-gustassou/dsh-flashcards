@@ -2075,6 +2075,8 @@ function checkWorkspaceRoots(roots) {
 }
 
 // src/host/settings-patch.ts
+var SettingsValidationError = class extends Error {
+};
 function isValidExamDate(value) {
   if (value === "") return true;
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -2092,60 +2094,60 @@ function normalizeSettingsUpdate(patch, options = {}) {
   const clean = {};
   if (patch.submitFromChats !== void 0) {
     if (typeof patch.submitFromChats !== "boolean") {
-      throw new Error("submitFromChats precisa ser verdadeiro ou falso");
+      throw new SettingsValidationError("submitFromChats precisa ser verdadeiro ou falso");
     }
     clean.submitFromChats = patch.submitFromChats;
   }
   if (patch.timeZone !== void 0) {
     if (typeof patch.timeZone !== "string" || !isValidTimeZone(patch.timeZone)) {
-      throw new Error("timeZone invalido");
+      throw new SettingsValidationError("timeZone invalido");
     }
     clean.timeZone = patch.timeZone;
   }
   if (patch.dailyLimit !== void 0) {
     if (!isValidDailyLimit(patch.dailyLimit)) {
-      throw new Error("dailyLimit precisa ser um inteiro de 1 a " + config.daily.maxLimit);
+      throw new SettingsValidationError("dailyLimit precisa ser um inteiro de 1 a " + config.daily.maxLimit);
     }
     clean.dailyLimit = Number(patch.dailyLimit);
   }
   if (patch.sourcesEnabled !== void 0) {
     if (typeof patch.sourcesEnabled !== "boolean") {
-      throw new Error("sourcesEnabled precisa ser verdadeiro ou falso");
+      throw new SettingsValidationError("sourcesEnabled precisa ser verdadeiro ou falso");
     }
     clean.sourcesEnabled = patch.sourcesEnabled;
   }
   if (patch.allowSourceRequests !== void 0) {
     if (typeof patch.allowSourceRequests !== "boolean") {
-      throw new Error("allowSourceRequests precisa ser verdadeiro ou falso");
+      throw new SettingsValidationError("allowSourceRequests precisa ser verdadeiro ou falso");
     }
     clean.allowSourceRequests = patch.allowSourceRequests;
   }
   if (patch.allowedDomains !== void 0) {
     const parsed = parseAllowedDomains(patch.allowedDomains);
-    if (!parsed.ok) throw new Error(parsed.motivo);
+    if (!parsed.ok) throw new SettingsValidationError(parsed.motivo);
     clean.allowedDomains = parsed.domains;
   }
   if (patch.workspaceRoots !== void 0) {
     const pastas = parseWorkspaceRoots(patch.workspaceRoots);
-    if (!pastas.ok) throw new Error(pastas.motivo);
+    if (!pastas.ok) throw new SettingsValidationError(pastas.motivo);
     if (options.checkExists !== false) {
       const problema = checkWorkspaceRoots(pastas.roots);
-      if (problema) throw new Error(problema);
+      if (problema) throw new SettingsValidationError(problema);
     }
     clean.workspaceRoots = pastas.roots;
   }
   if (patch.examName !== void 0) {
-    if (typeof patch.examName !== "string") throw new Error("examName precisa ser texto");
+    if (typeof patch.examName !== "string") throw new SettingsValidationError("examName precisa ser texto");
     const nome = patch.examName.trim();
-    if (nome.length > 80) throw new Error("examName precisa ter at\xE9 80 caracteres");
-    if (/[\r\n]/.test(nome)) throw new Error("examName nao pode ter quebra de linha");
+    if (nome.length > 80) throw new SettingsValidationError("examName precisa ter at\xE9 80 caracteres");
+    if (/[\r\n]/.test(nome)) throw new SettingsValidationError("examName nao pode ter quebra de linha");
     clean.examName = nome;
   }
   if (patch.examDate !== void 0) {
-    if (typeof patch.examDate !== "string") throw new Error("examDate precisa ser texto");
+    if (typeof patch.examDate !== "string") throw new SettingsValidationError("examDate precisa ser texto");
     const dia = patch.examDate.trim();
     if (!isValidExamDate(dia)) {
-      throw new Error("examDate precisa ser uma data AAAA-MM-DD v\xE1lida");
+      throw new SettingsValidationError("examDate precisa ser vazio ou uma data AAAA-MM-DD v\xE1lida");
     }
     clean.examDate = dia;
   }

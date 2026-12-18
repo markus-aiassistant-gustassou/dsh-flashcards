@@ -129,13 +129,15 @@ test('o pulso usa um único timer e só chama o canal cujo token mudou', async (
     assert.equal(requisoes, 0, 'o pulso não roda antes do primeiro intervalo');
     janela.intervalo.fn();
     await esperar();
-    assert.deepEqual(chamadas.sort(), ['settings', 'simulado', 'sources', 'state']);
-    chamadas.length = 0;
+    assert.equal(requisoes, 1);
+    assert.deepEqual(chamadas, [], 'o primeiro pulso só grava a linha de base');
     janela.intervalo.fn();
     await esperar();
+    assert.equal(requisoes, 2);
     assert.deepEqual(chamadas, [], 'tokens iguais não deveriam relê nenhum canal');
     janela.intervalo.fn();
     await esperar();
+    assert.equal(requisoes, 3);
     assert.deepEqual(chamadas, ['state']);
     chamadas.length = 0;
     janela.documento.visibilityState = 'hidden';
@@ -147,6 +149,46 @@ test('o pulso usa um único timer e só chama o canal cujo token mudou', async (
     await esperar();
     assert.equal(requisoes, 4);
     assert.deepEqual(chamadas, []);
+  } finally {
+    harness.unmount();
+    (globalThis as unknown as Record<string, unknown>).fetch = fetchOriginal;
+  }
+});
+
+test('um primeiro pulso com erro ou sem tokens não grava a linha de base', async () => {
+  const harness = criarHarness();
+  initializeRuntime((specifier) => specifier === 'react' ? harness.React : {});
+  const janela = instalarJanela();
+  const chamadas: string[] = [];
+  let passo = 0;
+  const fetchOriginal = globalThis.fetch;
+  (globalThis as unknown as Record<string, unknown>).fetch = () => {
+    passo += 1;
+    if (passo === 1) return Promise.resolve({ ok: false, status: 500, json: async () => ({}) });
+    if (passo === 2) return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    if (passo === 3) return resposta({ tokens: { state: 's1', settings: 'c1', simulado: 'm1', sources: 'f1' } });
+    return resposta({ tokens: { state: 's1', settings: 'c2', simulado: 'm1', sources: 'f1' } });
+  };
+  try {
+    const { useHostPulse } = await import('../src/client/hooks/useHostPulse.ts');
+    const handler = (canal: string) => async () => { chamadas.push(canal); return true; };
+    harness.render(() => useHostPulse({
+      handlers: { state: handler('state'), settings: handler('settings'), simulado: handler('simulado'), sources: handler('sources') },
+    }));
+    const tick = janela.intervalo.fn;
+    assert.ok(tick);
+    tick();
+    await esperar();
+    assert.deepEqual(chamadas, [], 'pulso com erro não deveria chamar canal');
+    tick();
+    await esperar();
+    assert.deepEqual(chamadas, [], 'resposta sem tokens não deveria chamar canal');
+    tick();
+    await esperar();
+    assert.deepEqual(chamadas, [], 'o primeiro pulso válido só deveria gravar a linha de base');
+    tick();
+    await esperar();
+    assert.deepEqual(chamadas, ['settings']);
   } finally {
     harness.unmount();
     (globalThis as unknown as Record<string, unknown>).fetch = fetchOriginal;
