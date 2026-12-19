@@ -10,6 +10,8 @@ export interface FerramentasProps {
   alternarMini: () => void;
   simuladoCustomAberto: boolean;
   alternarSimuladoCustom: () => void;
+  simuladoCustomMinimizado?: boolean;
+  restaurarSimuladoCustom?: () => void;
   showForm: boolean;
   setShowForm: (value: boolean) => void;
   imagemRef: Ref<HTMLInputElement>;
@@ -23,12 +25,20 @@ export function Ferramentas(props: FerramentasProps): ReactElement {
   const { h } = getRuntime();
   const {
     caixaSimulado, alternarMini, simuladoCustomAberto, alternarSimuladoCustom,
+    simuladoCustomMinimizado, restaurarSimuladoCustom,
     showForm, setShowForm,
     imagemRef, aoEscolherArquivo, last, undo,
   } = props;
   const t = typeof props.t === 'function' ? props.t : defaultT;
+  const customMinimizado = simuladoCustomAberto && simuladoCustomMinimizado === true;
+  const rotuloCustom = customMinimizado
+    ? t('btnRestoreSim')
+    : (simuladoCustomAberto ? t('btnCloseCustomSim') : t('btnCustomSim'));
+  const aoClicarCustom = customMinimizado && typeof restaurarSimuladoCustom === 'function'
+    ? restaurarSimuladoCustom
+    : alternarSimuladoCustom;
   return h('div', { style: { ...estilos.linha, marginTop: '14px' } },
-    botaoAzul(simuladoCustomAberto ? t('btnCloseCustomSim') : t('btnCustomSim'), alternarSimuladoCustom),
+    botaoAzul(rotuloCustom, aoClicarCustom),
     botaoClaro(caixaSimulado ? t('btnCloseMiniTest') : t('btnMiniTest'), alternarMini),
     botaoClaro(showForm ? t('btnCloseForm') : t('btnNewDifficulty'), () => setShowForm(!showForm)),
     h('input', {

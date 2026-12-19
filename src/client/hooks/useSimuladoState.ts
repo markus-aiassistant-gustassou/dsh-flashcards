@@ -6,6 +6,9 @@ import type { SimuladoFiltroStatus, SimuladoState } from '../types.ts';
 export interface SimuladoPanelState {
   simulado: SimuladoState | null;
   setSimulado: Dispatch<SetStateAction<SimuladoState | null>>;
+  minimizado: boolean;
+  setMinimizado: Dispatch<SetStateAction<boolean>>;
+  alternarMinimizado: () => void;
   caixaSimulado: boolean;
   setCaixaSimulado: Dispatch<SetStateAction<boolean>>;
   simuladoQtd: number;
@@ -24,9 +27,10 @@ export interface SimuladoPanelState {
   setFaixaDias: Dispatch<SetStateAction<number>>;
 }
 
-export function useSimuladoState(inicial: SimuladoState | null = null): SimuladoPanelState {
+export function useSimuladoState(inicial: SimuladoState | null = null, minimizadoInicial = false): SimuladoPanelState {
   const { React } = getRuntime();
   const [simulado, setSimulado] = React.useState<SimuladoState | null>(inicial);
+  const [minimizado, setMinimizado] = React.useState(minimizadoInicial);
   const [caixaSimulado, setCaixaSimulado] = React.useState(false);
   const [simuladoQtd, setSimuladoQtd] = React.useState(10);
   const [simuladoSegundos, setSimuladoSegundos] = React.useState(150);
@@ -36,7 +40,9 @@ export function useSimuladoState(inicial: SimuladoState | null = null): Simulado
   const [treinoLivre, setTreinoLivre] = React.useState(false);
   const [faixaDias, setFaixaDias] = React.useState(CONSTANCIA_DIAS);
   return {
-    simulado, setSimulado, caixaSimulado, setCaixaSimulado, simuladoQtd, setSimuladoQtd,
+    simulado, setSimulado, minimizado, setMinimizado,
+    alternarMinimizado: () => setMinimizado((atual) => !atual),
+    caixaSimulado, setCaixaSimulado, simuladoQtd, setSimuladoQtd,
     simuladoSegundos, setSimuladoSegundos, simuladoMateria, setSimuladoMateria,
     simuladoArea, setSimuladoArea, simuladoStatus, setSimuladoStatus,
     treinoLivre, setTreinoLivre, faixaDias, setFaixaDias,

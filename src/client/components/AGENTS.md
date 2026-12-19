@@ -74,7 +74,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `Ferramentas` | 22-43 | `props: FerramentasProps` | Função auxiliar `Ferramentas`. |
+| `Ferramentas` | 24-53 | `props: FerramentasProps` | Função auxiliar `Ferramentas`. |
 
 ### `FilaDoDia.ts`
 
@@ -171,7 +171,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanelView` | 35-382 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
+| `RevisaoPanelView` | 35-388 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
 
 ### `RumoProva.ts`
 
@@ -183,7 +183,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoBloco` | 31-152 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
+| `SimuladoBloco` | 33-176 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
 
 ### `SimuladoCaixa.ts`
 
@@ -195,8 +195,8 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoCustomBloco` | 38-187 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
-| `acoesDoSimulado` | 55-66 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
+| `SimuladoCustomBloco` | 40-206 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
+| `acoesDoSimulado` | 57-71 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
 
 ### `TemaCartaoLinha.ts`
 

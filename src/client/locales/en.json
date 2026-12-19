@@ -279,6 +279,8 @@
   "time3min": "3 min",
   "btnStart": "Start",
   "simProgress": "Mini test · {current} of {total}",
+  "btnMinimizeSim": "Minimize",
+  "btnRestoreSim": "Restore test",
   "simFilterAttention": "only needs attention",
   "simFilterStuck": "only stuck",
   "simFilterFree": "free practice",

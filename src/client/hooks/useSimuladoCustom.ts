@@ -20,6 +20,7 @@ import { serviceOf } from '../lib/services.ts';
 export interface SimuladoCustomUiState {
   simulado: SimuladoCustom | null;
   aberto: boolean;
+  minimizado: boolean;
   carregando: boolean;
   tentativa: SimuladoCustomTentativa | null;
   iniciandoChat: boolean;
@@ -41,6 +42,7 @@ export interface SimuladoCustomActions {
   gerarNovoSimulado: () => void;
   recarregar: () => Promise<boolean>;
   aplicarSessaoSalva: (secao: SecaoCustomSessao) => void;
+  alternarMinimizado: () => void;
 }
 
 export interface SimuladoCustomPanelState extends SimuladoCustomUiState, SimuladoCustomActions {}
@@ -60,6 +62,7 @@ export interface UseSimuladoCustomOptions {
 const INICIAL: SimuladoCustomUiState = {
   simulado: null,
   aberto: false,
+  minimizado: false,
   carregando: false,
   tentativa: null,
   iniciandoChat: false,
@@ -88,6 +91,29 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
   const falhaAvisadaRef = React.useRef(false);
   const gerandoRef = React.useRef(false);
 
+  const restaurarDaSecao = (
+    secao: SecaoCustomSessao | null,
+    simulado: SimuladoCustom,
+    atual: SimuladoCustomUiState,
+  ): SimuladoCustomUiState | null => {
+    if (tocouRef.current || !secao || secao.simuladoId !== simulado.id) return null;
+    const restaurada = tentativaDaSecao(secao, simulado, atual.tentativa);
+    if (!restaurada && !secao.aberto) return null;
+    tocouRef.current = true;
+    if (restaurada) {
+      processadasRef.current = restaurada.respostas.length;
+      simuladoProcessadoRef.current = simulado.id;
+    }
+    return {
+      ...atual,
+      aberto: true,
+      minimizado: secao.minimizado,
+      tentativa: restaurada ?? atual.tentativa ?? criarTentativa(),
+      avisoRevisao: false,
+      confirmandoNovo: false,
+    };
+  };
+
   const carregar = (): Promise<boolean> => {
     if (typeof fetch !== 'function' || !aliveRef.current.alive) return Promise.resolve(false);
     return fetch(HOST_SIMULADO, { headers: { accept: 'application/json' } })
@@ -110,6 +136,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
               ...atual,
               simulado: null,
               tentativa: null,
+              minimizado: false,
               carregando: false,
               avisoRevisao: false,
               confirmandoNovo: false,
@@ -121,33 +148,18 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
         const anterior = idAtualRef.current;
         idAtualRef.current = simulado.id;
         setUi((atual) => {
+          const restaurado = restaurarDaSecao(sessaoInicial, simulado, atual);
           if (anterior === simulado.id && atual.simulado && atual.simulado.id === simulado.id) {
-            const restaurada = tocouRef.current ? null : tentativaDaSecao(sessaoInicial, simulado, atual.tentativa);
-            if (!restaurada) return atual.carregando ? { ...atual, carregando: false } : atual;
-            tocouRef.current = true;
-            processadasRef.current = restaurada.respostas.length;
-            simuladoProcessadoRef.current = simulado.id;
-            return {
-              ...atual,
-              carregando: false,
-              aberto: atual.aberto || (sessaoInicial?.aberto ?? false),
-              tentativa: restaurada,
-              avisoRevisao: false,
-              confirmandoNovo: false,
-            };
+            return restaurado
+              ? { ...restaurado, carregando: false }
+              : (atual.carregando ? { ...atual, carregando: false } : atual);
           }
-          const restaurada = tocouRef.current ? null : tentativaDaSecao(sessaoInicial, simulado, atual.tentativa);
-          if (restaurada) {
-            tocouRef.current = true;
-            processadasRef.current = restaurada.respostas.length;
-            simuladoProcessadoRef.current = simulado.id;
-          }
+          if (restaurado) return { ...restaurado, simulado, carregando: false };
           return {
             ...atual,
             simulado,
             carregando: false,
-            aberto: restaurada ? (atual.aberto || (sessaoInicial?.aberto ?? false)) : atual.aberto,
-            tentativa: restaurada ?? (atual.aberto ? criarTentativa() : null),
+            tentativa: atual.aberto ? criarTentativa() : null,
             avisoRevisao: false,
             confirmandoNovo: false,
           };
@@ -225,6 +237,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
     setUi((atual) => ({
       ...atual,
       aberto: true,
+      minimizado: false,
       carregando: atual.simulado === null,
       tentativa: atual.simulado ? (atual.tentativa ?? criarTentativa()) : atual.tentativa,
     }));
@@ -269,7 +282,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
   const refazer = (): void => {
     if (ui.simulado) tocouRef.current = true;
     setUi((atual) => (atual.simulado
-      ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false, confirmandoNovo: false }
+      ? { ...atual, tentativa: criarTentativa(), minimizado: false, avisoRevisao: false, confirmandoNovo: false }
       : atual));
   };
 
@@ -338,6 +351,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
           ...atual,
           simulado: null,
           tentativa: null,
+          minimizado: false,
           carregando: false,
           avisoRevisao: false,
           confirmandoNovo: false,
@@ -354,25 +368,19 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
 
   const aplicarSessaoSalva = (secao: SecaoCustomSessao): void => {
     setUi((atual) => {
-      if (!atual.simulado || tocouRef.current) return atual;
-      const restaurada = tentativaDaSecao(secao, atual.simulado, atual.tentativa);
-      if (!restaurada) return atual;
-      tocouRef.current = true;
-      processadasRef.current = restaurada.respostas.length;
-      simuladoProcessadoRef.current = atual.simulado.id;
-      return {
-        ...atual,
-        aberto: atual.aberto || secao.aberto,
-        tentativa: restaurada,
-        avisoRevisao: false,
-        confirmandoNovo: false,
-      };
+      if (!atual.simulado) return atual;
+      return restaurarDaSecao(secao, atual.simulado, atual) ?? atual;
     });
+  };
+
+  const alternarMinimizado = (): void => {
+    setUi((atual) => (atual.aberto ? { ...atual, minimizado: !atual.minimizado } : atual));
   };
 
   return {
     ...ui,
     aplicarSessaoSalva,
+    alternarMinimizado,
     alternar,
     fechar,
     selecionar,

@@ -89,6 +89,7 @@ test('a tentativa salva é restaurada sem registrar o erro outra vez', async () 
       salvoEm: '2026-12-19T12:00:00.000Z',
       simuladoId: 'sim-a',
       aberto: true,
+      minimizado: false,
       tentativa: {
         indice: 0,
         selecionada: 0,
@@ -112,12 +113,69 @@ test('a tentativa salva é restaurada sem registrar o erro outra vez', async () 
   }
 });
 
+test('seção salva aberta sem tentativa volta aberta, minimizada e com tentativa nova', async () => {
+  const ctx = await prepararSimuladoCustom(SIMULADO_A, true, {
+    sessaoInicial: {
+      salvoEm: '2026-12-19T12:00:00.000Z',
+      simuladoId: 'sim-a',
+      aberto: true,
+      minimizado: true,
+      tentativa: null,
+    },
+  });
+  try {
+    const estado = await ctx.harness.settle();
+    assert.equal(estado.aberto, true);
+    assert.equal(estado.minimizado, true);
+    assert.deepEqual(estado.tentativa, {
+      indice: 0,
+      selecionada: null,
+      fase: 'respondendo',
+      respostas: [],
+    });
+    assert.equal(ctx.chamadas.length, 0);
+  } finally {
+    ctx.restaurar();
+  }
+});
+
+test('minimizar e restaurar alternam o estado sem tocar na tentativa', async () => {
+  const ctx = await prepararSimuladoCustom(SIMULADO_A, true, {
+    sessaoInicial: {
+      salvoEm: '2026-12-19T12:00:00.000Z',
+      simuladoId: 'sim-a',
+      aberto: true,
+      minimizado: true,
+      tentativa: {
+        indice: 0,
+        selecionada: 2,
+        fase: 'corrigida',
+        respostas: [{ escolhida: 2, correta: true }],
+      },
+    },
+  });
+  try {
+    let estado = await ctx.harness.settle();
+    assert.equal(estado.minimizado, true);
+    ctx.harness.act((valor) => valor.alternarMinimizado());
+    estado = await ctx.harness.settle();
+    assert.equal(estado.minimizado, false);
+    assert.equal(estado.tentativa?.fase, 'corrigida');
+    ctx.harness.act((valor) => valor.alternarMinimizado());
+    estado = await ctx.harness.settle();
+    assert.equal(estado.minimizado, true);
+  } finally {
+    ctx.restaurar();
+  }
+});
+
 test('tentativa salva de outro simulado é ignorada', async () => {
   const ctx = await prepararSimuladoCustom(SIMULADO_A, true, {
     sessaoInicial: {
       salvoEm: '2026-12-19T12:00:00.000Z',
       simuladoId: 'sim-b',
       aberto: true,
+      minimizado: false,
       tentativa: {
         indice: 0,
         selecionada: 0,

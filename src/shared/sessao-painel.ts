@@ -53,6 +53,7 @@ export interface MiniSimuladoSalvo {
 /** Seção do mini simulado, com o instante da gravação. */
 export interface SecaoMiniSessao {
   readonly salvoEm: string;
+  readonly minimizado: boolean;
   readonly estado: MiniSimuladoSalvo | null;
 }
 
@@ -78,6 +79,7 @@ export interface SecaoCustomSessao {
   readonly salvoEm: string;
   readonly simuladoId: string;
   readonly aberto: boolean;
+  readonly minimizado: boolean;
   readonly tentativa: TentativaCustomSalva | null;
 }
 
@@ -195,7 +197,7 @@ function normalizarMini(bruto: unknown): MiniSimuladoSalvo | null {
 
 function normalizarSecaoMini(bruto: unknown): SecaoMiniSessao | null {
   if (!isRecord(bruto)) return null;
-  return { salvoEm: carimboDe(bruto), estado: normalizarMini(bruto.estado) };
+  return { salvoEm: carimboDe(bruto), minimizado: bruto.minimizado === true, estado: normalizarMini(bruto.estado) };
 }
 
 function normalizarTentativa(bruto: unknown): TentativaCustomSalva | null {
@@ -227,6 +229,7 @@ function normalizarSecaoCustom(bruto: unknown): SecaoCustomSessao | null {
     salvoEm: carimboDe(bruto),
     simuladoId,
     aberto: bruto.aberto === true,
+    minimizado: bruto.minimizado === true,
     tentativa: normalizarTentativa(bruto.tentativa),
   };
 }

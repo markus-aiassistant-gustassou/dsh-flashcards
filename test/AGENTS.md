@@ -293,6 +293,10 @@ Sem funções nomeadas.
 | `montarCustom` | 37-39 | `estado: Record<string, unknown>` | Função auxiliar `montarCustom`. |
 | `botoes` | 41-43 | `arvore: unknown` | Função auxiliar `botoes`. |
 
+### `render-simulado-minimizado.test.ts`
+
+Sem funções nomeadas.
+
 ### `render-simulado.test.ts`
 
 Sem funções nomeadas.
@@ -378,7 +382,7 @@ Sem funções nomeadas.
 | --- | --- | --- | --- |
 | `resolver` | 17-19 | `proximo: unknown, atual: T` | Função auxiliar `resolver`. |
 | `carregarMotor` | 23-30 | `none` | Função auxiliar `carregarMotor`. |
-| `criarCenario` | 32-94 | `modulo: EngineModule, cards: unknown[], progress: Record<string, unknown>, ajustesSim: Record<string, unknown> = {}` | Função auxiliar `criarCenario`. |
+| `criarCenario` | 32-99 | `modulo: EngineModule, cards: unknown[], progress: Record<string, unknown>, ajustesSim: Record<string, unknown> = {}` | Função auxiliar `criarCenario`. |
 
 ### `simulado-host.test.ts`
 

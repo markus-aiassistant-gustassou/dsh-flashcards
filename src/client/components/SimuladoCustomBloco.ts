@@ -15,6 +15,8 @@ export interface SimuladoCustomBlocoProps {
   iniciandoChat: boolean;
   katex: KatexEngine | null;
   selecionar: (indice: number) => void;
+  minimizado?: boolean;
+  alternarMinimizado?: () => void;
   confirmar: () => void;
   avancar: () => void;
   refazer: () => void;
@@ -62,6 +64,9 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
     }
     return h('div', { style: { ...estilos.linha, marginTop: '10px' } },
       mostrarRecomecar ? botaoClaro(t('btnRestartSim'), refazer) : null,
+      typeof props.alternarMinimizado === 'function'
+        ? botaoClaro(t('btnMinimizeSim'), props.alternarMinimizado)
+        : null,
       botaoClaro(t('btnNewCustomSim'), () => props.pedirGeracaoNovo?.()));
   };
 
@@ -83,6 +88,20 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
               disabled: iniciandoChat,
               onClick: iniciarChat,
             }, t('btnCreateSimInChat'))));
+  }
+
+  if (props.minimizado) {
+    return h('div', { ref: raizRef, 'data-custom-simulado-minimizado': '', style: estilos.caixa },
+      h('div', { style: estilos.subtitulo }, simulado.titulo),
+      tentativa
+        ? h('div', { style: estilos.meta }, tentativa.fase === 'resumo'
+            ? t('customSimFinishedTitle')
+            : t('customSimProgress', { current: tentativa.indice + 1, total: simulado.questoes.length }))
+        : null,
+      h('div', { style: { ...estilos.linha, marginTop: '8px' } },
+        botao(t('btnRestoreSim'), AZUL, () => props.alternarMinimizado?.()),
+        botaoClaro(t('btnClose'), fechar),
+        botaoQuadro));
   }
 
   if (!tentativa) {

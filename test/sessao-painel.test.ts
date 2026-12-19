@@ -126,6 +126,19 @@ test('os tetos de traços cortam a cópia em vez de deixar crescer', () => {
   assert.equal(total, 5, 'no máximo cinco pontos no total');
 });
 
+test('minimizado é preservado quando verdadeiro e falso nos outros casos', () => {
+  const brutoMini = miniBruto(0);
+  (brutoMini as unknown as Record<string, unknown>).minimizado = true;
+  const brutoCustom = {
+    salvoEm: '2026-12-19T12:00:00.000Z', simuladoId: 'sim-a', aberto: true, minimizado: 'sim', tentativa: null,
+  };
+  const doc = normalizeSessaoPainel({ mini: brutoMini, custom: brutoCustom }, LIMITES);
+  assert.equal(doc.mini?.minimizado, true);
+  assert.equal(doc.custom?.minimizado, false);
+  const antigo = normalizeSessaoPainel({ mini: miniBruto(0) }, LIMITES);
+  assert.equal(antigo.mini?.minimizado, false, 'documento antigo sem o campo nasce desminimizado');
+});
+
 test('a fusão escolhe a seção mais nova e no empate fica a local', () => {
   const local: SessaoPainelDocumento = normalizeSessaoPainel({
     mini: miniBruto(1),

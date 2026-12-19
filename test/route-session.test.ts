@@ -30,6 +30,7 @@ const DOC = {
   versao: 1,
   mini: {
     salvoEm: '2026-12-19T12:00:00.000Z',
+    minimizado: true,
     estado: {
       itens: ['q1', 'q2'],
       indice: 1,
@@ -71,6 +72,7 @@ test('GET session sem retrato devolve nulo e POST grava para o GET seguinte', as
     const postado = await run(handler, makeReq('POST', PREFIX + '/session', { sessao: DOC }));
     assert.equal(postado.statusCode, 200);
     assert.equal(postado.json.sessao.mini.estado.indice, 1);
+    assert.equal(postado.json.sessao.mini.minimizado, true);
 
     const depois = await run(handler, makeReq('GET', PREFIX + '/session'));
     assert.equal(depois.json.sessao.mini.estado.indice, 1);

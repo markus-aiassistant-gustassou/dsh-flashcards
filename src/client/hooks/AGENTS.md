@@ -157,7 +157,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useRevisaoPanel` | 59-140 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
+| `useRevisaoPanel` | 59-143 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
 
 ### `useRevisaoUiState.ts`
 
@@ -172,54 +172,56 @@
 | `useSessaoInicial` | 44-48 | `none` | Lê uma vez o retrato local, para os estados nascerem já restaurados. |
 | `agora` | 50-52 | `none` | Função auxiliar `agora`. |
 | `enviarDocumento` | 54-62 | `doc: SessaoPainelDocumento, keepalive = false` | Função auxiliar `enviarDocumento`. |
-| `useSessaoPainel` | 69-284 | `options: UseSessaoPainelOptions` | Grava cada seção na cópia local assim que muda e sincroniza com o servidor. |
-| `agendarEnvio` | 91-97 | `doc: SessaoPainelDocumento` | Função auxiliar `agendarEnvio`. |
-| `salvarMini` | 99-105 | `estado: SimuladoState \| null` | Função auxiliar `salvarMini`. |
-| `salvarCustom` | 107-114 | `secaoBase: Omit<SecaoCustomSessao, 'salvoEm'>` | Função auxiliar `salvarCustom`. |
-| `salvarQuadro` | 116-129 | `campos: CamposSessaoQuadro` | Função auxiliar `salvarQuadro`. |
-| `aoSumir` | 227-259 | `none` | Função auxiliar `aoSumir`. |
-| `aoEsconder` | 260-262 | `none` | Função auxiliar `aoEsconder`. |
+| `useSessaoPainel` | 69-292 | `options: UseSessaoPainelOptions` | Grava cada seção na cópia local assim que muda e sincroniza com o servidor. |
+| `agendarEnvio` | 94-100 | `doc: SessaoPainelDocumento` | Função auxiliar `agendarEnvio`. |
+| `salvarMini` | 102-109 | `estado: SimuladoState \| null, minimizado: boolean` | Função auxiliar `salvarMini`. |
+| `salvarCustom` | 111-118 | `secaoBase: Omit<SecaoCustomSessao, 'salvoEm'>` | Função auxiliar `salvarCustom`. |
+| `salvarQuadro` | 120-133 | `campos: CamposSessaoQuadro` | Função auxiliar `salvarQuadro`. |
+| `aoSumir` | 233-267 | `none` | Função auxiliar `aoSumir`. |
+| `aoEsconder` | 268-270 | `none` | Função auxiliar `aoEsconder`. |
 
 ### `useSimuladoCustom.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useSimuladoCustom` | 75-388 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
-| `carregar` | 91-173 | `none` | Função auxiliar `carregar`. |
-| `alternar` | 215-232 | `none` | Função auxiliar `alternar`. |
-| `fechar` | 234-236 | `none` | Função auxiliar `fechar`. |
-| `selecionar` | 238-247 | `indice: number` | Função auxiliar `selecionar`. |
-| `confirmar` | 249-256 | `none` | Função auxiliar `confirmar`. |
-| `avancar` | 258-267 | `none` | Função auxiliar `avancar`. |
-| `refazer` | 269-274 | `none` | Função auxiliar `refazer`. |
-| `iniciarChat` | 276-300 | `none` | Função auxiliar `iniciarChat`. |
-| `pedirGeracaoNovo` | 302-306 | `none` | Função auxiliar `pedirGeracaoNovo`. |
-| `cancelarGeracaoNovo` | 308-310 | `none` | Função auxiliar `cancelarGeracaoNovo`. |
-| `gerarNovoSimulado` | 317-353 | `none` | Função auxiliar `gerarNovoSimulado`. |
-| `aplicarSessaoSalva` | 355-371 | `secao: SecaoCustomSessao` | Função auxiliar `aplicarSessaoSalva`. |
+| `useSimuladoCustom` | 78-396 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
+| `restaurarDaSecao` | 94-115 | `secao: SecaoCustomSessao \| null, simulado: SimuladoCustom, atual: SimuladoCustomUiState` | Função auxiliar `restaurarDaSecao`. |
+| `carregar` | 117-185 | `none` | Função auxiliar `carregar`. |
+| `alternar` | 227-245 | `none` | Função auxiliar `alternar`. |
+| `fechar` | 247-249 | `none` | Função auxiliar `fechar`. |
+| `selecionar` | 251-260 | `indice: number` | Função auxiliar `selecionar`. |
+| `confirmar` | 262-269 | `none` | Função auxiliar `confirmar`. |
+| `avancar` | 271-280 | `none` | Função auxiliar `avancar`. |
+| `refazer` | 282-287 | `none` | Função auxiliar `refazer`. |
+| `iniciarChat` | 289-313 | `none` | Função auxiliar `iniciarChat`. |
+| `pedirGeracaoNovo` | 315-319 | `none` | Função auxiliar `pedirGeracaoNovo`. |
+| `cancelarGeracaoNovo` | 321-323 | `none` | Função auxiliar `cancelarGeracaoNovo`. |
+| `gerarNovoSimulado` | 330-367 | `none` | Função auxiliar `gerarNovoSimulado`. |
+| `aplicarSessaoSalva` | 369-374 | `secao: SecaoCustomSessao` | Função auxiliar `aplicarSessaoSalva`. |
+| `alternarMinimizado` | 376-378 | `none` | Função auxiliar `alternarMinimizado`. |
 
 ### `useSimuladoEngine.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `faseValida` | 38-42 | `value: unknown, fallback: SimuladoFase` | Função auxiliar `faseValida`. |
-| `useSimuladoEngine` | 44-246 | `options: UseSimuladoEngineOptions` | Função auxiliar `useSimuladoEngine`. |
+| `useSimuladoEngine` | 44-247 | `options: UseSimuladoEngineOptions` | Função auxiliar `useSimuladoEngine`. |
 | `escolherMateriaSimulado` | 90-93 | `materia: string` | Função auxiliar `escolherMateriaSimulado`. |
 | `escolherAreaSimulado` | 95-100 | `area: string` | Função auxiliar `escolherAreaSimulado`. |
-| `abrirBateria` | 102-125 | `lista: ReturnType<typeof montarSimulado>, filtros: SimuladoFiltros` | Função auxiliar `abrirBateria`. |
-| `iniciarSimulado` | 127-151 | `none` | Função auxiliar `iniciarSimulado`. |
-| `treinarTema` | 153-171 | `key: string, label: string` | Função auxiliar `treinarTema`. |
-| `revelarSimulado` | 173-177 | `none` | Função auxiliar `revelarSimulado`. |
-| `marcarSimulado` | 179-201 | `ok: boolean, causa?: string` | Função auxiliar `marcarSimulado`. |
-| `pularSimulado` | 203-218 | `none` | Função auxiliar `pularSimulado`. |
-| `proximaSimulado` | 220-235 | `none` | Função auxiliar `proximaSimulado`. |
-| `fecharSimulado` | 237-240 | `none` | Função auxiliar `fecharSimulado`. |
+| `abrirBateria` | 102-126 | `lista: ReturnType<typeof montarSimulado>, filtros: SimuladoFiltros` | Função auxiliar `abrirBateria`. |
+| `iniciarSimulado` | 128-152 | `none` | Função auxiliar `iniciarSimulado`. |
+| `treinarTema` | 154-172 | `key: string, label: string` | Função auxiliar `treinarTema`. |
+| `revelarSimulado` | 174-178 | `none` | Função auxiliar `revelarSimulado`. |
+| `marcarSimulado` | 180-202 | `ok: boolean, causa?: string` | Função auxiliar `marcarSimulado`. |
+| `pularSimulado` | 204-219 | `none` | Função auxiliar `pularSimulado`. |
+| `proximaSimulado` | 221-236 | `none` | Função auxiliar `proximaSimulado`. |
+| `fecharSimulado` | 238-241 | `none` | Função auxiliar `fecharSimulado`. |
 
 ### `useSimuladoState.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useSimuladoState` | 27-44 | `inicial: SimuladoState \| null = null` | Função auxiliar `useSimuladoState`. |
+| `useSimuladoState` | 30-50 | `inicial: SimuladoState \| null = null, minimizadoInicial = false` | Função auxiliar `useSimuladoState`. |
 
 ### `useSources.ts`
 

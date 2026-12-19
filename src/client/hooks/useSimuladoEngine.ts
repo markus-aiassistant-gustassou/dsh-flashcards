@@ -48,16 +48,16 @@ export function useSimuladoEngine(options: UseSimuladoEngineOptions): SimuladoAc
   const { setNotice } = base;
   const { setResultado } = ui;
   const {
-    simulado, setSimulado, caixaSimulado, setCaixaSimulado, simuladoQtd,
+    simulado, setSimulado, minimizado, setMinimizado, caixaSimulado, setCaixaSimulado, simuladoQtd,
     simuladoSegundos, simuladoMateria, setSimuladoMateria, simuladoArea,
     setSimuladoArea, simuladoStatus, treinoLivre,
   } = sim;
   const { setLacunasVisiveis } = questions;
   const { stateRef, simuladoRef, raizRef } = refs;
 
-  // Um segundo por vez enquanto a questao do simulado esta correndo.
+  // Um segundo por vez enquanto a questao corre e o bloco não está minimizado.
   React.useEffect(() => {
-    if (!simulado || simulado.fase !== 'pergunta') return undefined;
+    if (!simulado || simulado.fase !== 'pergunta' || minimizado) return undefined;
     const timer = setInterval(() => {
       setSimulado((atual) => {
         if (!atual) return atual;
@@ -72,7 +72,7 @@ export function useSimuladoEngine(options: UseSimuladoEngineOptions): SimuladoAc
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [simulado ? simulado.fase : '', simulado ? simulado.indice : -1]);
+  }, [simulado ? simulado.fase : '', simulado ? simulado.indice : -1, minimizado]);
 
   React.useEffect(() => {
     if (simulado && simulado.esgotado && simulado.fase === 'revelado') {
@@ -116,6 +116,7 @@ export function useSimuladoEngine(options: UseSimuladoEngineOptions): SimuladoAc
       filtros,
       livre: treinoLivre,
     });
+    setMinimizado(false);
     setCaixaSimulado(false);
     setResultado(null);
     setLacunasVisiveis(false);

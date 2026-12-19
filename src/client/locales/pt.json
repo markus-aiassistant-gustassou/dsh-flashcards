@@ -279,6 +279,8 @@
   "time3min": "3 min",
   "btnStart": "Começar",
   "simProgress": "Mini-simulado · {current} de {total}",
+  "btnMinimizeSim": "Minimizar",
+  "btnRestoreSim": "Restaurar simulado",
   "simFilterAttention": "só atenção",
   "simFilterStuck": "só empacados",
   "simFilterFree": "treino livre",

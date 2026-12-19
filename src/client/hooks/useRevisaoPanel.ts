@@ -64,7 +64,10 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
   const host = useHostSettingsState();
   const ui = useRevisaoUiState();
   const display = useDisplayRuntimeState();
-  const sim = useSimuladoState((sessaoInicial?.mini?.estado ?? null) as SimuladoState | null);
+  const sim = useSimuladoState(
+    (sessaoInicial?.mini?.estado ?? null) as SimuladoState | null,
+    sessaoInicial?.mini?.minimizado ?? false,
+  );
   const sources = useSourcesState();
   const questions = useQuestionsState();
   const refs = usePanelRefs(base.state);

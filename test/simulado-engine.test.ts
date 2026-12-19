@@ -36,6 +36,7 @@ function criarCenario(
   ajustesSim: Record<string, unknown> = {},
 ) {
   let simulado: SimuladoCapturado | null = null;
+  let minimizadoCapturado = ajustesSim.minimizado === true;
   let caixa = true;
   let resultado: unknown = 'inicial';
   let lacunas: unknown = true;
@@ -45,6 +46,9 @@ function criarCenario(
   const sim = {
     simulado: null,
     setSimulado: (proximo: unknown) => { simulado = proximo as SimuladoCapturado | null; },
+    minimizado: minimizadoCapturado,
+    setMinimizado: (proximo: unknown) => { minimizadoCapturado = resolver(proximo, minimizadoCapturado); },
+    alternarMinimizado: () => { minimizadoCapturado = !minimizadoCapturado; },
     caixaSimulado: true,
     setCaixaSimulado: (proximo: unknown) => { caixa = resolver(proximo, caixa); },
     simuladoQtd: 10,
@@ -84,6 +88,7 @@ function criarCenario(
   return {
     acoes,
     simulado: () => simulado,
+    minimizado: () => minimizadoCapturado,
     caixa: () => caixa,
     resultado: () => resultado,
     lacunas: () => lacunas,
@@ -150,4 +155,18 @@ test('o mini-simulado comum continua usando só cartões com erro e sem tema', a
   assert.ok(simulado, 'deveria abrir o mini-simulado comum');
   assert.deepEqual([...simulado.itens].sort(), ['g1', 't1', 't2']);
   assert.equal(simulado.filtros.tema, '');
+});
+
+test('bateria nova nasce desminimizada mesmo com o minimizado ligado antes', async () => {
+  const modulo = await carregarMotor();
+  const cenario = criarCenario(
+    modulo,
+    CARTOES_DE_TEMA,
+    { t1: { misses: 2 } },
+    { simuladoMateria: '', simuladoArea: '', simuladoStatus: 'todos', minimizado: true },
+  );
+  assert.equal(cenario.minimizado(), true);
+  cenario.acoes.iniciarSimulado();
+  assert.ok(cenario.simulado(), 'deveria abrir a bateria');
+  assert.equal(cenario.minimizado(), false);
 });

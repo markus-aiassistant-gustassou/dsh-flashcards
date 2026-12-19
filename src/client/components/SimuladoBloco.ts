@@ -23,6 +23,8 @@ export interface SimuladoBlocoProps {
   fecharSimulado: () => void;
   lacunasVisiveis: boolean;
   setLacunasVisiveis: (value: boolean) => void;
+  minimizado?: boolean;
+  alternarMinimizado?: () => void;
   quadroAberto: boolean;
   alternarQuadro: () => void;
   t?: Translator;
@@ -40,6 +42,9 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
     props.quadroAberto ? t('btnCloseBoard') : t('btnOpenBoard'),
     props.alternarQuadro,
   );
+  const botaoMinimizar = typeof props.alternarMinimizado === 'function'
+    ? botaoClaro(t('btnMinimizeSim'), props.alternarMinimizado)
+    : null;
   const resumoS = resumirSimulado(simulado, cards);
 
   const cardSimulado = simulado.fase !== 'resumo'
@@ -58,6 +63,23 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
     if (simulado.livre) partes.push(t('simFilterFree'));
     return partes.join(' · ');
   })();
+
+  if (props.minimizado) {
+    return h('div', { 'data-simulado-minimizado': '', style: estilos.caixa },
+      h('div', { style: { ...estilos.meta, display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' } },
+        h('span', {}, simulado.fase === 'resumo'
+          ? t('simFinishedTitle')
+          : t('simProgress', { current: simulado.indice + 1, total: simulado.itens.length })),
+        h('span', {
+          style: { fontWeight: 600, color: simulado.restante <= 15 ? VERMELHO : AZUL },
+          'aria-live': 'off',
+        }, formatarSegundos(simulado.restante))),
+      rotuloSimulado ? h('div', { style: estilos.muted }, rotuloSimulado) : null,
+      h('div', { style: { ...estilos.linha, marginTop: '8px' } },
+        botao(t('btnRestoreSim'), AZUL, () => props.alternarMinimizado?.()),
+        botaoClaro(t('btnClose'), fecharSimulado),
+        botaoQuadro));
+  }
 
   if (simulado.fase === 'resumo') {
     return h('div', { style: estilos.caixa },
@@ -99,6 +121,7 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
           + (item.esgotado ? t('simTimeUp') : '')))),
       h('div', { style: { ...estilos.linha, marginTop: '10px' } },
         botao(t('btnNewSim'), AZUL, iniciarSimulado),
+        botaoMinimizar,
         botaoClaro(t('btnClose'), fecharSimulado)));
   }
 
@@ -146,7 +169,8 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
       h('span', {
         style: { fontWeight: 600, color: simulado.restante <= 15 ? VERMELHO : AZUL },
         'aria-live': 'off',
-      }, formatarSegundos(simulado.restante))),
+      }, formatarSegundos(simulado.restante)),
+      botaoMinimizar),
     rotuloSimulado ? h('div', { style: estilos.muted }, rotuloSimulado) : null,
     conteudo);
 }

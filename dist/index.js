@@ -3018,7 +3018,7 @@ function normalizarMini(bruto) {
 }
 function normalizarSecaoMini(bruto) {
   if (!isRecord(bruto)) return null;
-  return { salvoEm: carimboDe(bruto), estado: normalizarMini(bruto.estado) };
+  return { salvoEm: carimboDe(bruto), minimizado: bruto.minimizado === true, estado: normalizarMini(bruto.estado) };
 }
 function normalizarTentativa(bruto) {
   if (!isRecord(bruto)) return null;
@@ -3041,6 +3041,7 @@ function normalizarSecaoCustom(bruto) {
     salvoEm: carimboDe(bruto),
     simuladoId,
     aberto: bruto.aberto === true,
+    minimizado: bruto.minimizado === true,
     tentativa: normalizarTentativa(bruto.tentativa)
   };
 }

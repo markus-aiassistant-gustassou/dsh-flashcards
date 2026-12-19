@@ -72,7 +72,8 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
   const [quadroRemoto, setQuadroRemoto] = React.useState<SecaoQuadroSessao | null>(null);
   const envioTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const miniAtualRef = React.useRef<SimuladoState | null>(sim.simulado);
-  const customAtualRef = React.useRef({ id: '', aberto: false, tentativa: custom.tentativa });
+  const miniMinimizadoRef = React.useRef(sim.minimizado);
+  const customAtualRef = React.useRef({ id: '', aberto: false, minimizado: false, tentativa: custom.tentativa });
   const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
   const ultimoMiniRef = React.useRef<string | null>(null);
   const ultimoCustomRef = React.useRef<string | null>(null);
@@ -81,9 +82,11 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
   const customSujaRef = React.useRef(false);
   const prefsSujaRef = React.useRef(false);
   miniAtualRef.current = sim.simulado;
+  miniMinimizadoRef.current = sim.minimizado;
   customAtualRef.current = {
     id: custom.simulado?.id ?? '',
     aberto: custom.aberto,
+    minimizado: custom.minimizado,
     tentativa: custom.tentativa,
   };
   prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta };
@@ -96,9 +99,10 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
     }, ESPERA_ENVIO_MS);
   };
 
-  const salvarMini = (estado: SimuladoState | null): void => {
+  const salvarMini = (estado: SimuladoState | null, minimizado: boolean): void => {
     const secao: SecaoMiniSessao = {
       salvoEm: agora(),
+      minimizado,
       estado: estado as unknown as SecaoMiniSessao['estado'],
     };
     agendarEnvio(gravarSecaoLocal('mini', secao));
@@ -142,36 +146,37 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
           duracao: atual.duracao,
           livre: atual.livre,
           filtros: atual.filtros,
+          minimizado: miniMinimizadoRef.current,
         });
     if (ultimoMiniRef.current === significado) return undefined;
     const primeiro = ultimoMiniRef.current === null;
     ultimoMiniRef.current = significado;
     if (primeiro) return undefined;
     miniSujaRef.current = true;
-    salvarMini(atual);
+    salvarMini(atual, miniMinimizadoRef.current);
     return undefined;
-  }, [sim.simulado]);
+  }, [sim.simulado, sim.minimizado]);
 
   React.useEffect(() => {
-    if (!sim.simulado || sim.simulado.fase !== 'pergunta') return undefined;
+    if (!sim.simulado || sim.simulado.fase !== 'pergunta' || sim.minimizado) return undefined;
     const timer = setInterval(() => {
       const atual = miniAtualRef.current;
-      if (atual) salvarMini(atual);
+      if (atual) salvarMini(atual, miniMinimizadoRef.current);
     }, INTERVALO_RESTANTE_MS);
     return () => clearInterval(timer);
-  }, [sim.simulado ? sim.simulado.fase : '', sim.simulado ? sim.simulado.indice : -1]);
+  }, [sim.simulado ? sim.simulado.fase : '', sim.simulado ? sim.simulado.indice : -1, sim.minimizado]);
 
   React.useEffect(() => {
     const id = custom.simulado?.id ?? '';
-    const assinatura = JSON.stringify({ id, aberto: custom.aberto, tentativa: custom.tentativa });
+    const assinatura = JSON.stringify({ id, aberto: custom.aberto, minimizado: custom.minimizado, tentativa: custom.tentativa });
     if (ultimoCustomRef.current === assinatura) return undefined;
     const primeiro = ultimoCustomRef.current === null;
     ultimoCustomRef.current = assinatura;
     if (primeiro) return undefined;
     customSujaRef.current = true;
-    salvarCustom({ simuladoId: id, aberto: custom.aberto, tentativa: custom.tentativa });
+    salvarCustom({ simuladoId: id, aberto: custom.aberto, minimizado: custom.minimizado, tentativa: custom.tentativa });
     return undefined;
-  }, [custom.tentativa, custom.aberto, custom.simulado ? custom.simulado.id : '']);
+  }, [custom.tentativa, custom.aberto, custom.minimizado, custom.simulado ? custom.simulado.id : '']);
 
   React.useEffect(() => {
     const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
@@ -201,6 +206,7 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
           const secMini = remoto.mini;
           if (secMini && secMini.salvoEm > (inicial?.mini?.salvoEm ?? '') && !miniSujaRef.current) {
             sim.setSimulado(secMini.estado as unknown as SimuladoState | null);
+            sim.setMinimizado(secMini.minimizado);
           }
           const secCustom = remoto.custom;
           if (secCustom && secCustom.salvoEm > (inicial?.custom?.salvoEm ?? '') && !customSujaRef.current) {
@@ -227,6 +233,7 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
     const aoSumir = (): void => {
       let doc = gravarSecaoLocal('mini', {
         salvoEm: agora(),
+        minimizado: miniMinimizadoRef.current,
         estado: miniAtualRef.current as unknown as SecaoMiniSessao['estado'],
       });
       const atualCustom = customAtualRef.current;
@@ -236,6 +243,7 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
             salvoEm: agora(),
             simuladoId: atualCustom.id,
             aberto: atualCustom.aberto,
+            minimizado: atualCustom.minimizado,
             tentativa: atualCustom.tentativa,
           });
       const baseQuadro: SecaoQuadroSessao = doc.quadro ?? {

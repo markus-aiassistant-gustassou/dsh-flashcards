@@ -279,6 +279,8 @@
   "time3min": "3 min",
   "btnStart": "Empezar",
   "simProgress": "Mini simulacro · {current} de {total}",
+  "btnMinimizeSim": "Minimizar",
+  "btnRestoreSim": "Restaurar simulacro",
   "simFilterAttention": "solo atención",
   "simFilterStuck": "solo atascados",
   "simFilterFree": "práctica libre",

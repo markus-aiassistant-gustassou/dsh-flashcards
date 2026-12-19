@@ -2467,6 +2467,8 @@
     time3min: "3 min",
     btnStart: "Start",
     simProgress: "Mini test \xB7 {current} of {total}",
+    btnMinimizeSim: "Minimize",
+    btnRestoreSim: "Restore test",
     simFilterAttention: "only needs attention",
     simFilterStuck: "only stuck",
     simFilterFree: "free practice",
@@ -3038,6 +3040,8 @@
     time3min: "3 min",
     btnStart: "Empezar",
     simProgress: "Mini simulacro \xB7 {current} de {total}",
+    btnMinimizeSim: "Minimizar",
+    btnRestoreSim: "Restaurar simulacro",
     simFilterAttention: "solo atenci\xF3n",
     simFilterStuck: "solo atascados",
     simFilterFree: "pr\xE1ctica libre",
@@ -3609,6 +3613,8 @@
     time3min: "3 min",
     btnStart: "Come\xE7ar",
     simProgress: "Mini-simulado \xB7 {current} de {total}",
+    btnMinimizeSim: "Minimizar",
+    btnRestoreSim: "Restaurar simulado",
     simFilterAttention: "s\xF3 aten\xE7\xE3o",
     simFilterStuck: "s\xF3 empacados",
     simFilterFree: "treino livre",
@@ -4180,6 +4186,8 @@
     time3min: "3\u5206\u949F",
     btnStart: "\u5F00\u59CB",
     simProgress: "\u5C0F\u6D4B\u9A8C \xB7 \u7B2C{current}/{total}\u9898",
+    btnMinimizeSim: "\u6700\u5C0F\u5316",
+    btnRestoreSim: "\u6062\u590D\u6D4B\u9A8C",
     simFilterAttention: "\u4EC5\u9700\u5173\u6CE8",
     simFilterStuck: "\u4EC5\u5361\u58F3",
     simFilterFree: "\u81EA\u7531\u7EC3\u4E60",
@@ -6910,9 +6918,10 @@
   }
 
   // src/client/hooks/useSimuladoState.ts
-  function useSimuladoState(inicial = null) {
+  function useSimuladoState(inicial = null, minimizadoInicial = false) {
     const { React } = getRuntime();
     const [simulado, setSimulado] = React.useState(inicial);
+    const [minimizado, setMinimizado] = React.useState(minimizadoInicial);
     const [caixaSimulado, setCaixaSimulado] = React.useState(false);
     const [simuladoQtd, setSimuladoQtd] = React.useState(10);
     const [simuladoSegundos, setSimuladoSegundos] = React.useState(150);
@@ -6924,6 +6933,9 @@
     return {
       simulado,
       setSimulado,
+      minimizado,
+      setMinimizado,
+      alternarMinimizado: () => setMinimizado((atual) => !atual),
       caixaSimulado,
       setCaixaSimulado,
       simuladoQtd,
@@ -7830,6 +7842,8 @@
     const {
       simulado,
       setSimulado,
+      minimizado,
+      setMinimizado,
       caixaSimulado,
       setCaixaSimulado,
       simuladoQtd,
@@ -7844,7 +7858,7 @@
     const { setLacunasVisiveis } = questions;
     const { stateRef, simuladoRef, raizRef } = refs;
     React.useEffect(() => {
-      if (!simulado || simulado.fase !== "pergunta") return void 0;
+      if (!simulado || simulado.fase !== "pergunta" || minimizado) return void 0;
       const timer = setInterval(() => {
         setSimulado((atual) => {
           if (!atual) return atual;
@@ -7859,7 +7873,7 @@
         });
       }, 1e3);
       return () => clearInterval(timer);
-    }, [simulado ? simulado.fase : "", simulado ? simulado.indice : -1]);
+    }, [simulado ? simulado.fase : "", simulado ? simulado.indice : -1, minimizado]);
     React.useEffect(() => {
       if (simulado && simulado.esgotado && simulado.fase === "revelado") {
         setNotice(t("noticeTimeUp"));
@@ -7894,6 +7908,7 @@
         filtros,
         livre: treinoLivre
       });
+      setMinimizado(false);
       setCaixaSimulado(false);
       setResultado(null);
       setLacunasVisiveis(false);
@@ -8451,6 +8466,7 @@
   var INICIAL = {
     simulado: null,
     aberto: false,
+    minimizado: false,
     carregando: false,
     tentativa: null,
     iniciandoChat: false,
@@ -8476,6 +8492,24 @@
     const jaCarregouRef = React.useRef(false);
     const falhaAvisadaRef = React.useRef(false);
     const gerandoRef = React.useRef(false);
+    const restaurarDaSecao = (secao, simulado, atual) => {
+      if (tocouRef.current || !secao || secao.simuladoId !== simulado.id) return null;
+      const restaurada = tentativaDaSecao(secao, simulado, atual.tentativa);
+      if (!restaurada && !secao.aberto) return null;
+      tocouRef.current = true;
+      if (restaurada) {
+        processadasRef.current = restaurada.respostas.length;
+        simuladoProcessadoRef.current = simulado.id;
+      }
+      return {
+        ...atual,
+        aberto: true,
+        minimizado: secao.minimizado,
+        tentativa: restaurada ?? atual.tentativa ?? criarTentativa(),
+        avisoRevisao: false,
+        confirmandoNovo: false
+      };
+    };
     const carregar = () => {
       if (typeof fetch !== "function" || !aliveRef.current.alive) return Promise.resolve(false);
       return fetch(HOST_SIMULADO, { headers: { accept: "application/json" } }).then(async (response) => {
@@ -8494,6 +8528,7 @@
             ...atual,
             simulado: null,
             tentativa: null,
+            minimizado: false,
             carregando: false,
             avisoRevisao: false,
             confirmandoNovo: false
@@ -8505,33 +8540,16 @@
         const anterior = idAtualRef.current;
         idAtualRef.current = simulado.id;
         setUi((atual) => {
+          const restaurado = restaurarDaSecao(sessaoInicial, simulado, atual);
           if (anterior === simulado.id && atual.simulado && atual.simulado.id === simulado.id) {
-            const restaurada2 = tocouRef.current ? null : tentativaDaSecao(sessaoInicial, simulado, atual.tentativa);
-            if (!restaurada2) return atual.carregando ? { ...atual, carregando: false } : atual;
-            tocouRef.current = true;
-            processadasRef.current = restaurada2.respostas.length;
-            simuladoProcessadoRef.current = simulado.id;
-            return {
-              ...atual,
-              carregando: false,
-              aberto: atual.aberto || (sessaoInicial?.aberto ?? false),
-              tentativa: restaurada2,
-              avisoRevisao: false,
-              confirmandoNovo: false
-            };
+            return restaurado ? { ...restaurado, carregando: false } : atual.carregando ? { ...atual, carregando: false } : atual;
           }
-          const restaurada = tocouRef.current ? null : tentativaDaSecao(sessaoInicial, simulado, atual.tentativa);
-          if (restaurada) {
-            tocouRef.current = true;
-            processadasRef.current = restaurada.respostas.length;
-            simuladoProcessadoRef.current = simulado.id;
-          }
+          if (restaurado) return { ...restaurado, simulado, carregando: false };
           return {
             ...atual,
             simulado,
             carregando: false,
-            aberto: restaurada ? atual.aberto || (sessaoInicial?.aberto ?? false) : atual.aberto,
-            tentativa: restaurada ?? (atual.aberto ? criarTentativa() : null),
+            tentativa: atual.aberto ? criarTentativa() : null,
             avisoRevisao: false,
             confirmandoNovo: false
           };
@@ -8605,6 +8623,7 @@
       setUi((atual) => ({
         ...atual,
         aberto: true,
+        minimizado: false,
         carregando: atual.simulado === null,
         tentativa: atual.simulado ? atual.tentativa ?? criarTentativa() : atual.tentativa
       }));
@@ -8641,7 +8660,7 @@
     };
     const refazer = () => {
       if (ui.simulado) tocouRef.current = true;
-      setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false, confirmandoNovo: false } : atual);
+      setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa(), minimizado: false, avisoRevisao: false, confirmandoNovo: false } : atual);
     };
     const iniciarChat = () => {
       if (ui.iniciandoChat) return;
@@ -8693,6 +8712,7 @@
           ...atual,
           simulado: null,
           tentativa: null,
+          minimizado: false,
           carregando: false,
           avisoRevisao: false,
           confirmandoNovo: false
@@ -8708,24 +8728,17 @@
     };
     const aplicarSessaoSalva = (secao) => {
       setUi((atual) => {
-        if (!atual.simulado || tocouRef.current) return atual;
-        const restaurada = tentativaDaSecao(secao, atual.simulado, atual.tentativa);
-        if (!restaurada) return atual;
-        tocouRef.current = true;
-        processadasRef.current = restaurada.respostas.length;
-        simuladoProcessadoRef.current = atual.simulado.id;
-        return {
-          ...atual,
-          aberto: atual.aberto || secao.aberto,
-          tentativa: restaurada,
-          avisoRevisao: false,
-          confirmandoNovo: false
-        };
+        if (!atual.simulado) return atual;
+        return restaurarDaSecao(secao, atual.simulado, atual) ?? atual;
       });
+    };
+    const alternarMinimizado = () => {
+      setUi((atual) => atual.aberto ? { ...atual, minimizado: !atual.minimizado } : atual);
     };
     return {
       ...ui,
       aplicarSessaoSalva,
+      alternarMinimizado,
       alternar,
       fechar,
       selecionar,
@@ -8946,7 +8959,7 @@
   }
   function normalizarSecaoMini(bruto) {
     if (!isRecord(bruto)) return null;
-    return { salvoEm: carimboDe(bruto), estado: normalizarMini(bruto.estado) };
+    return { salvoEm: carimboDe(bruto), minimizado: bruto.minimizado === true, estado: normalizarMini(bruto.estado) };
   }
   function normalizarTentativa(bruto) {
     if (!isRecord(bruto)) return null;
@@ -8969,6 +8982,7 @@
       salvoEm: carimboDe(bruto),
       simuladoId,
       aberto: bruto.aberto === true,
+      minimizado: bruto.minimizado === true,
       tentativa: normalizarTentativa(bruto.tentativa)
     };
   }
@@ -9108,7 +9122,8 @@
     const [quadroRemoto, setQuadroRemoto] = React.useState(null);
     const envioTimerRef = React.useRef(null);
     const miniAtualRef = React.useRef(sim.simulado);
-    const customAtualRef = React.useRef({ id: "", aberto: false, tentativa: custom.tentativa });
+    const miniMinimizadoRef = React.useRef(sim.minimizado);
+    const customAtualRef = React.useRef({ id: "", aberto: false, minimizado: false, tentativa: custom.tentativa });
     const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
     const ultimoMiniRef = React.useRef(null);
     const ultimoCustomRef = React.useRef(null);
@@ -9117,9 +9132,11 @@
     const customSujaRef = React.useRef(false);
     const prefsSujaRef = React.useRef(false);
     miniAtualRef.current = sim.simulado;
+    miniMinimizadoRef.current = sim.minimizado;
     customAtualRef.current = {
       id: custom.simulado?.id ?? "",
       aberto: custom.aberto,
+      minimizado: custom.minimizado,
       tentativa: custom.tentativa
     };
     prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta };
@@ -9130,9 +9147,10 @@
         enviarDocumento(lerSessaoLocal() ?? doc);
       }, ESPERA_ENVIO_MS);
     };
-    const salvarMini = (estado) => {
+    const salvarMini = (estado, minimizado) => {
       const secao = {
         salvoEm: agora(),
+        minimizado,
         estado
       };
       agendarEnvio(gravarSecaoLocal("mini", secao));
@@ -9170,35 +9188,36 @@
         esgotado: atual.esgotado,
         duracao: atual.duracao,
         livre: atual.livre,
-        filtros: atual.filtros
+        filtros: atual.filtros,
+        minimizado: miniMinimizadoRef.current
       });
       if (ultimoMiniRef.current === significado) return void 0;
       const primeiro = ultimoMiniRef.current === null;
       ultimoMiniRef.current = significado;
       if (primeiro) return void 0;
       miniSujaRef.current = true;
-      salvarMini(atual);
+      salvarMini(atual, miniMinimizadoRef.current);
       return void 0;
-    }, [sim.simulado]);
+    }, [sim.simulado, sim.minimizado]);
     React.useEffect(() => {
-      if (!sim.simulado || sim.simulado.fase !== "pergunta") return void 0;
+      if (!sim.simulado || sim.simulado.fase !== "pergunta" || sim.minimizado) return void 0;
       const timer = setInterval(() => {
         const atual = miniAtualRef.current;
-        if (atual) salvarMini(atual);
+        if (atual) salvarMini(atual, miniMinimizadoRef.current);
       }, INTERVALO_RESTANTE_MS);
       return () => clearInterval(timer);
-    }, [sim.simulado ? sim.simulado.fase : "", sim.simulado ? sim.simulado.indice : -1]);
+    }, [sim.simulado ? sim.simulado.fase : "", sim.simulado ? sim.simulado.indice : -1, sim.minimizado]);
     React.useEffect(() => {
       const id = custom.simulado?.id ?? "";
-      const assinatura = JSON.stringify({ id, aberto: custom.aberto, tentativa: custom.tentativa });
+      const assinatura = JSON.stringify({ id, aberto: custom.aberto, minimizado: custom.minimizado, tentativa: custom.tentativa });
       if (ultimoCustomRef.current === assinatura) return void 0;
       const primeiro = ultimoCustomRef.current === null;
       ultimoCustomRef.current = assinatura;
       if (primeiro) return void 0;
       customSujaRef.current = true;
-      salvarCustom({ simuladoId: id, aberto: custom.aberto, tentativa: custom.tentativa });
+      salvarCustom({ simuladoId: id, aberto: custom.aberto, minimizado: custom.minimizado, tentativa: custom.tentativa });
       return void 0;
-    }, [custom.tentativa, custom.aberto, custom.simulado ? custom.simulado.id : ""]);
+    }, [custom.tentativa, custom.aberto, custom.minimizado, custom.simulado ? custom.simulado.id : ""]);
     React.useEffect(() => {
       const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
       if (ultimaPrefsRef.current === assinatura) return void 0;
@@ -9224,6 +9243,7 @@
           const secMini = remoto.mini;
           if (secMini && secMini.salvoEm > (inicial?.mini?.salvoEm ?? "") && !miniSujaRef.current) {
             sim.setSimulado(secMini.estado);
+            sim.setMinimizado(secMini.minimizado);
           }
           const secCustom = remoto.custom;
           if (secCustom && secCustom.salvoEm > (inicial?.custom?.salvoEm ?? "") && !customSujaRef.current) {
@@ -9249,6 +9269,7 @@
       const aoSumir = () => {
         let doc = gravarSecaoLocal("mini", {
           salvoEm: agora(),
+          minimizado: miniMinimizadoRef.current,
           estado: miniAtualRef.current
         });
         const atualCustom = customAtualRef.current;
@@ -9256,6 +9277,7 @@
           salvoEm: agora(),
           simuladoId: atualCustom.id,
           aberto: atualCustom.aberto,
+          minimizado: atualCustom.minimizado,
           tentativa: atualCustom.tentativa
         });
         const baseQuadro = doc.quadro ?? {
@@ -9376,7 +9398,10 @@
     const host = useHostSettingsState();
     const ui = useRevisaoUiState();
     const display = useDisplayRuntimeState();
-    const sim = useSimuladoState(sessaoInicial?.mini?.estado ?? null);
+    const sim = useSimuladoState(
+      sessaoInicial?.mini?.estado ?? null,
+      sessaoInicial?.mini?.minimizado ?? false
+    );
     const sources = useSourcesState();
     const questions = useQuestionsState();
     const refs = usePanelRefs(base.state);
@@ -10493,6 +10518,8 @@
       alternarMini,
       simuladoCustomAberto,
       alternarSimuladoCustom,
+      simuladoCustomMinimizado,
+      restaurarSimuladoCustom,
       showForm,
       setShowForm,
       imagemRef,
@@ -10501,10 +10528,13 @@
       undo
     } = props;
     const t = typeof props.t === "function" ? props.t : defaultT;
+    const customMinimizado = simuladoCustomAberto && simuladoCustomMinimizado === true;
+    const rotuloCustom = customMinimizado ? t("btnRestoreSim") : simuladoCustomAberto ? t("btnCloseCustomSim") : t("btnCustomSim");
+    const aoClicarCustom = customMinimizado && typeof restaurarSimuladoCustom === "function" ? restaurarSimuladoCustom : alternarSimuladoCustom;
     return h(
       "div",
       { style: { ...estilos.linha, marginTop: "14px" } },
-      botaoAzul(simuladoCustomAberto ? t("btnCloseCustomSim") : t("btnCustomSim"), alternarSimuladoCustom),
+      botaoAzul(rotuloCustom, aoClicarCustom),
       botaoClaro(caixaSimulado ? t("btnCloseMiniTest") : t("btnMiniTest"), alternarMini),
       botaoClaro(showForm ? t("btnCloseForm") : t("btnNewDifficulty"), () => setShowForm(!showForm)),
       h("input", {
@@ -12062,6 +12092,7 @@
       props.quadroAberto ? t("btnCloseBoard") : t("btnOpenBoard"),
       props.alternarQuadro
     );
+    const botaoMinimizar = typeof props.alternarMinimizado === "function" ? botaoClaro(t("btnMinimizeSim"), props.alternarMinimizado) : null;
     const resumoS = resumirSimulado(simulado, cards);
     const cardSimulado = simulado.fase !== "resumo" ? cards.find((candidato) => candidato.id === simulado.itens[simulado.indice]) || null : null;
     const rotuloSimulado = (() => {
@@ -12076,6 +12107,29 @@
       if (simulado.livre) partes.push(t("simFilterFree"));
       return partes.join(" \xB7 ");
     })();
+    if (props.minimizado) {
+      return h(
+        "div",
+        { "data-simulado-minimizado": "", style: estilos.caixa },
+        h(
+          "div",
+          { style: { ...estilos.meta, display: "flex", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" } },
+          h("span", {}, simulado.fase === "resumo" ? t("simFinishedTitle") : t("simProgress", { current: simulado.indice + 1, total: simulado.itens.length })),
+          h("span", {
+            style: { fontWeight: 600, color: simulado.restante <= 15 ? VERMELHO : AZUL },
+            "aria-live": "off"
+          }, formatarSegundos(simulado.restante))
+        ),
+        rotuloSimulado ? h("div", { style: estilos.muted }, rotuloSimulado) : null,
+        h(
+          "div",
+          { style: { ...estilos.linha, marginTop: "8px" } },
+          botao(t("btnRestoreSim"), AZUL, () => props.alternarMinimizado?.()),
+          botaoClaro(t("btnClose"), fecharSimulado),
+          botaoQuadro
+        )
+      );
+    }
     if (simulado.fase === "resumo") {
       return h(
         "div",
@@ -12113,6 +12167,7 @@
           "div",
           { style: { ...estilos.linha, marginTop: "10px" } },
           botao(t("btnNewSim"), AZUL, iniciarSimulado),
+          botaoMinimizar,
           botaoClaro(t("btnClose"), fecharSimulado)
         )
       );
@@ -12179,7 +12234,8 @@
         h("span", {
           style: { fontWeight: 600, color: simulado.restante <= 15 ? VERMELHO : AZUL },
           "aria-live": "off"
-        }, formatarSegundos(simulado.restante))
+        }, formatarSegundos(simulado.restante)),
+        botaoMinimizar
       ),
       rotuloSimulado ? h("div", { style: estilos.muted }, rotuloSimulado) : null,
       conteudo
@@ -12334,6 +12390,7 @@
         "div",
         { style: { ...estilos.linha, marginTop: "10px" } },
         mostrarRecomecar ? botaoClaro(t("btnRestartSim"), refazer) : null,
+        typeof props.alternarMinimizado === "function" ? botaoClaro(t("btnMinimizeSim"), props.alternarMinimizado) : null,
         botaoClaro(t("btnNewCustomSim"), () => props.pedirGeracaoNovo?.())
       );
     };
@@ -12356,6 +12413,21 @@
             disabled: iniciandoChat,
             onClick: iniciarChat
           }, t("btnCreateSimInChat"))
+        )
+      );
+    }
+    if (props.minimizado) {
+      return h(
+        "div",
+        { ref: raizRef, "data-custom-simulado-minimizado": "", style: estilos.caixa },
+        h("div", { style: estilos.subtitulo }, simulado.titulo),
+        tentativa ? h("div", { style: estilos.meta }, tentativa.fase === "resumo" ? t("customSimFinishedTitle") : t("customSimProgress", { current: tentativa.indice + 1, total: simulado.questoes.length })) : null,
+        h(
+          "div",
+          { style: { ...estilos.linha, marginTop: "8px" } },
+          botao(t("btnRestoreSim"), AZUL, () => props.alternarMinimizado?.()),
+          botaoClaro(t("btnClose"), fechar),
+          botaoQuadro
         )
       );
     }
@@ -12625,6 +12697,8 @@
         fecharSimulado: simActions.fecharSimulado,
         lacunasVisiveis: questions.lacunasVisiveis,
         setLacunasVisiveis: questions.setLacunasVisiveis,
+        minimizado: sim.minimizado,
+        alternarMinimizado: sim.alternarMinimizado,
         quadroAberto: quadro.aberto,
         alternarQuadro: quadro.alternar,
         t
@@ -12635,6 +12709,8 @@
         iniciandoChat: custom.iniciandoChat,
         katex: display.katex,
         selecionar: custom.selecionar,
+        minimizado: custom.minimizado,
+        alternarMinimizado: custom.alternarMinimizado,
         confirmar: custom.confirmar,
         avancar: custom.avancar,
         refazer: custom.refazer,
@@ -12817,6 +12893,8 @@
         },
         simuladoCustomAberto: customAberto,
         alternarSimuladoCustom: custom.alternar,
+        simuladoCustomMinimizado: custom.minimizado,
+        restaurarSimuladoCustom: custom.alternarMinimizado,
         showForm: base.showForm,
         setShowForm,
         imagemRef: refs.imagemRef,

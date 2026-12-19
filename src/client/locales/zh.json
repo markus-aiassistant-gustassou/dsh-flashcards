@@ -279,6 +279,8 @@
   "time3min": "3分钟",
   "btnStart": "开始",
   "simProgress": "小测验 · 第{current}/{total}题",
+  "btnMinimizeSim": "最小化",
+  "btnRestoreSim": "恢复测验",
   "simFilterAttention": "仅需关注",
   "simFilterStuck": "仅卡壳",
   "simFilterFree": "自由练习",
