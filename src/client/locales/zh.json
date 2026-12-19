@@ -520,6 +520,8 @@
   "sidebarLabel": "闪卡",
   "btnCustomSim": "模拟考试",
   "btnCloseCustomSim": "关闭模拟考试",
+  "btnNewCustomSim": "生成新模拟考试",
+  "btnRestartSim": "重新开始本模拟考试",
   "customSimEmptyTitle": "还没有模拟考试",
   "customSimEmptyBody": "在聊天中请求一份模拟考试。助手会生成题目，所有选项都会显示在这里。",
   "btnCreateSimInChat": "在聊天中创建",
@@ -531,6 +533,8 @@
   "customSimWrong": "回答错误。正确答案是 {letter}。",
   "customSimToReview": "错题已加入每日复习。",
   "customSimExplanation": "解析",
+  "customSimNewConfirmBody": "丢弃当前模拟考试并在聊天中创建新的？错题卡片已经加入每日复习。",
+  "btnNewCustomSimConfirm": "丢弃并创建新的",
   "btnSeeResult": "查看结果",
   "customSimFinishedTitle": "模拟考试完成",
   "customSimScore": "得分：{total} 题中答对 {hits} 题（{percent}%）。",
@@ -543,5 +547,6 @@
   "noticeCustomSimChatError": "无法打开对话：{message}。",
   "noticeCustomSimNoWorkspace": "请先在面板中设置学习文件夹，才能通过聊天创建模拟考试。",
   "noticeCustomSimLoadError": "现在无法读取模拟考试，稍后会重试。",
+  "noticeCustomSimClearError": "暂时无法丢弃模拟考试。请重试。",
   "promptCreateSimulado": "我想创建一份模拟考试。生成之前，请先问我主题和题目数量。然后用 criar_simulado 工具把所有题目放进面板，包含所有选项和答案。"
 }

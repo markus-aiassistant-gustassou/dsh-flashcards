@@ -520,6 +520,8 @@
   "sidebarLabel": "Flashcards",
   "btnCustomSim": "Mock exam",
   "btnCloseCustomSim": "Close mock exam",
+  "btnNewCustomSim": "Generate a new mock exam",
+  "btnRestartSim": "Restart this mock exam",
   "customSimEmptyTitle": "No mock exam yet",
   "customSimEmptyBody": "Ask for a mock exam in chat. The assistant builds the questions and every option shows up here.",
   "btnCreateSimInChat": "Create in chat",
@@ -531,6 +533,8 @@
   "customSimWrong": "Wrong answer. The correct option is {letter}.",
   "customSimToReview": "Wrong question sent to the daily review.",
   "customSimExplanation": "Explanation",
+  "customSimNewConfirmBody": "Discard the current mock exam and create another in chat? Cards from wrong questions are already in the review.",
+  "btnNewCustomSimConfirm": "Discard and create another",
   "btnSeeResult": "See result",
   "customSimFinishedTitle": "Mock exam complete",
   "customSimScore": "Score: {hits} of {total} ({percent}%).",
@@ -543,5 +547,6 @@
   "noticeCustomSimChatError": "I couldn't open the conversation: {message}.",
   "noticeCustomSimNoWorkspace": "Set the study folder in the panel to create the mock exam in chat.",
   "noticeCustomSimLoadError": "I couldn't read the mock exam right now. I'll try again.",
+  "noticeCustomSimClearError": "I couldn't discard the mock exam right now. Try again.",
   "promptCreateSimulado": "I want to create a mock exam. Before building it, ask me the subject and how many questions. Then use the criar_simulado tool to put every question in the panel, with all options and the answer key."
 }

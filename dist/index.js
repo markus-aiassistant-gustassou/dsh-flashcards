@@ -2924,6 +2924,14 @@ function createHandler({
         }
         return send(res, 200, { simulado: await simuladoStore.read() });
       }
+      if (route === "/simulado-custom/clear") {
+        if (req.method !== "POST") return methodNotAllowed(res, "POST");
+        if (!simuladoStore) {
+          return send(res, 500, { error: { code: "internal", message: "simulado indisponivel" } });
+        }
+        await simuladoStore.clear();
+        return send(res, 200, { ok: true, simulado: null });
+      }
       if (route === "/state") {
         if (req.method === "GET") {
           const state = await store.read();
@@ -4011,6 +4019,11 @@ function createSimuladoCustomStore(dir) {
         };
         await writeAtomic(file, JSON.stringify(simulado, null, 2) + "\n", { mode: 384 });
         return simulado;
+      });
+    },
+    async clear() {
+      return withLock(lock, async () => {
+        await removeIfPresent(file);
       });
     }
   };

@@ -121,6 +121,27 @@
 | `clicar` | 130-134 | `elemento: FakeElement` | Função auxiliar `clicar`. |
 | `noRaiz` | 136-139 | `arvore: unknown` | Função auxiliar `noRaiz`. |
 
+### `simulado-hook.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `mesmoDeps` | 29-36 | `anterior: readonly unknown[] \| undefined, atual: readonly unknown[] \| undefined` | Função auxiliar `mesmoDeps`. |
+| `createHarness` | 39-139 | `useHook: (options: HookOptions) => HookState, options: HookOptions` | React mínimo com efeitos: re-renderiza ao mudar estado e roda efeitos pendentes. |
+| `render` | 45-63 | `none` | Função auxiliar `render`. |
+| `createElement` | 66-66 | `none` | Função auxiliar `createElement`. |
+| `useState` | 67-88 | `initial: unknown` | Função auxiliar `useState`. |
+| `useRef` | 89-99 | `initial: unknown` | Função auxiliar `useRef`. |
+| `useEffect` | 100-115 | `effect: () => unknown, deps?: readonly unknown[]` | Função auxiliar `useEffect`. |
+| `estado` | 118-121 | `none` | Função auxiliar `estado`. |
+| `act` | 127-130 | `acao: (valor: HookState) => void` | Função auxiliar `act`. |
+| `settle` | 131-137 | `voltas = 10` | Função auxiliar `settle`. |
+| `carregarHook` | 143-147 | `none` | Função auxiliar `carregarHook`. |
+| `prepararSimuladoCustom` | 187-241 | `simuladoInicial: SimuladoCustom, retornoInicial = true, extras: PrepararExtras = {}` | Função auxiliar `prepararSimuladoCustom`. |
+| `mudarSimulado` | 236-236 | `simulado: SimuladoCustom` | Função auxiliar `mudarSimulado`. |
+| `mudarRetorno` | 237-237 | `valor: boolean` | Função auxiliar `mudarRetorno`. |
+| `mudarClearOk` | 238-238 | `valor: boolean` | Função auxiliar `mudarClearOk`. |
+| `restaurar` | 239-239 | `none` | Função auxiliar `restaurar`. |
+
 ### `store-worker.ts`
 
 Sem funções nomeadas.

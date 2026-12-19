@@ -39,10 +39,10 @@ async function closeQuietly(handle: FileHandle): Promise<void> {
 }
 
 /**
- * Remove temporario ou trava que pode simplesmente nao existir mais. Erro
- * aqui e de limpeza best effort e nunca substitui o erro principal.
+ * Remove um arquivo que pode simplesmente nao existir mais. Erro aqui e de
+ * limpeza best effort e nunca substitui o erro principal.
  */
-async function removeIfPresent(file: string): Promise<void> {
+export async function removeIfPresent(file: string): Promise<void> {
   await fs.rm(file, { force: true }).catch(() => {});
 }
 

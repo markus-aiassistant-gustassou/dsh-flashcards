@@ -91,6 +91,42 @@ test('GET simulado-custom devolve null, o simulado salvo e recusa método errado
   });
 });
 
+test('POST simulado-custom/clear apaga o simulado, é idempotente e não toca no estado', async () => {
+  await withStore(async (handler, _store, dir) => {
+    const stateFile = path.join(dir, 'state.json');
+    await fs.writeFile(stateFile, '{"sentinela":true}\n', 'utf8');
+    await createSimuladoCustomStore(dir).save(ENTRADA);
+
+    const apagado = await run(handler, makeReq('POST', PREFIX + '/simulado-custom/clear'));
+    assert.equal(apagado.statusCode, 200);
+    assert.deepEqual(apagado.json, { ok: true, simulado: null });
+
+    const lido = await run(handler, makeReq('GET', PREFIX + '/simulado-custom'));
+    assert.equal(lido.json.simulado, null);
+    assert.equal(await fs.readFile(stateFile, 'utf8'), '{"sentinela":true}\n');
+
+    const repetido = await run(handler, makeReq('POST', PREFIX + '/simulado-custom/clear'));
+    assert.equal(repetido.statusCode, 200);
+
+    const metodoErrado = await run(handler, makeReq('GET', PREFIX + '/simulado-custom/clear'));
+    assert.equal(metodoErrado.statusCode, 405);
+
+    await createSimuladoCustomStore(dir).save(ENTRADA);
+    const salvoDeNovo = await run(handler, makeReq('GET', PREFIX + '/simulado-custom'));
+    assert.equal(salvoDeNovo.json.simulado.titulo, ENTRADA.titulo);
+  });
+});
+
+test('POST simulado-custom/clear apaga também um simulado corrompido', async () => {
+  await withStore(async (handler, _store, dir) => {
+    await fs.writeFile(path.join(dir, SIMULADO_CUSTOM_FILE), '{quebrado', 'utf8');
+    const apagado = await run(handler, makeReq('POST', PREFIX + '/simulado-custom/clear'));
+    assert.equal(apagado.statusCode, 200);
+    const lido = await run(handler, makeReq('GET', PREFIX + '/simulado-custom'));
+    assert.equal(lido.json.simulado, null);
+  });
+});
+
 test('arquivo de simulado corrompido devolve erro e a rota exige sessão', async () => {
   await withStore(async (handler, _store, dir) => {
     await fs.writeFile(path.join(dir, SIMULADO_CUSTOM_FILE), '{quebrado', 'utf8');

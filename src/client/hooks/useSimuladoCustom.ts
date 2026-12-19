@@ -22,6 +22,7 @@ export interface SimuladoCustomUiState {
   tentativa: SimuladoCustomTentativa | null;
   iniciandoChat: boolean;
   avisoRevisao: boolean;
+  confirmandoNovo: boolean;
 }
 
 /** Ações do simulado personalizado. */
@@ -33,6 +34,9 @@ export interface SimuladoCustomActions {
   avancar: () => void;
   refazer: () => void;
   iniciarChat: () => void;
+  pedirGeracaoNovo: () => void;
+  cancelarGeracaoNovo: () => void;
+  gerarNovoSimulado: () => void;
   recarregar: () => Promise<boolean>;
 }
 
@@ -56,6 +60,7 @@ const INICIAL: SimuladoCustomUiState = {
   tentativa: null,
   iniciandoChat: false,
   avisoRevisao: false,
+  confirmandoNovo: false,
 };
 
 /**
@@ -75,6 +80,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
   const idAtualRef = React.useRef('');
   const jaCarregouRef = React.useRef(false);
   const falhaAvisadaRef = React.useRef(false);
+  const gerandoRef = React.useRef(false);
 
   const carregar = (): Promise<boolean> => {
     if (typeof fetch !== 'function' || !aliveRef.current.alive) return Promise.resolve(false);
@@ -94,7 +100,14 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
           jaCarregouRef.current = true;
           setUi((atual) => (atual.simulado === null && atual.tentativa === null && !atual.carregando
             ? atual
-            : { ...atual, simulado: null, tentativa: null, carregando: false, avisoRevisao: false }));
+            : {
+              ...atual,
+              simulado: null,
+              tentativa: null,
+              carregando: false,
+              avisoRevisao: false,
+              confirmandoNovo: false,
+            }));
           return true;
         }
         const simulado = normalizarSimuladoCustom(data.simulado);
@@ -111,6 +124,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
             carregando: false,
             tentativa: atual.aberto ? criarTentativa() : null,
             avisoRevisao: false,
+            confirmandoNovo: false,
           };
         });
         if (jaCarregouRef.current && anterior !== simulado.id) {
@@ -218,13 +232,15 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
     setUi((atual) => {
       if (!atual.simulado || !atual.tentativa) return atual;
       const tentativa = avancarQuestao(atual.tentativa, atual.simulado.questoes.length);
-      return tentativa === atual.tentativa ? atual : { ...atual, tentativa, avisoRevisao: false };
+      return tentativa === atual.tentativa
+        ? atual
+        : { ...atual, tentativa, avisoRevisao: false, confirmandoNovo: false };
     });
   };
 
   const refazer = (): void => {
     setUi((atual) => (atual.simulado
-      ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false }
+      ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false, confirmandoNovo: false }
       : atual));
   };
 
@@ -254,6 +270,59 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
       .finally(() => setUi((atual) => ({ ...atual, iniciandoChat: false })));
   };
 
+  const pedirGeracaoNovo = (): void => {
+    setUi((atual) => (atual.simulado && !atual.confirmandoNovo
+      ? { ...atual, confirmandoNovo: true }
+      : atual));
+  };
+
+  const cancelarGeracaoNovo = (): void => {
+    setUi((atual) => (atual.confirmandoNovo ? { ...atual, confirmandoNovo: false } : atual));
+  };
+
+  /**
+   * Descarta o simulado atual no servidor e abre o chat para montar outro.
+   * Sem pasta de estudos nada é apagado, e falha ao apagar mantém o simulado
+   * e a tentativa como estavam.
+   */
+  const gerarNovoSimulado = (): void => {
+    if (gerandoRef.current) return;
+    if (workspaceRoot === '') {
+      setUi((atual) => (atual.confirmandoNovo ? { ...atual, confirmandoNovo: false } : atual));
+      setNotice(t('noticeCustomSimNoWorkspace'));
+      return;
+    }
+    if (typeof fetch !== 'function') {
+      setUi((atual) => (atual.confirmandoNovo ? { ...atual, confirmandoNovo: false } : atual));
+      setNotice(t('noticeCustomSimClearError'));
+      return;
+    }
+    gerandoRef.current = true;
+    fetch(HOST_SIMULADO + '/clear', { method: 'POST', headers: { accept: 'application/json' } })
+      .then((response) => {
+        if (!response.ok) throw new Error('http ' + response.status);
+      })
+      .then(() => {
+        if (!aliveRef.current.alive) return;
+        idAtualRef.current = '';
+        setUi((atual) => ({
+          ...atual,
+          simulado: null,
+          tentativa: null,
+          carregando: false,
+          avisoRevisao: false,
+          confirmandoNovo: false,
+        }));
+        iniciarChat();
+      })
+      .catch(() => {
+        if (!aliveRef.current.alive) return;
+        setUi((atual) => (atual.confirmandoNovo ? { ...atual, confirmandoNovo: false } : atual));
+        setNotice(t('noticeCustomSimClearError'));
+      })
+      .finally(() => { gerandoRef.current = false; });
+  };
+
   return {
     ...ui,
     alternar,
@@ -263,6 +332,9 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
     avancar,
     refazer,
     iniciarChat,
+    pedirGeracaoNovo,
+    cancelarGeracaoNovo,
+    gerarNovoSimulado,
     recarregar: carregar,
   };
 }

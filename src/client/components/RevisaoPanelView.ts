@@ -133,6 +133,10 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
             quadroAberto: quadro.aberto,
             alternarQuadro: quadro.alternar,
             avisoRevisao: custom.avisoRevisao,
+            confirmandoNovo: custom.confirmandoNovo,
+            pedirGeracaoNovo: custom.pedirGeracaoNovo,
+            cancelarGeracaoNovo: custom.cancelarGeracaoNovo,
+            gerarNovoSimulado: custom.gerarNovoSimulado,
             t,
           })
         : h(FilaDoDia, {

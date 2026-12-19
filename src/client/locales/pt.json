@@ -520,6 +520,8 @@
   "sidebarLabel": "Flashcards",
   "btnCustomSim": "Simulado",
   "btnCloseCustomSim": "Fechar simulado",
+  "btnNewCustomSim": "Gerar novo simulado",
+  "btnRestartSim": "Recomeçar simulado",
   "customSimEmptyTitle": "Ainda não há simulado",
   "customSimEmptyBody": "Peça um simulado no chat. O assistente monta as questões e todas as alternativas aparecem aqui.",
   "btnCreateSimInChat": "Criar no chat",
@@ -531,6 +533,8 @@
   "customSimWrong": "Resposta incorreta. A correta é {letter}.",
   "customSimToReview": "Questão errada enviada para a revisão diária.",
   "customSimExplanation": "Explicação",
+  "customSimNewConfirmBody": "Descartar o simulado atual e criar outro no chat? Os cartões de questões erradas já ficam na revisão.",
+  "btnNewCustomSimConfirm": "Descartar e criar outro",
   "btnSeeResult": "Ver resultado",
   "customSimFinishedTitle": "Simulado concluído",
   "customSimScore": "Acertos: {hits} de {total} ({percent}%).",
@@ -543,5 +547,6 @@
   "noticeCustomSimChatError": "Não consegui abrir a conversa: {message}.",
   "noticeCustomSimNoWorkspace": "Configure a pasta de estudos no painel para criar o simulado pelo chat.",
   "noticeCustomSimLoadError": "Não consegui ler o simulado agora. Vou tentar de novo.",
+  "noticeCustomSimClearError": "Não consegui descartar o simulado agora. Tente de novo.",
   "promptCreateSimulado": "Quero criar um simulado. Antes de montar, me pergunte o tema e a quantidade de questões. Depois use a ferramenta criar_simulado para colocar todas as questões no painel, com todas as alternativas e o gabarito."
 }

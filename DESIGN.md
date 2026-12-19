@@ -976,3 +976,24 @@ O `QuadroDeAnotacoes` recebe a opção e coloca o `Checkbox` nativo na barra inf
 `SimuladoOptions` ganhou `tema`, e `montarSimulado` compara a chave canônica de `card.tag || defaultTag(card.materia, card.tema)` com o tema pedido. Quando o tema é explícito, a montagem aceita todos os cartões ativos daquele tema, mesmo os que ainda não têm erro; a regra normal, sem tema, continua exigindo `misses > 0`. A ordenação existente não mudou, então os cartões com mais erros continuam primeiro. O painel já entrega somente os cartões ativos, então arquivados ficam de fora sem novo parâmetro.
 
 O motor expõe `treinarTema(key, label)`, que monta a bateria só com o tema, sem reaproveitar matéria, área ou foco da caixa, e mantém a quantidade, o tempo por item e o treino livre atuais. `SimuladoFiltros.tema` guarda o rótulo apenas na memória do simulado e o `SimuladoBloco` o mostra no cabeçalho. O motor fecha o simulado do chat antes de abrir a bateria, mas só depois de confirmar que há cartões; uma lista vazia não fecha o chat nem substitui a tela. Como o estado do simulado do chat não depende das ações do motor, a criação dos dois hooks foi reordenada no `useRevisaoPanel` para passar o fechamento sem dependência circular. O estado persistido, o host e as rotas não mudaram.
+
+## Simulado novo pelo painel e questões erradas certificadas (2026-12-19)
+
+O aluno não conseguia gerar um simulado novo pelo painel: depois que o chat criava o simulado personalizado, o botão **Simulado** só reabria o mesmo, e o botão **Criar no chat** só existia na caixa vazia. A única saída era lembrar de pedir outro no chat, sem nenhum sinal na tela de que o caminho existia.
+
+#### Por que o descarte acontece no servidor
+
+A linha de ações do `SimuladoCustomBloco` ganhou **Recomeçar simulado** (depois da primeira resposta, chamando o `refazer` que já existia) e **Gerar novo simulado**, com confirmação em duas etapas na própria tela (`confirmandoNovo` mora no hook, como o `avisoRevisao`, para a confirmação poder ser testada sem montar a árvore inteira e para uma troca de simulado cancelar a pendência). Confirmar chama `POST /dsh-flashcards/simulado-custom/clear`, no mesmo padrão de `/sources/clear`, e o `SimuladoCustomStore.clear()` remove o arquivo sob a mesma trava do `save`, então um salvamento simultâneo do chat nunca deixa arquivo pela metade.
+
+Apagar no servidor, e não só esconder na tela, tem três efeitos que a tela sozinha não teria: o outro aparelho recebe o estado vazio pelo pulso que já existe; apagar funciona mesmo com o arquivo corrompido, caso em que a leitura só devolve erro; e a ordem é segura, porque o cliente só limpa a tela depois da confirmação do servidor e só abre o chat se houver pasta de estudos configurada. Se a pasta faltar ou o apagar falhar, o simulado e a tentativa ficam intactos. Os cartões de questões erradas não estão no arquivo do simulado: foram copiados para o estado de revisão na hora da confirmação, então sobrevivem ao descarte.
+
+#### A garantia de que a errada vira cartão
+
+A regra já existia desde 18 de dezembro, mas estava coberta por testes separados: a função pura com estado montado à mão, o hook com um substituto que só gravava o índice chamado, e a tela com o aviso já ligado. O estado real não tinha nenhum cartão `sim-...`, e o simulado em questão era anterior à regra, então faltava provar a cadeia inteira. O teste novo liga o hook à função real `registrarRespostaDoSimulado` com um `commit` que guarda o estado: errar cria um cartão só, com gabarito e explicação, um erro no progresso, vencimento no dia seguinte e presença na cota do dia; acertar não grava; errar de novo atualiza o mesmo cartão. A conferência ao vivo respondeu uma questão errada de propósito com os arquivos reais copiados antes e restaurados depois, conferidos por SHA-256: o cartão nasceu no disco, o aviso apareceu na tela, o descarte apagou o arquivo e abriu o chat, e os originais voltaram idênticos ao final.
+
+#### O que fica
+
+- Descartar um simulado pela metade sem perder os erros já confirmados, e recomeçar o mesmo simulado sem responder até o fim.
+- Um histórico de simulados gerados, com data e placar.
+- Apagar o arquivo do simulado também pelo chat, sem precisar abrir o painel.
+- A matéria própria do simulado criado pelo chat, que hoje agrupa os cartões de erro em **Simulado**.

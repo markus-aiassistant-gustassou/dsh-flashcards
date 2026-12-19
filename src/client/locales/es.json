@@ -520,6 +520,8 @@
   "sidebarLabel": "Flashcards",
   "btnCustomSim": "Simulacro",
   "btnCloseCustomSim": "Cerrar simulacro",
+  "btnNewCustomSim": "Generar un simulacro nuevo",
+  "btnRestartSim": "Reiniciar este simulacro",
   "customSimEmptyTitle": "Todavía no hay simulacro",
   "customSimEmptyBody": "Pide un simulacro en el chat. El asistente arma las preguntas y todas las opciones aparecen aquí.",
   "btnCreateSimInChat": "Crear en el chat",
@@ -531,6 +533,8 @@
   "customSimWrong": "Respuesta incorrecta. La correcta es {letter}.",
   "customSimToReview": "Pregunta incorrecta enviada a la revisión diaria.",
   "customSimExplanation": "Explicación",
+  "customSimNewConfirmBody": "Descartar el simulacro actual y crear otro en el chat? Las tarjetas de las preguntas erradas ya están en la revisión.",
+  "btnNewCustomSimConfirm": "Descartar y crear otro",
   "btnSeeResult": "Ver resultado",
   "customSimFinishedTitle": "Simulacro completado",
   "customSimScore": "Aciertos: {hits} de {total} ({percent}%).",
@@ -543,5 +547,6 @@
   "noticeCustomSimChatError": "No pude abrir la conversación: {message}.",
   "noticeCustomSimNoWorkspace": "Configura la carpeta de estudio en el panel para crear el simulacro por el chat.",
   "noticeCustomSimLoadError": "No pude leer el simulacro ahora. Lo intentaré de nuevo.",
+  "noticeCustomSimClearError": "No pude descartar el simulacro ahora. Inténtalo de nuevo.",
   "promptCreateSimulado": "Quiero crear un simulacro. Antes de armarlo, pregúntame el tema y la cantidad de preguntas. Después usa la herramienta criar_simulado para poner todas las preguntas en el panel, con todas las opciones y el solucionario."
 }

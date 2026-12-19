@@ -23,6 +23,10 @@ export interface SimuladoCustomBlocoProps {
   quadroAberto: boolean;
   alternarQuadro: () => void;
   avisoRevisao?: boolean;
+  confirmandoNovo?: boolean;
+  pedirGeracaoNovo?: () => void;
+  cancelarGeracaoNovo?: () => void;
+  gerarNovoSimulado?: () => void;
   t?: Translator;
 }
 
@@ -43,6 +47,23 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
     props.quadroAberto ? t('btnCloseBoard') : t('btnOpenBoard'),
     props.alternarQuadro,
   );
+
+  /**
+   * Linha de ações do simulado: recomeçar o mesmo quando já houve resposta,
+   * ou pedir a geração de um novo, com confirmação antes de descartar.
+   */
+  const acoesDoSimulado = (mostrarRecomecar: boolean): ReactElement => {
+    if (props.confirmandoNovo) {
+      return h('div', { style: { marginTop: '10px' } },
+        h('div', { style: estilos.meta }, t('customSimNewConfirmBody')),
+        h('div', { style: { ...estilos.linha, marginTop: '8px' } },
+          botao(t('btnNewCustomSimConfirm'), VERMELHO, () => props.gerarNovoSimulado?.()),
+          botaoClaro(t('btnCancel'), () => props.cancelarGeracaoNovo?.())));
+    }
+    return h('div', { style: { ...estilos.linha, marginTop: '10px' } },
+      mostrarRecomecar ? botaoClaro(t('btnRestartSim'), refazer) : null,
+      botaoClaro(t('btnNewCustomSim'), () => props.pedirGeracaoNovo?.()));
+  };
 
   React.useEffect(() => {
     if (raizRef.current && typeof raizRef.current.scrollIntoView === 'function') {
@@ -79,6 +100,7 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
         total: resumo.total,
         percent: resumo.percentual,
       })),
+      acoesDoSimulado(false),
       h('ol', { style: { paddingLeft: '20px', margin: '10px 0 0' } },
         simulado.questoes.map((questao, indice) => {
           const resposta = tentativa.respostas[indice];
@@ -123,6 +145,7 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
       current: tentativa.indice + 1,
       total: simulado.questoes.length,
     })),
+    acoesDoSimulado(tentativa.respostas.length > 0),
     h('div', { style: estilos.pergunta }, ...renderizarTexto(questao.enunciado, katex)),
     h(AlternativasDaQuestao, {
       alternativas: questao.alternativas,

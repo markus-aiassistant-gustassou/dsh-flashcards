@@ -312,23 +312,14 @@ Sem funções nomeadas.
 
 ### `simulado-custom-hook.test.ts`
 
+Sem funções nomeadas.
+
+### `simulado-custom-novo.test.ts`
+
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `mesmoDeps` | 30-37 | `anterior: readonly unknown[] \| undefined, atual: readonly unknown[] \| undefined` | Função auxiliar `mesmoDeps`. |
-| `createHarness` | 40-140 | `useHook: (options: HookOptions) => HookState, options: HookOptions` | React mínimo com efeitos: re-renderiza ao mudar estado e roda efeitos pendentes. |
-| `render` | 46-64 | `none` | Função auxiliar `render`. |
-| `createElement` | 67-67 | `none` | Função auxiliar `createElement`. |
-| `useState` | 68-89 | `initial: unknown` | Função auxiliar `useState`. |
-| `useRef` | 90-100 | `initial: unknown` | Função auxiliar `useRef`. |
-| `useEffect` | 101-116 | `effect: () => unknown, deps?: readonly unknown[]` | Função auxiliar `useEffect`. |
-| `estado` | 119-122 | `none` | Função auxiliar `estado`. |
-| `act` | 128-131 | `acao: (valor: HookState) => void` | Função auxiliar `act`. |
-| `settle` | 132-138 | `voltas = 10` | Função auxiliar `settle`. |
-| `carregarHook` | 144-148 | `none` | Função auxiliar `carregarHook`. |
-| `preparar` | 180-214 | `simuladoInicial: SimuladoCustom, retornoInicial = true` | Função auxiliar `preparar`. |
-| `mudarSimulado` | 210-210 | `simulado: SimuladoCustom` | Função auxiliar `mudarSimulado`. |
-| `mudarRetorno` | 211-211 | `valor: boolean` | Função auxiliar `mudarRetorno`. |
-| `restaurar` | 212-212 | `none` | Função auxiliar `restaurar`. |
+| `ctxDeChatFalso` | 8-39 | `none` | Serviços falsos do chat: criar, reter, responder e abrir a sessão. |
+| `estadoDoPainel` | 41-57 | `none` | Função auxiliar `estadoDoPainel`. |
 
 ### `simulado-custom.test.ts`
 

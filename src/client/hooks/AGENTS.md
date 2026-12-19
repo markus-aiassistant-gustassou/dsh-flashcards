@@ -162,15 +162,18 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useSimuladoCustom` | 66-268 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
-| `carregar` | 79-134 | `none` | Função auxiliar `carregar`. |
-| `alternar` | 176-193 | `none` | Função auxiliar `alternar`. |
-| `fechar` | 195-197 | `none` | Função auxiliar `fechar`. |
-| `selecionar` | 199-207 | `indice: number` | Função auxiliar `selecionar`. |
-| `confirmar` | 209-215 | `none` | Função auxiliar `confirmar`. |
-| `avancar` | 217-223 | `none` | Função auxiliar `avancar`. |
-| `refazer` | 225-229 | `none` | Função auxiliar `refazer`. |
-| `iniciarChat` | 231-255 | `none` | Função auxiliar `iniciarChat`. |
+| `useSimuladoCustom` | 71-340 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
+| `carregar` | 85-148 | `none` | Função auxiliar `carregar`. |
+| `alternar` | 190-207 | `none` | Função auxiliar `alternar`. |
+| `fechar` | 209-211 | `none` | Função auxiliar `fechar`. |
+| `selecionar` | 213-221 | `indice: number` | Função auxiliar `selecionar`. |
+| `confirmar` | 223-229 | `none` | Função auxiliar `confirmar`. |
+| `avancar` | 231-239 | `none` | Função auxiliar `avancar`. |
+| `refazer` | 241-245 | `none` | Função auxiliar `refazer`. |
+| `iniciarChat` | 247-271 | `none` | Função auxiliar `iniciarChat`. |
+| `pedirGeracaoNovo` | 273-277 | `none` | Função auxiliar `pedirGeracaoNovo`. |
+| `cancelarGeracaoNovo` | 279-281 | `none` | Função auxiliar `cancelarGeracaoNovo`. |
+| `gerarNovoSimulado` | 288-324 | `none` | Função auxiliar `gerarNovoSimulado`. |
 
 ### `useSimuladoEngine.ts`
 

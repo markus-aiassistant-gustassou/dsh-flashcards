@@ -55,7 +55,7 @@ Sem funções nomeadas.
 | `hasErrorCode` | 15-17 | `error: unknown, code: string` | Função auxiliar `hasErrorCode`. |
 | `fileToken` | 24-31 | `file: string` | Identidade barata do arquivo para o pulso de sincronizacao: nome do inode, |
 | `closeQuietly` | 37-39 | `handle: FileHandle` | Fecha um arquivo temporario ignorando falha de fechamento na limpeza: a |
-| `removeIfPresent` | 45-47 | `file: string` | Remove temporario ou trava que pode simplesmente nao existir mais. Erro |
+| `removeIfPresent` | 45-47 | `file: string` | Remove um arquivo que pode simplesmente nao existir mais. Erro aqui e de |
 | `readJsonFile` | 56-71 | `file: string` | Le um arquivo JSON sem confundir ausencia com conteudo quebrado. |
 | `writeAtomic` | 82-110 | `file: string, data: string \| Uint8Array, options: { mode?: number } = {}` | Substitui um arquivo inteiro sem expor conteudo pela metade. |
 | `syncDirectory` | 118-128 | `dir: string` | fsync da pasta torna o rename durvel. Em sistemas que nao permitem abrir |
@@ -150,8 +150,8 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `parseRequestUrl` | 42-48 | `req: IncomingMessage` | Função auxiliar `parseRequestUrl`. |
-| `createHandler` | 58-237 | `{ store, settings, guard = null, onStateSaved = null, imagesDir = null, vendorDir = null, dataDir = null, simuladoStore = null, }: CreateHandlerDeps` | Uma rota estreita, so de leitura e escrita do estado e do modo. O cliente |
-| `handler` | 68-236 | `req, res` | Função auxiliar `handler`. |
+| `createHandler` | 58-246 | `{ store, settings, guard = null, onStateSaved = null, imagesDir = null, vendorDir = null, dataDir = null, simuladoStore = null, }: CreateHandlerDeps` | Uma rota estreita, so de leitura e escrita do estado e do modo. O cliente |
+| `handler` | 68-245 | `req, res` | Função auxiliar `handler`. |
 
 ### `settings-patch.ts`
 
@@ -196,9 +196,10 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `createSimuladoCustomStore` | 23-49 | `dir: string` | Cria a porta unica de leitura e gravacao do simulado. A troca e atomica e a |
-| `read` | 28-33 | `none` | Função auxiliar `read`. |
-| `save` | 34-47 | `input, now = new Date()` | Função auxiliar `save`. |
+| `createSimuladoCustomStore` | 24-55 | `dir: string` | Cria a porta unica de leitura e gravacao do simulado. A troca e atomica e a |
+| `read` | 29-34 | `none` | Função auxiliar `read`. |
+| `save` | 35-48 | `input, now = new Date()` | Função auxiliar `save`. |
+| `clear` | 49-53 | `none` | Função auxiliar `clear`. |
 
 ### `simulado-tool.ts`
 

@@ -2156,7 +2156,7 @@
   var HOST_IMAGE = "/dsh-flashcards/image";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
-  var VERSION = "0.30.0";
+  var VERSION = "0.31.0";
   var HOST_SIMULADO = "/dsh-flashcards/simulado-custom";
   var HOST_PULSE = "/dsh-flashcards/pulse";
 
@@ -2683,6 +2683,8 @@
     sidebarLabel: "Flashcards",
     btnCustomSim: "Mock exam",
     btnCloseCustomSim: "Close mock exam",
+    btnNewCustomSim: "Generate a new mock exam",
+    btnRestartSim: "Restart this mock exam",
     customSimEmptyTitle: "No mock exam yet",
     customSimEmptyBody: "Ask for a mock exam in chat. The assistant builds the questions and every option shows up here.",
     btnCreateSimInChat: "Create in chat",
@@ -2694,6 +2696,8 @@
     customSimWrong: "Wrong answer. The correct option is {letter}.",
     customSimToReview: "Wrong question sent to the daily review.",
     customSimExplanation: "Explanation",
+    customSimNewConfirmBody: "Discard the current mock exam and create another in chat? Cards from wrong questions are already in the review.",
+    btnNewCustomSimConfirm: "Discard and create another",
     btnSeeResult: "See result",
     customSimFinishedTitle: "Mock exam complete",
     customSimScore: "Score: {hits} of {total} ({percent}%).",
@@ -2706,6 +2710,7 @@
     noticeCustomSimChatError: "I couldn't open the conversation: {message}.",
     noticeCustomSimNoWorkspace: "Set the study folder in the panel to create the mock exam in chat.",
     noticeCustomSimLoadError: "I couldn't read the mock exam right now. I'll try again.",
+    noticeCustomSimClearError: "I couldn't discard the mock exam right now. Try again.",
     promptCreateSimulado: "I want to create a mock exam. Before building it, ask me the subject and how many questions. Then use the criar_simulado tool to put every question in the panel, with all options and the answer key."
   };
 
@@ -3232,6 +3237,8 @@
     sidebarLabel: "Flashcards",
     btnCustomSim: "Simulacro",
     btnCloseCustomSim: "Cerrar simulacro",
+    btnNewCustomSim: "Generar un simulacro nuevo",
+    btnRestartSim: "Reiniciar este simulacro",
     customSimEmptyTitle: "Todav\xEDa no hay simulacro",
     customSimEmptyBody: "Pide un simulacro en el chat. El asistente arma las preguntas y todas las opciones aparecen aqu\xED.",
     btnCreateSimInChat: "Crear en el chat",
@@ -3243,6 +3250,8 @@
     customSimWrong: "Respuesta incorrecta. La correcta es {letter}.",
     customSimToReview: "Pregunta incorrecta enviada a la revisi\xF3n diaria.",
     customSimExplanation: "Explicaci\xF3n",
+    customSimNewConfirmBody: "Descartar el simulacro actual y crear otro en el chat? Las tarjetas de las preguntas erradas ya est\xE1n en la revisi\xF3n.",
+    btnNewCustomSimConfirm: "Descartar y crear otro",
     btnSeeResult: "Ver resultado",
     customSimFinishedTitle: "Simulacro completado",
     customSimScore: "Aciertos: {hits} de {total} ({percent}%).",
@@ -3255,6 +3264,7 @@
     noticeCustomSimChatError: "No pude abrir la conversaci\xF3n: {message}.",
     noticeCustomSimNoWorkspace: "Configura la carpeta de estudio en el panel para crear el simulacro por el chat.",
     noticeCustomSimLoadError: "No pude leer el simulacro ahora. Lo intentar\xE9 de nuevo.",
+    noticeCustomSimClearError: "No pude descartar el simulacro ahora. Int\xE9ntalo de nuevo.",
     promptCreateSimulado: "Quiero crear un simulacro. Antes de armarlo, preg\xFAntame el tema y la cantidad de preguntas. Despu\xE9s usa la herramienta criar_simulado para poner todas las preguntas en el panel, con todas las opciones y el solucionario."
   };
 
@@ -3781,6 +3791,8 @@
     sidebarLabel: "Flashcards",
     btnCustomSim: "Simulado",
     btnCloseCustomSim: "Fechar simulado",
+    btnNewCustomSim: "Gerar novo simulado",
+    btnRestartSim: "Recome\xE7ar simulado",
     customSimEmptyTitle: "Ainda n\xE3o h\xE1 simulado",
     customSimEmptyBody: "Pe\xE7a um simulado no chat. O assistente monta as quest\xF5es e todas as alternativas aparecem aqui.",
     btnCreateSimInChat: "Criar no chat",
@@ -3792,6 +3804,8 @@
     customSimWrong: "Resposta incorreta. A correta \xE9 {letter}.",
     customSimToReview: "Quest\xE3o errada enviada para a revis\xE3o di\xE1ria.",
     customSimExplanation: "Explica\xE7\xE3o",
+    customSimNewConfirmBody: "Descartar o simulado atual e criar outro no chat? Os cart\xF5es de quest\xF5es erradas j\xE1 ficam na revis\xE3o.",
+    btnNewCustomSimConfirm: "Descartar e criar outro",
     btnSeeResult: "Ver resultado",
     customSimFinishedTitle: "Simulado conclu\xEDdo",
     customSimScore: "Acertos: {hits} de {total} ({percent}%).",
@@ -3804,6 +3818,7 @@
     noticeCustomSimChatError: "N\xE3o consegui abrir a conversa: {message}.",
     noticeCustomSimNoWorkspace: "Configure a pasta de estudos no painel para criar o simulado pelo chat.",
     noticeCustomSimLoadError: "N\xE3o consegui ler o simulado agora. Vou tentar de novo.",
+    noticeCustomSimClearError: "N\xE3o consegui descartar o simulado agora. Tente de novo.",
     promptCreateSimulado: "Quero criar um simulado. Antes de montar, me pergunte o tema e a quantidade de quest\xF5es. Depois use a ferramenta criar_simulado para colocar todas as quest\xF5es no painel, com todas as alternativas e o gabarito."
   };
 
@@ -4330,6 +4345,8 @@
     sidebarLabel: "\u95EA\u5361",
     btnCustomSim: "\u6A21\u62DF\u8003\u8BD5",
     btnCloseCustomSim: "\u5173\u95ED\u6A21\u62DF\u8003\u8BD5",
+    btnNewCustomSim: "\u751F\u6210\u65B0\u6A21\u62DF\u8003\u8BD5",
+    btnRestartSim: "\u91CD\u65B0\u5F00\u59CB\u672C\u6A21\u62DF\u8003\u8BD5",
     customSimEmptyTitle: "\u8FD8\u6CA1\u6709\u6A21\u62DF\u8003\u8BD5",
     customSimEmptyBody: "\u5728\u804A\u5929\u4E2D\u8BF7\u6C42\u4E00\u4EFD\u6A21\u62DF\u8003\u8BD5\u3002\u52A9\u624B\u4F1A\u751F\u6210\u9898\u76EE\uFF0C\u6240\u6709\u9009\u9879\u90FD\u4F1A\u663E\u793A\u5728\u8FD9\u91CC\u3002",
     btnCreateSimInChat: "\u5728\u804A\u5929\u4E2D\u521B\u5EFA",
@@ -4341,6 +4358,8 @@
     customSimWrong: "\u56DE\u7B54\u9519\u8BEF\u3002\u6B63\u786E\u7B54\u6848\u662F {letter}\u3002",
     customSimToReview: "\u9519\u9898\u5DF2\u52A0\u5165\u6BCF\u65E5\u590D\u4E60\u3002",
     customSimExplanation: "\u89E3\u6790",
+    customSimNewConfirmBody: "\u4E22\u5F03\u5F53\u524D\u6A21\u62DF\u8003\u8BD5\u5E76\u5728\u804A\u5929\u4E2D\u521B\u5EFA\u65B0\u7684\uFF1F\u9519\u9898\u5361\u7247\u5DF2\u7ECF\u52A0\u5165\u6BCF\u65E5\u590D\u4E60\u3002",
+    btnNewCustomSimConfirm: "\u4E22\u5F03\u5E76\u521B\u5EFA\u65B0\u7684",
     btnSeeResult: "\u67E5\u770B\u7ED3\u679C",
     customSimFinishedTitle: "\u6A21\u62DF\u8003\u8BD5\u5B8C\u6210",
     customSimScore: "\u5F97\u5206\uFF1A{total} \u9898\u4E2D\u7B54\u5BF9 {hits} \u9898\uFF08{percent}%\uFF09\u3002",
@@ -4353,6 +4372,7 @@
     noticeCustomSimChatError: "\u65E0\u6CD5\u6253\u5F00\u5BF9\u8BDD\uFF1A{message}\u3002",
     noticeCustomSimNoWorkspace: "\u8BF7\u5148\u5728\u9762\u677F\u4E2D\u8BBE\u7F6E\u5B66\u4E60\u6587\u4EF6\u5939\uFF0C\u624D\u80FD\u901A\u8FC7\u804A\u5929\u521B\u5EFA\u6A21\u62DF\u8003\u8BD5\u3002",
     noticeCustomSimLoadError: "\u73B0\u5728\u65E0\u6CD5\u8BFB\u53D6\u6A21\u62DF\u8003\u8BD5\uFF0C\u7A0D\u540E\u4F1A\u91CD\u8BD5\u3002",
+    noticeCustomSimClearError: "\u6682\u65F6\u65E0\u6CD5\u4E22\u5F03\u6A21\u62DF\u8003\u8BD5\u3002\u8BF7\u91CD\u8BD5\u3002",
     promptCreateSimulado: "\u6211\u60F3\u521B\u5EFA\u4E00\u4EFD\u6A21\u62DF\u8003\u8BD5\u3002\u751F\u6210\u4E4B\u524D\uFF0C\u8BF7\u5148\u95EE\u6211\u4E3B\u9898\u548C\u9898\u76EE\u6570\u91CF\u3002\u7136\u540E\u7528 criar_simulado \u5DE5\u5177\u628A\u6240\u6709\u9898\u76EE\u653E\u8FDB\u9762\u677F\uFF0C\u5305\u542B\u6240\u6709\u9009\u9879\u548C\u7B54\u6848\u3002"
   };
 
@@ -8326,7 +8346,8 @@
     carregando: false,
     tentativa: null,
     iniciandoChat: false,
-    avisoRevisao: false
+    avisoRevisao: false,
+    confirmandoNovo: false
   };
   function useSimuladoCustom(options) {
     const { React } = getRuntime();
@@ -8344,6 +8365,7 @@
     const idAtualRef = React.useRef("");
     const jaCarregouRef = React.useRef(false);
     const falhaAvisadaRef = React.useRef(false);
+    const gerandoRef = React.useRef(false);
     const carregar = () => {
       if (typeof fetch !== "function" || !aliveRef.current.alive) return Promise.resolve(false);
       return fetch(HOST_SIMULADO, { headers: { accept: "application/json" } }).then(async (response) => {
@@ -8358,7 +8380,14 @@
         if (data.simulado === null) {
           idAtualRef.current = "";
           jaCarregouRef.current = true;
-          setUi((atual) => atual.simulado === null && atual.tentativa === null && !atual.carregando ? atual : { ...atual, simulado: null, tentativa: null, carregando: false, avisoRevisao: false });
+          setUi((atual) => atual.simulado === null && atual.tentativa === null && !atual.carregando ? atual : {
+            ...atual,
+            simulado: null,
+            tentativa: null,
+            carregando: false,
+            avisoRevisao: false,
+            confirmandoNovo: false
+          });
           return true;
         }
         const simulado = normalizarSimuladoCustom(data.simulado);
@@ -8374,7 +8403,8 @@
             simulado,
             carregando: false,
             tentativa: atual.aberto ? criarTentativa() : null,
-            avisoRevisao: false
+            avisoRevisao: false,
+            confirmandoNovo: false
           };
         });
         if (jaCarregouRef.current && anterior !== simulado.id) {
@@ -8474,11 +8504,11 @@
       setUi((atual) => {
         if (!atual.simulado || !atual.tentativa) return atual;
         const tentativa = avancarQuestao(atual.tentativa, atual.simulado.questoes.length);
-        return tentativa === atual.tentativa ? atual : { ...atual, tentativa, avisoRevisao: false };
+        return tentativa === atual.tentativa ? atual : { ...atual, tentativa, avisoRevisao: false, confirmandoNovo: false };
       });
     };
     const refazer = () => {
-      setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false } : atual);
+      setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false, confirmandoNovo: false } : atual);
     };
     const iniciarChat = () => {
       if (ui.iniciandoChat) return;
@@ -8502,6 +8532,47 @@
         message: errorMessage(error) || t("noticeUnknownError")
       }))).finally(() => setUi((atual) => ({ ...atual, iniciandoChat: false })));
     };
+    const pedirGeracaoNovo = () => {
+      setUi((atual) => atual.simulado && !atual.confirmandoNovo ? { ...atual, confirmandoNovo: true } : atual);
+    };
+    const cancelarGeracaoNovo = () => {
+      setUi((atual) => atual.confirmandoNovo ? { ...atual, confirmandoNovo: false } : atual);
+    };
+    const gerarNovoSimulado = () => {
+      if (gerandoRef.current) return;
+      if (workspaceRoot === "") {
+        setUi((atual) => atual.confirmandoNovo ? { ...atual, confirmandoNovo: false } : atual);
+        setNotice(t("noticeCustomSimNoWorkspace"));
+        return;
+      }
+      if (typeof fetch !== "function") {
+        setUi((atual) => atual.confirmandoNovo ? { ...atual, confirmandoNovo: false } : atual);
+        setNotice(t("noticeCustomSimClearError"));
+        return;
+      }
+      gerandoRef.current = true;
+      fetch(HOST_SIMULADO + "/clear", { method: "POST", headers: { accept: "application/json" } }).then((response) => {
+        if (!response.ok) throw new Error("http " + response.status);
+      }).then(() => {
+        if (!aliveRef.current.alive) return;
+        idAtualRef.current = "";
+        setUi((atual) => ({
+          ...atual,
+          simulado: null,
+          tentativa: null,
+          carregando: false,
+          avisoRevisao: false,
+          confirmandoNovo: false
+        }));
+        iniciarChat();
+      }).catch(() => {
+        if (!aliveRef.current.alive) return;
+        setUi((atual) => atual.confirmandoNovo ? { ...atual, confirmandoNovo: false } : atual);
+        setNotice(t("noticeCustomSimClearError"));
+      }).finally(() => {
+        gerandoRef.current = false;
+      });
+    };
     return {
       ...ui,
       alternar,
@@ -8511,6 +8582,9 @@
       avancar,
       refazer,
       iniciarChat,
+      pedirGeracaoNovo,
+      cancelarGeracaoNovo,
+      gerarNovoSimulado,
       recarregar: carregar
     };
   }
@@ -11277,6 +11351,27 @@
       props.quadroAberto ? t("btnCloseBoard") : t("btnOpenBoard"),
       props.alternarQuadro
     );
+    const acoesDoSimulado = (mostrarRecomecar) => {
+      if (props.confirmandoNovo) {
+        return h(
+          "div",
+          { style: { marginTop: "10px" } },
+          h("div", { style: estilos.meta }, t("customSimNewConfirmBody")),
+          h(
+            "div",
+            { style: { ...estilos.linha, marginTop: "8px" } },
+            botao(t("btnNewCustomSimConfirm"), VERMELHO, () => props.gerarNovoSimulado?.()),
+            botaoClaro(t("btnCancel"), () => props.cancelarGeracaoNovo?.())
+          )
+        );
+      }
+      return h(
+        "div",
+        { style: { ...estilos.linha, marginTop: "10px" } },
+        mostrarRecomecar ? botaoClaro(t("btnRestartSim"), refazer) : null,
+        botaoClaro(t("btnNewCustomSim"), () => props.pedirGeracaoNovo?.())
+      );
+    };
     React.useEffect(() => {
       if (raizRef.current && typeof raizRef.current.scrollIntoView === "function") {
         raizRef.current.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -11318,6 +11413,7 @@
           total: resumo.total,
           percent: resumo.percentual
         })),
+        acoesDoSimulado(false),
         h(
           "ol",
           { style: { paddingLeft: "20px", margin: "10px 0 0" } },
@@ -11374,6 +11470,7 @@
         current: tentativa.indice + 1,
         total: simulado.questoes.length
       })),
+      acoesDoSimulado(tentativa.respostas.length > 0),
       h("div", { style: estilos.pergunta }, ...renderizarTexto(questao.enunciado, katex)),
       h(AlternativasDaQuestao, {
         alternativas: questao.alternativas,
@@ -11580,6 +11677,10 @@
         quadroAberto: quadro.aberto,
         alternarQuadro: quadro.alternar,
         avisoRevisao: custom.avisoRevisao,
+        confirmandoNovo: custom.confirmandoNovo,
+        pedirGeracaoNovo: custom.pedirGeracaoNovo,
+        cancelarGeracaoNovo: custom.cancelarGeracaoNovo,
+        gerarNovoSimulado: custom.gerarNovoSimulado,
         t
       }) : h(FilaDoDia, {
         current: derived.current,

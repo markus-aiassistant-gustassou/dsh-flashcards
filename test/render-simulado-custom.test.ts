@@ -183,6 +183,62 @@ test('a questão errada avisa que entrou na revisão diária', () => {
   assert.doesNotMatch(texto(certa), /enviada para a revisão diária/);
 });
 
+test('com o simulado aberto, a linha de ações oferece gerar um novo simulado', () => {
+  const arvore = montarCustom(ABERTO);
+  assert.ok(acharBotao(arvore, 'Gerar novo simulado'));
+  assert.equal(acharBotao(arvore, 'Recomeçar simulado'), null);
+});
+
+test('depois da primeira resposta, aparece a opção de recomeçar o mesmo simulado', () => {
+  const arvore = montarCustom({
+    ...ABERTO,
+    tentativa: {
+      indice: 1,
+      selecionada: 1,
+      fase: 'corrigida',
+      respostas: [{ escolhida: 2, correta: true }],
+    },
+  });
+  assert.ok(acharBotao(arvore, 'Recomeçar simulado'));
+  assert.ok(acharBotao(arvore, 'Gerar novo simulado'));
+});
+
+test('confirmando a geração, a tela pede a confirmação antes de descartar', () => {
+  const arvore = montarCustom({ ...ABERTO, confirmandoNovo: true });
+  const textoRender = texto(arvore);
+  assert.match(textoRender, /Descartar o simulado atual e criar outro no chat\?/);
+  assert.ok(acharBotao(arvore, 'Descartar e criar outro'));
+  assert.ok(acharBotao(arvore, 'Cancelar'));
+  assert.equal(acharBotao(arvore, 'Gerar novo simulado'), null);
+});
+
+test('no resumo, gerar novo continua disponível sem duplicar o tentar de novo', () => {
+  const arvore = montarCustom({
+    ...ABERTO,
+    tentativa: {
+      indice: 1,
+      selecionada: 0,
+      fase: 'resumo',
+      respostas: [
+        { escolhida: 2, correta: true },
+        { escolhida: 0, correta: false },
+      ],
+    },
+  });
+  assert.ok(acharBotao(arvore, 'Gerar novo simulado'));
+  assert.equal(acharBotao(arvore, 'Recomeçar simulado'), null);
+  assert.ok(acharBotao(arvore, 'Tentar de novo'));
+});
+
+test('sem simulado, nenhum botão de gerar novo ou recomeçar aparece', () => {
+  const arvore = montarCustom({
+    simulado: null, aberto: true, carregando: false, tentativa: null, iniciandoChat: false,
+  });
+  assert.equal(acharBotao(arvore, 'Gerar novo simulado'), null);
+  assert.equal(acharBotao(arvore, 'Recomeçar simulado'), null);
+  assert.ok(acharBotao(arvore, 'Criar no chat'));
+});
+
 test('com o simulado aberto, a fila do dia e as perguntas futuras somem', () => {
   const textoRender = texto(montarCustom(ABERTO));
   assert.doesNotMatch(textoRender, /Perguntas futuras/);

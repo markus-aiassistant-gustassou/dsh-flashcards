@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { readJsonFile, withLock, writeAtomic } from './fs-util.ts';
+import { readJsonFile, removeIfPresent, withLock, writeAtomic } from './fs-util.ts';
 import { parseSimuladoCustom, parseSimuladoCustomInput, type SimuladoCustom } from '../shared/simulado-custom.ts';
 
 /** Nome do arquivo do simulado personalizado dentro da pasta de dados. */
@@ -11,6 +11,7 @@ export interface SimuladoCustomStore {
   readonly file: string;
   read(): Promise<SimuladoCustom | null>;
   save(input: unknown, now?: Date): Promise<SimuladoCustom>;
+  clear(): Promise<void>;
 }
 
 /**
@@ -43,6 +44,11 @@ export function createSimuladoCustomStore(dir: string): SimuladoCustomStore {
         };
         await writeAtomic(file, JSON.stringify(simulado, null, 2) + '\n', { mode: 0o600 });
         return simulado;
+      });
+    },
+    async clear() {
+      return withLock(lock, async () => {
+        await removeIfPresent(file);
       });
     },
   };
