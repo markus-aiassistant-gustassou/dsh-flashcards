@@ -1,4 +1,5 @@
 import type { SimuladoCustom } from '../../shared/simulado-custom.ts';
+import type { SecaoCustomSessao } from '../../shared/sessao-painel.ts';
 
 /** Fase da tentativa do simulado personalizado. */
 export type SimuladoCustomFase = 'respondendo' | 'corrigida' | 'resumo';
@@ -100,6 +101,40 @@ export function resumirTentativa(tentativa: SimuladoCustomTentativa): SimuladoCu
     acertos,
     total,
     percentual: total === 0 ? 0 : Math.round((acertos / total) * 100),
+  };
+}
+
+function tentativaIntacta(tentativa: SimuladoCustomTentativa | null): boolean {
+  return tentativa === null
+    || (tentativa.indice === 0
+      && tentativa.selecionada === null
+      && tentativa.fase === 'respondendo'
+      && tentativa.respostas.length === 0);
+}
+
+/**
+ * Recupera a tentativa salva somente quando ela pertence ao simulado
+ * carregado e a tentativa atual ainda não foi tocada nesta abertura.
+ *
+ * @param secao seção salva da sessão, ou nula
+ * @param simulado simulado carregado no servidor
+ * @param atual tentativa viva agora
+ * @returns tentativa restaurada, ou nulo quando não deve aplicar
+ */
+export function tentativaDaSecao(
+  secao: SecaoCustomSessao | null,
+  simulado: SimuladoCustom,
+  atual: SimuladoCustomTentativa | null,
+): SimuladoCustomTentativa | null {
+  if (!secao || secao.simuladoId !== simulado.id || !secao.tentativa) return null;
+  if (!tentativaIntacta(atual)) return null;
+  const salva = secao.tentativa;
+  if (salva.indice < 0 || salva.indice >= simulado.questoes.length) return null;
+  return {
+    indice: salva.indice,
+    selecionada: salva.selecionada,
+    fase: salva.fase,
+    respostas: salva.respostas.map((resposta) => ({ ...resposta })),
   };
 }
 

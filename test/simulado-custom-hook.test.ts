@@ -83,3 +83,55 @@ test('acerto, tentar de novo e trocar de simulado seguem a resposta confirmada',
   }
 });
 
+test('a tentativa salva é restaurada sem registrar o erro outra vez', async () => {
+  const ctx = await prepararSimuladoCustom(SIMULADO_A, true, {
+    sessaoInicial: {
+      salvoEm: '2026-12-19T12:00:00.000Z',
+      simuladoId: 'sim-a',
+      aberto: true,
+      tentativa: {
+        indice: 0,
+        selecionada: 0,
+        fase: 'corrigida',
+        respostas: [{ escolhida: 0, correta: false }],
+      },
+    },
+  });
+  try {
+    const estado = await ctx.harness.settle();
+    assert.equal(estado.aberto, true);
+    assert.deepEqual(estado.tentativa, {
+      indice: 0,
+      selecionada: 0,
+      fase: 'corrigida',
+      respostas: [{ escolhida: 0, correta: false }],
+    });
+    assert.equal(ctx.chamadas.length, 0, 'erro já contado na sessão anterior não conta de novo');
+  } finally {
+    ctx.restaurar();
+  }
+});
+
+test('tentativa salva de outro simulado é ignorada', async () => {
+  const ctx = await prepararSimuladoCustom(SIMULADO_A, true, {
+    sessaoInicial: {
+      salvoEm: '2026-12-19T12:00:00.000Z',
+      simuladoId: 'sim-b',
+      aberto: true,
+      tentativa: {
+        indice: 0,
+        selecionada: 0,
+        fase: 'corrigida',
+        respostas: [{ escolhida: 0, correta: false }],
+      },
+    },
+  });
+  try {
+    const estado = await ctx.harness.settle();
+    assert.equal(estado.tentativa, null);
+    assert.equal(ctx.chamadas.length, 0);
+  } finally {
+    ctx.restaurar();
+  }
+});
+

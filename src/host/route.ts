@@ -26,12 +26,16 @@ import {
   type ExecutorOcr,
 } from './ocr-quadro.ts';
 import type { SimuladoCustomStore } from './simulado-custom-store.ts';
+import { MAX_SESSAO_BYTES, type SessaoStore } from './sessao-store.ts';
 
 /** Prefixo da rota que o painel usa para ler e gravar o progresso. */
 export const PREFIX = '/dsh-flashcards';
 
 /** Base64 cresce 4/3 sobre o binario; a folga cobre o envelope JSON. */
 const MAX_IMAGE_BODY = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 64 * 1024;
+
+/** Base64 cresce 4/3 sobre o binario; a folga cobre o envelope JSON da sessao. */
+const MAX_SESSION_BODY = Math.ceil((MAX_SESSAO_BYTES * 4) / 3) + 64 * 1024;
 
 /** Dependencias da rota do painel. */
 export interface CreateHandlerDeps {
@@ -44,6 +48,7 @@ export interface CreateHandlerDeps {
   readonly dataDir?: string | null;
   readonly simuladoStore?: SimuladoCustomStore | null;
   readonly boardOcrExecutor?: ExecutorOcr | null;
+  readonly sessaoStore?: SessaoStore | null;
 }
 
 function parseRequestUrl(req: IncomingMessage): URL | null {
@@ -72,6 +77,7 @@ export function createHandler({
   dataDir = null,
   simuladoStore = null,
   boardOcrExecutor = null,
+  sessaoStore = null,
 }: CreateHandlerDeps): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   return async function handler(req, res) {
     const url = parseRequestUrl(req);
@@ -195,6 +201,34 @@ export function createHandler({
           }
           return send(res, 500, { error: { code: 'ocr-failed', message: 'falha ao ler a escrita' } });
         }
+      }
+
+      if (route === '/session') {
+        if (!sessaoStore) {
+          return send(res, 500, { error: { code: 'internal', message: 'sessao indisponivel' } });
+        }
+        if (req.method === 'GET') {
+          return send(res, 200, { ok: true, sessao: await sessaoStore.read() });
+        }
+        if (req.method !== 'POST') return methodNotAllowed(res, 'GET, POST');
+        let body: Record<string, unknown>;
+        try {
+          body = await readJson(req, MAX_SESSION_BODY);
+        } catch (error) {
+          if (error instanceof BodyTooLargeError) {
+            return send(res, 413, {
+              error: { code: 'body-too-large', message: 'o retrato da sessao passa do limite de envio' },
+            }, { Connection: 'close' });
+          }
+          return send(res, 400, {
+            error: { code: 'bad-body', message: error instanceof Error ? error.message : 'corpo invalido' },
+          });
+        }
+        if (!Object.prototype.hasOwnProperty.call(body, 'sessao')) {
+          return send(res, 400, { error: { code: 'bad-body', message: 'falta o retrato da sessao' } });
+        }
+        const sessao = await sessaoStore.save(body.sessao);
+        return send(res, 200, { ok: true, sessao });
       }
 
       if (route === '/health') {

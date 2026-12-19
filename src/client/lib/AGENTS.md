@@ -140,16 +140,27 @@ Sem funções nomeadas.
 | --- | --- | --- | --- |
 | `serviceOf` | 4-7 | `ctx: unknown, name: string` | Le um servico do contexto do plugin sem presumir que ele existe. |
 
+### `sessao-storage.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `limitesSessaoPainel` | 15-22 | `none` | Cortes da sessão vindos da configuração, para quem funde retratos. |
+| `lerSessaoLocal` | 29-39 | `none` | Lê o retrato da sessão guardado neste navegador, se houver. |
+| `gravarSessaoLocal` | 47-55 | `doc: SessaoPainelDocumento` | Grava o documento inteiro da sessão neste navegador. |
+| `gravarSecaoLocal` | 65-78 | `nome: K, secao: SessaoPainelDocumento[K]` | Troca uma seção do retrato local e devolve o documento resultante. |
+
 ### `simulado-attempt.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `criarTentativa` | 28-30 | `none` | Começa uma tentativa nova na primeira questão. |
-| `selecionarAlternativa` | 39-48 | `tentativa: SimuladoCustomTentativa, indice: number, totalAlternativas: number` | Guarda a alternativa escolhida enquanto a questão ainda aceita troca. |
-| `confirmarResposta` | 57-71 | `tentativa: SimuladoCustomTentativa, simulado: SimuladoCustom` | Confere a alternativa escolhida e trava a questão. Sem escolha, não muda |
-| `avancarQuestao` | 79-93 | `tentativa: SimuladoCustomTentativa, totalQuestoes: number` | Avança para a questão seguinte ou fecha o simulado no resumo. |
-| `resumirTentativa` | 96-104 | `tentativa: SimuladoCustomTentativa` | Calcula acertos, total respondido e percentual inteiro. |
-| `letraAlternativa` | 107-110 | `indice: number` | Letra visível da alternativa (A, B, C...). |
+| `criarTentativa` | 29-31 | `none` | Começa uma tentativa nova na primeira questão. |
+| `selecionarAlternativa` | 40-49 | `tentativa: SimuladoCustomTentativa, indice: number, totalAlternativas: number` | Guarda a alternativa escolhida enquanto a questão ainda aceita troca. |
+| `confirmarResposta` | 58-72 | `tentativa: SimuladoCustomTentativa, simulado: SimuladoCustom` | Confere a alternativa escolhida e trava a questão. Sem escolha, não muda |
+| `avancarQuestao` | 80-94 | `tentativa: SimuladoCustomTentativa, totalQuestoes: number` | Avança para a questão seguinte ou fecha o simulado no resumo. |
+| `resumirTentativa` | 97-105 | `tentativa: SimuladoCustomTentativa` | Calcula acertos, total respondido e percentual inteiro. |
+| `tentativaIntacta` | 107-113 | `tentativa: SimuladoCustomTentativa \| null` | Função auxiliar `tentativaIntacta`. |
+| `tentativaDaSecao` | 124-139 | `secao: SecaoCustomSessao \| null, simulado: SimuladoCustom, atual: SimuladoCustomTentativa \| null` | Recupera a tentativa salva somente quando ela pertence ao simulado |
+| `letraAlternativa` | 142-145 | `indice: number` | Letra visível da alternativa (A, B, C...). |
 
 ### `simulado-review.ts`
 

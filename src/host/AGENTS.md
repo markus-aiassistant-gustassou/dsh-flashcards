@@ -91,11 +91,11 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `configValue` | 29-32 | `config: unknown, key: string` | Função auxiliar `configValue`. |
-| `pickTimeZone` | 40-47 | `config: unknown` | Fuso horario efetivo: config do patch, depois ambiente, depois o padrao. |
-| `persistInitialTimeZone` | 57-62 | `settings: ReturnType<typeof createSettings>, timeZone: string` | Grava o fuso no arquivo quando ele difere do que esta em memoria. O fuso ja |
-| `apply` | 71-152 | `ctx: PluginContext, config: unknown = {}` | Ponto de entrada do plugin no host do DSH. Monta a loja, as preferencias, a |
-| `refreshThemeCache` | 101-116 | `none` | Função auxiliar `refreshThemeCache`. |
+| `configValue` | 30-33 | `config: unknown, key: string` | Função auxiliar `configValue`. |
+| `pickTimeZone` | 41-48 | `config: unknown` | Fuso horario efetivo: config do patch, depois ambiente, depois o padrao. |
+| `persistInitialTimeZone` | 58-63 | `settings: ReturnType<typeof createSettings>, timeZone: string` | Grava o fuso no arquivo quando ele difere do que esta em memoria. O fuso ja |
+| `apply` | 72-155 | `ctx: PluginContext, config: unknown = {}` | Ponto de entrada do plugin no host do DSH. Monta a loja, as preferencias, a |
+| `refreshThemeCache` | 103-118 | `none` | Função auxiliar `refreshThemeCache`. |
 
 ### `ocr-quadro.ts`
 
@@ -159,9 +159,19 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `parseRequestUrl` | 49-55 | `req: IncomingMessage` | Função auxiliar `parseRequestUrl`. |
-| `createHandler` | 65-298 | `{ store, settings, guard = null, onStateSaved = null, imagesDir = null, vendorDir = null, dataDir = null, simuladoStore = null, boardOcrExecutor = null, }: CreateHandlerDeps` | Uma rota estreita, so de leitura e escrita do estado e do modo. O cliente |
-| `handler` | 76-297 | `req, res` | Função auxiliar `handler`. |
+| `parseRequestUrl` | 54-60 | `req: IncomingMessage` | Função auxiliar `parseRequestUrl`. |
+| `createHandler` | 70-332 | `{ store, settings, guard = null, onStateSaved = null, imagesDir = null, vendorDir = null, dataDir = null, simuladoStore = null, boardOcrExecutor = null, sessaoStore = null, }: CreateHandlerDeps` | Uma rota estreita, so de leitura e escrita do estado e do modo. O cliente |
+| `handler` | 82-331 | `req, res` | Função auxiliar `handler`. |
+
+### `sessao-store.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `limitesSessao` | 16-23 | `none` | Função auxiliar `limitesSessao`. |
+| `normalizarDocumentoSessao` | 31-33 | `raw: unknown` | Normaliza um retrato vindo do painel com os limites configurados. |
+| `createSessaoStore` | 49-67 | `dir: string` | Cria a porta única de leitura e gravação do retrato da sessão. Arquivo |
+| `read` | 54-58 | `none` | Função auxiliar `read`. |
+| `save` | 59-65 | `input` | Função auxiliar `save`. |
 
 ### `settings-patch.ts`
 

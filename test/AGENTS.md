@@ -205,6 +205,7 @@ Sem funções nomeadas.
 | `agir` | 147-152 | `acao: (elemento: ElementoFalso) => void` | Função auxiliar `agir`. |
 | `montarQuadro` | 157-161 | `none` | Função auxiliar `montarQuadro`. |
 | `adicionarTraco` | 163-170 | `harness: ReturnType<typeof montarQuadro>` | Função auxiliar `adicionarTraco`. |
+| `sessaoQuadro` | 221-233 | `parcial: Record<string, unknown>` | Função auxiliar `sessaoQuadro`. |
 
 ### `quadro.test.ts`
 
@@ -319,6 +320,12 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `route-session.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `comSessao` | 14-27 | `fn: (handler: Handler, dir: string) => Promise<void>` | Função auxiliar `comSessao`. |
+
 ### `route-settings-sources.test.ts`
 
 Sem funções nomeadas.
@@ -326,6 +333,13 @@ Sem funções nomeadas.
 ### `route.test.ts`
 
 Sem funções nomeadas.
+
+### `sessao-painel.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `miniBruto` | 18-34 | `indice: number` | Função auxiliar `miniBruto`. |
+| `traco` | 111-111 | `x: number` | Função auxiliar `traco`. |
 
 ### `settings-update.test.ts`
 

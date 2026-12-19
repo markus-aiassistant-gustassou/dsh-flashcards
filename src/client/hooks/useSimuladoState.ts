@@ -24,9 +24,9 @@ export interface SimuladoPanelState {
   setFaixaDias: Dispatch<SetStateAction<number>>;
 }
 
-export function useSimuladoState(): SimuladoPanelState {
+export function useSimuladoState(inicial: SimuladoState | null = null): SimuladoPanelState {
   const { React } = getRuntime();
-  const [simulado, setSimulado] = React.useState<SimuladoState | null>(null);
+  const [simulado, setSimulado] = React.useState<SimuladoState | null>(inicial);
   const [caixaSimulado, setCaixaSimulado] = React.useState(false);
   const [simuladoQtd, setSimuladoQtd] = React.useState(10);
   const [simuladoSegundos, setSimuladoSegundos] = React.useState(150);

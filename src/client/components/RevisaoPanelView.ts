@@ -39,7 +39,7 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
   const {
     base, host, ui, display, sim, sources, questions, refs, derived,
     hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin,
-    custom, quadro, alternativa,
+    custom, quadro, alternativa, sessao,
   } = model;
   const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
   const { setResultado } = ui;
@@ -186,6 +186,9 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
       ferramenta: quadro.ferramenta,
       aoSelecionarFerramenta: quadro.selecionarFerramenta,
       aoFechar: quadro.fechar,
+      sessaoQuadroInicial: sessao.inicialLocal?.quadro ?? null,
+      sessaoQuadroRemota: sessao.quadroRemoto,
+      aoSalvarSessaoQuadro: sessao.salvarQuadro,
       aoUsarTextoNaExplicacao: (texto: string): ResultadoUsoNaExplicacao => {
         const campo = refs.explicacaoRef.current;
         if (!campo) return 'sem-campo';

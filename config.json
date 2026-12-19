@@ -50,6 +50,12 @@
     "timeoutSeconds": 30,
     "maxTextLength": 2000
   },
+  "sessao": {
+    "maxBytes": 2097152,
+    "maxTracos": 2000,
+    "maxPontosPorTraco": 1000,
+    "maxPontosTotal": 30000
+  },
   "backups": {
     "dailyKeep": 7,
     "preMigrationKeep": 3

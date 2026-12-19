@@ -15,13 +15,14 @@ export interface QuadroReconhecimentoState {
   converter: (dataUrl: string) => void;
   alterarTexto: (texto: string) => void;
   limparTexto: () => void;
+  definirTexto: (texto: string) => void;
 }
 
 /** Guarda o texto reconhecido da sessão, sem tocar nos traços do quadro. */
-export function useQuadroReconhecimento(): QuadroReconhecimentoState {
+export function useQuadroReconhecimento(textoInicial = ''): QuadroReconhecimentoState {
   const { React } = getRuntime();
-  const [status, setStatus] = React.useState<StatusReconhecimento>('ocioso');
-  const [texto, setTexto] = React.useState('');
+  const [status, setStatus] = React.useState<StatusReconhecimento>(textoInicial === '' ? 'ocioso' : 'pronto');
+  const [texto, setTexto] = React.useState(textoInicial);
   const [codigoErro, setCodigoErro] = React.useState<CodigoErroReconhecimento | null>(null);
 
   const converter = (dataUrl: string): void => {
@@ -52,6 +53,11 @@ export function useQuadroReconhecimento(): QuadroReconhecimentoState {
       setTexto('');
       setCodigoErro(null);
       setStatus('ocioso');
+    },
+    definirTexto: (novo) => {
+      setTexto(novo);
+      setCodigoErro(null);
+      setStatus(novo === '' ? 'ocioso' : 'pronto');
     },
   };
 }

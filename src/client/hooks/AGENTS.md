@@ -116,20 +116,20 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useQuadroReconhecimento` | 21-57 | `none` | Guarda o texto reconhecido da sessão, sem tocar nos traços do quadro. |
-| `converter` | 27-40 | `dataUrl: string` | Função auxiliar `converter`. |
+| `useQuadroReconhecimento` | 22-63 | `textoInicial = ''` | Guarda o texto reconhecido da sessão, sem tocar nos traços do quadro. |
+| `converter` | 28-41 | `dataUrl: string` | Função auxiliar `converter`. |
 
 ### `useQuadroState.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useQuadroState` | 18-32 | `none` | Guarda o quadro aberto e a ferramenta da sessão; os traços moram no componente do quadro. |
+| `useQuadroState` | 25-44 | `inicial: QuadroInicial \| null = null` | Guarda o quadro aberto e a ferramenta da sessão; os traços moram no componente do quadro. |
 
 ### `useQuadroTracos.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useQuadroTracos` | 16-25 | `none` | Guarda os traços da sessão perto do canvas, fora do estado raiz do painel. |
+| `useQuadroTracos` | 17-27 | `inicial: readonly TracoDoQuadro[] = []` | Guarda os traços da sessão perto do canvas, fora do estado raiz do painel. |
 
 ### `useQuestionsState.ts`
 
@@ -157,7 +157,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useRevisaoPanel` | 56-129 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
+| `useRevisaoPanel` | 59-140 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
 
 ### `useRevisaoUiState.ts`
 
@@ -165,22 +165,38 @@
 | --- | --- | --- | --- |
 | `useRevisaoUiState` | 32-52 | `none` | Função auxiliar `useRevisaoUiState`. |
 
+### `useSessaoPainel.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `useSessaoInicial` | 44-48 | `none` | Lê uma vez o retrato local, para os estados nascerem já restaurados. |
+| `agora` | 50-52 | `none` | Função auxiliar `agora`. |
+| `enviarDocumento` | 54-62 | `doc: SessaoPainelDocumento, keepalive = false` | Função auxiliar `enviarDocumento`. |
+| `useSessaoPainel` | 69-284 | `options: UseSessaoPainelOptions` | Grava cada seção na cópia local assim que muda e sincroniza com o servidor. |
+| `agendarEnvio` | 91-97 | `doc: SessaoPainelDocumento` | Função auxiliar `agendarEnvio`. |
+| `salvarMini` | 99-105 | `estado: SimuladoState \| null` | Função auxiliar `salvarMini`. |
+| `salvarCustom` | 107-114 | `secaoBase: Omit<SecaoCustomSessao, 'salvoEm'>` | Função auxiliar `salvarCustom`. |
+| `salvarQuadro` | 116-129 | `campos: CamposSessaoQuadro` | Função auxiliar `salvarQuadro`. |
+| `aoSumir` | 227-259 | `none` | Função auxiliar `aoSumir`. |
+| `aoEsconder` | 260-262 | `none` | Função auxiliar `aoEsconder`. |
+
 ### `useSimuladoCustom.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useSimuladoCustom` | 71-340 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
-| `carregar` | 85-148 | `none` | Função auxiliar `carregar`. |
-| `alternar` | 190-207 | `none` | Função auxiliar `alternar`. |
-| `fechar` | 209-211 | `none` | Função auxiliar `fechar`. |
-| `selecionar` | 213-221 | `indice: number` | Função auxiliar `selecionar`. |
-| `confirmar` | 223-229 | `none` | Função auxiliar `confirmar`. |
-| `avancar` | 231-239 | `none` | Função auxiliar `avancar`. |
-| `refazer` | 241-245 | `none` | Função auxiliar `refazer`. |
-| `iniciarChat` | 247-271 | `none` | Função auxiliar `iniciarChat`. |
-| `pedirGeracaoNovo` | 273-277 | `none` | Função auxiliar `pedirGeracaoNovo`. |
-| `cancelarGeracaoNovo` | 279-281 | `none` | Função auxiliar `cancelarGeracaoNovo`. |
-| `gerarNovoSimulado` | 288-324 | `none` | Função auxiliar `gerarNovoSimulado`. |
+| `useSimuladoCustom` | 75-388 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
+| `carregar` | 91-173 | `none` | Função auxiliar `carregar`. |
+| `alternar` | 215-232 | `none` | Função auxiliar `alternar`. |
+| `fechar` | 234-236 | `none` | Função auxiliar `fechar`. |
+| `selecionar` | 238-247 | `indice: number` | Função auxiliar `selecionar`. |
+| `confirmar` | 249-256 | `none` | Função auxiliar `confirmar`. |
+| `avancar` | 258-267 | `none` | Função auxiliar `avancar`. |
+| `refazer` | 269-274 | `none` | Função auxiliar `refazer`. |
+| `iniciarChat` | 276-300 | `none` | Função auxiliar `iniciarChat`. |
+| `pedirGeracaoNovo` | 302-306 | `none` | Função auxiliar `pedirGeracaoNovo`. |
+| `cancelarGeracaoNovo` | 308-310 | `none` | Função auxiliar `cancelarGeracaoNovo`. |
+| `gerarNovoSimulado` | 317-353 | `none` | Função auxiliar `gerarNovoSimulado`. |
+| `aplicarSessaoSalva` | 355-371 | `secao: SecaoCustomSessao` | Função auxiliar `aplicarSessaoSalva`. |
 
 ### `useSimuladoEngine.ts`
 
@@ -203,7 +219,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useSimuladoState` | 27-44 | `none` | Função auxiliar `useSimuladoState`. |
+| `useSimuladoState` | 27-44 | `inicial: SimuladoState \| null = null` | Função auxiliar `useSimuladoState`. |
 
 ### `useSources.ts`
 

@@ -18,6 +18,8 @@ import { useSimuladoCustom, type SimuladoCustomPanelState } from './useSimuladoC
 import { useQuadroState, type QuadroPanelState } from './useQuadroState.ts';
 import { useAlternativaDaFila, type AlternativaDaFilaState } from './useAlternativaDaFila.ts';
 import { useHostPulse } from './useHostPulse.ts';
+import { useSessaoInicial, useSessaoPainel, type SessaoPainelState } from './useSessaoPainel.ts';
+import type { SimuladoState } from '../types.ts';
 import { registrarRespostaDoSimulado } from '../lib/simulado-review.ts';
 import type { PainelBaseState } from './usePainelBase.ts';
 import type { HostSettingsState } from './useHostSettingsState.ts';
@@ -51,16 +53,18 @@ export interface RevisaoPanelModel {
   custom: SimuladoCustomPanelState;
   quadro: QuadroPanelState;
   alternativa: AlternativaDaFilaState;
+  sessao: SessaoPainelState;
 }
 
 export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel {
   const appCtx = props && props.ctx ? props.ctx : null;
   const t = typeof props.t === 'function' ? props.t : defaultT;
+  const sessaoInicial = useSessaoInicial();
   const base = usePainelBase();
   const host = useHostSettingsState();
   const ui = useRevisaoUiState();
   const display = useDisplayRuntimeState();
-  const sim = useSimuladoState();
+  const sim = useSimuladoState((sessaoInicial?.mini?.estado ?? null) as SimuladoState | null);
   const sources = useSourcesState();
   const questions = useQuestionsState();
   const refs = usePanelRefs(base.state);
@@ -87,6 +91,7 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     setNotice: base.setNotice,
     miniSimuladoAtivo: sim.simulado !== null,
     fecharCaixaMini: () => sim.setCaixaSimulado(false),
+    sessaoInicial: sessaoInicial?.custom ?? null,
     registrarQuestaoErrada: (simulado, indice) => {
       const resultado = registrarRespostaDoSimulado(
         refs.stateRef.current,
@@ -113,7 +118,13 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     base, host, ui, display, questions, refs, commit: hostSync.commit, t,
   });
   const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : '', base.revealed);
-  const quadro = useQuadroState();
+  const secaoQuadroInicial = sessaoInicial?.quadro ?? null;
+  const quadro = useQuadroState(secaoQuadroInicial ? {
+    aberto: secaoQuadroInicial.aberto,
+    cor: secaoQuadroInicial.cor,
+    ferramenta: secaoQuadroInicial.ferramenta,
+  } : null);
+  const sessao = useSessaoPainel({ sim, custom, quadro, inicialLocal: sessaoInicial });
   useHostPulse({
     handlers: {
       state: hostSync.pullState,
@@ -124,6 +135,6 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
   });
   return {
     base, host, ui, display, sim, sources, questions, refs, derived,
-    hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin, custom, quadro, alternativa,
+    hostSync, sourcesActions, review, simActions, themeAdmin, cardAdmin, custom, quadro, alternativa, sessao,
   };
 }

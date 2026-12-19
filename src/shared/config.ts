@@ -54,6 +54,12 @@ export interface AppConfig {
     readonly timeoutSeconds: number;
     readonly maxTextLength: number;
   };
+  readonly sessao: {
+    readonly maxBytes: number;
+    readonly maxTracos: number;
+    readonly maxPontosPorTraco: number;
+    readonly maxPontosTotal: number;
+  };
   readonly backups: {
     readonly dailyKeep: number;
     readonly preMigrationKeep: number;
@@ -128,6 +134,7 @@ export function parseConfig(value: unknown): AppConfig {
   const imagesRaw = objectAt(value, 'images', 'images');
   const httpRaw = objectAt(value, 'http', 'http');
   const boardOcrRaw = objectAt(value, 'boardOcr', 'boardOcr');
+  const sessaoRaw = objectAt(value, 'sessao', 'sessao');
   const backupsRaw = objectAt(value, 'backups', 'backups');
   const sourcesRaw = objectAt(value, 'sources', 'sources');
   const workspaceRaw = objectAt(value, 'workspace', 'workspace');
@@ -208,6 +215,12 @@ export function parseConfig(value: unknown): AppConfig {
     boardOcr: Object.freeze({
       timeoutSeconds: positiveInteger(boardOcrRaw, 'timeoutSeconds', 'boardOcr.timeoutSeconds'),
       maxTextLength: positiveInteger(boardOcrRaw, 'maxTextLength', 'boardOcr.maxTextLength'),
+    }),
+    sessao: Object.freeze({
+      maxBytes: positiveInteger(sessaoRaw, 'maxBytes', 'sessao.maxBytes'),
+      maxTracos: positiveInteger(sessaoRaw, 'maxTracos', 'sessao.maxTracos'),
+      maxPontosPorTraco: positiveInteger(sessaoRaw, 'maxPontosPorTraco', 'sessao.maxPontosPorTraco'),
+      maxPontosTotal: positiveInteger(sessaoRaw, 'maxPontosTotal', 'sessao.maxPontosTotal'),
     }),
     backups: Object.freeze({
       dailyKeep: positiveInteger(backupsRaw, 'dailyKeep', 'backups.dailyKeep'),

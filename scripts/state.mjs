@@ -239,6 +239,12 @@ var config_default = {
     timeoutSeconds: 30,
     maxTextLength: 2e3
   },
+  sessao: {
+    maxBytes: 2097152,
+    maxTracos: 2e3,
+    maxPontosPorTraco: 1e3,
+    maxPontosTotal: 3e4
+  },
   backups: {
     dailyKeep: 7,
     preMigrationKeep: 3
@@ -305,6 +311,7 @@ function parseConfig(value) {
   const imagesRaw = objectAt(value, "images", "images");
   const httpRaw = objectAt(value, "http", "http");
   const boardOcrRaw = objectAt(value, "boardOcr", "boardOcr");
+  const sessaoRaw = objectAt(value, "sessao", "sessao");
   const backupsRaw = objectAt(value, "backups", "backups");
   const sourcesRaw = objectAt(value, "sources", "sources");
   const workspaceRaw = objectAt(value, "workspace", "workspace");
@@ -380,6 +387,12 @@ function parseConfig(value) {
     boardOcr: Object.freeze({
       timeoutSeconds: positiveInteger(boardOcrRaw, "timeoutSeconds", "boardOcr.timeoutSeconds"),
       maxTextLength: positiveInteger(boardOcrRaw, "maxTextLength", "boardOcr.maxTextLength")
+    }),
+    sessao: Object.freeze({
+      maxBytes: positiveInteger(sessaoRaw, "maxBytes", "sessao.maxBytes"),
+      maxTracos: positiveInteger(sessaoRaw, "maxTracos", "sessao.maxTracos"),
+      maxPontosPorTraco: positiveInteger(sessaoRaw, "maxPontosPorTraco", "sessao.maxPontosPorTraco"),
+      maxPontosTotal: positiveInteger(sessaoRaw, "maxPontosTotal", "sessao.maxPontosTotal")
     }),
     backups: Object.freeze({
       dailyKeep: positiveInteger(backupsRaw, "dailyKeep", "backups.dailyKeep"),

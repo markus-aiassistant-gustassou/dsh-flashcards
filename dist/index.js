@@ -1,5 +1,5 @@
 // src/host/index.ts
-import path13 from "node:path";
+import path14 from "node:path";
 
 // src/host/store.ts
 import { promises as fs3 } from "node:fs";
@@ -240,6 +240,12 @@ var config_default = {
     timeoutSeconds: 30,
     maxTextLength: 2e3
   },
+  sessao: {
+    maxBytes: 2097152,
+    maxTracos: 2e3,
+    maxPontosPorTraco: 1e3,
+    maxPontosTotal: 3e4
+  },
   backups: {
     dailyKeep: 7,
     preMigrationKeep: 3
@@ -257,43 +263,43 @@ var config_default = {
 };
 
 // src/shared/config.ts
-function fail(path14, message) {
-  throw new Error("config.json: " + path14 + " " + message);
+function fail(path15, message) {
+  throw new Error("config.json: " + path15 + " " + message);
 }
-function objectAt(parent, key, path14) {
+function objectAt(parent, key, path15) {
   const value = parent[key];
-  if (!isRecord(value)) fail(path14, "precisa ser um objeto");
+  if (!isRecord(value)) fail(path15, "precisa ser um objeto");
   return value;
 }
-function positiveInteger(parent, key, path14, min = 1) {
+function positiveInteger(parent, key, path15, min = 1) {
   const value = parent[key];
   if (typeof value !== "number" || !Number.isInteger(value) || value < min) {
-    fail(path14, "precisa ser um numero inteiro maior ou igual a " + min);
+    fail(path15, "precisa ser um numero inteiro maior ou igual a " + min);
   }
   return value;
 }
-function positiveList(parent, key, path14) {
+function positiveList(parent, key, path15) {
   const value = parent[key];
-  if (!Array.isArray(value) || value.length === 0) fail(path14, "precisa ser uma lista nao vazia");
+  if (!Array.isArray(value) || value.length === 0) fail(path15, "precisa ser uma lista nao vazia");
   return value.map((item, index) => {
     if (typeof item !== "number" || !Number.isInteger(item) || item < 1) {
-      fail(path14 + "[" + index + "]", "precisa ser um inteiro positivo");
+      fail(path15 + "[" + index + "]", "precisa ser um inteiro positivo");
     }
     return item;
   });
 }
-function nonEmptyTextList(parent, key, path14) {
+function nonEmptyTextList(parent, key, path15) {
   const value = parent[key];
-  if (!Array.isArray(value) || value.length === 0) fail(path14, "precisa ser uma lista nao vazia");
+  if (!Array.isArray(value) || value.length === 0) fail(path15, "precisa ser uma lista nao vazia");
   return value.map((item, index) => {
     if (typeof item !== "string" || item.trim() === "") {
-      fail(path14 + "[" + index + "]", "precisa ser um texto nao vazio");
+      fail(path15 + "[" + index + "]", "precisa ser um texto nao vazio");
     }
     return item;
   });
 }
-function requireOption(list, value, path14) {
-  if (!list.includes(value)) fail(path14, "precisa aparecer nas opcoes permitidas");
+function requireOption(list, value, path15) {
+  if (!list.includes(value)) fail(path15, "precisa aparecer nas opcoes permitidas");
 }
 function parseConfig(value) {
   if (!isRecord(value)) fail("raiz", "precisa ser um objeto");
@@ -306,6 +312,7 @@ function parseConfig(value) {
   const imagesRaw = objectAt(value, "images", "images");
   const httpRaw = objectAt(value, "http", "http");
   const boardOcrRaw = objectAt(value, "boardOcr", "boardOcr");
+  const sessaoRaw = objectAt(value, "sessao", "sessao");
   const backupsRaw = objectAt(value, "backups", "backups");
   const sourcesRaw = objectAt(value, "sources", "sources");
   const workspaceRaw = objectAt(value, "workspace", "workspace");
@@ -381,6 +388,12 @@ function parseConfig(value) {
     boardOcr: Object.freeze({
       timeoutSeconds: positiveInteger(boardOcrRaw, "timeoutSeconds", "boardOcr.timeoutSeconds"),
       maxTextLength: positiveInteger(boardOcrRaw, "maxTextLength", "boardOcr.maxTextLength")
+    }),
+    sessao: Object.freeze({
+      maxBytes: positiveInteger(sessaoRaw, "maxBytes", "sessao.maxBytes"),
+      maxTracos: positiveInteger(sessaoRaw, "maxTracos", "sessao.maxTracos"),
+      maxPontosPorTraco: positiveInteger(sessaoRaw, "maxPontosPorTraco", "sessao.maxPontosPorTraco"),
+      maxPontosTotal: positiveInteger(sessaoRaw, "maxPontosTotal", "sessao.maxPontosTotal")
     }),
     backups: Object.freeze({
       dailyKeep: positiveInteger(backupsRaw, "dailyKeep", "backups.dailyKeep"),
@@ -2034,7 +2047,7 @@ function assertState(state) {
 }
 
 // src/host/route.ts
-import path10 from "node:path";
+import path11 from "node:path";
 
 // src/shared/sources.ts
 var MAX_ALLOWED_DOMAINS = config.sources.maxAllowedDomains;
@@ -2945,9 +2958,183 @@ async function reconhecerTextoDoQuadro(png, executor = executarTesseractPadrao, 
   return limparTextoReconhecido(bruto, config.boardOcr.maxTextLength);
 }
 
+// src/host/sessao-store.ts
+import path10 from "node:path";
+
+// src/shared/sessao-painel.ts
+var MAX_ITENS_MINI = 500;
+var FASES_MINI = /* @__PURE__ */ new Set(["pergunta", "revelado", "marcado", "resumo"]);
+var FASES_CUSTOM = /* @__PURE__ */ new Set(["respondendo", "corrigida", "resumo"]);
+var CORES_QUADRO = /* @__PURE__ */ new Set(["tinta", "azul", "vermelho", "verde"]);
+var FERRAMENTAS_QUADRO = /* @__PURE__ */ new Set(["escrever", "mover"]);
+function documentoVazioSessao() {
+  return { versao: 1, mini: null, custom: null, quadro: null };
+}
+function carimboDe(bruto) {
+  return typeof bruto.salvoEm === "string" ? bruto.salvoEm : "";
+}
+function numeroLimitado(value, minimo, teto, fallback) {
+  const numero = typeof value === "number" && Number.isFinite(value) ? Math.floor(value) : fallback;
+  return Math.min(teto, Math.max(minimo, numero));
+}
+function textoDe(value) {
+  return typeof value === "string" ? value : "";
+}
+function normalizarRespostaMini(bruto) {
+  if (!isRecord(bruto)) return null;
+  return {
+    cardId: typeof bruto.cardId === "string" ? bruto.cardId : void 0,
+    ok: bruto.ok === true || bruto.ok === false ? bruto.ok : null,
+    causa: normalizeCause(bruto.causa),
+    segundos: numeroLimitado(bruto.segundos, 0, Number.MAX_SAFE_INTEGER, 0),
+    esgotado: bruto.esgotado === true
+  };
+}
+function normalizarMini(bruto) {
+  if (!isRecord(bruto)) return null;
+  const itens = (Array.isArray(bruto.itens) ? bruto.itens : []).filter((item) => typeof item === "string" && item !== "").slice(0, MAX_ITENS_MINI);
+  if (itens.length === 0) return null;
+  const filtros = isRecord(bruto.filtros) ? bruto.filtros : {};
+  const respostas = (Array.isArray(bruto.respostas) ? bruto.respostas : []).map((item) => normalizarRespostaMini(item)).filter((item) => item !== null);
+  const restante = numeroLimitado(bruto.restante, 0, Number.MAX_SAFE_INTEGER, 0);
+  const duracaoBruta = typeof bruto.duracao === "number" && Number.isFinite(bruto.duracao) ? Math.floor(bruto.duracao) : 0;
+  return {
+    itens,
+    indice: numeroLimitado(bruto.indice, 0, itens.length - 1, 0),
+    fase: typeof bruto.fase === "string" && FASES_MINI.has(bruto.fase) ? bruto.fase : "pergunta",
+    restante,
+    duracao: duracaoBruta > 0 ? duracaoBruta : 150,
+    esgotado: bruto.esgotado === true,
+    respostas,
+    semente: numeroLimitado(bruto.semente, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0),
+    filtros: {
+      materia: textoDe(filtros.materia),
+      area: textoDe(filtros.area),
+      status: textoDe(filtros.status) || "todos",
+      tema: textoDe(filtros.tema)
+    },
+    livre: bruto.livre === true
+  };
+}
+function normalizarSecaoMini(bruto) {
+  if (!isRecord(bruto)) return null;
+  return { salvoEm: carimboDe(bruto), estado: normalizarMini(bruto.estado) };
+}
+function normalizarTentativa(bruto) {
+  if (!isRecord(bruto)) return null;
+  const faseValida = typeof bruto.fase === "string" && FASES_CUSTOM.has(bruto.fase);
+  const indice = typeof bruto.indice === "number" && Number.isFinite(bruto.indice) ? Math.floor(bruto.indice) : -1;
+  if (!faseValida || indice < 0) return null;
+  const selecionadaBruta = bruto.selecionada;
+  const selecionada = selecionadaBruta === null ? null : typeof selecionadaBruta === "number" && Number.isFinite(selecionadaBruta) && Math.floor(selecionadaBruta) >= 0 ? Math.floor(selecionadaBruta) : null;
+  const respostas = (Array.isArray(bruto.respostas) ? bruto.respostas : []).filter((item) => isRecord(item)).map((item) => ({
+    escolhida: typeof item.escolhida === "number" && Number.isFinite(item.escolhida) ? Math.floor(item.escolhida) : -1,
+    correta: item.correta === true
+  })).filter((item) => item.escolhida >= 0);
+  return { indice, selecionada, fase: bruto.fase, respostas };
+}
+function normalizarSecaoCustom(bruto) {
+  if (!isRecord(bruto)) return null;
+  const simuladoId = textoDe(bruto.simuladoId).trim();
+  if (simuladoId === "") return null;
+  return {
+    salvoEm: carimboDe(bruto),
+    simuladoId,
+    aberto: bruto.aberto === true,
+    tentativa: normalizarTentativa(bruto.tentativa)
+  };
+}
+function pontoNormalizado(bruto) {
+  if (!isRecord(bruto)) return null;
+  if (typeof bruto.x !== "number" || typeof bruto.y !== "number") return null;
+  if (!Number.isFinite(bruto.x) || !Number.isFinite(bruto.y)) return null;
+  return {
+    x: Math.min(1, Math.max(0, bruto.x)),
+    y: Math.min(1, Math.max(0, bruto.y))
+  };
+}
+function normalizarTracos(bruto, limites) {
+  if (!Array.isArray(bruto)) return [];
+  const saida = [];
+  let total = 0;
+  for (const item of bruto) {
+    if (saida.length >= limites.maxTracos || total >= limites.maxPontosTotal) break;
+    if (!isRecord(item)) continue;
+    const cor = typeof item.cor === "string" && CORES_QUADRO.has(item.cor) ? item.cor : "tinta";
+    const pontos = [];
+    const brutos = Array.isArray(item.pontos) ? item.pontos : [];
+    for (const brutoPonto of brutos) {
+      if (pontos.length >= limites.maxPontosPorTraco || total >= limites.maxPontosTotal) break;
+      const ponto = pontoNormalizado(brutoPonto);
+      if (!ponto) continue;
+      pontos.push(ponto);
+      total += 1;
+    }
+    if (pontos.length > 0) saida.push({ cor, pontos });
+  }
+  return saida;
+}
+function normalizarSecaoQuadro(bruto, limites) {
+  if (!isRecord(bruto)) return null;
+  return {
+    salvoEm: carimboDe(bruto),
+    chaveQuestao: textoDe(bruto.chaveQuestao),
+    aberto: bruto.aberto === true,
+    cor: typeof bruto.cor === "string" && CORES_QUADRO.has(bruto.cor) ? bruto.cor : "tinta",
+    ferramenta: typeof bruto.ferramenta === "string" && FERRAMENTAS_QUADRO.has(bruto.ferramenta) ? bruto.ferramenta : "escrever",
+    limparAoTrocar: bruto.limparAoTrocar === true,
+    textoReconhecido: textoDe(bruto.textoReconhecido).slice(0, limites.maxTextoReconhecido),
+    tracos: normalizarTracos(bruto.tracos, limites)
+  };
+}
+function normalizeSessaoPainel(raw, limites) {
+  if (!isRecord(raw)) return documentoVazioSessao();
+  return {
+    versao: 1,
+    mini: normalizarSecaoMini(raw.mini),
+    custom: normalizarSecaoCustom(raw.custom),
+    quadro: normalizarSecaoQuadro(raw.quadro, limites)
+  };
+}
+
+// src/host/sessao-store.ts
+var SESSAO_FILE = "sessao-painel.json";
+var MAX_SESSAO_BYTES = config.sessao.maxBytes;
+function limitesSessao() {
+  return {
+    maxTracos: config.sessao.maxTracos,
+    maxPontosPorTraco: config.sessao.maxPontosPorTraco,
+    maxPontosTotal: config.sessao.maxPontosTotal,
+    maxTextoReconhecido: config.boardOcr.maxTextLength
+  };
+}
+function normalizarDocumentoSessao(raw) {
+  return normalizeSessaoPainel(raw, limitesSessao());
+}
+function createSessaoStore(dir) {
+  const file = path10.join(dir, SESSAO_FILE);
+  const lock = file + ".lock";
+  return {
+    file,
+    async read() {
+      const result = await readJsonFile(file);
+      if (result.kind !== "ok") return null;
+      return normalizarDocumentoSessao(result.value);
+    },
+    async save(input) {
+      const doc = normalizarDocumentoSessao(input);
+      return withLock(lock, async () => {
+        await writeAtomic(file, JSON.stringify(doc, null, 2) + "\n", { mode: 384 });
+        return doc;
+      });
+    }
+  };
+}
+
 // src/host/route.ts
 var PREFIX = "/dsh-flashcards";
 var MAX_IMAGE_BODY = Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 64 * 1024;
+var MAX_SESSION_BODY = Math.ceil(MAX_SESSAO_BYTES * 4 / 3) + 64 * 1024;
 function parseRequestUrl(req) {
   try {
     return new URL(req.url ?? "/", "http://localhost");
@@ -2964,7 +3151,8 @@ function createHandler({
   vendorDir = null,
   dataDir: dataDir2 = null,
   simuladoStore = null,
-  boardOcrExecutor = null
+  boardOcrExecutor = null,
+  sessaoStore = null
 }) {
   return async function handler(req, res) {
     const url = parseRequestUrl(req);
@@ -2989,7 +3177,7 @@ function createHandler({
           fileToken(store.file),
           fileToken(settings.file),
           simuladoStore ? fileToken(simuladoStore.file) : Promise.resolve(null),
-          dataDir2 ? fileToken(path10.join(dataDir2, BLOCKED_NAME)) : Promise.resolve(null)
+          dataDir2 ? fileToken(path11.join(dataDir2, BLOCKED_NAME)) : Promise.resolve(null)
         ]);
         const sources = blocked === null || settingsToken === null ? null : blocked + "|" + settingsToken;
         return send(res, 200, { ok: true, tokens: { state, settings: settingsToken, simulado, sources } });
@@ -3077,6 +3265,33 @@ function createHandler({
           }
           return send(res, 500, { error: { code: "ocr-failed", message: "falha ao ler a escrita" } });
         }
+      }
+      if (route === "/session") {
+        if (!sessaoStore) {
+          return send(res, 500, { error: { code: "internal", message: "sessao indisponivel" } });
+        }
+        if (req.method === "GET") {
+          return send(res, 200, { ok: true, sessao: await sessaoStore.read() });
+        }
+        if (req.method !== "POST") return methodNotAllowed(res, "GET, POST");
+        let body;
+        try {
+          body = await readJson(req, MAX_SESSION_BODY);
+        } catch (error) {
+          if (error instanceof BodyTooLargeError) {
+            return send(res, 413, {
+              error: { code: "body-too-large", message: "o retrato da sessao passa do limite de envio" }
+            }, { Connection: "close" });
+          }
+          return send(res, 400, {
+            error: { code: "bad-body", message: error instanceof Error ? error.message : "corpo invalido" }
+          });
+        }
+        if (!Object.prototype.hasOwnProperty.call(body, "sessao")) {
+          return send(res, 400, { error: { code: "bad-body", message: "falta o retrato da sessao" } });
+        }
+        const sessao = await sessaoStore.save(body.sessao);
+        return send(res, 200, { ok: true, sessao });
       }
       if (route === "/health") {
         if (req.method !== "GET") return methodNotAllowed(res, "GET");
@@ -4052,10 +4267,10 @@ function mountAgentLifecycle({
 
 // src/host/plugin-root.ts
 import { existsSync, readFileSync as readFileSync2 } from "node:fs";
-import path11 from "node:path";
+import path12 from "node:path";
 var PACKAGE_NAME = "@local/dsh-flashcards";
 function isPluginRoot(dir) {
-  const packageFile = path11.join(dir, "package.json");
+  const packageFile = path12.join(dir, "package.json");
   if (!existsSync(packageFile)) return false;
   try {
     const parsed = JSON.parse(readFileSync2(packageFile, "utf8"));
@@ -4066,10 +4281,10 @@ function isPluginRoot(dir) {
   }
 }
 function findPluginRoot(startDir) {
-  let current = path11.resolve(startDir);
+  let current = path12.resolve(startDir);
   for (; ; ) {
     if (isPluginRoot(current)) return current;
-    const parent = path11.dirname(current);
+    const parent = path12.dirname(current);
     if (parent === current) {
       throw new Error("nao encontrei o package.json do dsh-flashcards a partir de " + startDir);
     }
@@ -4077,12 +4292,12 @@ function findPluginRoot(startDir) {
   }
 }
 function katexVendorDir(startDir = import.meta.dirname) {
-  return path11.join(findPluginRoot(startDir), "vendor", "katex");
+  return path12.join(findPluginRoot(startDir), "vendor", "katex");
 }
 
 // src/host/simulado-custom-store.ts
 import { randomUUID as randomUUID2 } from "node:crypto";
-import path12 from "node:path";
+import path13 from "node:path";
 
 // src/shared/simulado-custom.ts
 var LIMITES3 = config.simulado;
@@ -4169,7 +4384,7 @@ function parseSimuladoCustom(raw) {
 // src/host/simulado-custom-store.ts
 var SIMULADO_CUSTOM_FILE = "simulado-custom.json";
 function createSimuladoCustomStore(dir) {
-  const file = path12.join(dir, SIMULADO_CUSTOM_FILE);
+  const file = path13.join(dir, SIMULADO_CUSTOM_FILE);
   const lock = file + ".lock";
   return {
     file,
@@ -4222,10 +4437,11 @@ function persistInitialTimeZone(settings, timeZone) {
 }
 function apply(ctx, config2 = {}) {
   const dir = dataDir();
-  const imagesDir = path13.join(dir, "images");
+  const imagesDir = path14.join(dir, "images");
   const vendorDir = katexVendorDir();
   const settings = createSettings(dir);
   const simuladoStore = createSimuladoCustomStore(dir);
+  const sessaoStore = createSessaoStore(dir);
   const rawRoots = configValue(config2, "workspaceRoots");
   const configRoots = normalizeRoots(Array.isArray(rawRoots) ? rawRoots : rawRoots ? [rawRoots] : []);
   settings.seedWorkspaceRoots(configRoots);
@@ -4262,7 +4478,8 @@ function apply(ctx, config2 = {}) {
       imagesDir,
       vendorDir,
       dataDir: dir,
-      simuladoStore
+      simuladoStore,
+      sessaoStore
     })
   }));
   mountAgentLifecycle({

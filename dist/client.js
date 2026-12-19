@@ -234,6 +234,12 @@
       timeoutSeconds: 30,
       maxTextLength: 2e3
     },
+    sessao: {
+      maxBytes: 2097152,
+      maxTracos: 2e3,
+      maxPontosPorTraco: 1e3,
+      maxPontosTotal: 3e4
+    },
     backups: {
       dailyKeep: 7,
       preMigrationKeep: 3
@@ -300,6 +306,7 @@
     const imagesRaw = objectAt(value, "images", "images");
     const httpRaw = objectAt(value, "http", "http");
     const boardOcrRaw = objectAt(value, "boardOcr", "boardOcr");
+    const sessaoRaw = objectAt(value, "sessao", "sessao");
     const backupsRaw = objectAt(value, "backups", "backups");
     const sourcesRaw = objectAt(value, "sources", "sources");
     const workspaceRaw = objectAt(value, "workspace", "workspace");
@@ -375,6 +382,12 @@
       boardOcr: Object.freeze({
         timeoutSeconds: positiveInteger(boardOcrRaw, "timeoutSeconds", "boardOcr.timeoutSeconds"),
         maxTextLength: positiveInteger(boardOcrRaw, "maxTextLength", "boardOcr.maxTextLength")
+      }),
+      sessao: Object.freeze({
+        maxBytes: positiveInteger(sessaoRaw, "maxBytes", "sessao.maxBytes"),
+        maxTracos: positiveInteger(sessaoRaw, "maxTracos", "sessao.maxTracos"),
+        maxPontosPorTraco: positiveInteger(sessaoRaw, "maxPontosPorTraco", "sessao.maxPontosPorTraco"),
+        maxPontosTotal: positiveInteger(sessaoRaw, "maxPontosTotal", "sessao.maxPontosTotal")
       }),
       backups: Object.freeze({
         dailyKeep: positiveInteger(backupsRaw, "dailyKeep", "backups.dailyKeep"),
@@ -1784,10 +1797,10 @@
     const contagens = temaContagens(themes);
     const estaSemana = { h: 0, m: 0 };
     if (atual) {
-      for (const [tema, agora] of Object.entries(contagens)) {
+      for (const [tema, agora2] of Object.entries(contagens)) {
         const antes = atual.temas[tema] ?? { h: 0, m: 0 };
-        estaSemana.h += Math.max(0, agora.h - antes.h);
-        estaSemana.m += Math.max(0, agora.m - antes.m);
+        estaSemana.h += Math.max(0, agora2.h - antes.h);
+        estaSemana.m += Math.max(0, agora2.m - antes.m);
       }
     }
     const semanaAnterior = { h: 0, m: 0 };
@@ -2164,6 +2177,8 @@
   var HOST_SOURCES = "/dsh-flashcards/sources";
   var HOST_IMAGE = "/dsh-flashcards/image";
   var HOST_BOARD_OCR = "/dsh-flashcards/board-ocr";
+  var HOST_SESSION = "/dsh-flashcards/session";
+  var SESSAO_STORAGE_KEY = "dsh-flashcards:sessao:v1";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
   var VERSION = "0.31.0";
@@ -5303,6 +5318,21 @@
       percentual: total === 0 ? 0 : Math.round(acertos / total * 100)
     };
   }
+  function tentativaIntacta(tentativa) {
+    return tentativa === null || tentativa.indice === 0 && tentativa.selecionada === null && tentativa.fase === "respondendo" && tentativa.respostas.length === 0;
+  }
+  function tentativaDaSecao(secao, simulado, atual) {
+    if (!secao || secao.simuladoId !== simulado.id || !secao.tentativa) return null;
+    if (!tentativaIntacta(atual)) return null;
+    const salva = secao.tentativa;
+    if (salva.indice < 0 || salva.indice >= simulado.questoes.length) return null;
+    return {
+      indice: salva.indice,
+      selecionada: salva.selecionada,
+      fase: salva.fase,
+      respostas: salva.respostas.map((resposta) => ({ ...resposta }))
+    };
+  }
   function letraAlternativa(indice) {
     if (indice >= 0 && indice < 26) return String.fromCharCode(65 + indice);
     return String(indice + 1);
@@ -6880,9 +6910,9 @@
   }
 
   // src/client/hooks/useSimuladoState.ts
-  function useSimuladoState() {
+  function useSimuladoState(inicial = null) {
     const { React } = getRuntime();
-    const [simulado, setSimulado] = React.useState(null);
+    const [simulado, setSimulado] = React.useState(inicial);
     const [caixaSimulado, setCaixaSimulado] = React.useState(false);
     const [simuladoQtd, setSimuladoQtd] = React.useState(10);
     const [simuladoSegundos, setSimuladoSegundos] = React.useState(150);
@@ -8439,6 +8469,8 @@
     } = options;
     const t = typeof options.t === "function" ? options.t : defaultT;
     const [ui, setUi] = React.useState(INICIAL);
+    const sessaoInicial = options.sessaoInicial ?? null;
+    const tocouRef = React.useRef(false);
     const aliveRef = React.useRef({ alive: true });
     const idAtualRef = React.useRef("");
     const jaCarregouRef = React.useRef(false);
@@ -8474,13 +8506,32 @@
         idAtualRef.current = simulado.id;
         setUi((atual) => {
           if (anterior === simulado.id && atual.simulado && atual.simulado.id === simulado.id) {
-            return atual.carregando ? { ...atual, carregando: false } : atual;
+            const restaurada2 = tocouRef.current ? null : tentativaDaSecao(sessaoInicial, simulado, atual.tentativa);
+            if (!restaurada2) return atual.carregando ? { ...atual, carregando: false } : atual;
+            tocouRef.current = true;
+            processadasRef.current = restaurada2.respostas.length;
+            simuladoProcessadoRef.current = simulado.id;
+            return {
+              ...atual,
+              carregando: false,
+              aberto: atual.aberto || (sessaoInicial?.aberto ?? false),
+              tentativa: restaurada2,
+              avisoRevisao: false,
+              confirmandoNovo: false
+            };
+          }
+          const restaurada = tocouRef.current ? null : tentativaDaSecao(sessaoInicial, simulado, atual.tentativa);
+          if (restaurada) {
+            tocouRef.current = true;
+            processadasRef.current = restaurada.respostas.length;
+            simuladoProcessadoRef.current = simulado.id;
           }
           return {
             ...atual,
             simulado,
             carregando: false,
-            tentativa: atual.aberto ? criarTentativa() : null,
+            aberto: restaurada ? atual.aberto || (sessaoInicial?.aberto ?? false) : atual.aberto,
+            tentativa: restaurada ?? (atual.aberto ? criarTentativa() : null),
             avisoRevisao: false,
             confirmandoNovo: false
           };
@@ -8563,6 +8614,7 @@
       setUi((atual) => atual.aberto ? { ...atual, aberto: false } : atual);
     };
     const selecionar = (indice) => {
+      if (ui.simulado && ui.tentativa) tocouRef.current = true;
       setUi((atual) => {
         if (!atual.simulado || !atual.tentativa) return atual;
         const questao = atual.simulado.questoes[atual.tentativa.indice];
@@ -8572,6 +8624,7 @@
       });
     };
     const confirmar = () => {
+      if (ui.tentativa) tocouRef.current = true;
       setUi((atual) => {
         if (!atual.simulado || !atual.tentativa) return atual;
         const tentativa = confirmarResposta(atual.tentativa, atual.simulado);
@@ -8579,6 +8632,7 @@
       });
     };
     const avancar = () => {
+      if (ui.tentativa) tocouRef.current = true;
       setUi((atual) => {
         if (!atual.simulado || !atual.tentativa) return atual;
         const tentativa = avancarQuestao(atual.tentativa, atual.simulado.questoes.length);
@@ -8586,6 +8640,7 @@
       });
     };
     const refazer = () => {
+      if (ui.simulado) tocouRef.current = true;
       setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa(), avisoRevisao: false, confirmandoNovo: false } : atual);
     };
     const iniciarChat = () => {
@@ -8651,8 +8706,26 @@
         gerandoRef.current = false;
       });
     };
+    const aplicarSessaoSalva = (secao) => {
+      setUi((atual) => {
+        if (!atual.simulado || tocouRef.current) return atual;
+        const restaurada = tentativaDaSecao(secao, atual.simulado, atual.tentativa);
+        if (!restaurada) return atual;
+        tocouRef.current = true;
+        processadasRef.current = restaurada.respostas.length;
+        simuladoProcessadoRef.current = atual.simulado.id;
+        return {
+          ...atual,
+          aberto: atual.aberto || secao.aberto,
+          tentativa: restaurada,
+          avisoRevisao: false,
+          confirmandoNovo: false
+        };
+      });
+    };
     return {
       ...ui,
+      aplicarSessaoSalva,
       alternar,
       fechar,
       selecionar,
@@ -8715,11 +8788,11 @@
   }
 
   // src/client/hooks/useQuadroState.ts
-  function useQuadroState() {
+  function useQuadroState(inicial = null) {
     const { React } = getRuntime();
-    const [aberto, setAberto] = React.useState(false);
-    const [cor, setCor] = React.useState("tinta");
-    const [ferramenta, setFerramenta] = React.useState("escrever");
+    const [aberto, setAberto] = React.useState(inicial?.aberto ?? false);
+    const [cor, setCor] = React.useState(inicial?.cor ?? "tinta");
+    const [ferramenta, setFerramenta] = React.useState(inicial?.ferramenta ?? "escrever");
     return {
       aberto,
       alternar: () => setAberto((atual) => !atual),
@@ -8727,7 +8800,12 @@
       cor,
       selecionarCor: (escolhida) => setCor(escolhida),
       ferramenta,
-      selecionarFerramenta: (escolhida) => setFerramenta(escolhida)
+      selecionarFerramenta: (escolhida) => setFerramenta(escolhida),
+      restaurar: (salvo) => {
+        setAberto(salvo.aberto);
+        setCor(salvo.cor);
+        setFerramenta(salvo.ferramenta);
+      }
     };
   }
 
@@ -8811,6 +8889,419 @@
     }, [intervalMs]);
   }
 
+  // src/shared/sessao-painel.ts
+  var MAX_ITENS_MINI = 500;
+  var FASES_MINI = /* @__PURE__ */ new Set(["pergunta", "revelado", "marcado", "resumo"]);
+  var FASES_CUSTOM = /* @__PURE__ */ new Set(["respondendo", "corrigida", "resumo"]);
+  var CORES_QUADRO = /* @__PURE__ */ new Set(["tinta", "azul", "vermelho", "verde"]);
+  var FERRAMENTAS_QUADRO = /* @__PURE__ */ new Set(["escrever", "mover"]);
+  function documentoVazioSessao() {
+    return { versao: 1, mini: null, custom: null, quadro: null };
+  }
+  function carimboDe(bruto) {
+    return typeof bruto.salvoEm === "string" ? bruto.salvoEm : "";
+  }
+  function numeroLimitado(value, minimo, teto, fallback) {
+    const numero = typeof value === "number" && Number.isFinite(value) ? Math.floor(value) : fallback;
+    return Math.min(teto, Math.max(minimo, numero));
+  }
+  function textoDe(value) {
+    return typeof value === "string" ? value : "";
+  }
+  function normalizarRespostaMini(bruto) {
+    if (!isRecord(bruto)) return null;
+    return {
+      cardId: typeof bruto.cardId === "string" ? bruto.cardId : void 0,
+      ok: bruto.ok === true || bruto.ok === false ? bruto.ok : null,
+      causa: normalizeCause(bruto.causa),
+      segundos: numeroLimitado(bruto.segundos, 0, Number.MAX_SAFE_INTEGER, 0),
+      esgotado: bruto.esgotado === true
+    };
+  }
+  function normalizarMini(bruto) {
+    if (!isRecord(bruto)) return null;
+    const itens = (Array.isArray(bruto.itens) ? bruto.itens : []).filter((item) => typeof item === "string" && item !== "").slice(0, MAX_ITENS_MINI);
+    if (itens.length === 0) return null;
+    const filtros = isRecord(bruto.filtros) ? bruto.filtros : {};
+    const respostas = (Array.isArray(bruto.respostas) ? bruto.respostas : []).map((item) => normalizarRespostaMini(item)).filter((item) => item !== null);
+    const restante = numeroLimitado(bruto.restante, 0, Number.MAX_SAFE_INTEGER, 0);
+    const duracaoBruta = typeof bruto.duracao === "number" && Number.isFinite(bruto.duracao) ? Math.floor(bruto.duracao) : 0;
+    return {
+      itens,
+      indice: numeroLimitado(bruto.indice, 0, itens.length - 1, 0),
+      fase: typeof bruto.fase === "string" && FASES_MINI.has(bruto.fase) ? bruto.fase : "pergunta",
+      restante,
+      duracao: duracaoBruta > 0 ? duracaoBruta : 150,
+      esgotado: bruto.esgotado === true,
+      respostas,
+      semente: numeroLimitado(bruto.semente, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0),
+      filtros: {
+        materia: textoDe(filtros.materia),
+        area: textoDe(filtros.area),
+        status: textoDe(filtros.status) || "todos",
+        tema: textoDe(filtros.tema)
+      },
+      livre: bruto.livre === true
+    };
+  }
+  function normalizarSecaoMini(bruto) {
+    if (!isRecord(bruto)) return null;
+    return { salvoEm: carimboDe(bruto), estado: normalizarMini(bruto.estado) };
+  }
+  function normalizarTentativa(bruto) {
+    if (!isRecord(bruto)) return null;
+    const faseValida2 = typeof bruto.fase === "string" && FASES_CUSTOM.has(bruto.fase);
+    const indice = typeof bruto.indice === "number" && Number.isFinite(bruto.indice) ? Math.floor(bruto.indice) : -1;
+    if (!faseValida2 || indice < 0) return null;
+    const selecionadaBruta = bruto.selecionada;
+    const selecionada = selecionadaBruta === null ? null : typeof selecionadaBruta === "number" && Number.isFinite(selecionadaBruta) && Math.floor(selecionadaBruta) >= 0 ? Math.floor(selecionadaBruta) : null;
+    const respostas = (Array.isArray(bruto.respostas) ? bruto.respostas : []).filter((item) => isRecord(item)).map((item) => ({
+      escolhida: typeof item.escolhida === "number" && Number.isFinite(item.escolhida) ? Math.floor(item.escolhida) : -1,
+      correta: item.correta === true
+    })).filter((item) => item.escolhida >= 0);
+    return { indice, selecionada, fase: bruto.fase, respostas };
+  }
+  function normalizarSecaoCustom(bruto) {
+    if (!isRecord(bruto)) return null;
+    const simuladoId = textoDe(bruto.simuladoId).trim();
+    if (simuladoId === "") return null;
+    return {
+      salvoEm: carimboDe(bruto),
+      simuladoId,
+      aberto: bruto.aberto === true,
+      tentativa: normalizarTentativa(bruto.tentativa)
+    };
+  }
+  function pontoNormalizado(bruto) {
+    if (!isRecord(bruto)) return null;
+    if (typeof bruto.x !== "number" || typeof bruto.y !== "number") return null;
+    if (!Number.isFinite(bruto.x) || !Number.isFinite(bruto.y)) return null;
+    return {
+      x: Math.min(1, Math.max(0, bruto.x)),
+      y: Math.min(1, Math.max(0, bruto.y))
+    };
+  }
+  function normalizarTracos(bruto, limites) {
+    if (!Array.isArray(bruto)) return [];
+    const saida = [];
+    let total = 0;
+    for (const item of bruto) {
+      if (saida.length >= limites.maxTracos || total >= limites.maxPontosTotal) break;
+      if (!isRecord(item)) continue;
+      const cor = typeof item.cor === "string" && CORES_QUADRO.has(item.cor) ? item.cor : "tinta";
+      const pontos = [];
+      const brutos = Array.isArray(item.pontos) ? item.pontos : [];
+      for (const brutoPonto of brutos) {
+        if (pontos.length >= limites.maxPontosPorTraco || total >= limites.maxPontosTotal) break;
+        const ponto = pontoNormalizado(brutoPonto);
+        if (!ponto) continue;
+        pontos.push(ponto);
+        total += 1;
+      }
+      if (pontos.length > 0) saida.push({ cor, pontos });
+    }
+    return saida;
+  }
+  function normalizarSecaoQuadro(bruto, limites) {
+    if (!isRecord(bruto)) return null;
+    return {
+      salvoEm: carimboDe(bruto),
+      chaveQuestao: textoDe(bruto.chaveQuestao),
+      aberto: bruto.aberto === true,
+      cor: typeof bruto.cor === "string" && CORES_QUADRO.has(bruto.cor) ? bruto.cor : "tinta",
+      ferramenta: typeof bruto.ferramenta === "string" && FERRAMENTAS_QUADRO.has(bruto.ferramenta) ? bruto.ferramenta : "escrever",
+      limparAoTrocar: bruto.limparAoTrocar === true,
+      textoReconhecido: textoDe(bruto.textoReconhecido).slice(0, limites.maxTextoReconhecido),
+      tracos: normalizarTracos(bruto.tracos, limites)
+    };
+  }
+  function normalizeSessaoPainel(raw, limites) {
+    if (!isRecord(raw)) return documentoVazioSessao();
+    return {
+      versao: 1,
+      mini: normalizarSecaoMini(raw.mini),
+      custom: normalizarSecaoCustom(raw.custom),
+      quadro: normalizarSecaoQuadro(raw.quadro, limites)
+    };
+  }
+  function secaoMaisNova(local, remoto) {
+    if (!remoto) return local;
+    if (!local) return remoto;
+    return remoto.salvoEm > local.salvoEm ? remoto : local;
+  }
+  function fundirSessaoPainel(local, remoto) {
+    const base = local ?? documentoVazioSessao();
+    const outro = remoto ?? documentoVazioSessao();
+    return {
+      versao: 1,
+      mini: secaoMaisNova(base.mini, outro.mini),
+      custom: secaoMaisNova(base.custom, outro.custom),
+      quadro: secaoMaisNova(base.quadro, outro.quadro)
+    };
+  }
+
+  // src/client/lib/sessao-storage.ts
+  function limitesSessaoPainel() {
+    return {
+      maxTracos: config.sessao.maxTracos,
+      maxPontosPorTraco: config.sessao.maxPontosPorTraco,
+      maxPontosTotal: config.sessao.maxPontosTotal,
+      maxTextoReconhecido: config.boardOcr.maxTextLength
+    };
+  }
+  function lerSessaoLocal() {
+    try {
+      if (typeof window === "undefined") return null;
+      const raw = window.localStorage.getItem(SESSAO_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return normalizeSessaoPainel(parsed, limitesSessaoPainel());
+    } catch {
+      return null;
+    }
+  }
+  function gravarSessaoLocal(doc) {
+    try {
+      if (typeof window === "undefined") return false;
+      window.localStorage.setItem(SESSAO_STORAGE_KEY, JSON.stringify(doc));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function gravarSecaoLocal(nome, secao) {
+    const atual = lerSessaoLocal() ?? documentoVazioSessao();
+    const novo = {
+      versao: 1,
+      mini: nome === "mini" ? secao : atual.mini,
+      custom: nome === "custom" ? secao : atual.custom,
+      quadro: nome === "quadro" ? secao : atual.quadro
+    };
+    gravarSessaoLocal(novo);
+    return novo;
+  }
+
+  // src/client/hooks/useSessaoPainel.ts
+  var ESPERA_ENVIO_MS = 500;
+  var INTERVALO_RESTANTE_MS = 15e3;
+  function useSessaoInicial() {
+    const { React } = getRuntime();
+    const [doc] = React.useState(() => lerSessaoLocal());
+    return doc;
+  }
+  function agora() {
+    return (/* @__PURE__ */ new Date()).toISOString();
+  }
+  function enviarDocumento(doc, keepalive = false) {
+    if (typeof fetch !== "function") return;
+    void fetch(HOST_SESSION, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ sessao: doc }),
+      keepalive
+    }).catch(() => {
+    });
+  }
+  function useSessaoPainel(options) {
+    const { React } = getRuntime();
+    const { sim, custom, quadro } = options;
+    const [quadroRemoto, setQuadroRemoto] = React.useState(null);
+    const envioTimerRef = React.useRef(null);
+    const miniAtualRef = React.useRef(sim.simulado);
+    const customAtualRef = React.useRef({ id: "", aberto: false, tentativa: custom.tentativa });
+    const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
+    const ultimoMiniRef = React.useRef(null);
+    const ultimoCustomRef = React.useRef(null);
+    const ultimaPrefsRef = React.useRef(null);
+    const miniSujaRef = React.useRef(false);
+    const customSujaRef = React.useRef(false);
+    const prefsSujaRef = React.useRef(false);
+    miniAtualRef.current = sim.simulado;
+    customAtualRef.current = {
+      id: custom.simulado?.id ?? "",
+      aberto: custom.aberto,
+      tentativa: custom.tentativa
+    };
+    prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta };
+    const agendarEnvio = (doc) => {
+      if (envioTimerRef.current !== null) clearTimeout(envioTimerRef.current);
+      envioTimerRef.current = setTimeout(() => {
+        envioTimerRef.current = null;
+        enviarDocumento(lerSessaoLocal() ?? doc);
+      }, ESPERA_ENVIO_MS);
+    };
+    const salvarMini = (estado) => {
+      const secao = {
+        salvoEm: agora(),
+        estado
+      };
+      agendarEnvio(gravarSecaoLocal("mini", secao));
+    };
+    const salvarCustom = (secaoBase) => {
+      if (secaoBase.simuladoId === "") {
+        agendarEnvio(gravarSecaoLocal("custom", null));
+        return;
+      }
+      const secao = { ...secaoBase, salvoEm: agora() };
+      agendarEnvio(gravarSecaoLocal("custom", secao));
+    };
+    const salvarQuadro = (campos) => {
+      const doc = lerSessaoLocal() ?? documentoVazioSessao();
+      const base = doc.quadro ?? {
+        salvoEm: "",
+        chaveQuestao: "",
+        aberto: prefsAtualRef.current.aberto,
+        cor: prefsAtualRef.current.cor,
+        ferramenta: prefsAtualRef.current.ferramenta,
+        limparAoTrocar: false,
+        textoReconhecido: "",
+        tracos: []
+      };
+      agendarEnvio(gravarSecaoLocal("quadro", { ...base, ...campos, salvoEm: agora() }));
+    };
+    React.useEffect(() => {
+      const atual = sim.simulado;
+      const significado = atual === null ? "nulo" : JSON.stringify({
+        indice: atual.indice,
+        fase: atual.fase,
+        respostas: atual.respostas,
+        itens: atual.itens,
+        semente: atual.semente,
+        esgotado: atual.esgotado,
+        duracao: atual.duracao,
+        livre: atual.livre,
+        filtros: atual.filtros
+      });
+      if (ultimoMiniRef.current === significado) return void 0;
+      const primeiro = ultimoMiniRef.current === null;
+      ultimoMiniRef.current = significado;
+      if (primeiro) return void 0;
+      miniSujaRef.current = true;
+      salvarMini(atual);
+      return void 0;
+    }, [sim.simulado]);
+    React.useEffect(() => {
+      if (!sim.simulado || sim.simulado.fase !== "pergunta") return void 0;
+      const timer = setInterval(() => {
+        const atual = miniAtualRef.current;
+        if (atual) salvarMini(atual);
+      }, INTERVALO_RESTANTE_MS);
+      return () => clearInterval(timer);
+    }, [sim.simulado ? sim.simulado.fase : "", sim.simulado ? sim.simulado.indice : -1]);
+    React.useEffect(() => {
+      const id = custom.simulado?.id ?? "";
+      const assinatura = JSON.stringify({ id, aberto: custom.aberto, tentativa: custom.tentativa });
+      if (ultimoCustomRef.current === assinatura) return void 0;
+      const primeiro = ultimoCustomRef.current === null;
+      ultimoCustomRef.current = assinatura;
+      if (primeiro) return void 0;
+      customSujaRef.current = true;
+      salvarCustom({ simuladoId: id, aberto: custom.aberto, tentativa: custom.tentativa });
+      return void 0;
+    }, [custom.tentativa, custom.aberto, custom.simulado ? custom.simulado.id : ""]);
+    React.useEffect(() => {
+      const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
+      if (ultimaPrefsRef.current === assinatura) return void 0;
+      const primeiro = ultimaPrefsRef.current === null;
+      ultimaPrefsRef.current = assinatura;
+      if (primeiro) return void 0;
+      prefsSujaRef.current = true;
+      salvarQuadro({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
+      return void 0;
+    }, [quadro.aberto, quadro.cor, quadro.ferramenta]);
+    React.useEffect(() => {
+      let cancelado = false;
+      if (typeof fetch === "function") {
+        void fetch(HOST_SESSION, { headers: { accept: "application/json" } }).then(async (resposta) => resposta.ok ? resposta.json() : null).then((data) => {
+          if (cancelado) return;
+          const bruto = isRecord(data) ? data.sessao : null;
+          if (!bruto) return;
+          const remoto = normalizeSessaoPainel(bruto, limitesSessaoPainel());
+          const localDoc = lerSessaoLocal() ?? documentoVazioSessao();
+          const fundido = fundirSessaoPainel(localDoc, remoto);
+          if (JSON.stringify(fundido) !== JSON.stringify(localDoc)) gravarSessaoLocal(fundido);
+          const inicial = options.inicialLocal;
+          const secMini = remoto.mini;
+          if (secMini && secMini.salvoEm > (inicial?.mini?.salvoEm ?? "") && !miniSujaRef.current) {
+            sim.setSimulado(secMini.estado);
+          }
+          const secCustom = remoto.custom;
+          if (secCustom && secCustom.salvoEm > (inicial?.custom?.salvoEm ?? "") && !customSujaRef.current) {
+            custom.aplicarSessaoSalva(secCustom);
+          }
+          const secQuadro = remoto.quadro;
+          if (secQuadro) {
+            if (secQuadro.salvoEm > (inicial?.quadro?.salvoEm ?? "") && !prefsSujaRef.current) {
+              quadro.restaurar({ aberto: secQuadro.aberto, cor: secQuadro.cor, ferramenta: secQuadro.ferramenta });
+            }
+            setQuadroRemoto(secQuadro);
+          }
+        }).catch(() => {
+        });
+      }
+      return () => {
+        cancelado = true;
+        const doc = lerSessaoLocal();
+        if (doc) enviarDocumento(doc, true);
+      };
+    }, []);
+    React.useEffect(() => {
+      const aoSumir = () => {
+        let doc = gravarSecaoLocal("mini", {
+          salvoEm: agora(),
+          estado: miniAtualRef.current
+        });
+        const atualCustom = customAtualRef.current;
+        doc = atualCustom.id === "" ? gravarSecaoLocal("custom", null) : gravarSecaoLocal("custom", {
+          salvoEm: agora(),
+          simuladoId: atualCustom.id,
+          aberto: atualCustom.aberto,
+          tentativa: atualCustom.tentativa
+        });
+        const baseQuadro = doc.quadro ?? {
+          salvoEm: "",
+          chaveQuestao: "",
+          aberto: prefsAtualRef.current.aberto,
+          cor: prefsAtualRef.current.cor,
+          ferramenta: prefsAtualRef.current.ferramenta,
+          limparAoTrocar: false,
+          textoReconhecido: "",
+          tracos: []
+        };
+        doc = gravarSecaoLocal("quadro", {
+          ...baseQuadro,
+          aberto: prefsAtualRef.current.aberto,
+          cor: prefsAtualRef.current.cor,
+          ferramenta: prefsAtualRef.current.ferramenta,
+          salvoEm: agora()
+        });
+        enviarDocumento(doc, true);
+      };
+      const aoEsconder = () => {
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") aoSumir();
+      };
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("pagehide", aoSumir);
+      }
+      if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+        document.addEventListener("visibilitychange", aoEsconder);
+      }
+      return () => {
+        if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
+          window.removeEventListener("pagehide", aoSumir);
+        }
+        if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+          document.removeEventListener("visibilitychange", aoEsconder);
+        }
+      };
+    }, []);
+    return {
+      inicialLocal: options.inicialLocal,
+      quadroRemoto,
+      salvarQuadro
+    };
+  }
+
   // src/client/lib/simulado-review.ts
   function idDoCartaoDoSimulado(simulado, indice) {
     return "sim-" + simulado.id + "-q" + (indice + 1);
@@ -8880,11 +9371,12 @@
   function useRevisaoPanel(props) {
     const appCtx = props && props.ctx ? props.ctx : null;
     const t = typeof props.t === "function" ? props.t : defaultT;
+    const sessaoInicial = useSessaoInicial();
     const base = usePainelBase();
     const host = useHostSettingsState();
     const ui = useRevisaoUiState();
     const display = useDisplayRuntimeState();
-    const sim = useSimuladoState();
+    const sim = useSimuladoState(sessaoInicial?.mini?.estado ?? null);
     const sources = useSourcesState();
     const questions = useQuestionsState();
     const refs = usePanelRefs(base.state);
@@ -8921,6 +9413,7 @@
       setNotice: base.setNotice,
       miniSimuladoAtivo: sim.simulado !== null,
       fecharCaixaMini: () => sim.setCaixaSimulado(false),
+      sessaoInicial: sessaoInicial?.custom ?? null,
       registrarQuestaoErrada: (simulado, indice) => {
         const resultado = registrarRespostaDoSimulado(
           refs.stateRef.current,
@@ -8968,7 +9461,13 @@
       t
     });
     const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : "", base.revealed);
-    const quadro = useQuadroState();
+    const secaoQuadroInicial = sessaoInicial?.quadro ?? null;
+    const quadro = useQuadroState(secaoQuadroInicial ? {
+      aberto: secaoQuadroInicial.aberto,
+      cor: secaoQuadroInicial.cor,
+      ferramenta: secaoQuadroInicial.ferramenta
+    } : null);
+    const sessao = useSessaoPainel({ sim, custom, quadro, inicialLocal: sessaoInicial });
     useHostPulse({
       handlers: {
         state: hostSync.pullState,
@@ -8995,7 +9494,8 @@
       cardAdmin,
       custom,
       quadro,
-      alternativa
+      alternativa,
+      sessao
     };
   }
 
@@ -10790,22 +11290,23 @@
   }
 
   // src/client/hooks/useQuadroTracos.ts
-  function useQuadroTracos() {
+  function useQuadroTracos(inicial = []) {
     const { React } = getRuntime();
-    const [tracos, setTracos] = React.useState([]);
+    const [tracos, setTracos] = React.useState(inicial);
     return {
       tracos,
       adicionar: (traco) => setTracos((atuais) => acrescentarTraco(atuais, traco)),
       desfazer: () => setTracos((atuais) => desfazerUltimoTraco(atuais)),
-      limpar: () => setTracos([])
+      limpar: () => setTracos([]),
+      definir: (novos) => setTracos([...novos])
     };
   }
 
   // src/client/hooks/useQuadroReconhecimento.ts
-  function useQuadroReconhecimento() {
+  function useQuadroReconhecimento(textoInicial = "") {
     const { React } = getRuntime();
-    const [status, setStatus] = React.useState("ocioso");
-    const [texto3, setTexto] = React.useState("");
+    const [status, setStatus] = React.useState(textoInicial === "" ? "ocioso" : "pronto");
+    const [texto3, setTexto] = React.useState(textoInicial);
     const [codigoErro, setCodigoErro] = React.useState(null);
     const converter = (dataUrl) => {
       if (status === "convertendo") return;
@@ -10832,6 +11333,11 @@
         setTexto("");
         setCodigoErro(null);
         setStatus("ocioso");
+      },
+      definirTexto: (novo) => {
+        setTexto(novo);
+        setCodigoErro(null);
+        setStatus(novo === "" ? "ocioso" : "pronto");
       }
     };
   }
@@ -11377,10 +11883,15 @@
   function QuadroDaSessao(props) {
     const { h, React } = getRuntime();
     const t = typeof props.t === "function" ? props.t : defaultT;
-    const tracos = useQuadroTracos();
-    const reconhecimento = useQuadroReconhecimento();
-    const [limparAoTrocar, setLimparAoTrocar] = React.useState(false);
+    const inicial = props.sessaoQuadroInicial ?? null;
+    const inicialAplicavel = inicial !== null && (inicial.chaveQuestao === props.chaveQuestao || !inicial.limparAoTrocar) ? inicial : null;
+    const tracos = useQuadroTracos(inicialAplicavel?.tracos ?? []);
+    const reconhecimento = useQuadroReconhecimento(inicialAplicavel?.textoReconhecido ?? "");
+    const [limparAoTrocar, setLimparAoTrocar] = React.useState(inicial?.limparAoTrocar ?? false);
     const chaveAnteriorRef = React.useRef(props.chaveQuestao);
+    const tocouRef = React.useRef(false);
+    const remotaAplicadaRef = React.useRef(false);
+    const montouRef = React.useRef(false);
     React.useEffect(() => {
       if (chaveAnteriorRef.current === props.chaveQuestao) return;
       chaveAnteriorRef.current = props.chaveQuestao;
@@ -11389,6 +11900,63 @@
         reconhecimento.limparTexto();
       }
     }, [props.chaveQuestao]);
+    React.useEffect(() => {
+      const remota = props.sessaoQuadroRemota;
+      if (!remota || remotaAplicadaRef.current || tocouRef.current) return;
+      if (remota.salvoEm <= (inicial?.salvoEm ?? "")) return;
+      if (remota.chaveQuestao !== props.chaveQuestao && remota.limparAoTrocar) return;
+      remotaAplicadaRef.current = true;
+      tracos.definir(remota.tracos);
+      setLimparAoTrocar(remota.limparAoTrocar);
+      reconhecimento.definirTexto(remota.textoReconhecido);
+    }, [props.sessaoQuadroRemota]);
+    React.useEffect(() => {
+      if (!montouRef.current) {
+        montouRef.current = true;
+        return;
+      }
+      if (typeof props.aoSalvarSessaoQuadro === "function") {
+        props.aoSalvarSessaoQuadro({
+          chaveQuestao: props.chaveQuestao,
+          limparAoTrocar,
+          textoReconhecido: reconhecimento.texto,
+          tracos: tracos.tracos
+        });
+      }
+    }, [tracos.tracos, limparAoTrocar, reconhecimento.texto, props.chaveQuestao]);
+    React.useEffect(() => {
+      if (typeof window === "undefined" || typeof window.addEventListener !== "function") return void 0;
+      const aoSair = () => {
+        if (typeof props.aoSalvarSessaoQuadro === "function") {
+          props.aoSalvarSessaoQuadro({
+            chaveQuestao: props.chaveQuestao,
+            limparAoTrocar,
+            textoReconhecido: reconhecimento.texto,
+            tracos: tracos.tracos
+          });
+        }
+      };
+      window.addEventListener("pagehide", aoSair);
+      return () => {
+        if (typeof window.removeEventListener === "function") window.removeEventListener("pagehide", aoSair);
+      };
+    }, [tracos.tracos, reconhecimento.texto, limparAoTrocar, props.chaveQuestao]);
+    const adicionarTraco = (traco) => {
+      tocouRef.current = true;
+      tracos.adicionar(traco);
+    };
+    const desfazerTraco = () => {
+      tocouRef.current = true;
+      tracos.desfazer();
+    };
+    const limparTracos = () => {
+      tocouRef.current = true;
+      tracos.limpar();
+    };
+    const alterarTexto = (texto3) => {
+      tocouRef.current = true;
+      reconhecimento.alterarTexto(texto3);
+    };
     if (!props.aberto) return null;
     return h(QuadroDeAnotacoes, {
       tracos: tracos.tracos,
@@ -11396,9 +11964,9 @@
       aoSelecionarCor: props.aoSelecionarCor,
       ferramenta: props.ferramenta,
       aoSelecionarFerramenta: props.aoSelecionarFerramenta,
-      aoTerminarTraco: tracos.adicionar,
-      aoDesfazer: tracos.desfazer,
-      aoLimpar: tracos.limpar,
+      aoTerminarTraco: adicionarTraco,
+      aoDesfazer: desfazerTraco,
+      aoLimpar: limparTracos,
       aoFechar: props.aoFechar,
       limparAoTrocar,
       aoAlterarLimparAoTrocar: setLimparAoTrocar,
@@ -11406,7 +11974,7 @@
       textoReconhecido: reconhecimento.texto,
       codigoErroReconhecimento: reconhecimento.codigoErro,
       aoConverterEscrita: reconhecimento.converter,
-      aoAlterarTextoReconhecido: reconhecimento.alterarTexto,
+      aoAlterarTextoReconhecido: alterarTexto,
       aoUsarTextoReconhecidoNaExplicacao: props.aoUsarTextoNaExplicacao,
       t
     });
@@ -11979,7 +12547,8 @@
       cardAdmin,
       custom,
       quadro,
-      alternativa
+      alternativa,
+      sessao
     } = model;
     const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
     const { setResultado } = ui;
@@ -12125,6 +12694,9 @@
         ferramenta: quadro.ferramenta,
         aoSelecionarFerramenta: quadro.selecionarFerramenta,
         aoFechar: quadro.fechar,
+        sessaoQuadroInicial: sessao.inicialLocal?.quadro ?? null,
+        sessaoQuadroRemota: sessao.quadroRemoto,
+        aoSalvarSessaoQuadro: sessao.salvarQuadro,
         aoUsarTextoNaExplicacao: (texto3) => {
           const campo2 = refs.explicacaoRef.current;
           if (!campo2) return "sem-campo";

@@ -2,8 +2,9 @@ import type { ReactElement } from 'react';
 import { defaultT, type Translator } from '../i18n.ts';
 import { useQuadroTracos } from '../hooks/useQuadroTracos.ts';
 import { useQuadroReconhecimento } from '../hooks/useQuadroReconhecimento.ts';
-import type { CorDoQuadro, FerramentaDoQuadro } from '../lib/quadro.ts';
+import type { CorDoQuadro, FerramentaDoQuadro, TracoDoQuadro } from '../lib/quadro.ts';
 import { getRuntime } from '../runtime.ts';
+import type { CamposSessaoQuadro, SecaoQuadroSessao } from '../../shared/sessao-painel.ts';
 import { QuadroDeAnotacoes } from './QuadroDeAnotacoes.ts';
 import type { ResultadoUsoNaExplicacao } from './ReconhecimentoDoQuadro.ts';
 
@@ -16,20 +17,33 @@ export interface QuadroDaSessaoProps {
   aoSelecionarFerramenta: (ferramenta: FerramentaDoQuadro) => void;
   aoFechar: () => void;
   aoUsarTextoNaExplicacao?: (texto: string) => ResultadoUsoNaExplicacao;
+  sessaoQuadroInicial?: SecaoQuadroSessao | null;
+  sessaoQuadroRemota?: SecaoQuadroSessao | null;
+  aoSalvarSessaoQuadro?: (campos: CamposSessaoQuadro) => void;
   t?: Translator;
 }
 
 /**
  * Mantém os traços vivos enquanto o painel está montado, mas fora do estado
- * raiz. Terminar um traço re-renderiza só este componente e o quadro.
+ * raiz. Terminar um traço re-renderiza só este componente e o quadro. O
+ * retrato salvo restaura traços e texto na abertura e grava cada mudança.
  */
 export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null {
   const { h, React } = getRuntime();
   const t = typeof props.t === 'function' ? props.t : defaultT;
-  const tracos = useQuadroTracos();
-  const reconhecimento = useQuadroReconhecimento();
-  const [limparAoTrocar, setLimparAoTrocar] = React.useState(false);
+  const inicial = props.sessaoQuadroInicial ?? null;
+  const inicialAplicavel = inicial !== null
+    && (inicial.chaveQuestao === props.chaveQuestao || !inicial.limparAoTrocar)
+    ? inicial
+    : null;
+  const tracos = useQuadroTracos(inicialAplicavel?.tracos ?? []);
+  const reconhecimento = useQuadroReconhecimento(inicialAplicavel?.textoReconhecido ?? '');
+  const [limparAoTrocar, setLimparAoTrocar] = React.useState(inicial?.limparAoTrocar ?? false);
   const chaveAnteriorRef = React.useRef(props.chaveQuestao);
+  const tocouRef = React.useRef(false);
+  const remotaAplicadaRef = React.useRef(false);
+  const montouRef = React.useRef(false);
+
   React.useEffect(() => {
     if (chaveAnteriorRef.current === props.chaveQuestao) return;
     chaveAnteriorRef.current = props.chaveQuestao;
@@ -38,6 +52,68 @@ export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null 
       reconhecimento.limparTexto();
     }
   }, [props.chaveQuestao]);
+
+  React.useEffect(() => {
+    const remota = props.sessaoQuadroRemota;
+    if (!remota || remotaAplicadaRef.current || tocouRef.current) return;
+    if (remota.salvoEm <= (inicial?.salvoEm ?? '')) return;
+    if (remota.chaveQuestao !== props.chaveQuestao && remota.limparAoTrocar) return;
+    remotaAplicadaRef.current = true;
+    tracos.definir(remota.tracos);
+    setLimparAoTrocar(remota.limparAoTrocar);
+    reconhecimento.definirTexto(remota.textoReconhecido);
+  }, [props.sessaoQuadroRemota]);
+
+  React.useEffect(() => {
+    if (!montouRef.current) {
+      montouRef.current = true;
+      return;
+    }
+    if (typeof props.aoSalvarSessaoQuadro === 'function') {
+      props.aoSalvarSessaoQuadro({
+        chaveQuestao: props.chaveQuestao,
+        limparAoTrocar,
+        textoReconhecido: reconhecimento.texto,
+        tracos: tracos.tracos,
+      });
+    }
+  }, [tracos.tracos, limparAoTrocar, reconhecimento.texto, props.chaveQuestao]);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const aoSair = (): void => {
+      if (typeof props.aoSalvarSessaoQuadro === 'function') {
+        props.aoSalvarSessaoQuadro({
+          chaveQuestao: props.chaveQuestao,
+          limparAoTrocar,
+          textoReconhecido: reconhecimento.texto,
+          tracos: tracos.tracos,
+        });
+      }
+    };
+    window.addEventListener('pagehide', aoSair);
+    return () => {
+      if (typeof window.removeEventListener === 'function') window.removeEventListener('pagehide', aoSair);
+    };
+  }, [tracos.tracos, reconhecimento.texto, limparAoTrocar, props.chaveQuestao]);
+
+  const adicionarTraco = (traco: TracoDoQuadro): void => {
+    tocouRef.current = true;
+    tracos.adicionar(traco);
+  };
+  const desfazerTraco = (): void => {
+    tocouRef.current = true;
+    tracos.desfazer();
+  };
+  const limparTracos = (): void => {
+    tocouRef.current = true;
+    tracos.limpar();
+  };
+  const alterarTexto = (texto: string): void => {
+    tocouRef.current = true;
+    reconhecimento.alterarTexto(texto);
+  };
+
   if (!props.aberto) return null;
   return h(QuadroDeAnotacoes, {
     tracos: tracos.tracos,
@@ -45,9 +121,9 @@ export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null 
     aoSelecionarCor: props.aoSelecionarCor,
     ferramenta: props.ferramenta,
     aoSelecionarFerramenta: props.aoSelecionarFerramenta,
-    aoTerminarTraco: tracos.adicionar,
-    aoDesfazer: tracos.desfazer,
-    aoLimpar: tracos.limpar,
+    aoTerminarTraco: adicionarTraco,
+    aoDesfazer: desfazerTraco,
+    aoLimpar: limparTracos,
     aoFechar: props.aoFechar,
     limparAoTrocar,
     aoAlterarLimparAoTrocar: setLimparAoTrocar,
@@ -55,7 +131,7 @@ export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null 
     textoReconhecido: reconhecimento.texto,
     codigoErroReconhecimento: reconhecimento.codigoErro,
     aoConverterEscrita: reconhecimento.converter,
-    aoAlterarTextoReconhecido: reconhecimento.alterarTexto,
+    aoAlterarTextoReconhecido: alterarTexto,
     aoUsarTextoReconhecidoNaExplicacao: props.aoUsarTextoNaExplicacao,
     t,
   });

@@ -122,7 +122,12 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `QuadroDaSessao` | 26-62 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
+| `QuadroDaSessao` | 31-138 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
+| `aoSair` | 84-93 | `none` | Função auxiliar `aoSair`. |
+| `adicionarTraco` | 100-103 | `traco: TracoDoQuadro` | Função auxiliar `adicionarTraco`. |
+| `desfazerTraco` | 104-107 | `none` | Função auxiliar `desfazerTraco`. |
+| `limparTracos` | 108-111 | `none` | Função auxiliar `limparTracos`. |
+| `alterarTexto` | 112-115 | `texto: string` | Função auxiliar `alterarTexto`. |
 
 ### `QuadroDeAnotacoes.ts`
 
@@ -166,7 +171,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanelView` | 35-379 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
+| `RevisaoPanelView` | 35-382 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
 
 ### `RumoProva.ts`
 

@@ -20,6 +20,7 @@ import { asObject } from '../shared/state-types.ts';
 import { mountAgentLifecycle } from './agent-lifecycle.ts';
 import { katexVendorDir } from './plugin-root.ts';
 import { createSimuladoCustomStore } from './simulado-custom-store.ts';
+import { createSessaoStore } from './sessao-store.ts';
 
 /** Nome do plugin registrado no DSH. */
 export const name = 'dsh-flashcards';
@@ -74,6 +75,7 @@ export function apply(ctx: PluginContext, config: unknown = {}): void {
   const vendorDir = katexVendorDir();
   const settings = createSettings(dir);
   const simuladoStore = createSimuladoCustomStore(dir);
+  const sessaoStore = createSessaoStore(dir);
 
   // A semente entra antes de qualquer persistencia assincrona do apply, para
   // a gravacao do fuso nao apagar a pasta na memoria.
@@ -137,6 +139,7 @@ export function apply(ctx: PluginContext, config: unknown = {}): void {
       vendorDir,
       dataDir: dir,
       simuladoStore,
+      sessaoStore,
     }),
   }));
 

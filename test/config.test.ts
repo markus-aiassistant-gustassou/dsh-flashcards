@@ -57,3 +57,21 @@ test('tempo de reconhecimento invalido e recusado com o nome do campo', () => {
   };
   assert.throws(() => parseConfig(invalid), /boardOcr\.timeoutSeconds/);
 });
+
+test('a configuracao traz os limites da sessao do painel', () => {
+  const parsed = parseConfig(rawConfig);
+  assert.deepEqual(parsed.sessao, {
+    maxBytes: 2097152,
+    maxTracos: 2000,
+    maxPontosPorTraco: 1000,
+    maxPontosTotal: 30000,
+  });
+});
+
+test('limite de sessao invalido e recusado com o nome do campo', () => {
+  const invalid = {
+    ...rawConfig,
+    sessao: { ...rawConfig.sessao, maxTracos: 0 },
+  };
+  assert.throws(() => parseConfig(invalid), /sessao\.maxTracos/);
+});

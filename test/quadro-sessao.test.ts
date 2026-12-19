@@ -215,3 +215,93 @@ test('ligada, a limpeza também acontece com o quadro fechado', () => {
   assert.ok(elemento);
   assert.equal((elemento.props.tracos as unknown[]).length, 0);
 });
+
+const TRACO_SALVO = { cor: 'azul', pontos: [{ x: 0.25, y: 0.5 }] };
+
+function sessaoQuadro(parcial: Record<string, unknown>) {
+  return {
+    salvoEm: '2026-12-19T12:00:00.000Z',
+    chaveQuestao: 'dia:q1',
+    aberto: true,
+    cor: 'tinta',
+    ferramenta: 'escrever',
+    limparAoTrocar: false,
+    textoReconhecido: '',
+    tracos: [TRACO_SALVO],
+    ...parcial,
+  };
+}
+
+test('o retrato inicial do quadro restaura traços e texto da mesma questão', () => {
+  const quadro = montarQuadro();
+  const elemento = quadro.render({
+    ...BASE_PROPS,
+    sessaoQuadroInicial: sessaoQuadro({ textoReconhecido: 'três mais três' }),
+  });
+  assert.ok(elemento);
+  assert.deepEqual(elemento.props.tracos, [TRACO_SALVO]);
+  assert.equal(elemento.props.textoReconhecido, 'três mais três');
+  assert.equal(elemento.props.reconhecimentoStatus, 'pronto');
+});
+
+test('retrato de outra questão com limpar ao trocar ligado não volta', () => {
+  const quadro = montarQuadro();
+  const elemento = quadro.render({
+    ...BASE_PROPS,
+    sessaoQuadroInicial: sessaoQuadro({ chaveQuestao: 'dia:q9', limparAoTrocar: true, textoReconhecido: 'velho' }),
+  });
+  assert.ok(elemento);
+  assert.deepEqual(elemento.props.tracos, []);
+  assert.equal(elemento.props.textoReconhecido, '');
+  assert.equal(elemento.props.limparAoTrocar, true);
+});
+
+test('retrato de outra questão sem limpar ao trocar ainda restaura os traços', () => {
+  const quadro = montarQuadro();
+  const elemento = quadro.render({
+    ...BASE_PROPS,
+    sessaoQuadroInicial: sessaoQuadro({ chaveQuestao: 'dia:q9', limparAoTrocar: false }),
+  });
+  assert.ok(elemento);
+  assert.deepEqual(elemento.props.tracos, [TRACO_SALVO]);
+});
+
+test('seção remota mais nova é aplicada quando o quadro não foi tocado', () => {
+  const quadro = montarQuadro();
+  assert.ok(quadro.render(BASE_PROPS));
+  const elemento = quadro.atualizarProps({
+    sessaoQuadroRemota: sessaoQuadro({ salvoEm: '2026-12-19T13:00:00.000Z', textoReconhecido: 'do servidor' }),
+  });
+  assert.ok(elemento);
+  assert.deepEqual(elemento.props.tracos, [TRACO_SALVO]);
+  assert.equal(elemento.props.textoReconhecido, 'do servidor');
+});
+
+test('seção remota não sobrescreve escrita feita nesta abertura', () => {
+  const quadro = montarQuadro();
+  let elemento = quadro.render(BASE_PROPS);
+  assert.ok(elemento);
+  elemento = adicionarTraco(quadro);
+  elemento = quadro.atualizarProps({
+    sessaoQuadroRemota: sessaoQuadro({ salvoEm: '2026-12-19T13:00:00.000Z', textoReconhecido: 'do servidor' }),
+  });
+  assert.ok(elemento);
+  assert.deepEqual(elemento.props.tracos, [{ cor: 'tinta', pontos: [{ x: 0.5, y: 0.5 }] }]);
+  assert.equal(elemento.props.textoReconhecido, '');
+});
+
+test('terminar um traço grava a seção do quadro para o pai', () => {
+  const gravadas: Array<Record<string, unknown>> = [];
+  const quadro = montarQuadro();
+  let elemento = quadro.render({
+    ...BASE_PROPS,
+    aoSalvarSessaoQuadro: (campos: Record<string, unknown>) => { gravadas.push(campos); },
+  });
+  assert.ok(elemento);
+  assert.equal(gravadas.length, 0, 'a montagem sozinha não grava');
+  elemento = adicionarTraco(quadro);
+  assert.ok(elemento);
+  assert.equal(gravadas.length, 1);
+  assert.equal(gravadas[0]?.chaveQuestao, 'dia:q1');
+  assert.deepEqual(gravadas[0]?.tracos, [{ cor: 'tinta', pontos: [{ x: 0.5, y: 0.5 }] }]);
+});

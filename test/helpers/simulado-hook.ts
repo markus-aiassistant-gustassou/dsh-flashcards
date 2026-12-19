@@ -182,6 +182,7 @@ export interface PrepararExtras {
   workspaceRoot?: string;
   appCtx?: unknown;
   registrarQuestaoErrada?: HookOptions['registrarQuestaoErrada'];
+  sessaoInicial?: HookOptions['sessaoInicial'];
 }
 
 export async function prepararSimuladoCustom(
@@ -206,6 +207,7 @@ export async function prepararSimuladoCustom(
       chamadas.push({ id: simulado.id, indice });
       return retorno;
     }),
+    sessaoInicial: extras.sessaoInicial ?? null,
   };
   const harness = createHarness(modulo.useSimuladoCustom, options);
   initializeRuntime((specifier) => (specifier === 'react' ? harness.React : {}));

@@ -50,13 +50,13 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fail` | 73-75 | `path: string, message: string` | Função auxiliar `fail`. |
-| `objectAt` | 78-82 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `objectAt`. |
-| `positiveInteger` | 84-90 | `parent: Record<string, unknown>, key: string, path: string, min = 1` | Função auxiliar `positiveInteger`. |
-| `positiveList` | 92-101 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `positiveList`. |
-| `nonEmptyTextList` | 103-112 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `nonEmptyTextList`. |
-| `requireOption` | 114-116 | `list: readonly number[], value: number, path: string` | Função auxiliar `requireOption`. |
-| `parseConfig` | 119-227 | `value: unknown` | Valida um objeto no formato de config.json e devolve a configuracao congelada. |
+| `fail` | 79-81 | `path: string, message: string` | Função auxiliar `fail`. |
+| `objectAt` | 84-88 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `objectAt`. |
+| `positiveInteger` | 90-96 | `parent: Record<string, unknown>, key: string, path: string, min = 1` | Função auxiliar `positiveInteger`. |
+| `positiveList` | 98-107 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `positiveList`. |
+| `nonEmptyTextList` | 109-118 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `nonEmptyTextList`. |
+| `requireOption` | 120-122 | `list: readonly number[], value: number, path: string` | Função auxiliar `requireOption`. |
+| `parseConfig` | 125-240 | `value: unknown` | Valida um objeto no formato de config.json e devolve a configuracao congelada. |
 
 ### `daily.ts`
 
@@ -195,6 +195,26 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `limparTextoReconhecido` | 14-28 | `value: unknown, maximo: number` | Função auxiliar `limparTextoReconhecido`. |
+
+### `sessao-painel.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `documentoVazioSessao` | 137-139 | `none` | Documento vazio, sem nenhuma seção. |
+| `carimboDe` | 141-143 | `bruto: Record<string, unknown>` | Função auxiliar `carimboDe`. |
+| `numeroLimitado` | 145-148 | `value: unknown, minimo: number, teto: number, fallback: number` | Função auxiliar `numeroLimitado`. |
+| `textoDe` | 150-152 | `value: unknown` | Função auxiliar `textoDe`. |
+| `normalizarRespostaMini` | 154-163 | `bruto: unknown` | Função auxiliar `normalizarRespostaMini`. |
+| `normalizarMini` | 165-194 | `bruto: unknown` | Função auxiliar `normalizarMini`. |
+| `normalizarSecaoMini` | 196-199 | `bruto: unknown` | Função auxiliar `normalizarSecaoMini`. |
+| `normalizarTentativa` | 201-220 | `bruto: unknown` | Função auxiliar `normalizarTentativa`. |
+| `normalizarSecaoCustom` | 222-232 | `bruto: unknown` | Função auxiliar `normalizarSecaoCustom`. |
+| `pontoNormalizado` | 234-242 | `bruto: unknown` | Função auxiliar `pontoNormalizado`. |
+| `normalizarTracos` | 244-264 | `bruto: unknown, limites: LimitesSessao` | Função auxiliar `normalizarTracos`. |
+| `normalizarSecaoQuadro` | 266-278 | `bruto: unknown, limites: LimitesSessao` | Função auxiliar `normalizarSecaoQuadro`. |
+| `normalizeSessaoPainel` | 287-295 | `raw: unknown, limites: LimitesSessao` | Valida um retrato de sessão vindo de fora, seção por seção. |
+| `secaoMaisNova` | 297-301 | `local: T \| null, remoto: T \| null` | Função auxiliar `secaoMaisNova`. |
+| `fundirSessaoPainel` | 310-322 | `local: SessaoPainelDocumento \| null, remoto: SessaoPainelDocumento \| null` | Funde dois retratos escolhendo a seção mais nova de cada uma. |
 
 ### `simulado-custom.ts`
 
