@@ -81,17 +81,6 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     appCtx, base, host, ui, display, sim, sources: { workspaceRoot: host.workspaceRoot },
     questions, refs, derived, commit: hostSync.commit, t,
   });
-  const simActions = useSimuladoEngine({
-    base, ui, sim, questions, refs, cards: derived.cards, today: display.today,
-    commit: hostSync.commit, t,
-  });
-  const themeAdmin = useThemeAdmin({
-    base, ui, questions, refs, temas: derived.temas, commit: hostSync.commit, t,
-  });
-  const cardAdmin = useCardAdmin({
-    base, host, ui, display, questions, refs, commit: hostSync.commit, t,
-  });
-  const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : '', base.revealed);
   const custom = useSimuladoCustom({
     appCtx,
     workspaceRoot: host.workspaceRoot,
@@ -113,6 +102,17 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     },
     t,
   });
+  const simActions = useSimuladoEngine({
+    base, ui, sim, questions, refs, cards: derived.cards, today: display.today,
+    commit: hostSync.commit, fecharSimuladoCustom: custom.fechar, t,
+  });
+  const themeAdmin = useThemeAdmin({
+    base, ui, questions, refs, temas: derived.temas, commit: hostSync.commit, t,
+  });
+  const cardAdmin = useCardAdmin({
+    base, host, ui, display, questions, refs, commit: hostSync.commit, t,
+  });
+  const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : '', base.revealed);
   const quadro = useQuadroState();
   useHostPulse({
     handlers: {

@@ -59,7 +59,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `DashboardTemas` | 66-220 | `props: DashboardTemasProps` | Função auxiliar `DashboardTemas`. |
+| `DashboardTemas` | 67-222 | `props: DashboardTemasProps` | Função auxiliar `DashboardTemas`. |
 
 ### `EditorDeAlternativas.ts`
 
@@ -122,22 +122,22 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `QuadroDaSessao` | 22-39 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
+| `QuadroDaSessao` | 23-49 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
 
 ### `QuadroDeAnotacoes.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `resolverCores` | 30-49 | `canvas: HTMLCanvasElement` | Função auxiliar `resolverCores`. |
-| `desenharTraco` | 64-88 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
-| `QuadroDeAnotacoes` | 91-346 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
-| `redesenhar` | 106-126 | `none` | Função auxiliar `redesenhar`. |
-| `ajustarTamanho` | 128-156 | `none` | Função auxiliar `ajustarTamanho`. |
-| `estenderTraco` | 190-221 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
-| `iniciarTraco` | 223-241 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
-| `moverTraco` | 243-246 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
-| `terminarTraco` | 248-272 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
-| `perderCaptura` | 274-276 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
+| `desenharTraco` | 66-90 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
+| `QuadroDeAnotacoes` | 93-353 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
+| `redesenhar` | 108-128 | `none` | Função auxiliar `redesenhar`. |
+| `ajustarTamanho` | 130-158 | `none` | Função auxiliar `ajustarTamanho`. |
+| `estenderTraco` | 192-223 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
+| `iniciarTraco` | 225-243 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
+| `moverTraco` | 245-248 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
+| `terminarTraco` | 250-274 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
+| `perderCaptura` | 276-278 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
 
 ### `RevisaoIcon.ts`
 
@@ -155,7 +155,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanelView` | 31-352 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
+| `RevisaoPanelView` | 32-364 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
 
 ### `RumoProva.ts`
 
@@ -167,7 +167,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoBloco` | 31-151 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
+| `SimuladoBloco` | 31-152 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
 
 ### `SimuladoCaixa.ts`
 
@@ -191,9 +191,9 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `TemaLinha` | 52-197 | `props: TemaLinhaProps` | Função auxiliar `TemaLinha`. |
-| `barra` | 74-85 | `nivel: number` | Função auxiliar `barra`. |
-| `seloDoTema` | 87-96 | `none` | Função auxiliar `seloDoTema`. |
+| `TemaLinha` | 53-205 | `props: TemaLinhaProps` | Função auxiliar `TemaLinha`. |
+| `barra` | 75-86 | `nivel: number` | Função auxiliar `barra`. |
+| `seloDoTema` | 88-97 | `none` | Função auxiliar `seloDoTema`. |
 
 ### `ui.ts`
 

@@ -45,6 +45,7 @@ export interface DashboardTemasProps {
   destinoMescla: string;
   setDestinoMescla: (value: string) => void;
   salvarMescla: (fromKey: string, fromLabel: string) => void;
+  treinarTema: (key: string, label: string) => void;
   mostrarArquivados: boolean;
   setMostrarArquivados: (value: boolean) => void;
   editandoCartao: string;
@@ -72,7 +73,7 @@ export function DashboardTemas(props: DashboardTemasProps): ReactElement {
     setMateriaFiltro, busca, setBusca, filtrosAtivos, limparFiltros,
     editingTheme, setEditingTheme, themeDraft, setThemeDraft, saveThemeName,
     detalheTema, setDetalheTema, mesclando, setMesclando, destinoMescla,
-    setDestinoMescla, salvarMescla, mostrarArquivados, setMostrarArquivados,
+    setDestinoMescla, salvarMescla, treinarTema, mostrarArquivados, setMostrarArquivados,
     editandoCartao, editDraft, setEditDraft, setEditandoCartao, salvarEdicao,
     abrirEdicao, arquivarCartao, revisarAgora, enviandoImagem, escolherImagem,
     removerImagem, colarImagem, evolucao,
@@ -190,6 +191,7 @@ export function DashboardTemas(props: DashboardTemasProps): ReactElement {
                   destinoMescla,
                   setDestinoMescla,
                   salvarMescla,
+                  treinarTema,
                   mostrarArquivados,
                   setMostrarArquivados,
                   cartoesPorTema,

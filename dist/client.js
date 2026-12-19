@@ -1460,12 +1460,17 @@
     const areaFiltro = typeof options.area === "string" ? options.area : "";
     const statusBruto = options.status;
     const statusFiltro = statusBruto === "atencao" || statusBruto === "empacotados" ? statusBruto : "todos";
+    const temaFiltro = typeof options.tema === "string" ? options.tema : "";
     const temas = asThemeMap(normalizeThemes(options.themes));
     const grupos = /* @__PURE__ */ new Map();
     let disponiveis = 0;
     for (const card of asCardList(cards)) {
       const rec = normalizeRecord(saved[card.id]);
-      if (rec.misses <= 0) continue;
+      if (temaFiltro === "") {
+        if (rec.misses <= 0) continue;
+      } else if (themeKey(card.tag || defaultTag(card.materia, card.tema)) !== temaFiltro) {
+        continue;
+      }
       const materia = typeof card.materia === "string" && card.materia !== "" ? card.materia : "Geral";
       if (materiaFiltro !== "" && materia !== materiaFiltro) continue;
       if (areaFiltro !== "" && areaDaMateria(materia) !== areaFiltro) continue;
@@ -2151,7 +2156,7 @@
   var HOST_IMAGE = "/dsh-flashcards/image";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
-  var VERSION = "0.29.0";
+  var VERSION = "0.30.0";
   var HOST_SIMULADO = "/dsh-flashcards/simulado-custom";
   var HOST_PULSE = "/dsh-flashcards/pulse";
 
@@ -2291,6 +2296,7 @@
     btnCardsCount: "cards ({count})",
     btnEditThemeName: "rename topic",
     btnMerge: "merge",
+    btnTrainTheme: "practice topic",
     mergeInto: "merge into",
     mergeTargetAria: "Destination topic",
     chooseTheme: "choose a topic",
@@ -2384,6 +2390,7 @@
     boardCanvasLabel: "Board area for writing with your finger",
     boardCanvasMoveLabel: "Board area to scroll and reach more space",
     boardScrollLabel: "Board scrolling area",
+    boardClearOnQuestionChange: "Clear when changing question",
     boardColorGroup: "Brush color",
     boardColorInk: "Ink",
     boardColorBlue: "Blue",
@@ -2838,6 +2845,7 @@
     btnCardsCount: "tarjetas ({count})",
     btnEditThemeName: "editar nombre",
     btnMerge: "fusionar",
+    btnTrainTheme: "entrenar tema",
     mergeInto: "fusionar en",
     mergeTargetAria: "Tema de destino",
     chooseTheme: "elige el tema",
@@ -2931,6 +2939,7 @@
     boardCanvasLabel: "\xC1rea del pizarr\xF3n para escribir con el dedo",
     boardCanvasMoveLabel: "\xC1rea del pizarr\xF3n para desplazarse y alcanzar m\xE1s espacio",
     boardScrollLabel: "\xC1rea de desplazamiento del pizarr\xF3n",
+    boardClearOnQuestionChange: "Limpiar al cambiar de pregunta",
     boardColorGroup: "Color del pincel",
     boardColorInk: "Tinta",
     boardColorBlue: "Azul",
@@ -3385,6 +3394,7 @@
     btnCardsCount: "cart\xF5es ({count})",
     btnEditThemeName: "editar nome",
     btnMerge: "mesclar",
+    btnTrainTheme: "treinar tema",
     mergeInto: "mesclar em",
     mergeTargetAria: "Tema de destino",
     chooseTheme: "escolha o tema",
@@ -3478,6 +3488,7 @@
     boardCanvasLabel: "\xC1rea do quadro para escrever com o dedo",
     boardCanvasMoveLabel: "\xC1rea do quadro para rolar e alcan\xE7ar mais espa\xE7o",
     boardScrollLabel: "\xC1rea de rolagem do quadro",
+    boardClearOnQuestionChange: "Limpar ao trocar de quest\xE3o",
     boardColorGroup: "Cor do pincel",
     boardColorInk: "Tinta",
     boardColorBlue: "Azul",
@@ -3932,6 +3943,7 @@
     btnCardsCount: "\u5361\u7247\uFF08{count}\uFF09",
     btnEditThemeName: "\u91CD\u547D\u540D\u4E3B\u9898",
     btnMerge: "\u5408\u5E76",
+    btnTrainTheme: "\u7EC3\u4E60\u4E3B\u9898",
     mergeInto: "\u5408\u5E76\u5230",
     mergeTargetAria: "\u76EE\u6807\u4E3B\u9898",
     chooseTheme: "\u9009\u62E9\u4E3B\u9898",
@@ -4025,6 +4037,7 @@
     boardCanvasLabel: "\u7528\u624B\u6307\u4E66\u5199\u7684\u753B\u677F\u533A\u57DF",
     boardCanvasMoveLabel: "\u753B\u677F\u533A\u57DF\uFF0C\u53EF\u62D6\u52A8\u4EE5\u6EDA\u52A8\u5230\u66F4\u591A\u7A7A\u95F4",
     boardScrollLabel: "\u753B\u677F\u6EDA\u52A8\u533A\u57DF",
+    boardClearOnQuestionChange: "\u5207\u6362\u9898\u76EE\u65F6\u6E05\u9664",
     boardColorGroup: "\u753B\u7B14\u989C\u8272",
     boardColorInk: "\u58A8\u8272",
     boardColorBlue: "\u84DD\u8272",
@@ -7682,7 +7695,7 @@
   }
   function useSimuladoEngine(options) {
     const { React } = getRuntime();
-    const { base, ui, sim, questions, refs, cards, today, commit } = options;
+    const { base, ui, sim, questions, refs, cards, today, commit, fecharSimuladoCustom } = options;
     const t = typeof options.t === "function" ? options.t : defaultT;
     const { setNotice } = base;
     const { setResultado } = ui;
@@ -7739,6 +7752,27 @@
         setSimuladoMateria("");
       }
     };
+    const abrirBateria = (lista, filtros) => {
+      const duracao = Number(simuladoSegundos) || 150;
+      setSimulado({
+        itens: lista.itens.map((id) => String(id)),
+        indice: 0,
+        fase: "pergunta",
+        restante: duracao,
+        duracao,
+        esgotado: false,
+        respostas: [],
+        semente: lista.semente,
+        filtros,
+        livre: treinoLivre
+      });
+      setCaixaSimulado(false);
+      setResultado(null);
+      setLacunasVisiveis(false);
+      if (raizRef.current && typeof raizRef.current.scrollTo === "function") {
+        raizRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
     const iniciarSimulado = () => {
       const lista = montarSimulado(cards, stateRef.current.progress, {
         quantidade: simuladoQtd,
@@ -7752,30 +7786,32 @@
         setNotice(simuladoMateria === "" && simuladoArea === "" && simuladoStatus === "todos" ? t("noticeSimNoErrors") : t("noticeSimNoFilter"));
         return;
       }
-      const duracao = Number(simuladoSegundos) || 150;
-      setSimulado({
-        itens: lista.itens.map((id) => String(id)),
-        indice: 0,
-        fase: "pergunta",
-        restante: duracao,
-        duracao,
-        esgotado: false,
-        respostas: [],
-        semente: lista.semente,
-        filtros: {
-          materia: String(lista.filtros.materia || ""),
-          area: String(lista.filtros.area || ""),
-          status: String(lista.filtros.status || "todos")
-        },
-        livre: treinoLivre
+      abrirBateria(lista, {
+        materia: String(lista.filtros.materia || ""),
+        area: String(lista.filtros.area || ""),
+        status: String(lista.filtros.status || "todos"),
+        tema: ""
       });
-      setCaixaSimulado(false);
-      setResultado(null);
-      setLacunasVisiveis(false);
-      if (raizRef.current && typeof raizRef.current.scrollTo === "function") {
-        raizRef.current.scrollTo({ top: 0, behavior: "smooth" });
-      }
       setNotice(lista.itens.length < lista.pedido ? t("noticeSimStartedFewer", { count: lista.itens.length }) : t("noticeSimStarted", { count: lista.itens.length }));
+    };
+    const treinarTema = (key, label) => {
+      const lista = montarSimulado(cards, stateRef.current.progress, {
+        tema: key,
+        quantidade: simuladoQtd,
+        semente: Date.now()
+      });
+      if (lista.itens.length === 0) {
+        setNotice(t("themeEmpty"));
+        return;
+      }
+      fecharSimuladoCustom();
+      abrirBateria(lista, {
+        materia: "",
+        area: "",
+        status: "todos",
+        tema: label
+      });
+      setNotice(t("noticeSimStarted", { count: lista.itens.length }));
     };
     const revelarSimulado = () => {
       setSimulado((atual) => atual && atual.fase === "pergunta" ? { ...atual, fase: "revelado" } : atual);
@@ -7846,7 +7882,8 @@
       marcarSimulado,
       pularSimulado,
       proximaSimulado,
-      fecharSimulado
+      fecharSimulado,
+      treinarTema
     };
   }
 
@@ -8517,6 +8554,13 @@
   function desfazerUltimoTraco(tracos) {
     return tracos.length > 0 ? tracos.slice(0, -1) : [];
   }
+  function chaveDaQuestaoAtiva(simulado, customAberto, custom, diaId) {
+    if (simulado) return "sim:" + simulado.semente + ":" + simulado.indice;
+    if (customAberto) {
+      return "custom:" + custom.id + ":" + (custom.indice === null ? "" : custom.indice);
+    }
+    return "dia:" + diaId;
+  }
 
   // src/client/hooks/useQuadroState.ts
   function useQuadroState() {
@@ -8719,6 +8763,27 @@
       commit: hostSync.commit,
       t
     });
+    const custom = useSimuladoCustom({
+      appCtx,
+      workspaceRoot: host.workspaceRoot,
+      setNotice: base.setNotice,
+      miniSimuladoAtivo: sim.simulado !== null,
+      fecharCaixaMini: () => sim.setCaixaSimulado(false),
+      registrarQuestaoErrada: (simulado, indice) => {
+        const resultado = registrarRespostaDoSimulado(
+          refs.stateRef.current,
+          simulado,
+          indice,
+          false,
+          display.today,
+          (/* @__PURE__ */ new Date()).toISOString()
+        );
+        if (!resultado.incluido) return false;
+        hostSync.commit(resultado.state);
+        return true;
+      },
+      t
+    });
     const simActions = useSimuladoEngine({
       base,
       ui,
@@ -8728,6 +8793,7 @@
       cards: derived.cards,
       today: display.today,
       commit: hostSync.commit,
+      fecharSimuladoCustom: custom.fechar,
       t
     });
     const themeAdmin = useThemeAdmin({
@@ -8750,27 +8816,6 @@
       t
     });
     const alternativa = useAlternativaDaFila(derived.current ? derived.current.id : "", base.revealed);
-    const custom = useSimuladoCustom({
-      appCtx,
-      workspaceRoot: host.workspaceRoot,
-      setNotice: base.setNotice,
-      miniSimuladoAtivo: sim.simulado !== null,
-      fecharCaixaMini: () => sim.setCaixaSimulado(false),
-      registrarQuestaoErrada: (simulado, indice) => {
-        const resultado = registrarRespostaDoSimulado(
-          refs.stateRef.current,
-          simulado,
-          indice,
-          false,
-          display.today,
-          (/* @__PURE__ */ new Date()).toISOString()
-        );
-        if (!resultado.incluido) return false;
-        hostSync.commit(resultado.state);
-        return true;
-      },
-      t
-    });
     const quadro = useQuadroState();
     useHostPulse({
       handlers: {
@@ -9204,6 +9249,7 @@
       destinoMescla,
       setDestinoMescla,
       salvarMescla,
+      treinarTema,
       mostrarArquivados,
       setMostrarArquivados,
       cartoesPorTema,
@@ -9307,6 +9353,11 @@
               setDestinoMescla("");
             }
           }, t("btnMerge")),
+          visiveis.length > 0 ? h(primitives.Button, {
+            variant: "ghost",
+            size: "sm",
+            onClick: () => treinarTema(item.key, item.label)
+          }, t("btnTrainTheme")) : null,
           seloDoTema()
         )
       ),
@@ -9430,6 +9481,7 @@
       destinoMescla,
       setDestinoMescla,
       salvarMescla,
+      treinarTema,
       mostrarArquivados,
       setMostrarArquivados,
       editandoCartao,
@@ -9600,6 +9652,7 @@
             destinoMescla,
             setDestinoMescla,
             salvarMescla,
+            treinarTema,
             mostrarArquivados,
             setMostrarArquivados,
             cartoesPorTema,
@@ -10601,7 +10654,7 @@
     ctx.stroke();
   }
   function QuadroDeAnotacoes(props) {
-    const { h, React } = getRuntime();
+    const { h, primitives, React } = getRuntime();
     const t = typeof props.t === "function" ? props.t : defaultT;
     const raizRef = React.useRef(null);
     const canvasRef = React.useRef(null);
@@ -10847,6 +10900,11 @@
       h(
         "div",
         { style: { ...estilos.linha, marginTop: "10px" } },
+        h(primitives.Checkbox, {
+          label: t("boardClearOnQuestionChange"),
+          checked: props.limparAoTrocar,
+          onChange: props.aoAlterarLimparAoTrocar
+        }),
         botaoClaro(t("btnBoardUndo"), props.aoDesfazer),
         botaoClaro(t("btnBoardClear"), props.aoLimpar),
         botaoClaro(t("btnClose"), props.aoFechar)
@@ -10856,9 +10914,16 @@
 
   // src/client/components/QuadroDaSessao.ts
   function QuadroDaSessao(props) {
-    const { h } = getRuntime();
+    const { h, React } = getRuntime();
     const t = typeof props.t === "function" ? props.t : defaultT;
     const tracos = useQuadroTracos();
+    const [limparAoTrocar, setLimparAoTrocar] = React.useState(false);
+    const chaveAnteriorRef = React.useRef(props.chaveQuestao);
+    React.useEffect(() => {
+      if (chaveAnteriorRef.current === props.chaveQuestao) return;
+      chaveAnteriorRef.current = props.chaveQuestao;
+      if (limparAoTrocar) tracos.limpar();
+    }, [props.chaveQuestao]);
     if (!props.aberto) return null;
     return h(QuadroDeAnotacoes, {
       tracos: tracos.tracos,
@@ -10870,6 +10935,8 @@
       aoDesfazer: tracos.desfazer,
       aoLimpar: tracos.limpar,
       aoFechar: props.aoFechar,
+      limparAoTrocar,
+      aoAlterarLimparAoTrocar: setLimparAoTrocar,
       t
     });
   }
@@ -10962,6 +11029,7 @@
       if (!simulado) return "";
       const partes = [];
       const filtros = simulado.filtros || {};
+      if (filtros.tema) partes.push(filtros.tema);
       if (filtros.materia) partes.push(filtros.materia);
       if (filtros.area) partes.push(areaTexto(t, filtros.area));
       if (filtros.status === "atencao") partes.push(t("simFilterAttention"));
@@ -11422,6 +11490,15 @@
     const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
     const { setResultado } = ui;
     const customAberto = custom.aberto && sim.simulado === null;
+    const chaveQuestao = chaveDaQuestaoAtiva(
+      sim.simulado,
+      customAberto,
+      {
+        id: custom.simulado ? custom.simulado.id : "",
+        indice: custom.tentativa ? custom.tentativa.indice : null
+      },
+      derived.current ? derived.current.id : ""
+    );
     return h(
       "div",
       { ref: refs.raizRef, "data-flashcards-panel": "", style: estilos.raiz },
@@ -11544,6 +11621,7 @@
       }),
       h(QuadroDaSessao, {
         aberto: quadro.aberto,
+        chaveQuestao,
         cor: quadro.cor,
         aoSelecionarCor: quadro.selecionarCor,
         ferramenta: quadro.ferramenta,
@@ -11635,6 +11713,7 @@
         destinoMescla: ui.destinoMescla,
         setDestinoMescla: ui.setDestinoMescla,
         salvarMescla: themeAdmin.salvarMescla,
+        treinarTema: simActions.treinarTema,
         mostrarArquivados: ui.mostrarArquivados,
         setMostrarArquivados: ui.setMostrarArquivados,
         editandoCartao: ui.editandoCartao,

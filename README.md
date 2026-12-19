@@ -105,9 +105,9 @@ Na barra acima do quadro, escolha a cor do pincel entre **Tinta**, **Azul**, **V
 
 O quadro tem uma folha bem mais alta que a área visível, com rolagem própria. No celular, toque em **Mover tela** e arraste para cima para descer pela folha; em **Escrever**, o toque desenha e não rola. Os botões de cor, ferramenta, **Desfazer**, **Limpar quadro** e **Fechar** ficam sempre visíveis, e os traços continuam no lugar ao rolar. No computador, a roda do mouse e a barra de rolagem também funcionam em qualquer ferramenta.
 
-Dentro do quadro, **Desfazer** tira o último traço, **Limpar quadro** apaga tudo e **Fechar** fecha o quadro. O desenho não é apagado ao trocar de questão, ao rolar o painel, ao girar o aparelho nem quando o cronômetro do simulado atualiza. Fechar e abrir o quadro mantém o desenho.
+Dentro do quadro, **Desfazer** tira o último traço, **Limpar quadro** apaga tudo e **Fechar** fecha o quadro. Por padrão, o desenho não é apagado ao trocar de questão, ao rolar o painel, ao girar o aparelho nem quando o cronômetro do simulado atualiza. Marque **Limpar ao trocar de questão**, na barra inferior do quadro, para apagar os traços quando a questão ativa mudar no cartão do dia, no mini-simulado ou no simulado do chat. Marcar a caixa não apaga o desenho na hora, só na próxima troca. Fechar e abrir o quadro mantém o desenho.
 
-O quadro é um rascunho da sessão aberta: fica só na memória do painel e não entra no arquivo de progresso, no backup nem na sincronização entre aparelhos. A cor e a ferramenta escolhidas também valem só para a sessão. Recarregar a página começa um quadro vazio e com a tinta padrão.
+O quadro é um rascunho da sessão aberta: fica só na memória do painel e não entra no arquivo de progresso, no backup nem na sincronização entre aparelhos. A cor, a ferramenta e a opção de limpar ao trocar de questão também valem só para a sessão. Recarregar a página começa um quadro vazio, com a tinta padrão e a limpeza automática desligada.
 
 ## Matemática nos cartões
 
@@ -188,7 +188,7 @@ Dentro da aba Flashcards, logo abaixo do cartão do dia, a seção **Temas** mos
 - Acerto no nível 5 mantém o nível e conta o acerto. Erro no nível 0 mantém o nível e conta o erro.
 - Tema que veio só de resultado relatado, sem cartão, aparece com o selo "sem cartão".
 - A seção mostra 8 temas e um botão para abrir o resto.
-- Cada linha tem **cartões (N)**, **editar nome** e **mesclar**.
+- Cada linha tem **cartões (N)**, **editar nome**, **mesclar** e **treinar tema** quando há cartão ativo.
 
 ### Filtrar e buscar
 
@@ -228,6 +228,14 @@ O botão **cartões (N)** abre a lista dos cartões daquele tema, com pergunta c
 - **arquivar** tira o cartão da fila e da lista, mas guarda o progresso. **Ver arquivados (N)** mostra os arquivados, com **restaurar**.
 - Arquivar é diferente de remover: remover apaga o cartão próprio; arquivar só esconde e pode ser desfeito.
 
+### Treinar um tema
+
+O botão **treinar tema** abre um mini-simulado só com os cartões ativos daquele tema. Os filtros de matéria, área e foco da caixa do mini-simulado não são reaproveitados; a quantidade, o tempo por item e o estado do treino livre continuam os escolhidos ali.
+
+Entram todos os cartões ativos do tema, inclusive os que ainda não têm erro registrado. Cartões arquivados ficam de fora. A ordem mantém os cartões com mais erros primeiro. O nome do tema aparece no cabeçalho e no resumo da bateria.
+
+Se o tema não tiver nenhum cartão ativo, o botão não aparece. O treino por tema substitui uma bateria em andamento, do mesmo jeito que começar outro simulado pela caixa, e fecha o simulado do chat que estiver aberto.
+
 
 ## Diagnóstico por matéria
 
@@ -243,7 +251,7 @@ A conta inclui revisões, simulado e os resultados relatados ao agente. Acertos 
 
 O botão **Mini-simulado** monta uma bateria cronometrada com os erros acumulados, misturando matérias para treinar troca de contexto.
 
-- Só entram cartões com pelo menos um erro e que não estejam arquivados.
+- No mini-simulado comum, só entram cartões com pelo menos um erro e que não estejam arquivados. O **treinar tema** é a exceção: usa todos os cartões ativos do tema, mesmo os que ainda não têm erro.
 - A montagem alterna matérias: ordena da pior taxa para a melhor e tira um cartão de cada por rodada. Um sorteio escolhe entre os empatados, então a bateria não é sempre igual.
 - Escolha 5, 10 ou 15 questões e 2, 2,5 ou 3 minutos por item. O relógio corre por questão, não pela bateria inteira.
 - Filtre por **área** (Exatas, Humanas, Linguagens, Biológicas), por **matéria** ou por **foco** (todos os erros, só atenção, só empacados). Matéria e área não se atropelam: escolher uma matéria zera a área, e escolher uma área só mantém a matéria se ela pertencer àquela área. "Só atenção" usa a mesma regra da lista de temas: nível do tema menor ou igual a 1.
@@ -586,7 +594,7 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - A variação é uma revisão normal: conta no teto do dia e move o nível do tema, inclusive para baixo quando você erra.
 - As pistas são duas camadas fixas. Não há uma terceira camada nem geração de pista na hora.
 - O painel não guarda a resposta escrita à mão. Por isso o "Destravar no chat" começa pedindo que você conte o que respondeu.
-- O quadro de anotações é só da sessão aberta e não é gravado no disco. Recarregar a página apaga o desenho, e o conteúdo não é apagado automaticamente ao passar para a próxima questão; use **Limpar quadro**.
+- O quadro de anotações é só da sessão aberta e não é gravado no disco. Recarregar a página apaga o desenho. O conteúdo só é apagado automaticamente ao trocar de questão se **Limpar ao trocar de questão** estiver marcada; sem isso, use **Limpar quadro**.
 - "Pedir ajuda", "Gerar variação inédita" e "Destravar no chat" criam sessões de conversa no DSH, dentro da Pasta de estudos configurada. Elas ficam na lista até você arquivar.
 - O teto diário conta cartões respondidos, não toques: dois erros no mesmo cartão no mesmo dia contam uma revisão, mas somam dois motivos.
 - O botão "Liberar mais 5 hoje" vale só para a sessão aberta. Recarregar a página devolve o teto normal.

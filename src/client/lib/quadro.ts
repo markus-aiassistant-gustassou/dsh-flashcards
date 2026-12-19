@@ -85,3 +85,21 @@ export function desfazerUltimoTraco(
 ): readonly TracoDoQuadro[] {
   return tracos.length > 0 ? tracos.slice(0, -1) : [];
 }
+
+/**
+ * Identifica a questão visível para o quadro saber quando deve limpar.
+ * O mini-simulado tem prioridade na tela, depois o simulado do chat aberto
+ * e por último o cartão do dia.
+ */
+export function chaveDaQuestaoAtiva(
+  simulado: { semente: number; indice: number } | null,
+  customAberto: boolean,
+  custom: { id: string; indice: number | null },
+  diaId: string,
+): string {
+  if (simulado) return 'sim:' + simulado.semente + ':' + simulado.indice;
+  if (customAberto) {
+    return 'custom:' + custom.id + ':' + (custom.indice === null ? '' : custom.indice);
+  }
+  return 'dia:' + diaId;
+}

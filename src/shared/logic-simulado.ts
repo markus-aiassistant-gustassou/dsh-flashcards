@@ -1,6 +1,6 @@
 import { DAILY_LIMIT_MAX, isLeech, normalizeRecord } from './logic-agenda.ts';
 import { themeLevel } from './logic-dashboard.ts';
-import { normalizeThemes } from './themes.ts';
+import { defaultTag, normalizeThemes, themeKey } from './themes.ts';
 import { asCardList, asObject, asThemeMap, asUnknownArray, isRecord, type Card, type ProgressRecord } from './state-types.ts';
 
 /**
@@ -87,6 +87,7 @@ export interface SimuladoOptions {
   area?: unknown;
   status?: unknown;
   themes?: unknown;
+  tema?: unknown;
 }
 
 interface SimuladoItem {
@@ -110,9 +111,12 @@ interface OrdemSimulado {
  * principal (nivel do tema menor ou igual a 1) e "empacotados" usa `isLeech`,
  * entao a regra nao existe duas vezes.
  *
+ * Com `tema` explicito, entram todos os cartoes ativos daquele tema, mesmo os
+ * que ainda nao tem erro. So a montagem normal exige `rec.misses > 0`.
+ *
  * @param {unknown} cards
  * @param {unknown} progress
- * @param {{ quantidade?: unknown, semente?: unknown, materia?: unknown, area?: unknown, status?: unknown, themes?: unknown }} [options]
+ * @param {{ quantidade?: unknown, semente?: unknown, materia?: unknown, area?: unknown, status?: unknown, themes?: unknown, tema?: unknown }} [options]
  */
 export function montarSimulado(cards: unknown, progress: unknown, options: SimuladoOptions = {}) {
   const quantidade = toQuantidade(options.quantidade);
@@ -123,12 +127,17 @@ export function montarSimulado(cards: unknown, progress: unknown, options: Simul
   const areaFiltro = typeof options.area === 'string' ? options.area : '';
   const statusBruto = options.status;
   const statusFiltro: 'todos' | 'atencao' | 'empacotados' = statusBruto === 'atencao' || statusBruto === 'empacotados' ? statusBruto : 'todos';
+  const temaFiltro = typeof options.tema === 'string' ? options.tema : '';
   const temas = asThemeMap(normalizeThemes(options.themes));
   const grupos = new Map<string, SimuladoItem[]>();
   let disponiveis = 0;
   for (const card of asCardList(cards)) {
     const rec = normalizeRecord(saved[card.id]);
-    if (rec.misses <= 0) continue;
+    if (temaFiltro === '') {
+      if (rec.misses <= 0) continue;
+    } else if (themeKey(card.tag || defaultTag(card.materia, card.tema)) !== temaFiltro) {
+      continue;
+    }
     const materia = typeof card.materia === 'string' && card.materia !== '' ? card.materia : 'Geral';
     if (materiaFiltro !== '' && materia !== materiaFiltro) continue;
     if (areaFiltro !== '' && areaDaMateria(materia) !== areaFiltro) continue;

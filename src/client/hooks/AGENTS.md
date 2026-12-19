@@ -176,16 +176,18 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `faseValida` | 36-40 | `value: unknown, fallback: SimuladoFase` | Função auxiliar `faseValida`. |
-| `useSimuladoEngine` | 42-216 | `options: UseSimuladoEngineOptions` | Função auxiliar `useSimuladoEngine`. |
-| `escolherMateriaSimulado` | 88-91 | `materia: string` | Função auxiliar `escolherMateriaSimulado`. |
-| `escolherAreaSimulado` | 93-98 | `area: string` | Função auxiliar `escolherAreaSimulado`. |
-| `iniciarSimulado` | 100-141 | `none` | Função auxiliar `iniciarSimulado`. |
-| `revelarSimulado` | 143-147 | `none` | Função auxiliar `revelarSimulado`. |
-| `marcarSimulado` | 149-171 | `ok: boolean, causa?: string` | Função auxiliar `marcarSimulado`. |
-| `pularSimulado` | 173-188 | `none` | Função auxiliar `pularSimulado`. |
-| `proximaSimulado` | 190-205 | `none` | Função auxiliar `proximaSimulado`. |
-| `fecharSimulado` | 207-210 | `none` | Função auxiliar `fecharSimulado`. |
+| `faseValida` | 38-42 | `value: unknown, fallback: SimuladoFase` | Função auxiliar `faseValida`. |
+| `useSimuladoEngine` | 44-246 | `options: UseSimuladoEngineOptions` | Função auxiliar `useSimuladoEngine`. |
+| `escolherMateriaSimulado` | 90-93 | `materia: string` | Função auxiliar `escolherMateriaSimulado`. |
+| `escolherAreaSimulado` | 95-100 | `area: string` | Função auxiliar `escolherAreaSimulado`. |
+| `abrirBateria` | 102-125 | `lista: ReturnType<typeof montarSimulado>, filtros: SimuladoFiltros` | Função auxiliar `abrirBateria`. |
+| `iniciarSimulado` | 127-151 | `none` | Função auxiliar `iniciarSimulado`. |
+| `treinarTema` | 153-171 | `key: string, label: string` | Função auxiliar `treinarTema`. |
+| `revelarSimulado` | 173-177 | `none` | Função auxiliar `revelarSimulado`. |
+| `marcarSimulado` | 179-201 | `ok: boolean, causa?: string` | Função auxiliar `marcarSimulado`. |
+| `pularSimulado` | 203-218 | `none` | Função auxiliar `pularSimulado`. |
+| `proximaSimulado` | 220-235 | `none` | Função auxiliar `proximaSimulado`. |
+| `fecharSimulado` | 237-240 | `none` | Função auxiliar `fecharSimulado`. |
 
 ### `useSimuladoState.ts`
 

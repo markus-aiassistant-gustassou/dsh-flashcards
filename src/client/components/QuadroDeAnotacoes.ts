@@ -58,6 +58,8 @@ export interface QuadroDeAnotacoesProps {
   aoDesfazer: () => void;
   aoLimpar: () => void;
   aoFechar: () => void;
+  limparAoTrocar: boolean;
+  aoAlterarLimparAoTrocar: (valor: boolean) => void;
   t?: Translator;
 }
 
@@ -89,7 +91,7 @@ function desenharTraco(
 
 /** Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. */
 export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
-  const { h, React } = getRuntime();
+  const { h, primitives, React } = getRuntime();
   const t = typeof props.t === 'function' ? props.t : defaultT;
   const raizRef = React.useRef<HTMLDivElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
@@ -340,6 +342,11 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
         }))
       : h('div', { style: { ...estilos.muted, padding: '12px 0' } }, t('boardUnsupported')),
     h('div', { style: { ...estilos.linha, marginTop: '10px' } },
+      h(primitives.Checkbox, {
+        label: t('boardClearOnQuestionChange'),
+        checked: props.limparAoTrocar,
+        onChange: props.aoAlterarLimparAoTrocar,
+      }),
       botaoClaro(t('btnBoardUndo'), props.aoDesfazer),
       botaoClaro(t('btnBoardClear'), props.aoLimpar),
       botaoClaro(t('btnClose'), props.aoFechar)));

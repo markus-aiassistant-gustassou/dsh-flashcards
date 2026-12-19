@@ -2,7 +2,7 @@ import { areaDaMateria, montarSimulado, segundosUsados, ticSimulado } from '../.
 import { normalizeCause } from '../../shared/causas.ts';
 import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
-import type { Flashcard, PanelState, SimuladoFase, SimuladoState } from '../types.ts';
+import type { Flashcard, PanelState, SimuladoFase, SimuladoFiltros, SimuladoState } from '../types.ts';
 import { answerState } from '../lib/state-ops.ts';
 import type { SimuladoPanelState } from './useSimuladoState.ts';
 import type { PainelBaseState } from './usePainelBase.ts';
@@ -19,6 +19,7 @@ export interface UseSimuladoEngineOptions {
   cards: readonly Flashcard[];
   today: string;
   commit: (next: PanelState) => void;
+  fecharSimuladoCustom: () => void;
   t?: Translator;
 }
 
@@ -31,6 +32,7 @@ export interface SimuladoActions {
   pularSimulado: () => void;
   proximaSimulado: () => void;
   fecharSimulado: () => void;
+  treinarTema: (key: string, label: string) => void;
 }
 
 function faseValida(value: unknown, fallback: SimuladoFase): SimuladoFase {
@@ -41,7 +43,7 @@ function faseValida(value: unknown, fallback: SimuladoFase): SimuladoFase {
 
 export function useSimuladoEngine(options: UseSimuladoEngineOptions): SimuladoActions {
   const { React } = getRuntime();
-  const { base, ui, sim, questions, refs, cards, today, commit } = options;
+  const { base, ui, sim, questions, refs, cards, today, commit, fecharSimuladoCustom } = options;
   const t = typeof options.t === 'function' ? options.t : defaultT;
   const { setNotice } = base;
   const { setResultado } = ui;
@@ -97,6 +99,31 @@ export function useSimuladoEngine(options: UseSimuladoEngineOptions): SimuladoAc
     }
   };
 
+  const abrirBateria = (
+    lista: ReturnType<typeof montarSimulado>,
+    filtros: SimuladoFiltros,
+  ): void => {
+    const duracao = Number(simuladoSegundos) || 150;
+    setSimulado({
+      itens: lista.itens.map((id) => String(id)),
+      indice: 0,
+      fase: 'pergunta',
+      restante: duracao,
+      duracao,
+      esgotado: false,
+      respostas: [],
+      semente: lista.semente,
+      filtros,
+      livre: treinoLivre,
+    });
+    setCaixaSimulado(false);
+    setResultado(null);
+    setLacunasVisiveis(false);
+    if (raizRef.current && typeof raizRef.current.scrollTo === 'function') {
+      raizRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const iniciarSimulado = (): void => {
     const lista = montarSimulado(cards, stateRef.current.progress, {
       quantidade: simuladoQtd,
@@ -112,32 +139,35 @@ export function useSimuladoEngine(options: UseSimuladoEngineOptions): SimuladoAc
         : t('noticeSimNoFilter'));
       return;
     }
-    const duracao = Number(simuladoSegundos) || 150;
-    setSimulado({
-      itens: lista.itens.map((id) => String(id)),
-      indice: 0,
-      fase: 'pergunta',
-      restante: duracao,
-      duracao,
-      esgotado: false,
-      respostas: [],
-      semente: lista.semente,
-      filtros: {
-        materia: String(lista.filtros.materia || ''),
-        area: String(lista.filtros.area || ''),
-        status: String(lista.filtros.status || 'todos'),
-      },
-      livre: treinoLivre,
+    abrirBateria(lista, {
+      materia: String(lista.filtros.materia || ''),
+      area: String(lista.filtros.area || ''),
+      status: String(lista.filtros.status || 'todos'),
+      tema: '',
     });
-    setCaixaSimulado(false);
-    setResultado(null);
-    setLacunasVisiveis(false);
-    if (raizRef.current && typeof raizRef.current.scrollTo === 'function') {
-      raizRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-    }
     setNotice(lista.itens.length < lista.pedido
       ? t('noticeSimStartedFewer', { count: lista.itens.length })
       : t('noticeSimStarted', { count: lista.itens.length }));
+  };
+
+  const treinarTema = (key: string, label: string): void => {
+    const lista = montarSimulado(cards, stateRef.current.progress, {
+      tema: key,
+      quantidade: simuladoQtd,
+      semente: Date.now(),
+    });
+    if (lista.itens.length === 0) {
+      setNotice(t('themeEmpty'));
+      return;
+    }
+    fecharSimuladoCustom();
+    abrirBateria(lista, {
+      materia: '',
+      area: '',
+      status: 'todos',
+      tema: label,
+    });
+    setNotice(t('noticeSimStarted', { count: lista.itens.length }));
   };
 
   const revelarSimulado = (): void => {
@@ -211,6 +241,6 @@ export function useSimuladoEngine(options: UseSimuladoEngineOptions): SimuladoAc
 
   return {
     escolherMateriaSimulado, escolherAreaSimulado, iniciarSimulado,
-    revelarSimulado, marcarSimulado, pularSimulado, proximaSimulado, fecharSimulado,
+    revelarSimulado, marcarSimulado, pularSimulado, proximaSimulado, fecharSimulado, treinarTema,
   };
 }

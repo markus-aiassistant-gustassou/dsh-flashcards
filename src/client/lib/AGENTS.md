@@ -119,6 +119,7 @@ Sem funções nomeadas.
 | `pontoNaTela` | 66-72 | `ponto: PontoDoQuadro, largura: number, altura: number` | Converte um ponto normalizado para a posição em pixels do canvas. |
 | `acrescentarTraco` | 75-80 | `tracos: readonly TracoDoQuadro[], traco: TracoDoQuadro` | Devolve uma lista nova com o traço acrescentado no fim. |
 | `desfazerUltimoTraco` | 83-87 | `tracos: readonly TracoDoQuadro[]` | Devolve uma lista nova sem o último traço. |
+| `chaveDaQuestaoAtiva` | 94-105 | `simulado: { semente: number; indice: number } \| null, customAberto: boolean, custom: { id: string; indice: number \| null }, diaId: string` | Identifica a questão visível para o quadro saber quando deve limpar. |
 
 ### `services.ts`
 

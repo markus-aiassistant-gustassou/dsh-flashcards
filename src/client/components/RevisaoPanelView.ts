@@ -3,6 +3,7 @@ import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
 import { estilos, FOCO_CSS } from '../styles.ts';
 import type { RevisaoPanelModel } from '../hooks/useRevisaoPanel.ts';
+import { chaveDaQuestaoAtiva } from '../lib/quadro.ts';
 import { AvisoLocal } from './AvisoLocal.ts';
 import { BlocoEmpacotados } from './BlocoEmpacotados.ts';
 import { BlocoResultado } from './BlocoResultado.ts';
@@ -40,6 +41,15 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
   const { state, notice, setNotice, setShowForm, setShowAllThemes } = base;
   const { setResultado } = ui;
   const customAberto = custom.aberto && sim.simulado === null;
+  const chaveQuestao = chaveDaQuestaoAtiva(
+    sim.simulado,
+    customAberto,
+    {
+      id: custom.simulado ? custom.simulado.id : '',
+      indice: custom.tentativa ? custom.tentativa.indice : null,
+    },
+    derived.current ? derived.current.id : '',
+  );
 
   return h('div', { ref: refs.raizRef, 'data-flashcards-panel': '', style: estilos.raiz },
     h('style', null, FOCO_CSS),
@@ -163,6 +173,7 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
         }),
     h(QuadroDaSessao, {
       aberto: quadro.aberto,
+      chaveQuestao,
       cor: quadro.cor,
       aoSelecionarCor: quadro.selecionarCor,
       ferramenta: quadro.ferramenta,
@@ -254,6 +265,7 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
       destinoMescla: ui.destinoMescla,
       setDestinoMescla: ui.setDestinoMescla,
       salvarMescla: themeAdmin.salvarMescla,
+      treinarTema: simActions.treinarTema,
       mostrarArquivados: ui.mostrarArquivados,
       setMostrarArquivados: ui.setMostrarArquivados,
       editandoCartao: ui.editandoCartao,

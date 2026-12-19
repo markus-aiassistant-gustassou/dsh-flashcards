@@ -33,6 +33,18 @@ test('o item em andamento mostra relógio e a pergunta', () => {
   assert.match(textoRender, /Pular/);
 });
 
+test('o cabeçalho do simulado mostra o tema escolhido', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    sim: {
+      simulado: {
+        ...SIM_ATIVO,
+        filtros: { materia: '', area: '', status: 'todos', tema: 'Tema só do cabeçalho' },
+      },
+    },
+  }));
+  assert.match(textoRender, /Tema só do cabeçalho/);
+});
+
 test('a lista de perguntas futuras fica escondida no mini-simulado', () => {
   const estado = { ...estadoVazio, progress: { q3: { nextDue: addDays(HOJE, 5) } } };
   const textoRender = texto(montar(estado, { sim: { simulado: SIM_ATIVO } }));

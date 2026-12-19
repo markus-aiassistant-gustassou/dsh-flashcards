@@ -128,7 +128,7 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `cartoesComErro` | 49-56 | `none` | Função auxiliar `cartoesComErro`. |
+| `cartoesComErro` | 50-57 | `none` | Função auxiliar `cartoesComErro`. |
 
 ### `client-themes.test.ts`
 
@@ -178,6 +178,22 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `entrada` | 8-28 | `extra: Partial<PanelDerivedInput> = {}` | Função auxiliar `entrada`. |
+
+### `quadro-sessao.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `mesmoDeps` | 34-41 | `anterior: readonly unknown[] \| undefined, atual: readonly unknown[] \| undefined` | Função auxiliar `mesmoDeps`. |
+| `criarHarness` | 56-155 | `none` | React mínimo com efeitos para observar a limpeza sem depender do painel inteiro. |
+| `createElement` | 64-66 | `type: unknown, props: Record<string, unknown> \| null, ...children: unknown[]` | Função auxiliar `createElement`. |
+| `useState` | 67-88 | `initial: unknown` | Função auxiliar `useState`. |
+| `useRef` | 89-99 | `initial: unknown` | Função auxiliar `useRef`. |
+| `useEffect` | 100-120 | `effect: () => unknown, deps?: readonly unknown[]` | Função auxiliar `useEffect`. |
+| `render` | 123-141 | `props: Record<string, unknown>` | Função auxiliar `render`. |
+| `atualizarProps` | 143-145 | `parciais: Record<string, unknown>` | Função auxiliar `atualizarProps`. |
+| `agir` | 147-152 | `acao: (elemento: ElementoFalso) => void` | Função auxiliar `agir`. |
+| `montarQuadro` | 157-161 | `none` | Função auxiliar `montarQuadro`. |
+| `adicionarTraco` | 163-170 | `harness: ReturnType<typeof montarQuadro>` | Função auxiliar `adicionarTraco`. |
 
 ### `quadro.test.ts`
 
@@ -240,10 +256,10 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `montarComQuadro` | 12-14 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
-| `preventDefault` | 148-148 | `none` | Função auxiliar `preventDefault`. |
-| `getBoundingClientRect` | 150-150 | `none` | Função auxiliar `getBoundingClientRect`. |
-| `setPointerCapture` | 151-151 | `none` | Função auxiliar `setPointerCapture`. |
+| `montarComQuadro` | 13-15 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
+| `preventDefault` | 160-160 | `none` | Função auxiliar `preventDefault`. |
+| `getBoundingClientRect` | 162-162 | `none` | Função auxiliar `getBoundingClientRect`. |
+| `setPointerCapture` | 163-163 | `none` | Função auxiliar `setPointerCapture`. |
 
 ### `render-simulado-custom.test.ts`
 
@@ -317,6 +333,14 @@ Sem funções nomeadas.
 ### `simulado-custom.test.ts`
 
 Sem funções nomeadas.
+
+### `simulado-engine.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `resolver` | 17-19 | `proximo: unknown, atual: T` | Função auxiliar `resolver`. |
+| `carregarMotor` | 23-30 | `none` | Função auxiliar `carregarMotor`. |
+| `criarCenario` | 32-94 | `modulo: EngineModule, cards: unknown[], progress: Record<string, unknown>, ajustesSim: Record<string, unknown> = {}` | Função auxiliar `criarCenario`. |
 
 ### `simulado-host.test.ts`
 

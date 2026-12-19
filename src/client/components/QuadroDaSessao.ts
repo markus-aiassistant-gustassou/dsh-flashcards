@@ -7,6 +7,7 @@ import { QuadroDeAnotacoes } from './QuadroDeAnotacoes.ts';
 
 export interface QuadroDaSessaoProps {
   aberto: boolean;
+  chaveQuestao: string;
   cor: CorDoQuadro;
   ferramenta: FerramentaDoQuadro;
   aoSelecionarCor: (cor: CorDoQuadro) => void;
@@ -20,9 +21,16 @@ export interface QuadroDaSessaoProps {
  * raiz. Terminar um traço re-renderiza só este componente e o quadro.
  */
 export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null {
-  const { h } = getRuntime();
+  const { h, React } = getRuntime();
   const t = typeof props.t === 'function' ? props.t : defaultT;
   const tracos = useQuadroTracos();
+  const [limparAoTrocar, setLimparAoTrocar] = React.useState(false);
+  const chaveAnteriorRef = React.useRef(props.chaveQuestao);
+  React.useEffect(() => {
+    if (chaveAnteriorRef.current === props.chaveQuestao) return;
+    chaveAnteriorRef.current = props.chaveQuestao;
+    if (limparAoTrocar) tracos.limpar();
+  }, [props.chaveQuestao]);
   if (!props.aberto) return null;
   return h(QuadroDeAnotacoes, {
     tracos: tracos.tracos,
@@ -34,6 +42,8 @@ export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null 
     aoDesfazer: tracos.desfazer,
     aoLimpar: tracos.limpar,
     aoFechar: props.aoFechar,
+    limparAoTrocar,
+    aoAlterarLimparAoTrocar: setLimparAoTrocar,
     t,
   });
 }

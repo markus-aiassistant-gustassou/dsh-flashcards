@@ -50,6 +50,7 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
     if (!simulado) return '';
     const partes: string[] = [];
     const filtros = simulado.filtros || {};
+    if (filtros.tema) partes.push(filtros.tema);
     if (filtros.materia) partes.push(filtros.materia);
     if (filtros.area) partes.push(areaTexto(t, filtros.area));
     if (filtros.status === 'atencao') partes.push(t('simFilterAttention'));

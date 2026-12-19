@@ -26,6 +26,7 @@ export interface TemaLinhaProps {
   destinoMescla: string;
   setDestinoMescla: (value: string) => void;
   salvarMescla: (fromKey: string, fromLabel: string) => void;
+  treinarTema: (key: string, label: string) => void;
   mostrarArquivados: boolean;
   setMostrarArquivados: (value: boolean) => void;
   cartoesPorTema: Map<string, Flashcard[]>;
@@ -54,7 +55,7 @@ export function TemaLinha(props: TemaLinhaProps): ReactElement {
   const {
     item, temas, editingTheme, themeDraft, setEditingTheme, setThemeDraft, saveThemeName,
     detalheTema, setDetalheTema, mesclando, setMesclando, destinoMescla, setDestinoMescla,
-    salvarMescla, mostrarArquivados, setMostrarArquivados, cartoesPorTema, ocultos,
+    salvarMescla, treinarTema, mostrarArquivados, setMostrarArquivados, cartoesPorTema, ocultos,
     progress, current, today, editandoCartao, editDraft, setEditDraft, setEditandoCartao,
     salvarEdicao, abrirEdicao, arquivarCartao, revisarAgora, enviandoImagem,
     escolherImagem, removerImagem, colarImagem, evolucao,
@@ -127,6 +128,13 @@ export function TemaLinha(props: TemaLinhaProps): ReactElement {
               size: 'sm',
               onClick: () => { setMesclando(mesclandoAqui ? '' : item.key); setDestinoMescla(''); },
             }, t('btnMerge')),
+            visiveis.length > 0
+              ? h(primitives.Button, {
+                  variant: 'ghost',
+                  size: 'sm',
+                  onClick: () => treinarTema(item.key, item.label),
+                }, t('btnTrainTheme'))
+              : null,
             seloDoTema())),
     mesclandoAqui
       ? h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px' } },

@@ -7,6 +7,7 @@ import {
   segundosUsados,
   ticSimulado,
 } from '../src/shared/logic.ts';
+import { themeKey } from '../src/shared/themes.ts';
 import { itemDe } from './helpers/test-access.ts';
 
 const CARTOES_DIAG = [
@@ -94,6 +95,29 @@ test('o simulado sem nenhum erro devolve lista vazia', () => {
   const lista = montarSimulado(cartoesComErro(), {}, { quantidade: 5, semente: 1 });
   assert.deepEqual(lista.itens, []);
   assert.equal(lista.disponiveis, 0);
+});
+
+test('o filtro por tema inclui cartões sem erro e deixa os com mais erros primeiro', () => {
+  const cartoes = [
+    { id: 't1', materia: 'Matemática', tag: 'Matemática - Funções', pergunta: 'p1' },
+    { id: 't2', materia: 'Matemática', tag: 'Matemática - Funções', pergunta: 'p2' },
+    { id: 't3', materia: 'Matemática', tag: 'Matemática - Funções', pergunta: 'p3' },
+    { id: 't4', materia: 'Matemática', tema: 'Funções', pergunta: 'p4' },
+    { id: 'g1', materia: 'Matemática', tag: 'Matemática - Geometria', pergunta: 'pg' },
+  ];
+  const progress = {
+    t1: { misses: 2 },
+    t3: { misses: 1 },
+  };
+  const lista = montarSimulado(cartoes, progress, {
+    tema: themeKey('Matemática - Funções'),
+    quantidade: 10,
+    semente: 1,
+  });
+  assert.deepEqual([...lista.itens].sort(), ['t1', 't2', 't3', 't4']);
+  assert.equal(lista.disponiveis, 4);
+  assert.equal(lista.pedido, 10);
+  assert.deepEqual(lista.itens.slice(0, 2), ['t1', 't3']);
 });
 
 test('o relógio do simulado revela sozinho ao chegar a zero', () => {

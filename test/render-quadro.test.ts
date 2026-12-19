@@ -6,6 +6,7 @@ import {
   acharBotao,
   acharPorProp,
   acharTipo,
+  acharTodos,
   texto,
 } from './helpers/render-tree.ts';
 
@@ -69,6 +70,17 @@ test('com o quadro aberto, os controles aparecem e o botão vira fechar quadro',
   assert.ok(acharBotao(arvore, 'Desfazer'));
   assert.ok(acharBotao(arvore, 'Limpar quadro'));
   assert.ok(acharBotao(arvore, 'Fechar'));
+});
+
+test('o quadro oferece limpar ao trocar de questão desmarcado por padrão', () => {
+  const arvore = montarComQuadro();
+  const quadro = acharPorProp(arvore, 'data-quadro', '');
+  assert.ok(quadro, 'falta o quadro');
+  assert.match(texto(quadro), /Limpar ao trocar de questão/);
+  const caixas = acharTodos(quadro, (no) => no.type === 'input' && no.props.type === 'checkbox');
+  assert.equal(caixas.length, 1);
+  assert.equal(caixas[0]?.props.checked, false);
+  assert.equal(typeof caixas[0]?.props.onChange, 'function');
 });
 
 test('o quadro oferece as cores do pincel e marca a cor escolhida', () => {

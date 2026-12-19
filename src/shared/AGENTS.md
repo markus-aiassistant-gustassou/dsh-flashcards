@@ -133,10 +133,10 @@ Sem funções nomeadas.
 | `sorteio` | 56-62 | `none` | Função auxiliar `sorteio`. |
 | `embaralhar` | 66-75 | `lista: readonly T[], sorteio: () => number` | Copia embaralhada com Fisher-Yates, usando o sorteio injetado. |
 | `toQuantidade` | 77-81 | `value: unknown` | Função auxiliar `toQuantidade`. |
-| `montarSimulado` | 117-187 | `cards: unknown, progress: unknown, options: SimuladoOptions = {}` | Monta a bateria com os erros acumulados, alternando materias: ordena as |
-| `ticSimulado` | 195-201 | `simulado: unknown` | Um segundo do relogio. Devolve null quando o item nao esta correndo; quando |
-| `segundosUsados` | 204-209 | `simulado: unknown` | Segundos gastos no item atual ou no ultimo revelado. |
-| `resumirSimulado` | 217-274 | `simulado: unknown, cards: unknown` | Resumo da bateria: totais, tempo, taxa por materia e a lista de itens. |
+| `montarSimulado` | 121-196 | `cards: unknown, progress: unknown, options: SimuladoOptions = {}` | Monta a bateria com os erros acumulados, alternando materias: ordena as |
+| `ticSimulado` | 204-210 | `simulado: unknown` | Um segundo do relogio. Devolve null quando o item nao esta correndo; quando |
+| `segundosUsados` | 213-218 | `simulado: unknown` | Segundos gastos no item atual ou no ultimo revelado. |
+| `resumirSimulado` | 226-283 | `simulado: unknown, cards: unknown` | Resumo da bateria: totais, tempo, taxa por materia e a lista de itens. |
 
 ### `logic.ts`
 

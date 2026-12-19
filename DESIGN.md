@@ -958,3 +958,21 @@ As três tarefas de polling viraram uma: `GET /dsh-flashcards/pulse` devolve tok
 #### Duplicação
 
 `isRecord` vem de `shared/state-types.ts` em client e host; `errorMessage` mora em `client/lib/errors.ts` e `serviceOf` em `client/lib/services.ts`. `migrateState` delega para o `normalizeState` compartilhado e só acrescenta o `last` do desfazer quando o formato tem versão 2 ou mais; o formato antigo continua com `last` nulo.
+
+## Atualização 0.30.0 (2026-12-18)
+
+O Quadro de anotações ganhou a opção **Limpar ao trocar de questão**, e cada linha de tema ganhou o botão **treinar tema**.
+
+#### Por que a limpeza depende da chave da questão
+
+O `RevisaoPanelView` chama `chaveDaQuestaoAtiva`, em `client/lib/quadro.ts`, para montar a chave nos três modos: `sim:semente:indice` no mini-simulado, `custom:id:indice` no simulado do chat e `dia:id` no cartão do dia. A prioridade segue a mesma da tela, do mini-simulado para o simulado do chat e depois para o cartão do dia. O estado atual chama os dois índices de `indice`; não foi criado nenhum campo novo. Quando o simulado do chat ainda carrega ou o cartão do dia não existe, a chave usa vazio para não quebrar. A função pura fica fora da view para os três modos e os fallbacks poderem ser testados sem renderizar o painel.
+
+O `QuadroDaSessao` guarda a opção em `useState(false)` e a chave anterior em `useRef`. Um efeito com dependência só na chave atualiza a referência em toda troca e chama `tracos.limpar()` apenas quando a opção está ligada. A referência é atualizada mesmo com a opção desligada, para ligar a caixa mais tarde não apagar o desenho na primeira troca seguinte. Marcar a caixa não apaga na hora, e trocar de fase, revelar a resposta ou atualizar o relógio da mesma questão não muda a chave. O componente continua montado com o quadro fechado, então a limpeza também vale enquanto o desenho está escondido. O estado mora no componente do quadro, e não no painel raiz, para o clique na caixa não renderizar o painel inteiro.
+
+O `QuadroDeAnotacoes` recebe a opção e coloca o `Checkbox` nativo na barra inferior. A opção vale só para a sessão, como a cor e a ferramenta, e não entra no arquivo de progresso, no backup nem na sincronização.
+
+#### Como o treino por tema monta a bateria
+
+`SimuladoOptions` ganhou `tema`, e `montarSimulado` compara a chave canônica de `card.tag || defaultTag(card.materia, card.tema)` com o tema pedido. Quando o tema é explícito, a montagem aceita todos os cartões ativos daquele tema, mesmo os que ainda não têm erro; a regra normal, sem tema, continua exigindo `misses > 0`. A ordenação existente não mudou, então os cartões com mais erros continuam primeiro. O painel já entrega somente os cartões ativos, então arquivados ficam de fora sem novo parâmetro.
+
+O motor expõe `treinarTema(key, label)`, que monta a bateria só com o tema, sem reaproveitar matéria, área ou foco da caixa, e mantém a quantidade, o tempo por item e o treino livre atuais. `SimuladoFiltros.tema` guarda o rótulo apenas na memória do simulado e o `SimuladoBloco` o mostra no cabeçalho. O motor fecha o simulado do chat antes de abrir a bateria, mas só depois de confirmar que há cartões; uma lista vazia não fecha o chat nem substitui a tela. Como o estado do simulado do chat não depende das ações do motor, a criação dos dois hooks foi reordenada no `useRevisaoPanel` para passar o fechamento sem dependência circular. O estado persistido, o host e as rotas não mudaram.

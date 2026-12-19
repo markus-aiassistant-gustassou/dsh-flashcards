@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import {
   CORES_DO_QUADRO,
   acrescentarTraco,
+  chaveDaQuestaoAtiva,
   desfazerUltimoTraco,
   pontoNaTela,
   pontoNoQuadro,
@@ -53,4 +54,17 @@ test('o quadro oferece tinta, azul, vermelho e verde com tokens do tema', () => 
   assert.equal(tokenDaCor('azul'), '--dsw-alias-state-business-primary');
   assert.equal(tokenDaCor('vermelho'), '--dsw-alias-state-error-primary');
   assert.equal(tokenDaCor('verde'), '--dsw-alias-state-success-primary');
+});
+
+test('a chave da questão distingue os três modos e seus índices', () => {
+  const simulado = { semente: 123, indice: 2 };
+  const custom = { id: 'sim-a', indice: 1 };
+  assert.equal(chaveDaQuestaoAtiva(simulado, true, custom, 'q3'), 'sim:123:2');
+  assert.equal(chaveDaQuestaoAtiva(null, true, custom, 'q3'), 'custom:sim-a:1');
+  assert.equal(chaveDaQuestaoAtiva(null, false, custom, 'q3'), 'dia:q3');
+});
+
+test('a chave da questão usa vazio enquanto o simulado do chat carrega ou o dia acaba', () => {
+  assert.equal(chaveDaQuestaoAtiva(null, true, { id: '', indice: null }, 'q3'), 'custom::');
+  assert.equal(chaveDaQuestaoAtiva(null, false, { id: 'sim-a', indice: 1 }, ''), 'dia:');
 });

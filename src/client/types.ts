@@ -111,6 +111,7 @@ export interface SimuladoFiltros {
   materia: string;
   area: string;
   status: string;
+  tema: string;
 }
 
 export interface SimuladoState {
