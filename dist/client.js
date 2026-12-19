@@ -11836,14 +11836,15 @@
       ),
       h(
         "div",
-        { style: { marginBottom: "10px" } },
-        h(ControlesDoQuadro, {
-          cor: props.cor,
-          aoSelecionarCor: props.aoSelecionarCor,
-          ferramenta: props.ferramenta,
-          aoSelecionarFerramenta: props.aoSelecionarFerramenta,
-          t
-        })
+        { style: { ...estilos.linha, marginBottom: "10px" } },
+        h(primitives.Checkbox, {
+          label: t("boardClearOnQuestionChange"),
+          checked: props.limparAoTrocar,
+          onChange: props.aoAlterarLimparAoTrocar
+        }),
+        botaoClaro(t("btnBoardUndo"), props.aoDesfazer),
+        botaoClaro(t("btnBoardClear"), props.aoLimpar),
+        botaoClaro(t("btnClose"), props.aoFechar)
       ),
       suportado ? h(
         "div",
@@ -11883,6 +11884,17 @@
           }
         })
       ) : h("div", { style: { ...estilos.muted, padding: "12px 0" } }, t("boardUnsupported")),
+      h(
+        "div",
+        { style: { marginTop: "10px" } },
+        h(ControlesDoQuadro, {
+          cor: props.cor,
+          aoSelecionarCor: props.aoSelecionarCor,
+          ferramenta: props.ferramenta,
+          aoSelecionarFerramenta: props.aoSelecionarFerramenta,
+          t
+        })
+      ),
       props.aoConverterEscrita ? h(ReconhecimentoDoQuadro, {
         status: props.reconhecimentoStatus ?? "ocioso",
         texto: props.textoReconhecido ?? "",
@@ -11893,19 +11905,7 @@
         }),
         aoUsarNaExplicacao: props.aoUsarTextoReconhecidoNaExplicacao,
         t
-      }) : null,
-      h(
-        "div",
-        { style: { ...estilos.linha, marginTop: "10px" } },
-        h(primitives.Checkbox, {
-          label: t("boardClearOnQuestionChange"),
-          checked: props.limparAoTrocar,
-          onChange: props.aoAlterarLimparAoTrocar
-        }),
-        botaoClaro(t("btnBoardUndo"), props.aoDesfazer),
-        botaoClaro(t("btnBoardClear"), props.aoLimpar),
-        botaoClaro(t("btnClose"), props.aoFechar)
-      )
+      }) : null
     );
   }
 

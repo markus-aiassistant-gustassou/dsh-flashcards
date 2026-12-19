@@ -321,14 +321,15 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
     },
       h('div', { style: { ...estilos.subtitulo, marginBottom: 0 } }, t('boardTitle')),
       h('div', { style: estilos.muted }, t('boardHint'))),
-    h('div', { style: { marginBottom: '10px' } },
-      h(ControlesDoQuadro, {
-        cor: props.cor,
-        aoSelecionarCor: props.aoSelecionarCor,
-        ferramenta: props.ferramenta,
-        aoSelecionarFerramenta: props.aoSelecionarFerramenta,
-        t,
-      })),
+    h('div', { style: { ...estilos.linha, marginBottom: '10px' } },
+      h(primitives.Checkbox, {
+        label: t('boardClearOnQuestionChange'),
+        checked: props.limparAoTrocar,
+        onChange: props.aoAlterarLimparAoTrocar,
+      }),
+      botaoClaro(t('btnBoardUndo'), props.aoDesfazer),
+      botaoClaro(t('btnBoardClear'), props.aoLimpar),
+      botaoClaro(t('btnClose'), props.aoFechar)),
     suportado
       ? h('div', {
           'data-quadro-rolagem': '',
@@ -368,6 +369,14 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
           },
         }))
       : h('div', { style: { ...estilos.muted, padding: '12px 0' } }, t('boardUnsupported')),
+    h('div', { style: { marginTop: '10px' } },
+      h(ControlesDoQuadro, {
+        cor: props.cor,
+        aoSelecionarCor: props.aoSelecionarCor,
+        ferramenta: props.ferramenta,
+        aoSelecionarFerramenta: props.aoSelecionarFerramenta,
+        t,
+      })),
     props.aoConverterEscrita
       ? h(ReconhecimentoDoQuadro, {
           status: props.reconhecimentoStatus ?? 'ocioso',
@@ -379,14 +388,5 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
           aoUsarNaExplicacao: props.aoUsarTextoReconhecidoNaExplicacao,
           t,
         })
-      : null,
-    h('div', { style: { ...estilos.linha, marginTop: '10px' } },
-      h(primitives.Checkbox, {
-        label: t('boardClearOnQuestionChange'),
-        checked: props.limparAoTrocar,
-        onChange: props.aoAlterarLimparAoTrocar,
-      }),
-      botaoClaro(t('btnBoardUndo'), props.aoDesfazer),
-      botaoClaro(t('btnBoardClear'), props.aoLimpar),
-      botaoClaro(t('btnClose'), props.aoFechar)));
+      : null);
 }

@@ -281,10 +281,12 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `montarComQuadro` | 13-15 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
-| `preventDefault` | 160-160 | `none` | Função auxiliar `preventDefault`. |
-| `getBoundingClientRect` | 162-162 | `none` | Função auxiliar `getBoundingClientRect`. |
-| `setPointerCapture` | 163-163 | `none` | Função auxiliar `setPointerCapture`. |
+| `montarComQuadro` | 14-16 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
+| `ordemDosMarcadores` | 19-31 | `no: unknown, marcadores: string[] = []` | Textos e o canvas na ordem em que aparecem na árvore, para fixar a posição de cada fileira. |
+| `posicao` | 118-118 | `marcador: string` | Função auxiliar `posicao`. |
+| `preventDefault` | 194-194 | `none` | Função auxiliar `preventDefault`. |
+| `getBoundingClientRect` | 196-196 | `none` | Função auxiliar `getBoundingClientRect`. |
+| `setPointerCapture` | 197-197 | `none` | Função auxiliar `setPointerCapture`. |
 
 ### `render-simulado-custom.test.ts`
 

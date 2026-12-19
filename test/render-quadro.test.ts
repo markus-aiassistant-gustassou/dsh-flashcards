@@ -7,11 +7,27 @@ import {
   acharPorProp,
   acharTipo,
   acharTodos,
+  isElement,
   texto,
 } from './helpers/render-tree.ts';
 
 function montarComQuadro(estado: unknown = estadoVazio, aberto = true) {
   return montar(estado, { quadro: { aberto } });
+}
+
+/** Textos e o canvas na ordem em que aparecem na árvore, para fixar a posição de cada fileira. */
+function ordemDosMarcadores(no: unknown, marcadores: string[] = []): string[] {
+  if (Array.isArray(no)) {
+    for (const filho of no) ordemDosMarcadores(filho, marcadores);
+    return marcadores;
+  }
+  if (!isElement(no)) {
+    if (typeof no === 'string' || typeof no === 'number') marcadores.push(String(no));
+    return marcadores;
+  }
+  if (no.type === 'canvas') marcadores.push('(canvas)');
+  for (const filho of no.children) ordemDosMarcadores(filho, marcadores);
+  return marcadores;
 }
 
 const SIM_ATIVO = {
@@ -92,6 +108,24 @@ test('o quadro oferece as cores do pincel e marca a cor escolhida', () => {
   assert.equal(acharBotao(arvore, 'Tinta')?.props['aria-pressed'], false);
   assert.equal(acharBotao(arvore, 'Vermelho')?.props['aria-pressed'], false);
   assert.equal(acharBotao(arvore, 'Verde')?.props['aria-pressed'], false);
+});
+
+test('a fileira de desfazer, limpar e fechar fica acima do quadro e a de cores e ferramentas fica abaixo', () => {
+  const arvore = montarComQuadro();
+  const quadro = acharPorProp(arvore, 'data-quadro', '');
+  assert.ok(quadro, 'falta o quadro');
+  const ordem = ordemDosMarcadores(quadro);
+  const posicao = (marcador: string): number => ordem.indexOf(marcador);
+  const canvas = posicao('(canvas)');
+  assert.ok(canvas > 0, 'falta o canvas do quadro');
+  for (const rotulo of ['Limpar ao trocar de questão', 'Desfazer', 'Limpar quadro', 'Fechar']) {
+    assert.ok(posicao(rotulo) >= 0, 'falta o botão: ' + rotulo);
+    assert.ok(posicao(rotulo) < canvas, rotulo + ' deveria ficar acima do quadro');
+  }
+  for (const rotulo of ['Tinta', 'Azul', 'Escrever', 'Mover tela']) {
+    assert.ok(posicao(rotulo) >= 0, 'falta o botão: ' + rotulo);
+    assert.ok(posicao(rotulo) > canvas, rotulo + ' deveria ficar abaixo do quadro');
+  }
 });
 
 test('o canvas aceita toque sem rolar a página e tem rótulo acessível', () => {
