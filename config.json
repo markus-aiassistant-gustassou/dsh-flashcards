@@ -46,6 +46,10 @@
   "http": {
     "maxBodyBytes": 524288
   },
+  "boardOcr": {
+    "timeoutSeconds": 30,
+    "maxTextLength": 2000
+  },
   "backups": {
     "dailyKeep": 7,
     "preMigrationKeep": 3

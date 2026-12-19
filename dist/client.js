@@ -230,6 +230,10 @@
     http: {
       maxBodyBytes: 524288
     },
+    boardOcr: {
+      timeoutSeconds: 30,
+      maxTextLength: 2e3
+    },
     backups: {
       dailyKeep: 7,
       preMigrationKeep: 3
@@ -295,6 +299,7 @@
     const editsRaw = objectAt(value, "edits", "edits");
     const imagesRaw = objectAt(value, "images", "images");
     const httpRaw = objectAt(value, "http", "http");
+    const boardOcrRaw = objectAt(value, "boardOcr", "boardOcr");
     const backupsRaw = objectAt(value, "backups", "backups");
     const sourcesRaw = objectAt(value, "sources", "sources");
     const workspaceRaw = objectAt(value, "workspace", "workspace");
@@ -366,6 +371,10 @@
       }),
       http: Object.freeze({
         maxBodyBytes: positiveInteger(httpRaw, "maxBodyBytes", "http.maxBodyBytes")
+      }),
+      boardOcr: Object.freeze({
+        timeoutSeconds: positiveInteger(boardOcrRaw, "timeoutSeconds", "boardOcr.timeoutSeconds"),
+        maxTextLength: positiveInteger(boardOcrRaw, "maxTextLength", "boardOcr.maxTextLength")
       }),
       backups: Object.freeze({
         dailyKeep: positiveInteger(backupsRaw, "dailyKeep", "backups.dailyKeep"),
@@ -2154,6 +2163,7 @@
   var HOST_SETTINGS = "/dsh-flashcards/settings";
   var HOST_SOURCES = "/dsh-flashcards/sources";
   var HOST_IMAGE = "/dsh-flashcards/image";
+  var HOST_BOARD_OCR = "/dsh-flashcards/board-ocr";
   var KATEX_CSS = "/dsh-flashcards/vendor/katex/katex.min.css";
   var KATEX_JS = "/dsh-flashcards/vendor/katex/katex.min.js";
   var VERSION = "0.31.0";
@@ -2402,6 +2412,23 @@
     btnBoardUndo: "Undo",
     btnBoardClear: "Clear board",
     boardUnsupported: "This browser cannot draw on the board.",
+    boardOcrTitle: "Recognized text",
+    boardOcrPlaceholder: "Converted text appears here. You can fix it before using it.",
+    boardOcrConvert: "Convert to text",
+    boardOcrWorking: "Converting your writing to text...",
+    boardOcrNoText: "No letters were recognized. Write larger block letters and try again.",
+    boardOcrUnavailable: "Automatic reading is unavailable on this server. The board keeps working.",
+    boardOcrTimeout: "Conversion took too long. Try again with less writing on the board.",
+    boardOcrNetwork: "Could not reach the server. Check the connection and try again.",
+    boardOcrInvalidImage: "The writing image was refused. Write again and try converting once more.",
+    boardOcrFailed: "Could not convert the writing right now. Try again.",
+    boardOcrCopy: "Copy text",
+    boardOcrCopied: "Text copied.",
+    boardOcrCopyFailed: "Automatic copy failed. Select the text and copy it manually.",
+    boardOcrUseInExplanation: "Use in explanation",
+    boardOcrTruncated: "Text was cut at the explanation limit. Trim the excess in the explanation field.",
+    boardOcrNoExplanationField: "Reveal the card explanation field to use the converted text.",
+    boardOcrClearText: "Clear text",
     extraCardsTitle: "Extra difficulties ({count})",
     originChat: "from chat",
     originManual: "manual",
@@ -2956,6 +2983,23 @@
     btnBoardUndo: "Deshacer",
     btnBoardClear: "Limpiar pizarr\xF3n",
     boardUnsupported: "Este navegador no permite dibujar en el pizarr\xF3n.",
+    boardOcrTitle: "Texto reconocido",
+    boardOcrPlaceholder: "El texto convertido aparece aqu\xED. Puedes corregirlo antes de usarlo.",
+    boardOcrConvert: "Convertir a texto",
+    boardOcrWorking: "Convirtiendo tu escritura a texto...",
+    boardOcrNoText: "No se reconocieron letras. Escribe letras de imprenta m\xE1s grandes e int\xE9ntalo de nuevo.",
+    boardOcrUnavailable: "La lectura autom\xE1tica no est\xE1 disponible en este servidor. El pizarr\xF3n sigue funcionando.",
+    boardOcrTimeout: "La conversi\xF3n tard\xF3 demasiado. Int\xE9ntalo de nuevo con menos escritura en el pizarr\xF3n.",
+    boardOcrNetwork: "No se pudo contactar el servidor. Revisa la conexi\xF3n e int\xE9ntalo de nuevo.",
+    boardOcrInvalidImage: "La imagen de la escritura fue rechazada. Escribe de nuevo e int\xE9ntalo otra vez.",
+    boardOcrFailed: "No se pudo convertir la escritura ahora. Int\xE9ntalo de nuevo.",
+    boardOcrCopy: "Copiar texto",
+    boardOcrCopied: "Texto copiado.",
+    boardOcrCopyFailed: "No se pudo copiar autom\xE1ticamente. Selecciona el texto y c\xF3pialo manualmente.",
+    boardOcrUseInExplanation: "Usar en la explicaci\xF3n",
+    boardOcrTruncated: "El texto se cort\xF3 en el l\xEDmite de la explicaci\xF3n. Borra el exceso en el campo de explicaci\xF3n.",
+    boardOcrNoExplanationField: "Revela el campo de explicaci\xF3n de la tarjeta para usar el texto convertido.",
+    boardOcrClearText: "Borrar texto",
     extraCardsTitle: "Dificultades extra ({count})",
     originChat: "del chat",
     originManual: "manual",
@@ -3510,6 +3554,23 @@
     btnBoardUndo: "Desfazer",
     btnBoardClear: "Limpar quadro",
     boardUnsupported: "Este navegador n\xE3o permite desenhar no quadro.",
+    boardOcrTitle: "Texto reconhecido",
+    boardOcrPlaceholder: "O texto convertido aparece aqui. Voc\xEA pode corrigir antes de usar.",
+    boardOcrConvert: "Converter para texto",
+    boardOcrWorking: "Convertendo sua escrita em texto...",
+    boardOcrNoText: "Nenhuma letra foi reconhecida. Escreva letras de forma maiores e tente de novo.",
+    boardOcrUnavailable: "A leitura autom\xE1tica est\xE1 indispon\xEDvel neste servidor. O quadro continua funcionando.",
+    boardOcrTimeout: "A convers\xE3o demorou demais. Tente de novo com menos escrita na folha.",
+    boardOcrNetwork: "N\xE3o deu para falar com o servidor. Confira a conex\xE3o e tente de novo.",
+    boardOcrInvalidImage: "A imagem da escrita foi recusada. Escreva de novo e tente converter outra vez.",
+    boardOcrFailed: "N\xE3o foi poss\xEDvel converter a escrita agora. Tente de novo.",
+    boardOcrCopy: "Copiar texto",
+    boardOcrCopied: "Texto copiado.",
+    boardOcrCopyFailed: "N\xE3o consegui copiar automaticamente. Selecione o texto e copie manualmente.",
+    boardOcrUseInExplanation: "Usar na explica\xE7\xE3o",
+    boardOcrTruncated: "O texto entrou cortado no limite da explica\xE7\xE3o. Apague o excesso no campo de explica\xE7\xE3o.",
+    boardOcrNoExplanationField: "Abra a explica\xE7\xE3o do cart\xE3o revelado para usar o texto convertido.",
+    boardOcrClearText: "Limpar texto",
     extraCardsTitle: "Dificuldades extras ({count})",
     originChat: "do chat",
     originManual: "manual",
@@ -4064,6 +4125,23 @@
     btnBoardUndo: "\u64A4\u9500",
     btnBoardClear: "\u6E05\u7A7A\u753B\u677F",
     boardUnsupported: "\u6B64\u6D4F\u89C8\u5668\u65E0\u6CD5\u5728\u753B\u677F\u4E0A\u7ED8\u56FE\u3002",
+    boardOcrTitle: "\u8BC6\u522B\u6587\u672C",
+    boardOcrPlaceholder: "\u8F6C\u6362\u540E\u7684\u6587\u672C\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC\u3002\u4F7F\u7528\u524D\u53EF\u4EE5\u4FEE\u6B63\u3002",
+    boardOcrConvert: "\u8F6C\u6362\u4E3A\u6587\u672C",
+    boardOcrWorking: "\u6B63\u5728\u5C06\u60A8\u7684\u4E66\u5199\u8F6C\u6362\u4E3A\u6587\u672C...",
+    boardOcrNoText: "\u672A\u8BC6\u522B\u5230\u6587\u5B57\u3002\u8BF7\u5199\u5927\u4E00\u70B9\u7684\u5370\u5237\u4F53\u5B57\u6BCD\u518D\u8BD5\u4E00\u6B21\u3002",
+    boardOcrUnavailable: "\u6B64\u670D\u52A1\u5668\u4E0A\u81EA\u52A8\u8BC6\u522B\u4E0D\u53EF\u7528\u3002\u753B\u677F\u4ECD\u53EF\u6B63\u5E38\u4F7F\u7528\u3002",
+    boardOcrTimeout: "\u8F6C\u6362\u8017\u65F6\u8FC7\u957F\u3002\u8BF7\u51CF\u5C11\u753B\u677F\u4E0A\u7684\u4E66\u5199\u540E\u91CD\u8BD5\u3002",
+    boardOcrNetwork: "\u65E0\u6CD5\u8FDE\u63A5\u670D\u52A1\u5668\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5\u3002",
+    boardOcrInvalidImage: "\u4E66\u5199\u56FE\u50CF\u88AB\u62D2\u7EDD\u3002\u8BF7\u91CD\u65B0\u4E66\u5199\u540E\u518D\u8BD5\u4E00\u6B21\u8F6C\u6362\u3002",
+    boardOcrFailed: "\u6682\u65F6\u65E0\u6CD5\u8F6C\u6362\u4E66\u5199\u3002\u8BF7\u91CD\u8BD5\u3002",
+    boardOcrCopy: "\u590D\u5236\u6587\u672C",
+    boardOcrCopied: "\u6587\u672C\u5DF2\u590D\u5236\u3002",
+    boardOcrCopyFailed: "\u81EA\u52A8\u590D\u5236\u5931\u8D25\u3002\u8BF7\u9009\u4E2D\u6587\u672C\u624B\u52A8\u590D\u5236\u3002",
+    boardOcrUseInExplanation: "\u7528\u4E8E\u89E3\u91CA",
+    boardOcrTruncated: "\u6587\u672C\u5DF2\u6309\u89E3\u91CA\u5B57\u6570\u4E0A\u9650\u622A\u65AD\u3002\u8BF7\u5728\u89E3\u91CA\u5B57\u6BB5\u4E2D\u5220\u53BB\u591A\u4F59\u90E8\u5206\u3002",
+    boardOcrNoExplanationField: "\u8BF7\u5148\u7FFB\u5F00\u5361\u7247\u7684\u89E3\u91CA\u5B57\u6BB5\uFF0C\u518D\u4F7F\u7528\u8F6C\u6362\u6587\u672C\u3002",
+    boardOcrClearText: "\u6E05\u9664\u6587\u672C",
     extraCardsTitle: "\u989D\u5916\u9519\u9898\uFF08{count}\uFF09",
     originChat: "\u6765\u81EA\u5BF9\u8BDD",
     originManual: "\u624B\u52A8",
@@ -8921,6 +8999,151 @@
     };
   }
 
+  // src/shared/reconhecimento.ts
+  function limparTextoReconhecido(value, maximo) {
+    if (typeof value !== "string") return "";
+    const teto = Number.isFinite(maximo) && maximo > 0 ? Math.floor(maximo) : 0;
+    if (teto === 0) return "";
+    const linhas = value.replace(/\r\n?/g, "\n").split("\n").map((linha) => linha.replace(/[ \t]+$/g, ""));
+    return linhas.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, teto).trimEnd();
+  }
+
+  // src/client/lib/reconhecimento-quadro.ts
+  var ALTURA_ALVO_PX = 960;
+  var LADO_MAIOR_MAXIMO_PX = 2e3;
+  var ESCALA_MINIMA = 1;
+  var ESCALA_MAXIMA = 4;
+  var MARGEM_BASE_PX = 24;
+  var TAMANHO_MINIMO_CAIXA_PX = 8;
+  var ESPESSURA_BASE = 3;
+  var ErroReconhecimento = class extends Error {
+    codigo;
+    constructor(codigo, message, options) {
+      super(message, options);
+      this.codigo = codigo;
+    }
+  };
+  function caixaDosTracos(tracos) {
+    let minX = Number.POSITIVE_INFINITY;
+    let minY = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+    for (const traco of tracos) {
+      for (const ponto of traco.pontos) {
+        if (!Number.isFinite(ponto.x) || !Number.isFinite(ponto.y)) continue;
+        if (ponto.x < minX) minX = ponto.x;
+        if (ponto.y < minY) minY = ponto.y;
+        if (ponto.x > maxX) maxX = ponto.x;
+        if (ponto.y > maxY) maxY = ponto.y;
+      }
+    }
+    if (!Number.isFinite(minX)) return null;
+    return { minX, minY, maxX, maxY };
+  }
+  function escalaParaReconhecimento(larguraCaixaPx, alturaCaixaPx) {
+    const pelaAltura = ALTURA_ALVO_PX / alturaCaixaPx;
+    const pelaLargura = LADO_MAIOR_MAXIMO_PX / larguraCaixaPx;
+    const desejada = Math.min(pelaAltura, pelaLargura);
+    return Math.min(ESCALA_MAXIMA, Math.max(ESCALA_MINIMA, desejada));
+  }
+  function pontoParaImagem(ponto, origemXpx, origemYpx, escala, margem, larguraFolha, alturaFolha) {
+    return {
+      x: (ponto.x * larguraFolha - origemXpx) * escala + margem,
+      y: (ponto.y * alturaFolha - origemYpx) * escala + margem
+    };
+  }
+  function renderizarTracosParaPng(tracos, larguraFolha, alturaFolha, criarCanvas) {
+    const caixa = caixaDosTracos(tracos);
+    if (!caixa) return null;
+    if (!(larguraFolha > 0) || !(alturaFolha > 0)) return null;
+    if (!Number.isFinite(larguraFolha) || !Number.isFinite(alturaFolha)) return null;
+    const origemXpx = caixa.minX * larguraFolha;
+    const origemYpx = caixa.minY * alturaFolha;
+    const larguraCaixaPx = Math.max(TAMANHO_MINIMO_CAIXA_PX, (caixa.maxX - caixa.minX) * larguraFolha);
+    const alturaCaixaPx = Math.max(TAMANHO_MINIMO_CAIXA_PX, (caixa.maxY - caixa.minY) * alturaFolha);
+    const escala = escalaParaReconhecimento(larguraCaixaPx, alturaCaixaPx);
+    const margem = Math.max(MARGEM_BASE_PX, Math.round(MARGEM_BASE_PX * escala));
+    const largura = Math.round(larguraCaixaPx * escala) + margem * 2;
+    const altura = Math.round(alturaCaixaPx * escala) + margem * 2;
+    const canvas = criarCanvas();
+    canvas.width = largura;
+    canvas.height = altura;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    const espessura = Math.max(2, Math.round(ESPESSURA_BASE * escala));
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, largura, altura);
+    ctx.strokeStyle = "#000000";
+    ctx.fillStyle = "#000000";
+    ctx.lineWidth = espessura;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const traco of tracos) {
+      const pontos = traco.pontos.filter((ponto) => Number.isFinite(ponto.x) && Number.isFinite(ponto.y));
+      const primeiro = pontos[0];
+      if (!primeiro) continue;
+      const inicio = pontoParaImagem(primeiro, origemXpx, origemYpx, escala, margem, larguraFolha, alturaFolha);
+      if (pontos.length === 1) {
+        ctx.beginPath();
+        ctx.arc(inicio.x, inicio.y, Math.max(1, espessura / 2), 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
+      ctx.beginPath();
+      ctx.moveTo(inicio.x, inicio.y);
+      for (let indice = 1; indice < pontos.length; indice += 1) {
+        const ponto = pontos[indice];
+        if (!ponto) continue;
+        const alvo = pontoParaImagem(ponto, origemXpx, origemYpx, escala, margem, larguraFolha, alturaFolha);
+        ctx.lineTo(alvo.x, alvo.y);
+      }
+      ctx.stroke();
+    }
+    return canvas.toDataURL("image/png");
+  }
+  function anexarTextoAExplicacao(atual, novo, maximo) {
+    const limpo = novo.trim();
+    if (limpo === "") return { texto: atual, truncou: false };
+    const combinado = atual.trim() === "" ? limpo : atual.replace(/\s+$/g, "") + "\n\n" + limpo;
+    if (combinado.length <= maximo) return { texto: combinado, truncou: false };
+    return { texto: combinado.slice(0, maximo), truncou: true };
+  }
+  function codigoDoServidor(code) {
+    switch (code) {
+      case "ocr-unavailable":
+        return "indisponivel";
+      case "ocr-timeout":
+        return "timeout";
+      case "bad-image":
+        return "invalida";
+      case "body-too-large":
+        return "grande";
+      default:
+        return "falha";
+    }
+  }
+  async function reconhecerImagemDoQuadro(dataUrl, buscar = (entrada, init) => fetch(entrada, init)) {
+    let resposta;
+    try {
+      resposta = await buscar(HOST_BOARD_OCR, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ data: dataUrl })
+      });
+    } catch (error) {
+      throw new ErroReconhecimento("rede", "falha de rede ao converter a escrita", { cause: error });
+    }
+    const corpo = await resposta.json().catch(() => null);
+    if (!resposta.ok) {
+      const erro = isRecord(corpo) && isRecord(corpo.error) ? corpo.error : null;
+      const codigo = codigoDoServidor(erro ? erro.code : void 0);
+      const detalhe = erro && typeof erro.message === "string" ? erro.message : "";
+      throw new ErroReconhecimento(codigo, detalhe || "o servidor n\xE3o conseguiu converter a escrita");
+    }
+    const texto3 = isRecord(corpo) && typeof corpo.texto === "string" ? corpo.texto : "";
+    return limparTextoReconhecido(texto3, config.boardOcr.maxTextLength);
+  }
+
   // src/client/components/AvisoLocal.ts
   function AvisoLocal(props) {
     const { h } = getRuntime();
@@ -10578,6 +10801,41 @@
     };
   }
 
+  // src/client/hooks/useQuadroReconhecimento.ts
+  function useQuadroReconhecimento() {
+    const { React } = getRuntime();
+    const [status, setStatus] = React.useState("ocioso");
+    const [texto3, setTexto] = React.useState("");
+    const [codigoErro, setCodigoErro] = React.useState(null);
+    const converter = (dataUrl) => {
+      if (status === "convertendo") return;
+      setStatus("convertendo");
+      setCodigoErro(null);
+      void reconhecerImagemDoQuadro(dataUrl).then((reconhecido) => {
+        setTexto(reconhecido);
+        setStatus("pronto");
+      }).catch((erro) => {
+        setCodigoErro(erro instanceof ErroReconhecimento ? erro.codigo : "falha");
+        setStatus("erro");
+      });
+    };
+    return {
+      status,
+      texto: texto3,
+      codigoErro,
+      converter,
+      alterarTexto: (novo) => {
+        setTexto(novo);
+        if (status === "pronto" || status === "erro") setStatus("ocioso");
+      },
+      limparTexto: () => {
+        setTexto("");
+        setCodigoErro(null);
+        setStatus("ocioso");
+      }
+    };
+  }
+
   // src/client/components/ControlesDoQuadro.ts
   var NOMES_DAS_CORES = Object.freeze({
     tinta: "boardColorInk",
@@ -10675,12 +10933,118 @@
     );
   }
 
+  // src/client/components/ReconhecimentoDoQuadro.ts
+  var MENSAGENS_DE_ERRO = Object.freeze({
+    indisponivel: "boardOcrUnavailable",
+    timeout: "boardOcrTimeout",
+    invalida: "boardOcrInvalidImage",
+    grande: "boardOcrInvalidImage",
+    falha: "boardOcrFailed",
+    rede: "boardOcrNetwork"
+  });
+  function ReconhecimentoDoQuadro(props) {
+    const { h, primitives, React } = getRuntime();
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const [aviso, setAviso] = React.useState("");
+    const convertendo = props.status === "convertendo";
+    const vazio = props.texto === "";
+    const copiar = () => {
+      const navegacao = typeof navigator !== "undefined" ? navigator : void 0;
+      const clipboard = navegacao ? navegacao.clipboard : void 0;
+      if (!clipboard || typeof clipboard.writeText !== "function" || vazio) {
+        setAviso("copiar-falhou");
+        return;
+      }
+      void clipboard.writeText(props.texto).then(() => setAviso("copiado")).catch(() => setAviso("copiar-falhou"));
+    };
+    const usarNaExplicacao = () => {
+      if (!props.aoUsarNaExplicacao || vazio) return;
+      const resultado = props.aoUsarNaExplicacao(props.texto);
+      setAviso(resultado === "ok" ? "" : resultado === "truncado" ? "truncou" : "sem-campo");
+    };
+    const mensagemAviso = () => {
+      switch (aviso) {
+        case "copiado":
+          return t("boardOcrCopied");
+        case "copiar-falhou":
+          return t("boardOcrCopyFailed");
+        case "truncou":
+          return t("boardOcrTruncated");
+        case "sem-campo":
+          return t("boardOcrNoExplanationField");
+        default:
+          return null;
+      }
+    };
+    const avisoTexto = mensagemAviso();
+    const botoes = [
+      h(primitives.Button, {
+        key: "converter",
+        variant: "primary",
+        size: "sm",
+        disabled: !props.temTracos || convertendo,
+        onClick: props.aoConverter
+      }, convertendo ? t("boardOcrWorking") : t("boardOcrConvert")),
+      h(primitives.Button, {
+        key: "copiar",
+        variant: "outline",
+        size: "sm",
+        disabled: vazio || convertendo,
+        onClick: copiar
+      }, t("boardOcrCopy"))
+    ];
+    if (props.aoUsarNaExplicacao) {
+      botoes.push(h(primitives.Button, {
+        key: "usar",
+        variant: "outline",
+        size: "sm",
+        disabled: vazio || convertendo,
+        onClick: usarNaExplicacao
+      }, t("boardOcrUseInExplanation")));
+    }
+    if (!vazio && !convertendo) {
+      botoes.push(botaoClaro(t("boardOcrClearText"), () => {
+        props.aoAlterarTexto("");
+        setAviso("");
+      }));
+    }
+    return h(
+      "div",
+      {
+        "data-board-ocr": "",
+        style: { marginTop: "10px" }
+      },
+      h(
+        "label",
+        { style: { display: "block" } },
+        h("div", { style: { ...estilos.muted, marginBottom: "4px" } }, t("boardOcrTitle")),
+        h("textarea", {
+          "aria-label": t("boardOcrTitle"),
+          value: props.texto,
+          rows: 3,
+          placeholder: t("boardOcrPlaceholder"),
+          disabled: convertendo,
+          onChange: (event) => props.aoAlterarTexto(event.target.value),
+          style: { ...estilos.entrada, resize: "vertical", fontFamily: "inherit" }
+        })
+      ),
+      convertendo ? h("div", { "aria-live": "polite", style: { ...estilos.muted, marginTop: "6px" } }, t("boardOcrWorking")) : null,
+      props.status === "pronto" && vazio ? h("div", { style: { ...estilos.muted, marginTop: "6px" } }, t("boardOcrNoText")) : null,
+      props.status === "erro" && props.codigoErro ? h("div", {
+        "aria-live": "polite",
+        style: { marginTop: "6px", color: "var(--dsw-alias-state-error-primary)" }
+      }, t(MENSAGENS_DE_ERRO[props.codigoErro])) : null,
+      avisoTexto ? h("div", { "aria-live": "polite", style: { ...estilos.muted, marginTop: "6px" } }, avisoTexto) : null,
+      h("div", { style: { ...estilos.linha, marginTop: "8px" } }, ...botoes)
+    );
+  }
+
   // src/client/components/QuadroDeAnotacoes.ts
   var ALTURA_DA_FOLHA = "1200px";
   var ALTURA_VISIVEL = "clamp(320px, 60vh, 640px)";
   var ESPESSURA_DO_TRACO = 3;
   var DISTANCIA_MINIMA_DO_PONTO = 1;
-  var ESCALA_MAXIMA = 3;
+  var ESCALA_MAXIMA2 = 3;
   var CORES_DE_RESERVA = Object.freeze({
     tinta: "#111111",
     azul: "#2563eb",
@@ -10775,7 +11139,7 @@
       const largura = Math.max(1, Math.round(retangulo.width));
       const altura = Math.max(1, Math.round(retangulo.height));
       const dpr = Math.min(
-        ESCALA_MAXIMA,
+        ESCALA_MAXIMA2,
         Math.max(1, typeof window !== "undefined" && window.devicePixelRatio || 1)
       );
       const larguraFisica = Math.round(largura * dpr);
@@ -10900,6 +11264,18 @@
     const perderCaptura = (event) => {
       if (event.pointerId === ponteiroAtivoRef.current) terminarTraco(event, false);
     };
+    const converterEscrita = () => {
+      if (!props.aoConverterEscrita) return;
+      if (typeof document === "undefined") return;
+      const criarCanvas = () => document.createElement("canvas");
+      const dataUrl = renderizarTracosParaPng(
+        tracosRef.current,
+        tamanhoRef.current.width,
+        tamanhoRef.current.height,
+        criarCanvas
+      );
+      if (dataUrl) props.aoConverterEscrita(dataUrl);
+    };
     return h(
       "div",
       {
@@ -10971,6 +11347,17 @@
           }
         })
       ) : h("div", { style: { ...estilos.muted, padding: "12px 0" } }, t("boardUnsupported")),
+      props.aoConverterEscrita ? h(ReconhecimentoDoQuadro, {
+        status: props.reconhecimentoStatus ?? "ocioso",
+        texto: props.textoReconhecido ?? "",
+        codigoErro: props.codigoErroReconhecimento ?? null,
+        temTracos: props.tracos.length > 0,
+        aoConverter: converterEscrita,
+        aoAlterarTexto: props.aoAlterarTextoReconhecido ?? (() => {
+        }),
+        aoUsarNaExplicacao: props.aoUsarTextoReconhecidoNaExplicacao,
+        t
+      }) : null,
       h(
         "div",
         { style: { ...estilos.linha, marginTop: "10px" } },
@@ -10991,12 +11378,16 @@
     const { h, React } = getRuntime();
     const t = typeof props.t === "function" ? props.t : defaultT;
     const tracos = useQuadroTracos();
+    const reconhecimento = useQuadroReconhecimento();
     const [limparAoTrocar, setLimparAoTrocar] = React.useState(false);
     const chaveAnteriorRef = React.useRef(props.chaveQuestao);
     React.useEffect(() => {
       if (chaveAnteriorRef.current === props.chaveQuestao) return;
       chaveAnteriorRef.current = props.chaveQuestao;
-      if (limparAoTrocar) tracos.limpar();
+      if (limparAoTrocar) {
+        tracos.limpar();
+        reconhecimento.limparTexto();
+      }
     }, [props.chaveQuestao]);
     if (!props.aberto) return null;
     return h(QuadroDeAnotacoes, {
@@ -11011,6 +11402,12 @@
       aoFechar: props.aoFechar,
       limparAoTrocar,
       aoAlterarLimparAoTrocar: setLimparAoTrocar,
+      reconhecimentoStatus: reconhecimento.status,
+      textoReconhecido: reconhecimento.texto,
+      codigoErroReconhecimento: reconhecimento.codigoErro,
+      aoConverterEscrita: reconhecimento.converter,
+      aoAlterarTextoReconhecido: reconhecimento.alterarTexto,
+      aoUsarTextoReconhecidoNaExplicacao: props.aoUsarTextoNaExplicacao,
       t
     });
   }
@@ -11728,6 +12125,14 @@
         ferramenta: quadro.ferramenta,
         aoSelecionarFerramenta: quadro.selecionarFerramenta,
         aoFechar: quadro.fechar,
+        aoUsarTextoNaExplicacao: (texto3) => {
+          const campo2 = refs.explicacaoRef.current;
+          if (!campo2) return "sem-campo";
+          const anexado = anexarTextoAExplicacao(campo2.value, texto3, EXPLICACAO_MAX);
+          campo2.value = anexado.texto;
+          campo2.focus();
+          return anexado.truncou ? "truncado" : "ok";
+        },
         t
       }),
       sim.simulado || customAberto ? null : h(PerguntasFuturas, {

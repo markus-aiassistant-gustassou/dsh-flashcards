@@ -50,6 +50,10 @@ export interface AppConfig {
   readonly http: {
     readonly maxBodyBytes: number;
   };
+  readonly boardOcr: {
+    readonly timeoutSeconds: number;
+    readonly maxTextLength: number;
+  };
   readonly backups: {
     readonly dailyKeep: number;
     readonly preMigrationKeep: number;
@@ -123,6 +127,7 @@ export function parseConfig(value: unknown): AppConfig {
   const editsRaw = objectAt(value, 'edits', 'edits');
   const imagesRaw = objectAt(value, 'images', 'images');
   const httpRaw = objectAt(value, 'http', 'http');
+  const boardOcrRaw = objectAt(value, 'boardOcr', 'boardOcr');
   const backupsRaw = objectAt(value, 'backups', 'backups');
   const sourcesRaw = objectAt(value, 'sources', 'sources');
   const workspaceRaw = objectAt(value, 'workspace', 'workspace');
@@ -199,6 +204,10 @@ export function parseConfig(value: unknown): AppConfig {
     }),
     http: Object.freeze({
       maxBodyBytes: positiveInteger(httpRaw, 'maxBodyBytes', 'http.maxBodyBytes'),
+    }),
+    boardOcr: Object.freeze({
+      timeoutSeconds: positiveInteger(boardOcrRaw, 'timeoutSeconds', 'boardOcr.timeoutSeconds'),
+      maxTextLength: positiveInteger(boardOcrRaw, 'maxTextLength', 'boardOcr.maxTextLength'),
     }),
     backups: Object.freeze({
       dailyKeep: positiveInteger(backupsRaw, 'dailyKeep', 'backups.dailyKeep'),

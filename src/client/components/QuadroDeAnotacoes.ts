@@ -12,7 +12,15 @@ import {
   type PontoDoQuadro,
   type TracoDoQuadro,
 } from '../lib/quadro.ts';
+import {
+  renderizarTracosParaPng,
+  type CanvasMinimo,
+  type CodigoErroReconhecimento,
+  type FabricaDeCanvas,
+} from '../lib/reconhecimento-quadro.ts';
+import type { StatusReconhecimento } from '../hooks/useQuadroReconhecimento.ts';
 import { ControlesDoQuadro } from './ControlesDoQuadro.ts';
+import { ReconhecimentoDoQuadro, type ResultadoUsoNaExplicacao } from './ReconhecimentoDoQuadro.ts';
 import { botaoClaro } from './ui.ts';
 
 const ALTURA_DA_FOLHA = '1200px';
@@ -60,6 +68,12 @@ export interface QuadroDeAnotacoesProps {
   aoFechar: () => void;
   limparAoTrocar: boolean;
   aoAlterarLimparAoTrocar: (valor: boolean) => void;
+  reconhecimentoStatus?: StatusReconhecimento;
+  textoReconhecido?: string;
+  codigoErroReconhecimento?: CodigoErroReconhecimento | null;
+  aoConverterEscrita?: (dataUrl: string) => void;
+  aoAlterarTextoReconhecido?: (texto: string) => void;
+  aoUsarTextoReconhecidoNaExplicacao?: (texto: string) => ResultadoUsoNaExplicacao;
   t?: Translator;
 }
 
@@ -277,6 +291,19 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
     if (event.pointerId === ponteiroAtivoRef.current) terminarTraco(event, false);
   };
 
+  const converterEscrita = (): void => {
+    if (!props.aoConverterEscrita) return;
+    if (typeof document === 'undefined') return;
+    const criarCanvas: FabricaDeCanvas = () => document.createElement('canvas') as unknown as CanvasMinimo;
+    const dataUrl = renderizarTracosParaPng(
+      tracosRef.current,
+      tamanhoRef.current.width,
+      tamanhoRef.current.height,
+      criarCanvas,
+    );
+    if (dataUrl) props.aoConverterEscrita(dataUrl);
+  };
+
   return h('div', {
     ref: raizRef,
     'data-quadro': '',
@@ -341,6 +368,18 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
           },
         }))
       : h('div', { style: { ...estilos.muted, padding: '12px 0' } }, t('boardUnsupported')),
+    props.aoConverterEscrita
+      ? h(ReconhecimentoDoQuadro, {
+          status: props.reconhecimentoStatus ?? 'ocioso',
+          texto: props.textoReconhecido ?? '',
+          codigoErro: props.codigoErroReconhecimento ?? null,
+          temTracos: props.tracos.length > 0,
+          aoConverter: converterEscrita,
+          aoAlterarTexto: props.aoAlterarTextoReconhecido ?? (() => {}),
+          aoUsarNaExplicacao: props.aoUsarTextoReconhecidoNaExplicacao,
+          t,
+        })
+      : null,
     h('div', { style: { ...estilos.linha, marginTop: '10px' } },
       h(primitives.Checkbox, {
         label: t('boardClearOnQuestionChange'),

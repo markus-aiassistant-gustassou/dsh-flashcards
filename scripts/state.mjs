@@ -235,6 +235,10 @@ var config_default = {
   http: {
     maxBodyBytes: 524288
   },
+  boardOcr: {
+    timeoutSeconds: 30,
+    maxTextLength: 2e3
+  },
   backups: {
     dailyKeep: 7,
     preMigrationKeep: 3
@@ -300,6 +304,7 @@ function parseConfig(value) {
   const editsRaw = objectAt(value, "edits", "edits");
   const imagesRaw = objectAt(value, "images", "images");
   const httpRaw = objectAt(value, "http", "http");
+  const boardOcrRaw = objectAt(value, "boardOcr", "boardOcr");
   const backupsRaw = objectAt(value, "backups", "backups");
   const sourcesRaw = objectAt(value, "sources", "sources");
   const workspaceRaw = objectAt(value, "workspace", "workspace");
@@ -371,6 +376,10 @@ function parseConfig(value) {
     }),
     http: Object.freeze({
       maxBodyBytes: positiveInteger(httpRaw, "maxBodyBytes", "http.maxBodyBytes")
+    }),
+    boardOcr: Object.freeze({
+      timeoutSeconds: positiveInteger(boardOcrRaw, "timeoutSeconds", "boardOcr.timeoutSeconds"),
+      maxTextLength: positiveInteger(boardOcrRaw, "maxTextLength", "boardOcr.maxTextLength")
     }),
     backups: Object.freeze({
       dailyKeep: positiveInteger(backupsRaw, "dailyKeep", "backups.dailyKeep"),

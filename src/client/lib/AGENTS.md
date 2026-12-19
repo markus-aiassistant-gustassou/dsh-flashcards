@@ -121,6 +121,19 @@ Sem funções nomeadas.
 | `desfazerUltimoTraco` | 83-87 | `tracos: readonly TracoDoQuadro[]` | Devolve uma lista nova sem o último traço. |
 | `chaveDaQuestaoAtiva` | 94-105 | `simulado: { semente: number; indice: number } \| null, customAberto: boolean, custom: { id: string; indice: number \| null }, diaId: string` | Identifica a questão visível para o quadro saber quando deve limpar. |
 
+### `reconhecimento-quadro.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `ErroReconhecimento.constructor` | 60-63 | `codigo: CodigoErroReconhecimento, message: string, options?: { cause?: unknown }` | Função auxiliar `ErroReconhecimento.constructor`. |
+| `caixaDosTracos` | 72-88 | `tracos: readonly TracoDoQuadro[]` | Envolve todos os pontos de todos os traços em uma caixa só. |
+| `escalaParaReconhecimento` | 90-95 | `larguraCaixaPx: number, alturaCaixaPx: number` | Função auxiliar `escalaParaReconhecimento`. |
+| `pontoParaImagem` | 97-110 | `ponto: PontoDoQuadro, origemXpx: number, origemYpx: number, escala: number, margem: number, larguraFolha: number, alturaFolha: number` | Função auxiliar `pontoParaImagem`. |
+| `renderizarTracosParaPng` | 122-179 | `tracos: readonly TracoDoQuadro[], larguraFolha: number, alturaFolha: number, criarCanvas: FabricaDeCanvas` | Desenha os traços em uma imagem PNG branca, cortada na caixa da escrita. |
+| `anexarTextoAExplicacao` | 194-200 | `atual: string, novo: string, maximo: number` | Junta o texto reconhecido ao que já está na explicação, respeitando o teto. |
+| `codigoDoServidor` | 202-210 | `code: unknown` | Função auxiliar `codigoDoServidor`. |
+| `reconhecerImagemDoQuadro` | 219-242 | `dataUrl: string, buscar: typeof fetch = (entrada, init) => fetch(entrada, init)` | Envia a imagem do quadro ao servidor e devolve o texto reconhecido. |
+
 ### `services.ts`
 
 | Function | Lines | Parameters | Description |

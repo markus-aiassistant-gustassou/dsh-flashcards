@@ -169,6 +169,17 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `ocr-quadro.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `codigoDe` | 12-14 | `erro: unknown` | Função auxiliar `codigoDe`. |
+| `executor` | 38-38 | `none` | Função auxiliar `executor`. |
+| `executor` | 43-45 | `none` | Função auxiliar `executor`. |
+| `executor` | 53-55 | `none` | Função auxiliar `executor`. |
+| `executor` | 63-65 | `none` | Função auxiliar `executor`. |
+| `executor` | 73-73 | `none` | Função auxiliar `executor`. |
+
 ### `overrides.test.ts`
 
 Sem funções nomeadas.
@@ -196,6 +207,19 @@ Sem funções nomeadas.
 | `adicionarTraco` | 163-170 | `harness: ReturnType<typeof montarQuadro>` | Função auxiliar `adicionarTraco`. |
 
 ### `quadro.test.ts`
+
+Sem funções nomeadas.
+
+### `reconhecimento-quadro.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `contextoFalso` | 31-49 | `chamadas: Chamada[]` | Função auxiliar `contextoFalso`. |
+| `registrar` | 32-34 | `metodo: string` | Função auxiliar `registrar`. |
+| `fabricaFalsa` | 51-72 | `chamadas: Chamada[]` | Função auxiliar `fabricaFalsa`. |
+| `criar` | 60-70 | `none` | Função auxiliar `criar`. |
+
+### `render-board-ocr.test.ts`
 
 Sem funções nomeadas.
 
@@ -277,6 +301,15 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `estadoDosOnze` | 10-37 | `none` | Função auxiliar `estadoDosOnze`. |
+
+### `route-board-ocr.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `comHandler` | 13-26 | `executor: ExecutorOcr, fn: (handler: ReturnType<typeof createHandler>) => Promise<void>` | Função auxiliar `comHandler`. |
+| `executorOk` | 28-28 | `none` | Função auxiliar `executorOk`. |
+| `executor` | 56-58 | `none` | Função auxiliar `executor`. |
+| `executor` | 67-69 | `none` | Função auxiliar `executor`. |
 
 ### `route-media.test.ts`
 

@@ -50,13 +50,13 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `fail` | 69-71 | `path: string, message: string` | Função auxiliar `fail`. |
-| `objectAt` | 74-78 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `objectAt`. |
-| `positiveInteger` | 80-86 | `parent: Record<string, unknown>, key: string, path: string, min = 1` | Função auxiliar `positiveInteger`. |
-| `positiveList` | 88-97 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `positiveList`. |
-| `nonEmptyTextList` | 99-108 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `nonEmptyTextList`. |
-| `requireOption` | 110-112 | `list: readonly number[], value: number, path: string` | Função auxiliar `requireOption`. |
-| `parseConfig` | 115-218 | `value: unknown` | Valida um objeto no formato de config.json e devolve a configuracao congelada. |
+| `fail` | 73-75 | `path: string, message: string` | Função auxiliar `fail`. |
+| `objectAt` | 78-82 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `objectAt`. |
+| `positiveInteger` | 84-90 | `parent: Record<string, unknown>, key: string, path: string, min = 1` | Função auxiliar `positiveInteger`. |
+| `positiveList` | 92-101 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `positiveList`. |
+| `nonEmptyTextList` | 103-112 | `parent: Record<string, unknown>, key: string, path: string` | Função auxiliar `nonEmptyTextList`. |
+| `requireOption` | 114-116 | `list: readonly number[], value: number, path: string` | Função auxiliar `requireOption`. |
+| `parseConfig` | 119-227 | `value: unknown` | Valida um objeto no formato de config.json e devolve a configuracao congelada. |
 
 ### `daily.ts`
 
@@ -189,6 +189,12 @@ Sem funções nomeadas.
 | `isHidden` | 256-262 | `hidden: unknown, cardId: string` | Função auxiliar `isHidden`. |
 | `setHidden` | 273-283 | `hidden: unknown, cardId: unknown, oculto: unknown, at: unknown` | Devolve um mapa novo com o cartao arquivado ou restaurado. |
 | `hiddenCount` | 291-294 | `hidden: unknown` | Quantos cartoes estao arquivados agora. |
+
+### `reconhecimento.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `limparTextoReconhecido` | 14-28 | `value: unknown, maximo: number` | Função auxiliar `limparTextoReconhecido`. |
 
 ### `simulado-custom.ts`
 

@@ -112,6 +112,13 @@
 | --- | --- | --- | --- |
 | `usePanelRefs` | 18-34 | `initialState: PanelState` | Função auxiliar `usePanelRefs`. |
 
+### `useQuadroReconhecimento.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `useQuadroReconhecimento` | 21-57 | `none` | Guarda o texto reconhecido da sessão, sem tocar nos traços do quadro. |
+| `converter` | 27-40 | `dataUrl: string` | Função auxiliar `converter`. |
+
 ### `useQuadroState.ts`
 
 | Function | Lines | Parameters | Description |

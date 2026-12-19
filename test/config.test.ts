@@ -44,3 +44,16 @@ test('limites do simulado precisam fazer sentido', () => {
   };
   assert.throws(() => parseConfig(invalid), /simulado\.maxAlternatives/);
 });
+
+test('a configuracao traz os limites do reconhecimento do quadro', () => {
+  const parsed = parseConfig(rawConfig);
+  assert.deepEqual(parsed.boardOcr, { timeoutSeconds: 30, maxTextLength: 2000 });
+});
+
+test('tempo de reconhecimento invalido e recusado com o nome do campo', () => {
+  const invalid = {
+    ...rawConfig,
+    boardOcr: { ...rawConfig.boardOcr, timeoutSeconds: 0 },
+  };
+  assert.throws(() => parseConfig(invalid), /boardOcr\.timeoutSeconds/);
+});

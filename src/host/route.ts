@@ -19,6 +19,12 @@ import {
 import { fileToken } from './fs-util.ts';
 import { isTrustedLocalRequest } from './http-trust.ts';
 import { handleSettingsRoute } from './settings-route.ts';
+import {
+  decodificarPngDoQuadro,
+  ErroOcr,
+  reconhecerTextoDoQuadro,
+  type ExecutorOcr,
+} from './ocr-quadro.ts';
 import type { SimuladoCustomStore } from './simulado-custom-store.ts';
 
 /** Prefixo da rota que o painel usa para ler e gravar o progresso. */
@@ -37,6 +43,7 @@ export interface CreateHandlerDeps {
   readonly vendorDir?: string | null;
   readonly dataDir?: string | null;
   readonly simuladoStore?: SimuladoCustomStore | null;
+  readonly boardOcrExecutor?: ExecutorOcr | null;
 }
 
 function parseRequestUrl(req: IncomingMessage): URL | null {
@@ -64,6 +71,7 @@ export function createHandler({
   vendorDir = null,
   dataDir = null,
   simuladoStore = null,
+  boardOcrExecutor = null,
 }: CreateHandlerDeps): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   return async function handler(req, res) {
     const url = parseRequestUrl(req);
@@ -143,6 +151,50 @@ export function createHandler({
           return send(res, 404, { error: { code: 'not-found', message: 'imagem nao encontrada' } });
         }
         return sendFile(req, res, alvo.file, alvo.type);
+      }
+
+      if (route === '/board-ocr') {
+        if (req.method !== 'POST') return methodNotAllowed(res, 'POST');
+        let body: Record<string, unknown>;
+        try {
+          body = await readJson(req, MAX_IMAGE_BODY);
+        } catch (error) {
+          if (error instanceof BodyTooLargeError) {
+            return send(res, 413, {
+              error: { code: 'body-too-large', message: 'a imagem do quadro passa do limite de envio' },
+            }, { Connection: 'close' });
+          }
+          return send(res, 400, {
+            error: { code: 'bad-body', message: error instanceof Error ? error.message : 'corpo invalido' },
+          });
+        }
+        let png: Buffer;
+        try {
+          png = decodificarPngDoQuadro(body.data);
+        } catch (error) {
+          if (error instanceof ErroOcr && error.codigo === 'grande') {
+            return send(res, 413, {
+              error: { code: 'body-too-large', message: 'a imagem do quadro passa do limite de envio' },
+            }, { Connection: 'close' });
+          }
+          return send(res, 400, {
+            error: { code: 'bad-image', message: 'imagem do quadro invalida' },
+          });
+        }
+        try {
+          const texto = boardOcrExecutor
+            ? await reconhecerTextoDoQuadro(png, boardOcrExecutor)
+            : await reconhecerTextoDoQuadro(png);
+          return send(res, 200, { ok: true, texto });
+        } catch (error) {
+          if (error instanceof ErroOcr && error.codigo === 'indisponivel') {
+            return send(res, 503, { error: { code: 'ocr-unavailable', message: 'motor de leitura indisponivel' } });
+          }
+          if (error instanceof ErroOcr && error.codigo === 'timeout') {
+            return send(res, 504, { error: { code: 'ocr-timeout', message: 'a leitura demorou demais' } });
+          }
+          return send(res, 500, { error: { code: 'ocr-failed', message: 'falha ao ler a escrita' } });
+        }
       }
 
       if (route === '/health') {

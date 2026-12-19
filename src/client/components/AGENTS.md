@@ -122,22 +122,33 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `QuadroDaSessao` | 23-49 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
+| `QuadroDaSessao` | 26-62 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
 
 ### `QuadroDeAnotacoes.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `resolverCores` | 30-49 | `canvas: HTMLCanvasElement` | Função auxiliar `resolverCores`. |
-| `desenharTraco` | 66-90 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
-| `QuadroDeAnotacoes` | 93-353 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
-| `redesenhar` | 108-128 | `none` | Função auxiliar `redesenhar`. |
-| `ajustarTamanho` | 130-158 | `none` | Função auxiliar `ajustarTamanho`. |
-| `estenderTraco` | 192-223 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
-| `iniciarTraco` | 225-243 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
-| `moverTraco` | 245-248 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
-| `terminarTraco` | 250-274 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
-| `perderCaptura` | 276-278 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
+| `resolverCores` | 38-57 | `canvas: HTMLCanvasElement` | Função auxiliar `resolverCores`. |
+| `desenharTraco` | 80-104 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
+| `QuadroDeAnotacoes` | 107-392 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
+| `redesenhar` | 122-142 | `none` | Função auxiliar `redesenhar`. |
+| `ajustarTamanho` | 144-172 | `none` | Função auxiliar `ajustarTamanho`. |
+| `estenderTraco` | 206-237 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
+| `iniciarTraco` | 239-257 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
+| `moverTraco` | 259-262 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
+| `terminarTraco` | 264-288 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
+| `perderCaptura` | 290-292 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
+| `converterEscrita` | 294-305 | `none` | Função auxiliar `converterEscrita`. |
+| `criarCanvas` | 297-297 | `none` | Função auxiliar `criarCanvas`. |
+
+### `ReconhecimentoDoQuadro.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `ReconhecimentoDoQuadro` | 35-134 | `props: ReconhecimentoDoQuadroProps` | Caixa do texto convertido da escrita, editável e com os destinos possíveis. |
+| `copiar` | 42-52 | `none` | Função auxiliar `copiar`. |
+| `usarNaExplicacao` | 54-58 | `none` | Função auxiliar `usarNaExplicacao`. |
+| `mensagemAviso` | 60-68 | `none` | Função auxiliar `mensagemAviso`. |
 
 ### `RevisaoIcon.ts`
 
@@ -155,7 +166,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanelView` | 32-368 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
+| `RevisaoPanelView` | 35-379 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
 
 ### `RumoProva.ts`
 

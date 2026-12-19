@@ -236,6 +236,10 @@ var config_default = {
   http: {
     maxBodyBytes: 524288
   },
+  boardOcr: {
+    timeoutSeconds: 30,
+    maxTextLength: 2e3
+  },
   backups: {
     dailyKeep: 7,
     preMigrationKeep: 3
@@ -301,6 +305,7 @@ function parseConfig(value) {
   const editsRaw = objectAt(value, "edits", "edits");
   const imagesRaw = objectAt(value, "images", "images");
   const httpRaw = objectAt(value, "http", "http");
+  const boardOcrRaw = objectAt(value, "boardOcr", "boardOcr");
   const backupsRaw = objectAt(value, "backups", "backups");
   const sourcesRaw = objectAt(value, "sources", "sources");
   const workspaceRaw = objectAt(value, "workspace", "workspace");
@@ -372,6 +377,10 @@ function parseConfig(value) {
     }),
     http: Object.freeze({
       maxBodyBytes: positiveInteger(httpRaw, "maxBodyBytes", "http.maxBodyBytes")
+    }),
+    boardOcr: Object.freeze({
+      timeoutSeconds: positiveInteger(boardOcrRaw, "timeoutSeconds", "boardOcr.timeoutSeconds"),
+      maxTextLength: positiveInteger(boardOcrRaw, "maxTextLength", "boardOcr.maxTextLength")
     }),
     backups: Object.freeze({
       dailyKeep: positiveInteger(backupsRaw, "dailyKeep", "backups.dailyKeep"),
@@ -2815,6 +2824,127 @@ async function handleSettingsRoute(req, res, settings) {
   }
 }
 
+// src/host/ocr-quadro.ts
+import { spawn } from "node:child_process";
+
+// src/shared/reconhecimento.ts
+function limparTextoReconhecido(value, maximo) {
+  if (typeof value !== "string") return "";
+  const teto = Number.isFinite(maximo) && maximo > 0 ? Math.floor(maximo) : 0;
+  if (teto === 0) return "";
+  const linhas = value.replace(/\r\n?/g, "\n").split("\n").map((linha) => linha.replace(/[ \t]+$/g, ""));
+  return linhas.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, teto).trimEnd();
+}
+
+// src/host/ocr-quadro.ts
+var FOLGA_SAIDA_CHARS = 1024;
+var MAX_DIAGNOSTICO_BYTES = 8192;
+var ErroOcr = class extends Error {
+  codigo;
+  constructor(codigo, message, options) {
+    super(message, options);
+    this.codigo = codigo;
+  }
+};
+function decodificarPngDoQuadro(data, maxBytes = MAX_IMAGE_BYTES) {
+  if (typeof data !== "string" || data.trim() === "") {
+    throw new ErroOcr("invalida", "falta a imagem do quadro");
+  }
+  const texto3 = data.trim();
+  let base64 = texto3;
+  if (texto3.startsWith("data:")) {
+    const prefixo = /^data:image\/png;base64,/i.exec(texto3);
+    if (!prefixo) throw new ErroOcr("invalida", "a imagem do quadro precisa ser PNG");
+    base64 = texto3.slice(prefixo[0].length);
+  }
+  const limpo = base64.replace(/\s+/g, "");
+  if (limpo === "" || !/^[A-Za-z0-9+/]+={0,2}$/.test(limpo)) {
+    throw new ErroOcr("invalida", "a imagem do quadro n\xE3o est\xE1 em base64 v\xE1lido");
+  }
+  const bytes = Buffer.from(limpo, "base64");
+  if (bytes.length === 0) throw new ErroOcr("invalida", "a imagem do quadro est\xE1 vazia");
+  if (bytes.length > maxBytes) throw new ErroOcr("grande", "a imagem do quadro passa do limite");
+  if (sniffImage(bytes) !== "image/png") {
+    throw new ErroOcr("invalida", "a imagem do quadro precisa ser PNG");
+  }
+  return bytes;
+}
+function executarTesseractPadrao(png, timeoutMs) {
+  const tetoSaida = config.boardOcr.maxTextLength * 4 + FOLGA_SAIDA_CHARS;
+  return new Promise((resolve, reject) => {
+    let processo;
+    try {
+      processo = spawn("tesseract", ["stdin", "stdout", "-l", "por+eng", "--psm", "6"], { shell: false });
+    } catch (error) {
+      reject(new ErroOcr("indisponivel", "motor de leitura indispon\xEDvel", { cause: error }));
+      return;
+    }
+    let encerrado = false;
+    const saidas = [];
+    let tamanhoSaida = 0;
+    const encerrar = (erro, texto3) => {
+      if (encerrado) return;
+      encerrado = true;
+      clearTimeout(timer);
+      if (erro) reject(erro);
+      else resolve(texto3 ?? "");
+    };
+    const timer = setTimeout(() => {
+      processo.kill("SIGKILL");
+      encerrar(new ErroOcr("timeout", "a leitura demorou demais"));
+    }, timeoutMs);
+    processo.stdout.on("data", (chunk) => {
+      tamanhoSaida += chunk.length;
+      if (tamanhoSaida > tetoSaida) {
+        processo.kill("SIGKILL");
+        encerrar(new ErroOcr("falha", "a leitura devolveu texto demais"));
+        return;
+      }
+      saidas.push(chunk);
+    });
+    let diagnostico = 0;
+    processo.stderr.on("data", (chunk) => {
+      diagnostico = Math.min(MAX_DIAGNOSTICO_BYTES, diagnostico + chunk.length);
+    });
+    processo.on("error", (error) => {
+      const codigo = error.code;
+      if (codigo === "ENOENT") {
+        encerrar(new ErroOcr("indisponivel", "motor de leitura indispon\xEDvel", { cause: error }));
+      } else {
+        encerrar(new ErroOcr("falha", "falha ao ler a escrita", { cause: error }));
+      }
+    });
+    processo.on("close", (code) => {
+      if (code === 0) {
+        encerrar(null, Buffer.concat(saidas).toString("utf8"));
+      } else {
+        encerrar(new ErroOcr("falha", "o motor de leitura falhou com c\xF3digo " + String(code)));
+      }
+    });
+    processo.stdin.on("error", () => {
+    });
+    processo.stdin.end(png);
+  });
+}
+async function reconhecerTextoDoQuadro(png, executor = executarTesseractPadrao, timeoutMs = config.boardOcr.timeoutSeconds * 1e3) {
+  if (!Buffer.isBuffer(png) || png.length === 0) {
+    throw new ErroOcr("invalida", "a imagem do quadro est\xE1 vazia");
+  }
+  let bruto;
+  try {
+    bruto = await executor(png, timeoutMs);
+  } catch (error) {
+    if (error instanceof ErroOcr) throw error;
+    throw new ErroOcr("falha", "falha ao ler a escrita", { cause: error });
+  }
+  if (typeof bruto !== "string") throw new ErroOcr("falha", "o motor de leitura devolveu resposta inv\xE1lida");
+  const tetoBytes = config.boardOcr.maxTextLength * 4 + FOLGA_SAIDA_CHARS;
+  if (Buffer.byteLength(bruto, "utf8") > tetoBytes) {
+    throw new ErroOcr("falha", "a leitura devolveu texto demais");
+  }
+  return limparTextoReconhecido(bruto, config.boardOcr.maxTextLength);
+}
+
 // src/host/route.ts
 var PREFIX = "/dsh-flashcards";
 var MAX_IMAGE_BODY = Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 64 * 1024;
@@ -2833,7 +2963,8 @@ function createHandler({
   imagesDir = null,
   vendorDir = null,
   dataDir: dataDir2 = null,
-  simuladoStore = null
+  simuladoStore = null,
+  boardOcrExecutor = null
 }) {
   return async function handler(req, res) {
     const url = parseRequestUrl(req);
@@ -2905,6 +3036,47 @@ function createHandler({
           return send(res, 404, { error: { code: "not-found", message: "imagem nao encontrada" } });
         }
         return sendFile(req, res, alvo.file, alvo.type);
+      }
+      if (route === "/board-ocr") {
+        if (req.method !== "POST") return methodNotAllowed(res, "POST");
+        let body;
+        try {
+          body = await readJson(req, MAX_IMAGE_BODY);
+        } catch (error) {
+          if (error instanceof BodyTooLargeError) {
+            return send(res, 413, {
+              error: { code: "body-too-large", message: "a imagem do quadro passa do limite de envio" }
+            }, { Connection: "close" });
+          }
+          return send(res, 400, {
+            error: { code: "bad-body", message: error instanceof Error ? error.message : "corpo invalido" }
+          });
+        }
+        let png;
+        try {
+          png = decodificarPngDoQuadro(body.data);
+        } catch (error) {
+          if (error instanceof ErroOcr && error.codigo === "grande") {
+            return send(res, 413, {
+              error: { code: "body-too-large", message: "a imagem do quadro passa do limite de envio" }
+            }, { Connection: "close" });
+          }
+          return send(res, 400, {
+            error: { code: "bad-image", message: "imagem do quadro invalida" }
+          });
+        }
+        try {
+          const texto3 = boardOcrExecutor ? await reconhecerTextoDoQuadro(png, boardOcrExecutor) : await reconhecerTextoDoQuadro(png);
+          return send(res, 200, { ok: true, texto: texto3 });
+        } catch (error) {
+          if (error instanceof ErroOcr && error.codigo === "indisponivel") {
+            return send(res, 503, { error: { code: "ocr-unavailable", message: "motor de leitura indisponivel" } });
+          }
+          if (error instanceof ErroOcr && error.codigo === "timeout") {
+            return send(res, 504, { error: { code: "ocr-timeout", message: "a leitura demorou demais" } });
+          }
+          return send(res, 500, { error: { code: "ocr-failed", message: "falha ao ler a escrita" } });
+        }
       }
       if (route === "/health") {
         if (req.method !== "GET") return methodNotAllowed(res, "GET");

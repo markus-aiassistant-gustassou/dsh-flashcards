@@ -4,6 +4,8 @@ import { getRuntime } from '../runtime.ts';
 import { estilos, FOCO_CSS } from '../styles.ts';
 import type { RevisaoPanelModel } from '../hooks/useRevisaoPanel.ts';
 import { chaveDaQuestaoAtiva } from '../lib/quadro.ts';
+import { anexarTextoAExplicacao } from '../lib/reconhecimento-quadro.ts';
+import { EXPLICACAO_MAX } from '../../shared/anotacoes.ts';
 import { AvisoLocal } from './AvisoLocal.ts';
 import { BlocoEmpacotados } from './BlocoEmpacotados.ts';
 import { BlocoResultado } from './BlocoResultado.ts';
@@ -18,6 +20,7 @@ import { MeusCartoes } from './MeusCartoes.ts';
 import { Modo } from './Modo.ts';
 import { PerguntasFuturas } from './PerguntasFuturas.ts';
 import { QuadroDaSessao } from './QuadroDaSessao.ts';
+import type { ResultadoUsoNaExplicacao } from './ReconhecimentoDoQuadro.ts';
 import { RumoProva } from './RumoProva.ts';
 import { SimuladoBloco } from './SimuladoBloco.ts';
 import { SimuladoCaixa } from './SimuladoCaixa.ts';
@@ -183,6 +186,14 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
       ferramenta: quadro.ferramenta,
       aoSelecionarFerramenta: quadro.selecionarFerramenta,
       aoFechar: quadro.fechar,
+      aoUsarTextoNaExplicacao: (texto: string): ResultadoUsoNaExplicacao => {
+        const campo = refs.explicacaoRef.current;
+        if (!campo) return 'sem-campo';
+        const anexado = anexarTextoAExplicacao(campo.value, texto, EXPLICACAO_MAX);
+        campo.value = anexado.texto;
+        campo.focus();
+        return anexado.truncou ? 'truncado' : 'ok';
+      },
       t,
     }),
     (sim.simulado || customAberto) ? null : h(PerguntasFuturas, {

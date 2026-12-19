@@ -10,6 +10,7 @@ export const HOST_STATE = '/dsh-flashcards/state';
 export const HOST_SETTINGS = '/dsh-flashcards/settings';
 export const HOST_SOURCES = '/dsh-flashcards/sources';
 export const HOST_IMAGE = '/dsh-flashcards/image';
+export const HOST_BOARD_OCR = '/dsh-flashcards/board-ocr';
 export const KATEX_CSS = '/dsh-flashcards/vendor/katex/katex.min.css';
 export const KATEX_JS = '/dsh-flashcards/vendor/katex/katex.min.js';
 export const VERSION = __PACKAGE_VERSION__;

@@ -97,6 +97,16 @@ Sem funções nomeadas.
 | `apply` | 71-152 | `ctx: PluginContext, config: unknown = {}` | Ponto de entrada do plugin no host do DSH. Monta a loja, as preferencias, a |
 | `refreshThemeCache` | 101-116 | `none` | Função auxiliar `refreshThemeCache`. |
 
+### `ocr-quadro.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `ErroOcr.constructor` | 18-21 | `codigo: CodigoErroOcr, message: string, options?: { cause?: unknown }` | Função auxiliar `ErroOcr.constructor`. |
+| `decodificarPngDoQuadro` | 34-56 | `data: unknown, maxBytes: number = MAX_IMAGE_BYTES` | Decodifica a imagem enviada pelo painel, aceitando só PNG. |
+| `executarTesseractPadrao` | 66-124 | `png: Buffer, timeoutMs: number` | Roda o Tesseract sobre a imagem pela entrada padrão, sem gravar arquivo. |
+| `encerrar` | 79-85 | `erro: ErroOcr \| null, texto?: string` | Função auxiliar `encerrar`. |
+| `reconhecerTextoDoQuadro` | 134-155 | `png: Buffer, executor: ExecutorOcr = executarTesseractPadrao, timeoutMs: number = config.boardOcr.timeoutSeconds * 1000` | Reconhece a escrita da imagem e devolve o texto limpo e limitado. |
+
 ### `paths.ts`
 
 | Function | Lines | Parameters | Description |
@@ -149,9 +159,9 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `parseRequestUrl` | 42-48 | `req: IncomingMessage` | Função auxiliar `parseRequestUrl`. |
-| `createHandler` | 58-246 | `{ store, settings, guard = null, onStateSaved = null, imagesDir = null, vendorDir = null, dataDir = null, simuladoStore = null, }: CreateHandlerDeps` | Uma rota estreita, so de leitura e escrita do estado e do modo. O cliente |
-| `handler` | 68-245 | `req, res` | Função auxiliar `handler`. |
+| `parseRequestUrl` | 49-55 | `req: IncomingMessage` | Função auxiliar `parseRequestUrl`. |
+| `createHandler` | 65-298 | `{ store, settings, guard = null, onStateSaved = null, imagesDir = null, vendorDir = null, dataDir = null, simuladoStore = null, boardOcrExecutor = null, }: CreateHandlerDeps` | Uma rota estreita, so de leitura e escrita do estado e do modo. O cliente |
+| `handler` | 76-297 | `req, res` | Função auxiliar `handler`. |
 
 ### `settings-patch.ts`
 
