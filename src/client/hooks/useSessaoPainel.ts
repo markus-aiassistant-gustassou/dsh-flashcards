@@ -74,7 +74,7 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
   const miniAtualRef = React.useRef<SimuladoState | null>(sim.simulado);
   const miniMinimizadoRef = React.useRef(sim.minimizado);
   const customAtualRef = React.useRef({ id: '', aberto: false, minimizado: false, tentativa: custom.tentativa });
-  const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
+  const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado, enunciadoFixo: quadro.enunciadoFixo, enunciadoAlturaMaxima: quadro.enunciadoAlturaMaxima });
   const ultimoMiniRef = React.useRef<string | null>(null);
   const ultimoCustomRef = React.useRef<string | null>(null);
   const ultimaPrefsRef = React.useRef<string | null>(null);
@@ -89,7 +89,7 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
     minimizado: custom.minimizado,
     tentativa: custom.tentativa,
   };
-  prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado };
+  prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado, enunciadoFixo: quadro.enunciadoFixo, enunciadoAlturaMaxima: quadro.enunciadoAlturaMaxima };
 
   const agendarEnvio = (doc: SessaoPainelDocumento): void => {
     if (envioTimerRef.current !== null) clearTimeout(envioTimerRef.current);
@@ -127,6 +127,8 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
       ferramenta: prefsAtualRef.current.ferramenta,
       minimizado: prefsAtualRef.current.minimizado,
       limparAoTrocar: false,
+      enunciadoFixo: prefsAtualRef.current.enunciadoFixo,
+      enunciadoAlturaMaxima: prefsAtualRef.current.enunciadoAlturaMaxima,
       textoReconhecido: '',
       tracos: [],
     };
@@ -180,15 +182,15 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
   }, [custom.tentativa, custom.aberto, custom.minimizado, custom.simulado ? custom.simulado.id : '']);
 
   React.useEffect(() => {
-    const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
+    const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado, enunciadoFixo: quadro.enunciadoFixo, enunciadoAlturaMaxima: quadro.enunciadoAlturaMaxima });
     if (ultimaPrefsRef.current === assinatura) return undefined;
     const primeiro = ultimaPrefsRef.current === null;
     ultimaPrefsRef.current = assinatura;
     if (primeiro) return undefined;
     prefsSujaRef.current = true;
-    salvarQuadro({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
+    salvarQuadro({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado, enunciadoFixo: quadro.enunciadoFixo, enunciadoAlturaMaxima: quadro.enunciadoAlturaMaxima });
     return undefined;
-  }, [quadro.aberto, quadro.cor, quadro.ferramenta, quadro.minimizado]);
+  }, [quadro.aberto, quadro.cor, quadro.ferramenta, quadro.minimizado, quadro.enunciadoFixo, quadro.enunciadoAlturaMaxima]);
 
   React.useEffect(() => {
     let cancelado = false;
@@ -216,7 +218,7 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
           const secQuadro = remoto.quadro;
           if (secQuadro) {
             if (secQuadro.salvoEm > (inicial?.quadro?.salvoEm ?? '') && !prefsSujaRef.current) {
-              quadro.restaurar({ aberto: secQuadro.aberto, cor: secQuadro.cor, ferramenta: secQuadro.ferramenta, minimizado: secQuadro.minimizado });
+              quadro.restaurar({ aberto: secQuadro.aberto, cor: secQuadro.cor, ferramenta: secQuadro.ferramenta, minimizado: secQuadro.minimizado, enunciadoFixo: secQuadro.enunciadoFixo, enunciadoAlturaMaxima: secQuadro.enunciadoAlturaMaxima });
             }
             setQuadroRemoto(secQuadro);
           }
@@ -255,6 +257,8 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
         ferramenta: prefsAtualRef.current.ferramenta,
         minimizado: prefsAtualRef.current.minimizado,
         limparAoTrocar: false,
+        enunciadoFixo: prefsAtualRef.current.enunciadoFixo,
+        enunciadoAlturaMaxima: prefsAtualRef.current.enunciadoAlturaMaxima,
         textoReconhecido: '',
         tracos: [],
       };
@@ -264,6 +268,8 @@ export function useSessaoPainel(options: UseSessaoPainelOptions): SessaoPainelSt
         cor: prefsAtualRef.current.cor,
         ferramenta: prefsAtualRef.current.ferramenta,
         minimizado: prefsAtualRef.current.minimizado,
+        enunciadoFixo: prefsAtualRef.current.enunciadoFixo,
+        enunciadoAlturaMaxima: prefsAtualRef.current.enunciadoAlturaMaxima,
         salvoEm: agora(),
       });
       enviarDocumento(doc, true);

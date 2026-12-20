@@ -152,6 +152,13 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `enunciado-ativo.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `cartao` | 7-20 | `parcial: Partial<Flashcard>` | Função auxiliar `cartao`. |
+| `entrada` | 45-59 | `parcial: Partial<EntradaEnunciadoAtivo>` | Função auxiliar `entrada`. |
+
 ### `host-sources.test.ts`
 
 | Function | Lines | Parameters | Description |
@@ -195,17 +202,17 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `mesmoDeps` | 34-41 | `anterior: readonly unknown[] \| undefined, atual: readonly unknown[] \| undefined` | Função auxiliar `mesmoDeps`. |
-| `criarHarness` | 59-158 | `none` | React mínimo com efeitos para observar a limpeza sem depender do painel inteiro. |
-| `createElement` | 67-69 | `type: unknown, props: Record<string, unknown> \| null, ...children: unknown[]` | Função auxiliar `createElement`. |
-| `useState` | 70-91 | `initial: unknown` | Função auxiliar `useState`. |
-| `useRef` | 92-102 | `initial: unknown` | Função auxiliar `useRef`. |
-| `useEffect` | 103-123 | `effect: () => unknown, deps?: readonly unknown[]` | Função auxiliar `useEffect`. |
-| `render` | 126-144 | `props: Record<string, unknown>` | Função auxiliar `render`. |
-| `atualizarProps` | 146-148 | `parciais: Record<string, unknown>` | Função auxiliar `atualizarProps`. |
-| `agir` | 150-155 | `acao: (elemento: ElementoFalso) => void` | Função auxiliar `agir`. |
-| `montarQuadro` | 160-164 | `none` | Função auxiliar `montarQuadro`. |
-| `adicionarTraco` | 166-173 | `harness: ReturnType<typeof montarQuadro>` | Função auxiliar `adicionarTraco`. |
-| `sessaoQuadro` | 232-244 | `parcial: Record<string, unknown>` | Função auxiliar `sessaoQuadro`. |
+| `criarHarness` | 61-160 | `none` | React mínimo com efeitos para observar a limpeza sem depender do painel inteiro. |
+| `createElement` | 69-71 | `type: unknown, props: Record<string, unknown> \| null, ...children: unknown[]` | Função auxiliar `createElement`. |
+| `useState` | 72-93 | `initial: unknown` | Função auxiliar `useState`. |
+| `useRef` | 94-104 | `initial: unknown` | Função auxiliar `useRef`. |
+| `useEffect` | 105-125 | `effect: () => unknown, deps?: readonly unknown[]` | Função auxiliar `useEffect`. |
+| `render` | 128-146 | `props: Record<string, unknown>` | Função auxiliar `render`. |
+| `atualizarProps` | 148-150 | `parciais: Record<string, unknown>` | Função auxiliar `atualizarProps`. |
+| `agir` | 152-157 | `acao: (elemento: ElementoFalso) => void` | Função auxiliar `agir`. |
+| `montarQuadro` | 162-166 | `none` | Função auxiliar `montarQuadro`. |
+| `adicionarTraco` | 168-175 | `harness: ReturnType<typeof montarQuadro>` | Função auxiliar `adicionarTraco`. |
+| `sessaoQuadro` | 234-248 | `parcial: Record<string, unknown>` | Função auxiliar `sessaoQuadro`. |
 
 ### `quadro.test.ts`
 
@@ -229,6 +236,14 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `estadoTudoEmDia` | 18-24 | `extras: Record<string, unknown> = {}` | Função auxiliar `estadoTudoEmDia`. |
+
+### `render-enunciado-fixo.test.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `montarComQuadro` | 13-15 | `none` | Função auxiliar `montarComQuadro`. |
+| `faixasDoEnunciado` | 49-51 | `arvore: unknown` | Função auxiliar `faixasDoEnunciado`. |
+| `estadoComImagem` | 53-73 | `none` | Função auxiliar `estadoComImagem`. |
 
 ### `render-explanations-lacunas.test.ts`
 
@@ -283,10 +298,10 @@ Sem funções nomeadas.
 | --- | --- | --- | --- |
 | `montarComQuadro` | 14-16 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
 | `ordemDosMarcadores` | 19-31 | `no: unknown, marcadores: string[] = []` | Textos e o canvas na ordem em que aparecem na árvore, para fixar a posição de cada fileira. |
-| `posicao` | 123-123 | `marcador: string` | Função auxiliar `posicao`. |
-| `preventDefault` | 212-212 | `none` | Função auxiliar `preventDefault`. |
-| `getBoundingClientRect` | 214-214 | `none` | Função auxiliar `getBoundingClientRect`. |
-| `setPointerCapture` | 215-215 | `none` | Função auxiliar `setPointerCapture`. |
+| `posicao` | 140-140 | `marcador: string` | Função auxiliar `posicao`. |
+| `preventDefault` | 229-229 | `none` | Função auxiliar `preventDefault`. |
+| `getBoundingClientRect` | 231-231 | `none` | Função auxiliar `getBoundingClientRect`. |
+| `setPointerCapture` | 232-232 | `none` | Função auxiliar `setPointerCapture`. |
 
 ### `render-simulado-custom.test.ts`
 

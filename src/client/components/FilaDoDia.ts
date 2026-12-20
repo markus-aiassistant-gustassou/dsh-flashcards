@@ -53,6 +53,7 @@ export interface FilaDoDiaProps {
   aoPedirAjuda: () => void;
   quadroAberto: boolean;
   alternarQuadro: () => void;
+  ocultarEnunciado?: boolean;
   t?: Translator;
 }
 
@@ -65,7 +66,7 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
     alternativaSelecionada, selecionarAlternativa,
     answer, snooze, startSmallCard, explicacoes, explicacaoRef, cartaoRef, zone,
     lacunasVisiveis, setLacunasVisiveis, enviando, aoPedirAjuda,
-    quadroAberto, alternarQuadro,
+    quadroAberto, alternarQuadro, ocultarEnunciado,
   } = props;
   const t = typeof props.t === 'function' ? props.t : defaultT;
   const EXTRA_STEP = config.daily.extraStep;
@@ -241,7 +242,7 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
     corpo = h('div', { ref: cartaoRef, style: estilos.caixa },
       h('div', { style: estilos.meta }, current.materia + ' · ' + current.numero + marca + marcaMotivo + marcaVariacao),
       h('div', { style: estilos.tag }, current.tag || defaultTag(current.materia, current.tema)),
-      h(ImagemDoCartao, { imagem: current.imagem, t }),
+      ocultarEnunciado ? null : h(ImagemDoCartao, { imagem: current.imagem, t }),
       variantes.length > 0
         ? h('div', { style: { ...estilos.muted, marginBottom: '8px' } },
             t('variationsListPrefix') + variantes
@@ -251,7 +252,7 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
               .join(', '))
         : null,
       avisoEmpacado,
-      h('div', { style: estilos.pergunta }, t('writeOnPaper'),
+      ocultarEnunciado ? null : h('div', { style: estilos.pergunta }, t('writeOnPaper'),
         ...trechosDoEnunciado(current.pergunta, katex, lacunasVisiveis || revealed, 'dia')),
       alternativas
         ? h(AlternativasDaQuestao, {

@@ -69,6 +69,13 @@
 | `alterarTexto` | 33-35 | `indice: number, valor: string` | Função auxiliar `alterarTexto`. |
 | `remover` | 37-44 | `indice: number` | Função auxiliar `remover`. |
 
+### `EnunciadoFixo.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `EnunciadoFixo` | 30-70 | `props: EnunciadoFixoProps` | Faixa do enunciado da questão ativa, com a mesma caixa nos dois estados: |
+| `AreaDoEnunciado` | 87-109 | `props: AreaDoEnunciadoProps` | Moldura pai da faixa, da questão ativa e do quadro. Por ser a caixa pai |
+
 ### `Ferramentas.ts`
 
 | Function | Lines | Parameters | Description |
@@ -79,7 +86,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `FilaDoDia` | 59-276 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
+| `FilaDoDia` | 60-277 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
 
 ### `Fontes.ts`
 
@@ -105,6 +112,13 @@
 | --- | --- | --- | --- |
 | `MeusCartoes` | 16-36 | `props: MeusCartoesProps` | Função auxiliar `MeusCartoes`. |
 
+### `ModaisDeConfirmacao.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `ModaisDeConfirmacao` | 19-44 | `props: ModaisDeConfirmacaoProps` | Modais de confirmação de remover cartão e de fundir temas, no fim do painel. |
+| `rodape` | 22-25 | `aoFechar: () => void, aoConfirmar: () => void, rotuloConfirmar: string` | Função auxiliar `rodape`. |
+
 ### `Modo.ts`
 
 | Function | Lines | Parameters | Description |
@@ -121,29 +135,29 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `QuadroDaSessao` | 36-155 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
-| `aoSair` | 89-98 | `none` | Função auxiliar `aoSair`. |
-| `adicionarTraco` | 105-108 | `traco: TracoDoQuadro` | Função auxiliar `adicionarTraco`. |
-| `desfazerTraco` | 109-112 | `none` | Função auxiliar `desfazerTraco`. |
-| `limparTracos` | 113-116 | `none` | Função auxiliar `limparTracos`. |
-| `alterarTexto` | 117-120 | `texto: string` | Função auxiliar `alterarTexto`. |
+| `QuadroDaSessao` | 38-159 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
+| `aoSair` | 91-100 | `none` | Função auxiliar `aoSair`. |
+| `adicionarTraco` | 107-110 | `traco: TracoDoQuadro` | Função auxiliar `adicionarTraco`. |
+| `desfazerTraco` | 111-114 | `none` | Função auxiliar `desfazerTraco`. |
+| `limparTracos` | 115-118 | `none` | Função auxiliar `limparTracos`. |
+| `alterarTexto` | 119-122 | `texto: string` | Função auxiliar `alterarTexto`. |
 
 ### `QuadroDeAnotacoes.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `resolverCores` | 38-57 | `canvas: HTMLCanvasElement` | Função auxiliar `resolverCores`. |
-| `desenharTraco` | 80-104 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
-| `QuadroDeAnotacoes` | 107-391 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
-| `redesenhar` | 122-142 | `none` | Função auxiliar `redesenhar`. |
-| `ajustarTamanho` | 144-172 | `none` | Função auxiliar `ajustarTamanho`. |
-| `estenderTraco` | 206-237 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
-| `iniciarTraco` | 239-257 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
-| `moverTraco` | 259-262 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
-| `terminarTraco` | 264-288 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
-| `perderCaptura` | 290-292 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
-| `converterEscrita` | 294-305 | `none` | Função auxiliar `converterEscrita`. |
-| `criarCanvas` | 297-297 | `none` | Função auxiliar `criarCanvas`. |
+| `desenharTraco` | 82-106 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
+| `QuadroDeAnotacoes` | 109-396 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
+| `redesenhar` | 124-144 | `none` | Função auxiliar `redesenhar`. |
+| `ajustarTamanho` | 146-174 | `none` | Função auxiliar `ajustarTamanho`. |
+| `estenderTraco` | 208-239 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
+| `iniciarTraco` | 241-259 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `iniciarTraco`. |
+| `moverTraco` | 261-264 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `moverTraco`. |
+| `terminarTraco` | 266-290 | `event: ReactPointerEvent<HTMLCanvasElement>, cancelar: boolean` | Função auxiliar `terminarTraco`. |
+| `perderCaptura` | 292-294 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `perderCaptura`. |
+| `converterEscrita` | 296-307 | `none` | Função auxiliar `converterEscrita`. |
+| `criarCanvas` | 299-299 | `none` | Função auxiliar `criarCanvas`. |
 
 ### `ReconhecimentoDoQuadro.ts`
 
@@ -170,7 +184,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanelView` | 35-387 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
+| `RevisaoPanelView` | 38-393 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
 
 ### `RumoProva.ts`
 
@@ -182,7 +196,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoBloco` | 31-166 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
+| `SimuladoBloco` | 32-167 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
 
 ### `SimuladoCaixa.ts`
 
@@ -194,8 +208,8 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoCustomBloco` | 38-196 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
-| `acoesDoSimulado` | 50-64 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
+| `SimuladoCustomBloco` | 39-197 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
+| `acoesDoSimulado` | 51-65 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
 
 ### `TemaCartaoLinha.ts`
 

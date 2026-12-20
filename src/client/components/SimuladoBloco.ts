@@ -25,6 +25,7 @@ export interface SimuladoBlocoProps {
   setLacunasVisiveis: (value: boolean) => void;
   minimizado?: boolean;
   alternarMinimizado?: () => void;
+  ocultarEnunciado?: boolean;
   t?: Translator;
 }
 
@@ -122,8 +123,8 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
     ? h('div', {},
         h('div', { style: estilos.meta }, cardSimulado.materia + ' · ' + cardSimulado.numero),
         h('div', { style: estilos.tag }, cardSimulado.tag || defaultTag(cardSimulado.materia, cardSimulado.tema)),
-        h(ImagemDoCartao, { imagem: cardSimulado.imagem, t }),
-        h('div', { style: estilos.pergunta },
+        props.ocultarEnunciado ? null : h(ImagemDoCartao, { imagem: cardSimulado.imagem, t }),
+        props.ocultarEnunciado ? null : h('div', { style: estilos.pergunta },
           ...trechosDoEnunciado(cardSimulado.pergunta, katex, lacunasVisiveis || simulado.fase !== 'pergunta', 'simulado')),
         simulado.fase === 'pergunta'
           ? h('div', { style: estilos.linha },

@@ -4,6 +4,7 @@ import { getRuntime } from '../runtime.ts';
 import { estilos, FOCO_CSS } from '../styles.ts';
 import type { RevisaoPanelModel } from '../hooks/useRevisaoPanel.ts';
 import { chaveDaQuestaoAtiva } from '../lib/quadro.ts';
+import { enunciadoDaQuestaoAtiva } from '../lib/enunciado-ativo.ts';
 import { anexarTextoAExplicacao } from '../lib/reconhecimento-quadro.ts';
 import { EXPLICACAO_MAX } from '../../shared/anotacoes.ts';
 import { AvisoLocal } from './AvisoLocal.ts';
@@ -12,12 +13,14 @@ import { BlocoResultado } from './BlocoResultado.ts';
 import { Cabecalho } from './Cabecalho.ts';
 import { Constancia } from './Constancia.ts';
 import { DashboardTemas } from './DashboardTemas.ts';
+import { AreaDoEnunciado } from './EnunciadoFixo.ts';
 import { Ferramentas } from './Ferramentas.ts';
 import { FilaDoDia } from './FilaDoDia.ts';
 import { Fontes } from './Fontes.ts';
 import { Formulario } from './Formulario.ts';
 import { MeusCartoes } from './MeusCartoes.ts';
 import { Modo } from './Modo.ts';
+import { ModaisDeConfirmacao } from './ModaisDeConfirmacao.ts';
 import { PerguntasFuturas } from './PerguntasFuturas.ts';
 import { QuadroDaSessao } from './QuadroDaSessao.ts';
 import type { ResultadoUsoNaExplicacao } from './ReconhecimentoDoQuadro.ts';
@@ -53,6 +56,13 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
     },
     derived.current ? derived.current.id : '',
   );
+  const enunciadoAtivo = enunciadoDaQuestaoAtiva({
+    simulado: sim.simulado, simuladoMinimizado: sim.minimizado, customAberto,
+    customMinimizado: custom.minimizado, customSimulado: custom.simulado,
+    customTentativa: custom.tentativa, cards: derived.cards, cardDia: derived.current,
+    lacunasVisiveis: questions.lacunasVisiveis, diaRevelado: base.revealed,
+  });
+  const extrairEnunciado = quadro.aberto && !quadro.minimizado && enunciadoAtivo !== null;
 
   return h('div', { ref: refs.raizRef, 'data-flashcards-panel': '', style: estilos.raiz },
     h('style', null, FOCO_CSS),
@@ -103,6 +113,11 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
       aoFechar: () => setResultado(null),
       t,
     }),
+    h(AreaDoEnunciado, {
+      enunciado: extrairEnunciado ? enunciadoAtivo : null, katex: display.katex,
+      fixo: quadro.enunciadoFixo, alturaMaxima: quadro.enunciadoAlturaMaxima,
+      aoAlternarAlturaMaxima: () => quadro.selecionarEnunciadoAlturaMaxima(!quadro.enunciadoAlturaMaxima), t,
+    },
     sim.simulado
       ? h(SimuladoBloco, {
           simulado: sim.simulado,
@@ -118,7 +133,7 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
           setLacunasVisiveis: questions.setLacunasVisiveis,
           minimizado: sim.minimizado,
           alternarMinimizado: sim.alternarMinimizado,
-          t,
+          ocultarEnunciado: extrairEnunciado, t,
         })
       : customAberto
         ? h(SimuladoCustomBloco, {
@@ -140,7 +155,7 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
             pedirGeracaoNovo: custom.pedirGeracaoNovo,
             cancelarGeracaoNovo: custom.cancelarGeracaoNovo,
             gerarNovoSimulado: custom.gerarNovoSimulado,
-            t,
+            ocultarEnunciado: extrairEnunciado, t,
           })
         : h(FilaDoDia, {
           current: derived.current,
@@ -176,7 +191,7 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
           aoPedirAjuda: () => review.iniciarChat('ajuda', derived.current, undefined, host.workspaceRoot),
           quadroAberto: quadro.aberto,
           alternarQuadro: quadro.alternar,
-          t,
+          ocultarEnunciado: extrairEnunciado, t,
         }),
     h(QuadroDaSessao, {
       aberto: quadro.aberto,
@@ -189,6 +204,8 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
       aoSelecionarFerramenta: quadro.selecionarFerramenta,
       aoMinimizar: quadro.minimizar,
       aoExpandir: quadro.expandir,
+      enunciadoFixo: quadro.enunciadoFixo,
+      aoSelecionarEnunciadoFixo: quadro.selecionarEnunciadoFixo,
       sessaoQuadroInicial: sessao.inicialLocal?.quadro ?? null,
       sessaoQuadroRemota: sessao.quadroRemoto,
       aoSalvarSessaoQuadro: sessao.salvarQuadro,
@@ -201,7 +218,7 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
         return anexado.truncou ? 'truncado' : 'ok';
       },
       t,
-    }),
+    })),
     (sim.simulado || customAberto) ? null : h(PerguntasFuturas, {
       upcoming: derived.upcoming,
       mostrarTodasFuturas: questions.mostrarTodasFuturas,
@@ -362,26 +379,15 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
       removeCard: cardAdmin.pedirRemoveCard,
       t,
     }),
-    h(primitives.Modal, {
-      open: questions.confirmRemove !== '',
-      onClose: () => questions.setConfirmRemove(''),
-      title: t('removeCardTitle'),
-      closeLabel: t('btnClose'),
-      tone: 'warning',
-      footer: h('div', { style: { ...estilos.linha, justifyContent: 'flex-end' } },
-        h(primitives.Button, { variant: 'outline', size: 'sm', onClick: () => questions.setConfirmRemove('') }, t('btnCancel')),
-        h(primitives.Button, { variant: 'primary', size: 'sm', onClick: cardAdmin.confirmarRemoveCard }, t('btnRemoveConfirm'))),
-    }, h('p', { style: { margin: 0 } }, t('removeCardBody'))),
-    h(primitives.Modal, {
-      open: questions.mergeConfirm !== null,
-      onClose: () => questions.setMergeConfirm(null),
-      title: t('mergeModalTitle'),
-      closeLabel: t('btnClose'),
-      tone: 'warning',
-      footer: h('div', { style: { ...estilos.linha, justifyContent: 'flex-end' } },
-        h(primitives.Button, { variant: 'outline', size: 'sm', onClick: () => questions.setMergeConfirm(null) }, t('btnCancel')),
-        h(primitives.Button, { variant: 'primary', size: 'sm', onClick: themeAdmin.confirmarMescla }, t('btnMergeAction'))),
-    }, h('p', { style: { margin: 0, whiteSpace: 'pre-wrap' } }, questions.mergeConfirm
-      ? t('mergeModalBody', { from: questions.mergeConfirm.fromLabel, to: questions.mergeConfirm.intoLabel })
-      : '')));
+    h(ModaisDeConfirmacao, {
+      removerAberto: questions.confirmRemove !== '',
+      aoFecharRemover: () => questions.setConfirmRemove(''),
+      aoConfirmarRemover: cardAdmin.confirmarRemoveCard,
+      fundirAberto: questions.mergeConfirm !== null,
+      fundirDe: questions.mergeConfirm ? questions.mergeConfirm.fromLabel : '',
+      fundirPara: questions.mergeConfirm ? questions.mergeConfirm.intoLabel : '',
+      aoFecharFundir: () => questions.setMergeConfirm(null),
+      aoConfirmarFundir: themeAdmin.confirmarMescla,
+      t,
+    }));
 }

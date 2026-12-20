@@ -51,6 +51,8 @@ const BASE_PROPS = {
   aoSelecionarFerramenta: () => {},
   aoMinimizar: () => {},
   aoExpandir: () => {},
+  enunciadoFixo: true,
+  aoSelecionarEnunciadoFixo: () => {},
 };
 
 const Componente = QuadroDaSessao as unknown as (props: Record<string, unknown>) => ElementoFalso | null;
@@ -237,6 +239,8 @@ function sessaoQuadro(parcial: Record<string, unknown>) {
     cor: 'tinta',
     ferramenta: 'escrever',
     limparAoTrocar: false,
+    enunciadoFixo: true,
+    enunciadoAlturaMaxima: false,
     textoReconhecido: '',
     tracos: [TRACO_SALVO],
     ...parcial,

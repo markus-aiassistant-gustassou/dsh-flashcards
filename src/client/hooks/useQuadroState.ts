@@ -9,6 +9,8 @@ export interface QuadroInicial {
   readonly cor: CorDoQuadro;
   readonly ferramenta: FerramentaDoQuadro;
   readonly minimizado: boolean;
+  readonly enunciadoFixo?: boolean;
+  readonly enunciadoAlturaMaxima?: boolean;
 }
 
 export interface QuadroPanelState {
@@ -21,6 +23,10 @@ export interface QuadroPanelState {
   minimizado: boolean;
   minimizar: () => void;
   expandir: () => void;
+  enunciadoFixo: boolean;
+  selecionarEnunciadoFixo: (valor: boolean) => void;
+  enunciadoAlturaMaxima: boolean;
+  selecionarEnunciadoAlturaMaxima: (valor: boolean) => void;
   restaurar: (inicial: QuadroInicial) => void;
 }
 
@@ -31,6 +37,8 @@ export function useQuadroState(inicial: QuadroInicial | null = null): QuadroPane
   const [cor, setCor] = React.useState<CorDoQuadro>(inicial?.cor ?? 'tinta');
   const [ferramenta, setFerramenta] = React.useState<FerramentaDoQuadro>(inicial?.ferramenta ?? 'escrever');
   const [minimizado, setMinimizado] = React.useState(inicial?.minimizado ?? false);
+  const [enunciadoFixo, setEnunciadoFixo] = React.useState(inicial?.enunciadoFixo ?? true);
+  const [enunciadoAlturaMaxima, setEnunciadoAlturaMaxima] = React.useState(inicial?.enunciadoAlturaMaxima ?? false);
   return {
     aberto,
     alternar: () => {
@@ -47,11 +55,17 @@ export function useQuadroState(inicial: QuadroInicial | null = null): QuadroPane
       setMinimizado(false);
       setAberto(true);
     },
+    enunciadoFixo,
+    selecionarEnunciadoFixo: (valor) => setEnunciadoFixo(valor),
+    enunciadoAlturaMaxima,
+    selecionarEnunciadoAlturaMaxima: (valor) => setEnunciadoAlturaMaxima(valor),
     restaurar: (salvo) => {
       setAberto(salvo.aberto);
       setCor(salvo.cor);
       setFerramenta(salvo.ferramenta);
       setMinimizado(salvo.minimizado);
+      setEnunciadoFixo(salvo.enunciadoFixo ?? true);
+      setEnunciadoAlturaMaxima(salvo.enunciadoAlturaMaxima ?? false);
     },
   };
 }

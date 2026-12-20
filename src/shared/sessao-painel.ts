@@ -110,6 +110,8 @@ export interface SecaoQuadroSessao {
   readonly ferramenta: FerramentaQuadroSalva;
   readonly minimizado: boolean;
   readonly limparAoTrocar: boolean;
+  readonly enunciadoFixo: boolean;
+  readonly enunciadoAlturaMaxima: boolean;
   readonly textoReconhecido: string;
   readonly tracos: readonly TracoSalvo[];
 }
@@ -133,6 +135,8 @@ export interface CamposSessaoQuadro {
   readonly ferramenta?: FerramentaQuadroSalva;
   readonly minimizado?: boolean;
   readonly limparAoTrocar?: boolean;
+  readonly enunciadoFixo?: boolean;
+  readonly enunciadoAlturaMaxima?: boolean;
   readonly textoReconhecido?: string;
   readonly tracos?: readonly TracoSalvo[];
 }
@@ -278,6 +282,8 @@ function normalizarSecaoQuadro(bruto: unknown, limites: LimitesSessao): SecaoQua
     ferramenta: (typeof bruto.ferramenta === 'string' && FERRAMENTAS_QUADRO.has(bruto.ferramenta) ? bruto.ferramenta : 'escrever') as FerramentaQuadroSalva,
     minimizado: bruto.minimizado === true,
     limparAoTrocar: bruto.limparAoTrocar === true,
+    enunciadoFixo: bruto.enunciadoFixo !== false,
+    enunciadoAlturaMaxima: bruto.enunciadoAlturaMaxima === true,
     textoReconhecido: textoDe(bruto.textoReconhecido).slice(0, limites.maxTextoReconhecido),
     tracos: normalizarTracos(bruto.tracos, limites),
   };

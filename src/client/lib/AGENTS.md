@@ -45,6 +45,12 @@ Sem funções nomeadas.
 | `messageOf` | 37-39 | `value: unknown` | Função auxiliar `messageOf`. |
 | `abrirConversa` | 45-87 | `{ sessions, uiWorkspace, workspaces, cwd, texto, t = defaultT, }: AbrirConversaOptions` | Cria a conversa, manda o texto como mensagem da pessoa e abre a Conversa. |
 
+### `enunciado-ativo.ts`
+
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `enunciadoDaQuestaoAtiva` | 32-65 | `entrada: EntradaEnunciadoAtivo` | Identifica o enunciado da questão ativa com as mesmas regras de lacuna |
+
 ### `errors.ts`
 
 | Function | Lines | Parameters | Description |

@@ -66,6 +66,8 @@ export interface QuadroDeAnotacoesProps {
   aoDesfazer: () => void;
   aoLimpar: () => void;
   aoMinimizar: () => void;
+  enunciadoFixo: boolean;
+  aoSelecionarEnunciadoFixo: (valor: boolean) => void;
   limparAoTrocar: boolean;
   aoAlterarLimparAoTrocar: (valor: boolean) => void;
   reconhecimentoStatus?: StatusReconhecimento;
@@ -327,6 +329,9 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
       }),
       botaoAlternancia(t('boardClearOnQuestionChange'), props.limparAoTrocar, () => {
         props.aoAlterarLimparAoTrocar(!props.limparAoTrocar);
+      }),
+      botaoAlternancia(t('boardFixedPrompt'), props.enunciadoFixo, () => {
+        props.aoSelecionarEnunciadoFixo(!props.enunciadoFixo);
       }),
       botaoClaro(t('btnBoardUndo'), props.aoDesfazer),
       botaoClaro(t('btnBoardClear'), props.aoLimpar),

@@ -21,6 +21,8 @@ export interface QuadroDaSessaoProps {
   aoSelecionarFerramenta: (ferramenta: FerramentaDoQuadro) => void;
   aoMinimizar: () => void;
   aoExpandir: () => void;
+  enunciadoFixo: boolean;
+  aoSelecionarEnunciadoFixo: (valor: boolean) => void;
   aoUsarTextoNaExplicacao?: (texto: string) => ResultadoUsoNaExplicacao;
   sessaoQuadroInicial?: SecaoQuadroSessao | null;
   sessaoQuadroRemota?: SecaoQuadroSessao | null;
@@ -142,6 +144,8 @@ export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null 
     aoDesfazer: desfazerTraco,
     aoLimpar: limparTracos,
     aoMinimizar: props.aoMinimizar,
+    enunciadoFixo: props.enunciadoFixo,
+    aoSelecionarEnunciadoFixo: props.aoSelecionarEnunciadoFixo,
     limparAoTrocar,
     aoAlterarLimparAoTrocar: setLimparAoTrocar,
     reconhecimentoStatus: reconhecimento.status,

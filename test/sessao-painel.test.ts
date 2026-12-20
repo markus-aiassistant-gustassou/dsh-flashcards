@@ -129,6 +129,42 @@ test('os tetos de traços cortam a cópia em vez de deixar crescer', () => {
   assert.equal(total, 5, 'no máximo cinco pontos no total');
 });
 
+test('retrato antigo sem os campos novos nasce com enunciado fixo ligado e altura inteira', () => {
+  const doc = normalizeSessaoPainel({
+    quadro: {
+      salvoEm: '2026-12-19T12:00:00.000Z',
+      chaveQuestao: 'dia:q1',
+      aberto: true,
+      cor: 'tinta',
+      ferramenta: 'escrever',
+      limparAoTrocar: false,
+      textoReconhecido: '',
+      tracos: [],
+    },
+  }, LIMITES);
+  assert.equal(doc.quadro?.enunciadoFixo, true, 'sem o campo, o enunciado fixo nasce ligado');
+  assert.equal(doc.quadro?.enunciadoAlturaMaxima, false, 'sem o campo, a altura nasce inteira');
+});
+
+test('enunciado fixo desligado e altura máxima são preservados quando gravados', () => {
+  const doc = normalizeSessaoPainel({
+    quadro: {
+      salvoEm: '2026-12-19T12:00:00.000Z',
+      chaveQuestao: 'dia:q1',
+      aberto: true,
+      cor: 'tinta',
+      ferramenta: 'escrever',
+      limparAoTrocar: false,
+      enunciadoFixo: false,
+      enunciadoAlturaMaxima: true,
+      textoReconhecido: '',
+      tracos: [],
+    },
+  }, LIMITES);
+  assert.equal(doc.quadro?.enunciadoFixo, false);
+  assert.equal(doc.quadro?.enunciadoAlturaMaxima, true);
+});
+
 test('minimizado é preservado quando verdadeiro e falso nos outros casos', () => {
   const brutoMini = miniBruto(0);
   (brutoMini as unknown as Record<string, unknown>).minimizado = true;

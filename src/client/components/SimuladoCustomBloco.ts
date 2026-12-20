@@ -27,6 +27,7 @@ export interface SimuladoCustomBlocoProps {
   pedirGeracaoNovo?: () => void;
   cancelarGeracaoNovo?: () => void;
   gerarNovoSimulado?: () => void;
+  ocultarEnunciado?: boolean;
   t?: Translator;
 }
 
@@ -157,7 +158,7 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
       total: simulado.questoes.length,
     })),
     acoesDoSimulado(tentativa.respostas.length > 0),
-    h('div', { style: estilos.pergunta }, ...renderizarTexto(questao.enunciado, katex)),
+    props.ocultarEnunciado ? null : h('div', { style: estilos.pergunta }, ...renderizarTexto(questao.enunciado, katex)),
     h(AlternativasDaQuestao, {
       alternativas: questao.alternativas,
       correta: questao.correta,

@@ -20,6 +20,9 @@ export const FOCO_CSS = '[data-flashcards-panel] button:focus-visible,'
   + '[data-flashcards-panel] [data-quadro-rolagem]:focus-visible{'
   + 'outline:2px solid var(--dsw-alias-state-business-primary);'
   + 'outline-offset:2px;}'
+  + '[data-flashcards-panel] [data-enunciado-fixo-rolagem]:focus-visible{'
+  + 'outline:2px solid var(--dsw-alias-state-business-primary);'
+  + 'outline-offset:2px;}'
   + '.fc-input{display:flex;width:100%;box-sizing:border-box;}'
   + '.fc-input>input{width:100%;min-width:0;}'
   + '[data-plugin-settings] button:focus-visible,[data-plugin-settings] input:focus-visible,'
@@ -55,6 +58,14 @@ export const estilos = {
   muted: { color: MUTED, fontSize: '12px' },
   meta: { fontSize: '13px', marginBottom: '10px' },
   pergunta: { fontSize: '14px', lineHeight: 1.5, marginBottom: '12px', whiteSpace: 'pre-wrap' },
+  enunciadoFixo: {
+    background: 'var(--dsw-alias-bg-layer-1)',
+    border: BORDA,
+    borderRadius: '10px',
+    padding: '12px 14px',
+    marginTop: '12px',
+    boxSizing: 'border-box',
+  },
   lacuna: {
     display: 'inline-block',
     minWidth: '2.6em',

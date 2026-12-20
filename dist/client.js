@@ -2423,6 +2423,10 @@
     boardColorGreen: "Green",
     boardToolWrite: "Write",
     boardMinimize: "Minimize",
+    boardFixedPrompt: "Fixed prompt",
+    boardPromptLimitHeight: "Limit height",
+    boardPromptShowAll: "Show all",
+    boardFixedPromptRegion: "Question prompt, height limited",
     btnBoardUndo: "Undo",
     btnBoardClear: "Clear board",
     boardUnsupported: "This browser cannot draw on the board.",
@@ -2995,6 +2999,10 @@
     boardColorGreen: "Verde",
     boardToolWrite: "Escribir",
     boardMinimize: "Minimizar",
+    boardFixedPrompt: "Enunciado fijo",
+    boardPromptLimitHeight: "Limitar altura",
+    boardPromptShowAll: "Mostrar entero",
+    boardFixedPromptRegion: "Enunciado de la pregunta, con altura limitada",
     btnBoardUndo: "Deshacer",
     btnBoardClear: "Limpiar pizarr\xF3n",
     boardUnsupported: "Este navegador no permite dibujar en el pizarr\xF3n.",
@@ -3567,6 +3575,10 @@
     boardColorGreen: "Verde",
     boardToolWrite: "Escrever",
     boardMinimize: "Minimizar",
+    boardFixedPrompt: "Enunciado fixo",
+    boardPromptLimitHeight: "Limitar altura",
+    boardPromptShowAll: "Mostrar inteiro",
+    boardFixedPromptRegion: "Enunciado da quest\xE3o, com altura limitada",
     btnBoardUndo: "Desfazer",
     btnBoardClear: "Limpar quadro",
     boardUnsupported: "Este navegador n\xE3o permite desenhar no quadro.",
@@ -4139,6 +4151,10 @@
     boardColorGreen: "\u7EFF\u8272",
     boardToolWrite: "\u4E66\u5199",
     boardMinimize: "\u6700\u5C0F\u5316",
+    boardFixedPrompt: "\u56FA\u5B9A\u9898\u5E72",
+    boardPromptLimitHeight: "\u9650\u5236\u9AD8\u5EA6",
+    boardPromptShowAll: "\u5168\u90E8\u663E\u793A",
+    boardFixedPromptRegion: "\u9898\u76EE\u9898\u5E72,\u9AD8\u5EA6\u53D7\u9650",
     btnBoardUndo: "\u64A4\u9500",
     btnBoardClear: "\u6E05\u7A7A\u753B\u677F",
     boardUnsupported: "\u6B64\u6D4F\u89C8\u5668\u65E0\u6CD5\u5728\u753B\u677F\u4E0A\u7ED8\u56FE\u3002",
@@ -5513,7 +5529,7 @@
   var AMBAR = "var(--dsw-alias-state-warn-primary)";
   var AMBAR_TEXTO = "var(--dsw-alias-state-warn-label)";
   var VERMELHO = "var(--dsw-alias-state-error-primary)";
-  var FOCO_CSS = "[data-flashcards-panel] button:focus-visible,[data-flashcards-panel] input:focus-visible,[data-flashcards-panel] textarea:focus-visible,[data-flashcards-panel] a:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}[data-flashcards-panel] [data-quadro-rolagem]:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}.fc-input{display:flex;width:100%;box-sizing:border-box;}.fc-input>input{width:100%;min-width:0;}[data-plugin-settings] button:focus-visible,[data-plugin-settings] input:focus-visible,[data-plugin-settings] textarea:focus-visible,[data-plugin-settings] a:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}";
+  var FOCO_CSS = "[data-flashcards-panel] button:focus-visible,[data-flashcards-panel] input:focus-visible,[data-flashcards-panel] textarea:focus-visible,[data-flashcards-panel] a:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}[data-flashcards-panel] [data-quadro-rolagem]:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}[data-flashcards-panel] [data-enunciado-fixo-rolagem]:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}.fc-input{display:flex;width:100%;box-sizing:border-box;}.fc-input>input{width:100%;min-width:0;}[data-plugin-settings] button:focus-visible,[data-plugin-settings] input:focus-visible,[data-plugin-settings] textarea:focus-visible,[data-plugin-settings] a:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px;}";
   var estilos = {
     // O painel precisa rolar por conta propria: a coluna do DSH tem
     // overflow escondido, entao sem height e overflow aqui o conteudo que
@@ -5543,6 +5559,14 @@
     muted: { color: MUTED, fontSize: "12px" },
     meta: { fontSize: "13px", marginBottom: "10px" },
     pergunta: { fontSize: "14px", lineHeight: 1.5, marginBottom: "12px", whiteSpace: "pre-wrap" },
+    enunciadoFixo: {
+      background: "var(--dsw-alias-bg-layer-1)",
+      border: BORDA,
+      borderRadius: "10px",
+      padding: "12px 14px",
+      marginTop: "12px",
+      boxSizing: "border-box"
+    },
     lacuna: {
       display: "inline-block",
       minWidth: "2.6em",
@@ -8799,6 +8823,8 @@
     const [cor, setCor] = React.useState(inicial?.cor ?? "tinta");
     const [ferramenta, setFerramenta] = React.useState(inicial?.ferramenta ?? "escrever");
     const [minimizado, setMinimizado] = React.useState(inicial?.minimizado ?? false);
+    const [enunciadoFixo, setEnunciadoFixo] = React.useState(inicial?.enunciadoFixo ?? true);
+    const [enunciadoAlturaMaxima, setEnunciadoAlturaMaxima] = React.useState(inicial?.enunciadoAlturaMaxima ?? false);
     return {
       aberto,
       alternar: () => {
@@ -8815,11 +8841,17 @@
         setMinimizado(false);
         setAberto(true);
       },
+      enunciadoFixo,
+      selecionarEnunciadoFixo: (valor) => setEnunciadoFixo(valor),
+      enunciadoAlturaMaxima,
+      selecionarEnunciadoAlturaMaxima: (valor) => setEnunciadoAlturaMaxima(valor),
       restaurar: (salvo) => {
         setAberto(salvo.aberto);
         setCor(salvo.cor);
         setFerramenta(salvo.ferramenta);
         setMinimizado(salvo.minimizado);
+        setEnunciadoFixo(salvo.enunciadoFixo ?? true);
+        setEnunciadoAlturaMaxima(salvo.enunciadoAlturaMaxima ?? false);
       }
     };
   }
@@ -9028,6 +9060,8 @@
       ferramenta: typeof bruto.ferramenta === "string" && FERRAMENTAS_QUADRO.has(bruto.ferramenta) ? bruto.ferramenta : "escrever",
       minimizado: bruto.minimizado === true,
       limparAoTrocar: bruto.limparAoTrocar === true,
+      enunciadoFixo: bruto.enunciadoFixo !== false,
+      enunciadoAlturaMaxima: bruto.enunciadoAlturaMaxima === true,
       textoReconhecido: textoDe(bruto.textoReconhecido).slice(0, limites.maxTextoReconhecido),
       tracos: normalizarTracos(bruto.tracos, limites)
     };
@@ -9127,7 +9161,7 @@
     const miniAtualRef = React.useRef(sim.simulado);
     const miniMinimizadoRef = React.useRef(sim.minimizado);
     const customAtualRef = React.useRef({ id: "", aberto: false, minimizado: false, tentativa: custom.tentativa });
-    const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
+    const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado, enunciadoFixo: quadro.enunciadoFixo, enunciadoAlturaMaxima: quadro.enunciadoAlturaMaxima });
     const ultimoMiniRef = React.useRef(null);
     const ultimoCustomRef = React.useRef(null);
     const ultimaPrefsRef = React.useRef(null);
@@ -9142,7 +9176,7 @@
       minimizado: custom.minimizado,
       tentativa: custom.tentativa
     };
-    prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado };
+    prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado, enunciadoFixo: quadro.enunciadoFixo, enunciadoAlturaMaxima: quadro.enunciadoAlturaMaxima };
     const agendarEnvio = (doc) => {
       if (envioTimerRef.current !== null) clearTimeout(envioTimerRef.current);
       envioTimerRef.current = setTimeout(() => {
@@ -9176,6 +9210,8 @@
         ferramenta: prefsAtualRef.current.ferramenta,
         minimizado: prefsAtualRef.current.minimizado,
         limparAoTrocar: false,
+        enunciadoFixo: prefsAtualRef.current.enunciadoFixo,
+        enunciadoAlturaMaxima: prefsAtualRef.current.enunciadoAlturaMaxima,
         textoReconhecido: "",
         tracos: []
       };
@@ -9223,15 +9259,15 @@
       return void 0;
     }, [custom.tentativa, custom.aberto, custom.minimizado, custom.simulado ? custom.simulado.id : ""]);
     React.useEffect(() => {
-      const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
+      const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado, enunciadoFixo: quadro.enunciadoFixo, enunciadoAlturaMaxima: quadro.enunciadoAlturaMaxima });
       if (ultimaPrefsRef.current === assinatura) return void 0;
       const primeiro = ultimaPrefsRef.current === null;
       ultimaPrefsRef.current = assinatura;
       if (primeiro) return void 0;
       prefsSujaRef.current = true;
-      salvarQuadro({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
+      salvarQuadro({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado, enunciadoFixo: quadro.enunciadoFixo, enunciadoAlturaMaxima: quadro.enunciadoAlturaMaxima });
       return void 0;
-    }, [quadro.aberto, quadro.cor, quadro.ferramenta, quadro.minimizado]);
+    }, [quadro.aberto, quadro.cor, quadro.ferramenta, quadro.minimizado, quadro.enunciadoFixo, quadro.enunciadoAlturaMaxima]);
     React.useEffect(() => {
       let cancelado = false;
       if (typeof fetch === "function") {
@@ -9256,7 +9292,7 @@
           const secQuadro = remoto.quadro;
           if (secQuadro) {
             if (secQuadro.salvoEm > (inicial?.quadro?.salvoEm ?? "") && !prefsSujaRef.current) {
-              quadro.restaurar({ aberto: secQuadro.aberto, cor: secQuadro.cor, ferramenta: secQuadro.ferramenta, minimizado: secQuadro.minimizado });
+              quadro.restaurar({ aberto: secQuadro.aberto, cor: secQuadro.cor, ferramenta: secQuadro.ferramenta, minimizado: secQuadro.minimizado, enunciadoFixo: secQuadro.enunciadoFixo, enunciadoAlturaMaxima: secQuadro.enunciadoAlturaMaxima });
             }
             setQuadroRemoto(secQuadro);
           }
@@ -9292,6 +9328,8 @@
           ferramenta: prefsAtualRef.current.ferramenta,
           minimizado: prefsAtualRef.current.minimizado,
           limparAoTrocar: false,
+          enunciadoFixo: prefsAtualRef.current.enunciadoFixo,
+          enunciadoAlturaMaxima: prefsAtualRef.current.enunciadoAlturaMaxima,
           textoReconhecido: "",
           tracos: []
         };
@@ -9301,6 +9339,8 @@
           cor: prefsAtualRef.current.cor,
           ferramenta: prefsAtualRef.current.ferramenta,
           minimizado: prefsAtualRef.current.minimizado,
+          enunciadoFixo: prefsAtualRef.current.enunciadoFixo,
+          enunciadoAlturaMaxima: prefsAtualRef.current.enunciadoAlturaMaxima,
           salvoEm: agora()
         });
         enviarDocumento(doc, true);
@@ -9497,7 +9537,9 @@
       aberto: secaoQuadroInicial.aberto,
       cor: secaoQuadroInicial.cor,
       ferramenta: secaoQuadroInicial.ferramenta,
-      minimizado: secaoQuadroInicial.minimizado
+      minimizado: secaoQuadroInicial.minimizado,
+      enunciadoFixo: secaoQuadroInicial.enunciadoFixo,
+      enunciadoAlturaMaxima: secaoQuadroInicial.enunciadoAlturaMaxima
     } : null);
     const sessao = useSessaoPainel({ sim, custom, quadro, inicialLocal: sessaoInicial });
     useHostPulse({
@@ -9528,6 +9570,42 @@
       quadro,
       alternativa,
       sessao
+    };
+  }
+
+  // src/client/lib/enunciado-ativo.ts
+  function enunciadoDaQuestaoAtiva(entrada) {
+    if (entrada.simulado) {
+      if (entrada.simuladoMinimizado || entrada.simulado.fase === "resumo") return null;
+      const card = entrada.cards.find((candidato) => candidato.id === entrada.simulado?.itens[entrada.simulado.indice]) ?? null;
+      if (!card) return null;
+      return {
+        texto: card.pergunta,
+        imagem: card.imagem ?? null,
+        usarLacunas: true,
+        mostrarLacunas: entrada.lacunasVisiveis || entrada.simulado.fase !== "pergunta"
+      };
+    }
+    if (entrada.customAberto) {
+      if (entrada.customMinimizado) return null;
+      const tentativa = entrada.customTentativa;
+      if (!tentativa || tentativa.fase === "resumo") return null;
+      const questao = entrada.customSimulado?.questoes[tentativa.indice] ?? null;
+      if (!questao) return null;
+      return {
+        texto: questao.enunciado,
+        imagem: null,
+        usarLacunas: false,
+        mostrarLacunas: true
+      };
+    }
+    const dia = entrada.cardDia;
+    if (!dia) return null;
+    return {
+      texto: dia.pergunta,
+      imagem: dia.imagem ?? null,
+      usarLacunas: true,
+      mostrarLacunas: entrada.lacunasVisiveis || entrada.diaRevelado
     };
   }
 
@@ -10546,6 +10624,103 @@
     );
   }
 
+  // src/client/components/ImagemDoCartao.ts
+  function ImagemDoCartao(props) {
+    const { React, h } = getRuntime();
+    const imagem = props && props.imagem ? props.imagem : null;
+    const t = props && typeof props.t === "function" ? props.t : defaultT;
+    const [falhou, setFalhou] = React.useState(false);
+    if (!imagem) return null;
+    const url = HOST_IMAGE + "/" + imagem.id;
+    if (falhou) {
+      return h(
+        "div",
+        { style: { ...estilos.muted, marginBottom: "10px" } },
+        t("imageMissing")
+      );
+    }
+    return h("a", {
+      href: url,
+      target: "_blank",
+      rel: "noreferrer",
+      style: { display: "block", marginBottom: "12px" }
+    }, h("img", {
+      src: url,
+      alt: imagem.alt || t("imageAltFallback"),
+      onError: () => setFalhou(true),
+      style: { maxWidth: "100%", maxHeight: "360px", borderRadius: "8px", border: BORDA, display: "block" }
+    }));
+  }
+
+  // src/client/components/EnunciadoFixo.ts
+  var ALTURA_MAXIMA_DA_FAIXA = "40vh";
+  function EnunciadoFixo(props) {
+    const { h } = getRuntime();
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const conteudo = props.usarLacunas ? trechosDoEnunciado(props.texto, props.katex, props.mostrarLacunas, "fixo") : renderizarTexto(props.texto, props.katex);
+    return h(
+      "div",
+      {
+        "data-enunciado-fixo": "",
+        style: {
+          ...estilos.enunciadoFixo,
+          ...props.fixo ? { position: "sticky", top: 0, zIndex: 30, boxShadow: "0 6px 18px rgba(0,0,0,0.12)" } : {}
+        }
+      },
+      h(
+        "div",
+        { style: { ...estilos.linha, marginBottom: "8px" } },
+        botaoClaro(
+          props.alturaMaxima ? t("boardPromptShowAll") : t("boardPromptLimitHeight"),
+          props.aoAlternarAlturaMaxima
+        )
+      ),
+      h(
+        "div",
+        {
+          "data-enunciado-fixo-rolagem": "",
+          ...props.alturaMaxima ? {
+            role: "region",
+            tabIndex: 0,
+            "aria-label": t("boardFixedPromptRegion")
+          } : {},
+          style: props.alturaMaxima ? {
+            maxHeight: ALTURA_MAXIMA_DA_FAIXA,
+            overflowY: "auto",
+            overflowX: "hidden",
+            WebkitOverflowScrolling: "touch"
+          } : {}
+        },
+        h(ImagemDoCartao, { imagem: props.imagem ?? null, t }),
+        h("div", { style: { ...estilos.pergunta, marginBottom: 0 } }, ...conteudo)
+      )
+    );
+  }
+  function AreaDoEnunciado(props) {
+    const { h } = getRuntime();
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const ativo = props.enunciado;
+    return h(
+      "div",
+      {
+        "data-enunciado-quadro-area": "",
+        style: { position: "relative" }
+      },
+      ativo ? h(EnunciadoFixo, {
+        texto: ativo.texto,
+        imagem: ativo.imagem,
+        usarLacunas: ativo.usarLacunas,
+        mostrarLacunas: ativo.mostrarLacunas,
+        katex: props.katex,
+        fixo: props.fixo,
+        alturaMaxima: props.alturaMaxima,
+        aoAlternarAlturaMaxima: props.aoAlternarAlturaMaxima,
+        t
+      }) : null,
+      props.children
+    );
+  }
+
   // src/client/components/Ferramentas.ts
   function Ferramentas(props) {
     const { h } = getRuntime();
@@ -10653,34 +10828,6 @@
     );
   }
 
-  // src/client/components/ImagemDoCartao.ts
-  function ImagemDoCartao(props) {
-    const { React, h } = getRuntime();
-    const imagem = props && props.imagem ? props.imagem : null;
-    const t = props && typeof props.t === "function" ? props.t : defaultT;
-    const [falhou, setFalhou] = React.useState(false);
-    if (!imagem) return null;
-    const url = HOST_IMAGE + "/" + imagem.id;
-    if (falhou) {
-      return h(
-        "div",
-        { style: { ...estilos.muted, marginBottom: "10px" } },
-        t("imageMissing")
-      );
-    }
-    return h("a", {
-      href: url,
-      target: "_blank",
-      rel: "noreferrer",
-      style: { display: "block", marginBottom: "12px" }
-    }, h("img", {
-      src: url,
-      alt: imagem.alt || t("imageAltFallback"),
-      onError: () => setFalhou(true),
-      style: { maxWidth: "100%", maxHeight: "360px", borderRadius: "8px", border: BORDA, display: "block" }
-    }));
-  }
-
   // src/client/components/FilaDoDia.ts
   function FilaDoDia(props) {
     const { h, primitives, React } = getRuntime();
@@ -10717,7 +10864,8 @@
       enviando,
       aoPedirAjuda,
       quadroAberto,
-      alternarQuadro
+      alternarQuadro,
+      ocultarEnunciado
     } = props;
     const t = typeof props.t === "function" ? props.t : defaultT;
     const EXTRA_STEP = config.daily.extraStep;
@@ -10929,14 +11077,14 @@
         { ref: cartaoRef, style: estilos.caixa },
         h("div", { style: estilos.meta }, current.materia + " \xB7 " + current.numero + marca + marcaMotivo + marcaVariacao),
         h("div", { style: estilos.tag }, current.tag || defaultTag(current.materia, current.tema)),
-        h(ImagemDoCartao, { imagem: current.imagem, t }),
+        ocultarEnunciado ? null : h(ImagemDoCartao, { imagem: current.imagem, t }),
         variantes.length > 0 ? h(
           "div",
           { style: { ...estilos.muted, marginBottom: "8px" } },
           t("variationsListPrefix") + variantes.map((item) => item.card.numero + (item.rec.answeredOn === null ? t("variationPendingSuffix") : t("variationAnsweredSuffix"))).join(", ")
         ) : null,
         avisoEmpacado,
-        h(
+        ocultarEnunciado ? null : h(
           "div",
           { style: estilos.pergunta },
           t("writeOnPaper"),
@@ -11285,6 +11433,42 @@
         { style: { ...estilos.muted, marginTop: "6px" } },
         t("dailyLimitNote")
       )
+    );
+  }
+
+  // src/client/components/ModaisDeConfirmacao.ts
+  function ModaisDeConfirmacao(props) {
+    const { h, primitives } = getRuntime();
+    const t = typeof props.t === "function" ? props.t : defaultT;
+    const rodape = (aoFechar, aoConfirmar, rotuloConfirmar) => h(
+      "div",
+      { style: { ...estilos.linha, justifyContent: "flex-end" } },
+      h(primitives.Button, { variant: "outline", size: "sm", onClick: aoFechar }, t("btnCancel")),
+      h(primitives.Button, { variant: "primary", size: "sm", onClick: aoConfirmar }, rotuloConfirmar)
+    );
+    return h(
+      "div",
+      null,
+      h(primitives.Modal, {
+        open: props.removerAberto,
+        onClose: props.aoFecharRemover,
+        title: t("removeCardTitle"),
+        closeLabel: t("btnClose"),
+        tone: "warning",
+        footer: rodape(props.aoFecharRemover, props.aoConfirmarRemover, t("btnRemoveConfirm"))
+      }, h("p", { style: { margin: 0 } }, t("removeCardBody"))),
+      h(primitives.Modal, {
+        open: props.fundirAberto,
+        onClose: props.aoFecharFundir,
+        title: t("mergeModalTitle"),
+        closeLabel: t("btnClose"),
+        tone: "warning",
+        footer: rodape(props.aoFecharFundir, props.aoConfirmarFundir, t("btnMergeAction"))
+      }, h(
+        "p",
+        { style: { margin: 0, whiteSpace: "pre-wrap" } },
+        props.fundirAberto ? t("mergeModalBody", { from: props.fundirDe, to: props.fundirPara }) : ""
+      ))
     );
   }
 
@@ -11851,6 +12035,9 @@
         botaoAlternancia(t("boardClearOnQuestionChange"), props.limparAoTrocar, () => {
           props.aoAlterarLimparAoTrocar(!props.limparAoTrocar);
         }),
+        botaoAlternancia(t("boardFixedPrompt"), props.enunciadoFixo, () => {
+          props.aoSelecionarEnunciadoFixo(!props.enunciadoFixo);
+        }),
         botaoClaro(t("btnBoardUndo"), props.aoDesfazer),
         botaoClaro(t("btnBoardClear"), props.aoLimpar),
         botaoClaro(t("boardMinimize"), props.aoMinimizar)
@@ -12023,6 +12210,8 @@
       aoDesfazer: desfazerTraco,
       aoLimpar: limparTracos,
       aoMinimizar: props.aoMinimizar,
+      enunciadoFixo: props.enunciadoFixo,
+      aoSelecionarEnunciadoFixo: props.aoSelecionarEnunciadoFixo,
       limparAoTrocar,
       aoAlterarLimparAoTrocar: setLimparAoTrocar,
       reconhecimentoStatus: reconhecimento.status,
@@ -12197,8 +12386,8 @@
       {},
       h("div", { style: estilos.meta }, cardSimulado.materia + " \xB7 " + cardSimulado.numero),
       h("div", { style: estilos.tag }, cardSimulado.tag || defaultTag(cardSimulado.materia, cardSimulado.tema)),
-      h(ImagemDoCartao, { imagem: cardSimulado.imagem, t }),
-      h(
+      props.ocultarEnunciado ? null : h(ImagemDoCartao, { imagem: cardSimulado.imagem, t }),
+      props.ocultarEnunciado ? null : h(
         "div",
         { style: estilos.pergunta },
         ...trechosDoEnunciado(cardSimulado.pergunta, katex, lacunasVisiveis || simulado.fase !== "pergunta", "simulado")
@@ -12520,7 +12709,7 @@
         total: simulado.questoes.length
       })),
       acoesDoSimulado(tentativa.respostas.length > 0),
-      h("div", { style: estilos.pergunta }, ...renderizarTexto(questao.enunciado, katex)),
+      props.ocultarEnunciado ? null : h("div", { style: estilos.pergunta }, ...renderizarTexto(questao.enunciado, katex)),
       h(AlternativasDaQuestao, {
         alternativas: questao.alternativas,
         correta: questao.correta,
@@ -12644,6 +12833,19 @@
       },
       derived.current ? derived.current.id : ""
     );
+    const enunciadoAtivo = enunciadoDaQuestaoAtiva({
+      simulado: sim.simulado,
+      simuladoMinimizado: sim.minimizado,
+      customAberto,
+      customMinimizado: custom.minimizado,
+      customSimulado: custom.simulado,
+      customTentativa: custom.tentativa,
+      cards: derived.cards,
+      cardDia: derived.current,
+      lacunasVisiveis: questions.lacunasVisiveis,
+      diaRevelado: base.revealed
+    });
+    const extrairEnunciado = quadro.aberto && !quadro.minimizado && enunciadoAtivo !== null;
     return h(
       "div",
       { ref: refs.raizRef, "data-flashcards-panel": "", style: estilos.raiz },
@@ -12695,103 +12897,119 @@
         aoFechar: () => setResultado(null),
         t
       }),
-      sim.simulado ? h(SimuladoBloco, {
-        simulado: sim.simulado,
-        cards: derived.cards,
-        katex: display.katex,
-        revelarSimulado: simActions.revelarSimulado,
-        pularSimulado: simActions.pularSimulado,
-        proximaSimulado: simActions.proximaSimulado,
-        marcarSimulado: simActions.marcarSimulado,
-        iniciarSimulado: simActions.iniciarSimulado,
-        fecharSimulado: simActions.fecharSimulado,
-        lacunasVisiveis: questions.lacunasVisiveis,
-        setLacunasVisiveis: questions.setLacunasVisiveis,
-        minimizado: sim.minimizado,
-        alternarMinimizado: sim.alternarMinimizado,
-        t
-      }) : customAberto ? h(SimuladoCustomBloco, {
-        simulado: custom.simulado,
-        carregando: custom.carregando,
-        tentativa: custom.tentativa,
-        iniciandoChat: custom.iniciandoChat,
-        katex: display.katex,
-        selecionar: custom.selecionar,
-        minimizado: custom.minimizado,
-        alternarMinimizado: custom.alternarMinimizado,
-        confirmar: custom.confirmar,
-        avancar: custom.avancar,
-        refazer: custom.refazer,
-        fechar: custom.fechar,
-        iniciarChat: custom.iniciarChat,
-        avisoRevisao: custom.avisoRevisao,
-        confirmandoNovo: custom.confirmandoNovo,
-        pedirGeracaoNovo: custom.pedirGeracaoNovo,
-        cancelarGeracaoNovo: custom.cancelarGeracaoNovo,
-        gerarNovoSimulado: custom.gerarNovoSimulado,
-        t
-      }) : h(FilaDoDia, {
-        current: derived.current,
-        pendentes: derived.todasVencidas.length,
-        feitasHoje: derived.respondidasHoje,
-        limiteHoje: derived.limiteHoje,
-        upcoming: derived.upcoming,
-        today: display.today,
-        extraToday: host.extraToday,
-        setExtraToday: host.setExtraToday,
-        setNotice,
-        adiantarUma: () => {
-          void review.adiantarUma();
+      h(
+        AreaDoEnunciado,
+        {
+          enunciado: extrairEnunciado ? enunciadoAtivo : null,
+          katex: display.katex,
+          fixo: quadro.enunciadoFixo,
+          alturaMaxima: quadro.enunciadoAlturaMaxima,
+          aoAlternarAlturaMaxima: () => quadro.selecionarEnunciadoAlturaMaxima(!quadro.enunciadoAlturaMaxima),
+          t
         },
-        setCaixaSimulado: sim.setCaixaSimulado,
-        progress: state.progress,
-        cards: derived.cards,
-        katex: display.katex,
-        hint: base.hint,
-        setHint: base.setHint,
-        revealed: base.revealed,
-        setRevealed: base.setRevealed,
-        alternativaSelecionada: alternativa.selecionada,
-        selecionarAlternativa: alternativa.selecionar,
-        answer: review.answer,
-        snooze: review.snooze,
-        startSmallCard: cardAdmin.startSmallCard,
-        explicacoes: state.explicacoes,
-        explicacaoRef: refs.explicacaoRef,
-        cartaoRef: refs.cartaoRef,
-        zone: host.zone,
-        lacunasVisiveis: questions.lacunasVisiveis,
-        setLacunasVisiveis: questions.setLacunasVisiveis,
-        enviando: ui.enviando,
-        aoPedirAjuda: () => review.iniciarChat("ajuda", derived.current, void 0, host.workspaceRoot),
-        quadroAberto: quadro.aberto,
-        alternarQuadro: quadro.alternar,
-        t
-      }),
-      h(QuadroDaSessao, {
-        aberto: quadro.aberto,
-        minimizado: quadro.minimizado,
-        emSimulado: Boolean(sim.simulado || customAberto),
-        chaveQuestao,
-        cor: quadro.cor,
-        aoSelecionarCor: quadro.selecionarCor,
-        ferramenta: quadro.ferramenta,
-        aoSelecionarFerramenta: quadro.selecionarFerramenta,
-        aoMinimizar: quadro.minimizar,
-        aoExpandir: quadro.expandir,
-        sessaoQuadroInicial: sessao.inicialLocal?.quadro ?? null,
-        sessaoQuadroRemota: sessao.quadroRemoto,
-        aoSalvarSessaoQuadro: sessao.salvarQuadro,
-        aoUsarTextoNaExplicacao: (texto3) => {
-          const campo2 = refs.explicacaoRef.current;
-          if (!campo2) return "sem-campo";
-          const anexado = anexarTextoAExplicacao(campo2.value, texto3, EXPLICACAO_MAX);
-          campo2.value = anexado.texto;
-          campo2.focus();
-          return anexado.truncou ? "truncado" : "ok";
-        },
-        t
-      }),
+        sim.simulado ? h(SimuladoBloco, {
+          simulado: sim.simulado,
+          cards: derived.cards,
+          katex: display.katex,
+          revelarSimulado: simActions.revelarSimulado,
+          pularSimulado: simActions.pularSimulado,
+          proximaSimulado: simActions.proximaSimulado,
+          marcarSimulado: simActions.marcarSimulado,
+          iniciarSimulado: simActions.iniciarSimulado,
+          fecharSimulado: simActions.fecharSimulado,
+          lacunasVisiveis: questions.lacunasVisiveis,
+          setLacunasVisiveis: questions.setLacunasVisiveis,
+          minimizado: sim.minimizado,
+          alternarMinimizado: sim.alternarMinimizado,
+          ocultarEnunciado: extrairEnunciado,
+          t
+        }) : customAberto ? h(SimuladoCustomBloco, {
+          simulado: custom.simulado,
+          carregando: custom.carregando,
+          tentativa: custom.tentativa,
+          iniciandoChat: custom.iniciandoChat,
+          katex: display.katex,
+          selecionar: custom.selecionar,
+          minimizado: custom.minimizado,
+          alternarMinimizado: custom.alternarMinimizado,
+          confirmar: custom.confirmar,
+          avancar: custom.avancar,
+          refazer: custom.refazer,
+          fechar: custom.fechar,
+          iniciarChat: custom.iniciarChat,
+          avisoRevisao: custom.avisoRevisao,
+          confirmandoNovo: custom.confirmandoNovo,
+          pedirGeracaoNovo: custom.pedirGeracaoNovo,
+          cancelarGeracaoNovo: custom.cancelarGeracaoNovo,
+          gerarNovoSimulado: custom.gerarNovoSimulado,
+          ocultarEnunciado: extrairEnunciado,
+          t
+        }) : h(FilaDoDia, {
+          current: derived.current,
+          pendentes: derived.todasVencidas.length,
+          feitasHoje: derived.respondidasHoje,
+          limiteHoje: derived.limiteHoje,
+          upcoming: derived.upcoming,
+          today: display.today,
+          extraToday: host.extraToday,
+          setExtraToday: host.setExtraToday,
+          setNotice,
+          adiantarUma: () => {
+            void review.adiantarUma();
+          },
+          setCaixaSimulado: sim.setCaixaSimulado,
+          progress: state.progress,
+          cards: derived.cards,
+          katex: display.katex,
+          hint: base.hint,
+          setHint: base.setHint,
+          revealed: base.revealed,
+          setRevealed: base.setRevealed,
+          alternativaSelecionada: alternativa.selecionada,
+          selecionarAlternativa: alternativa.selecionar,
+          answer: review.answer,
+          snooze: review.snooze,
+          startSmallCard: cardAdmin.startSmallCard,
+          explicacoes: state.explicacoes,
+          explicacaoRef: refs.explicacaoRef,
+          cartaoRef: refs.cartaoRef,
+          zone: host.zone,
+          lacunasVisiveis: questions.lacunasVisiveis,
+          setLacunasVisiveis: questions.setLacunasVisiveis,
+          enviando: ui.enviando,
+          aoPedirAjuda: () => review.iniciarChat("ajuda", derived.current, void 0, host.workspaceRoot),
+          quadroAberto: quadro.aberto,
+          alternarQuadro: quadro.alternar,
+          ocultarEnunciado: extrairEnunciado,
+          t
+        }),
+        h(QuadroDaSessao, {
+          aberto: quadro.aberto,
+          minimizado: quadro.minimizado,
+          emSimulado: Boolean(sim.simulado || customAberto),
+          chaveQuestao,
+          cor: quadro.cor,
+          aoSelecionarCor: quadro.selecionarCor,
+          ferramenta: quadro.ferramenta,
+          aoSelecionarFerramenta: quadro.selecionarFerramenta,
+          aoMinimizar: quadro.minimizar,
+          aoExpandir: quadro.expandir,
+          enunciadoFixo: quadro.enunciadoFixo,
+          aoSelecionarEnunciadoFixo: quadro.selecionarEnunciadoFixo,
+          sessaoQuadroInicial: sessao.inicialLocal?.quadro ?? null,
+          sessaoQuadroRemota: sessao.quadroRemoto,
+          aoSalvarSessaoQuadro: sessao.salvarQuadro,
+          aoUsarTextoNaExplicacao: (texto3) => {
+            const campo2 = refs.explicacaoRef.current;
+            if (!campo2) return "sem-campo";
+            const anexado = anexarTextoAExplicacao(campo2.value, texto3, EXPLICACAO_MAX);
+            campo2.value = anexado.texto;
+            campo2.focus();
+            return anexado.truncou ? "truncado" : "ok";
+          },
+          t
+        })
+      ),
       sim.simulado || customAberto ? null : h(PerguntasFuturas, {
         upcoming: derived.upcoming,
         mostrarTodasFuturas: questions.mostrarTodasFuturas,
@@ -12952,32 +13170,17 @@
         removeCard: cardAdmin.pedirRemoveCard,
         t
       }),
-      h(primitives.Modal, {
-        open: questions.confirmRemove !== "",
-        onClose: () => questions.setConfirmRemove(""),
-        title: t("removeCardTitle"),
-        closeLabel: t("btnClose"),
-        tone: "warning",
-        footer: h(
-          "div",
-          { style: { ...estilos.linha, justifyContent: "flex-end" } },
-          h(primitives.Button, { variant: "outline", size: "sm", onClick: () => questions.setConfirmRemove("") }, t("btnCancel")),
-          h(primitives.Button, { variant: "primary", size: "sm", onClick: cardAdmin.confirmarRemoveCard }, t("btnRemoveConfirm"))
-        )
-      }, h("p", { style: { margin: 0 } }, t("removeCardBody"))),
-      h(primitives.Modal, {
-        open: questions.mergeConfirm !== null,
-        onClose: () => questions.setMergeConfirm(null),
-        title: t("mergeModalTitle"),
-        closeLabel: t("btnClose"),
-        tone: "warning",
-        footer: h(
-          "div",
-          { style: { ...estilos.linha, justifyContent: "flex-end" } },
-          h(primitives.Button, { variant: "outline", size: "sm", onClick: () => questions.setMergeConfirm(null) }, t("btnCancel")),
-          h(primitives.Button, { variant: "primary", size: "sm", onClick: themeAdmin.confirmarMescla }, t("btnMergeAction"))
-        )
-      }, h("p", { style: { margin: 0, whiteSpace: "pre-wrap" } }, questions.mergeConfirm ? t("mergeModalBody", { from: questions.mergeConfirm.fromLabel, to: questions.mergeConfirm.intoLabel }) : ""))
+      h(ModaisDeConfirmacao, {
+        removerAberto: questions.confirmRemove !== "",
+        aoFecharRemover: () => questions.setConfirmRemove(""),
+        aoConfirmarRemover: cardAdmin.confirmarRemoveCard,
+        fundirAberto: questions.mergeConfirm !== null,
+        fundirDe: questions.mergeConfirm ? questions.mergeConfirm.fromLabel : "",
+        fundirPara: questions.mergeConfirm ? questions.mergeConfirm.intoLabel : "",
+        aoFecharFundir: () => questions.setMergeConfirm(null),
+        aoConfirmarFundir: themeAdmin.confirmarMescla,
+        t
+      })
     );
   }
 

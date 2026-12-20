@@ -127,6 +127,8 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     cor: secaoQuadroInicial.cor,
     ferramenta: secaoQuadroInicial.ferramenta,
     minimizado: secaoQuadroInicial.minimizado,
+    enunciadoFixo: secaoQuadroInicial.enunciadoFixo,
+    enunciadoAlturaMaxima: secaoQuadroInicial.enunciadoAlturaMaxima,
   } : null);
   const sessao = useSessaoPainel({ sim, custom, quadro, inicialLocal: sessaoInicial });
   useHostPulse({

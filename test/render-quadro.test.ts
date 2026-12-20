@@ -104,6 +104,23 @@ test('o quadro oferece limpar ao trocar de questão como botão desmarcado por p
   assert.equal(caixas.length, 0);
 });
 
+test('o quadro oferece enunciado fixo ligado por padrão e desmarcado quando desligado', () => {
+  const ligado = montarComQuadro();
+  const quadroLigado = acharPorProp(ligado, 'data-quadro', '');
+  assert.ok(quadroLigado, 'falta o quadro');
+  const botaoLigado = acharBotao(quadroLigado, 'Enunciado fixo');
+  assert.ok(botaoLigado, 'falta o botão Enunciado fixo');
+  assert.equal(botaoLigado.props['aria-pressed'], true);
+
+  const desligado = montar(estadoVazio, { quadro: { aberto: true, enunciadoFixo: false } });
+  const quadroDesligado = acharPorProp(desligado, 'data-quadro', '');
+  assert.ok(quadroDesligado, 'falta o quadro desligado');
+  const botaoDesligado = acharBotao(quadroDesligado, 'Enunciado fixo');
+  assert.ok(botaoDesligado, 'falta o botão Enunciado fixo desligado');
+  assert.equal(botaoDesligado.props['aria-pressed'], false);
+  assert.equal(typeof botaoDesligado.props.onClick, 'function');
+});
+
 test('o quadro oferece as cores do pincel e marca a cor escolhida', () => {
   const arvore = montar(estadoVazio, { quadro: { aberto: true, cor: 'azul' } });
   for (const nome of ['Tinta', 'Azul', 'Vermelho', 'Verde']) {
@@ -123,7 +140,7 @@ test('a fileira de escrever, limpar, desfazer, limpar quadro e minimizar fica ac
   const posicao = (marcador: string): number => ordem.indexOf(marcador);
   const canvas = posicao('(canvas)');
   assert.ok(canvas > 0, 'falta o canvas do quadro');
-  for (const rotulo of ['Escrever', 'Limpar ao trocar de questão', 'Desfazer', 'Limpar quadro', 'Minimizar']) {
+  for (const rotulo of ['Escrever', 'Limpar ao trocar de questão', 'Enunciado fixo', 'Desfazer', 'Limpar quadro', 'Minimizar']) {
     assert.ok(posicao(rotulo) >= 0, 'falta o botão: ' + rotulo);
     assert.ok(posicao(rotulo) < canvas, rotulo + ' deveria ficar acima do quadro');
   }
