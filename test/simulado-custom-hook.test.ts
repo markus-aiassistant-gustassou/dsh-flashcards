@@ -29,6 +29,35 @@ test('a resposta errada é registrada uma vez e o aviso só aparece quando entra
   }
 });
 
+test('chute depois do acerto registra uma vez com o motivo, vira erro e não repete', async () => {
+  const ctx = await prepararSimuladoCustom(SIMULADO_A);
+  try {
+    await ctx.harness.settle();
+    ctx.harness.act((valor) => valor.alternar());
+    await ctx.harness.settle();
+
+    ctx.harness.act((valor) => valor.selecionar(2));
+    ctx.harness.act((valor) => valor.confirmar());
+    let estado = await ctx.harness.settle();
+    assert.equal(ctx.chamadas.length, 0, 'acerto não pode registrar antes do chute');
+
+    ctx.harness.act((valor) => valor.marcarChute());
+    estado = await ctx.harness.settle();
+    assert.deepEqual(ctx.chamadas, [{ id: 'sim-a', indice: 0, causa: 'chute' }]);
+    assert.deepEqual(estado.tentativa?.respostas, [{ escolhida: 2, correta: false, chute: true }]);
+    assert.equal(estado.avisoRevisao, true);
+
+    ctx.harness.act((valor) => valor.marcarChute());
+    estado = await ctx.harness.settle();
+    assert.equal(ctx.chamadas.length, 1, 'segundo chute não pode registrar de novo');
+    ctx.harness.act((valor) => valor.avancar());
+    estado = await ctx.harness.settle();
+    assert.equal(ctx.chamadas.length, 1, 'avançar não pode registrar o chute outra vez');
+  } finally {
+    ctx.restaurar();
+  }
+});
+
 test('acerto, tentar de novo e trocar de simulado seguem a resposta confirmada', async () => {
   const ctx = await prepararSimuladoCustom(SIMULADO_A);
   try {

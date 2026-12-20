@@ -6,15 +6,16 @@
  * esperada sem confiar no tipo declarado pelo chamador.
  */
 
-export type Causa = 'conceito' | 'conta' | 'leitura';
+export type Causa = 'conceito' | 'conta' | 'leitura' | 'chute';
 
 /** Chaves de motivo na ordem canonica. */
-export const CAUSE_NAMES: readonly Causa[] = Object.freeze(['conceito', 'conta', 'leitura']);
+export const CAUSE_NAMES: readonly Causa[] = Object.freeze(['conceito', 'conta', 'leitura', 'chute']);
 
 export interface Causas {
   conceito: number;
   conta: number;
   leitura: number;
+  chute: number;
 }
 
 export interface CardImage {
@@ -149,7 +150,7 @@ export function toCount(value: unknown): number {
 }
 
 export function isCausa(value: unknown): value is Causa {
-  return value === 'conceito' || value === 'conta' || value === 'leitura';
+  return value === 'conceito' || value === 'conta' || value === 'leitura' || value === 'chute';
 }
 
 export function asCausas(value: unknown): Causas {
@@ -158,6 +159,7 @@ export function asCausas(value: unknown): Causas {
     conceito: toCount(source.conceito),
     conta: toCount(source.conta),
     leitura: toCount(source.leitura),
+    chute: toCount(source.chute),
   };
 }
 

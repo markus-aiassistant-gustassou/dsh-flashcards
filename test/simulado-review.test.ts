@@ -90,6 +90,18 @@ test('a questão errada vira um cartão da revisão com enunciado, alternativas,
   assert.equal(resultado.state.themes[themeKey(card.tag)]?.misses, 1);
 });
 
+test('chute no simulado cria cartão com o motivo chute no progresso, no tema e no cartão', () => {
+  const resultado = registrarRespostaDoSimulado(estadoVazio(), SIMULADO, 0, false, HOJE, AGORA, 'chute');
+  assert.equal(resultado.incluido, true);
+  const card = resultado.state.cards[0]!;
+  assert.equal(card.causaOriginal, 'chute');
+  const rec = resultado.state.progress[card.id]!;
+  assert.equal(rec.misses, 1);
+  assert.equal(rec.causas.chute, 1);
+  assert.equal(rec.ultimaCausa, 'chute');
+  assert.equal(resultado.state.themes[themeKey(card.tag)]?.causas.chute, 1);
+});
+
 test('acertar no simulado não cria cartão nem altera a revisão', () => {
   const base = estadoVazio();
   const resultado = registrarRespostaDoSimulado(base, SIMULADO, 0, true, HOJE, AGORA);

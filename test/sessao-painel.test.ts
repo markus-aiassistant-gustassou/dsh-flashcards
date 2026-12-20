@@ -86,6 +86,23 @@ test('tentativa inválida do custom cai para nula, mas a seção fica', () => {
   assert.equal(doc.custom?.tentativa, null);
 });
 
+test('a tentativa do custom preserva a marca de chute da resposta', () => {
+  const doc = normalizeSessaoPainel({
+    custom: {
+      salvoEm: '2026-12-19T12:00:00.000Z',
+      simuladoId: 'sim-a',
+      aberto: true,
+      tentativa: {
+        indice: 0,
+        selecionada: 2,
+        fase: 'corrigida',
+        respostas: [{ escolhida: 2, correta: false, chute: true }],
+      },
+    },
+  }, LIMITES);
+  assert.deepEqual(doc.custom?.tentativa?.respostas, [{ escolhida: 2, correta: false, chute: true }]);
+});
+
 test('o quadro guarda só cor e ferramenta conhecidas e pontos finitos presos à folha', () => {
   const doc = normalizeSessaoPainel({
     quadro: {

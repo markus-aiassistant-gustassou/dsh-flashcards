@@ -64,6 +64,7 @@ export type FaseCustomSalva = 'respondendo' | 'corrigida' | 'resumo';
 export interface RespostaCustomSalva {
   readonly escolhida: number;
   readonly correta: boolean;
+  readonly chute?: boolean;
 }
 
 /** Tentativa do simulado personalizado, espelho do estado vivo. */
@@ -222,6 +223,7 @@ function normalizarTentativa(bruto: unknown): TentativaCustomSalva | null {
     .map((item) => ({
       escolhida: typeof item.escolhida === 'number' && Number.isFinite(item.escolhida) ? Math.floor(item.escolhida) : -1,
       correta: item.correta === true,
+      ...(item.chute === true ? { chute: true } : {}),
     }))
     .filter((item) => item.escolhida >= 0);
   return { indice, selecionada, fase: bruto.fase as FaseCustomSalva, respostas };

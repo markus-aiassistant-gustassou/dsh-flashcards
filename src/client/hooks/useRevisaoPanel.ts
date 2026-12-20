@@ -95,7 +95,7 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
     miniSimuladoAtivo: sim.simulado !== null,
     fecharCaixaMini: () => sim.setCaixaSimulado(false),
     sessaoInicial: sessaoInicial?.custom ?? null,
-    registrarQuestaoErrada: (simulado, indice) => {
+    registrarQuestaoErrada: (simulado, indice, causa) => {
       const resultado = registrarRespostaDoSimulado(
         refs.stateRef.current,
         simulado,
@@ -103,6 +103,7 @@ export function useRevisaoPanel(props: RevisaoPanelHookProps): RevisaoPanelModel
         false,
         display.today,
         new Date().toISOString(),
+        causa,
       );
       if (!resultado.incluido) return false;
       hostSync.commit(resultado.state);

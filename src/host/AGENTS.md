@@ -146,14 +146,14 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `toCauseCounts` | 28-33 | `value: unknown` | Função auxiliar `toCauseCounts`. |
-| `toThemeRecord` | 35-47 | `value: unknown` | Função auxiliar `toThemeRecord`. |
-| `toThemeMap` | 49-58 | `raw: unknown` | Função auxiliar `toThemeMap`. |
-| `batch` | 60-67 | `value: unknown, label: string` | Função auxiliar `batch`. |
-| `normalizeResult` | 75-85 | `input: unknown` | Confere o que a conversa mandou sobre questões resolvidas fora do painel. |
-| `submitResult` | 93-116 | `{ store, input, now = new Date() }: { store: Store; input: unknown; now?: Date }` | Aplica um lote ao placar do tema e devolve o registro resultante. Cada |
-| `setThemeLevel` | 124-145 | `{ store, tag, nivel, now = new Date() }: { store: Store; tag: unknown; nivel: unknown; now?: Date }` | Correção manual do nível de um tema, para consertar um relato errado. O |
-| `renameStoredTheme` | 154-182 | `{ store, tag, novo, now = new Date() }: { store: Store; tag: unknown; novo: unknown; now?: Date }` | Troca o nome de um tema e leva o placar junto. Os cartões daquele tema |
+| `toCauseCounts` | 29-34 | `value: unknown` | Função auxiliar `toCauseCounts`. |
+| `toThemeRecord` | 36-48 | `value: unknown` | Função auxiliar `toThemeRecord`. |
+| `toThemeMap` | 50-59 | `raw: unknown` | Função auxiliar `toThemeMap`. |
+| `batch` | 61-68 | `value: unknown, label: string` | Função auxiliar `batch`. |
+| `normalizeResult` | 76-86 | `input: unknown` | Confere o que a conversa mandou sobre questões resolvidas fora do painel. |
+| `submitResult` | 94-117 | `{ store, input, now = new Date() }: { store: Store; input: unknown; now?: Date }` | Aplica um lote ao placar do tema e devolve o registro resultante. Cada |
+| `setThemeLevel` | 125-146 | `{ store, tag, nivel, now = new Date() }: { store: Store; tag: unknown; nivel: unknown; now?: Date }` | Correção manual do nível de um tema, para consertar um relato errado. O |
+| `renameStoredTheme` | 155-183 | `{ store, tag, novo, now = new Date() }: { store: Store; tag: unknown; novo: unknown; now?: Date }` | Troca o nome de um tema e leva o placar junto. Os cartões daquele tema |
 
 ### `route.ts`
 

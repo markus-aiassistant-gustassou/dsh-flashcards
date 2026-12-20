@@ -83,12 +83,13 @@ test('a regra de vencimento do host bate com a do painel', () => {
 });
 
 test('a regra do motivo e do cartão empacotado é a mesma nas duas metades', () => {
-  assert.deepEqual([...CAUSAS], ['conceito', 'conta', 'leitura']);
+  assert.deepEqual([...CAUSAS], ['conceito', 'conta', 'leitura', 'chute']);
   assert.equal(LEECH_AT, 3);
   assert.equal(DAILY_LIMIT_DEFAULT, 8);
   assert.equal(normalizeCause('conceito'), 'conceito');
   assert.equal(normalizeCause('conta'), 'conta');
   assert.equal(normalizeCause('leitura'), 'leitura');
+  assert.equal(normalizeCause('chute'), 'chute');
   assert.equal(normalizeCause(' Conceito '), 'conceito');
   for (const causa of ['', 'xx', null, 3]) {
     assert.equal(normalizeCause(causa), '', 'motivo deveria ser vazio em ' + JSON.stringify(causa));

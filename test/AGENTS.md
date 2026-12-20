@@ -33,6 +33,10 @@ Sem funções nomeadas.
 
 Sem funções nomeadas.
 
+### `chute.test.ts`
+
+Sem funções nomeadas.
+
 ### `cli-manutencao.test.ts`
 
 | Function | Lines | Parameters | Description |
@@ -360,7 +364,7 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `miniBruto` | 18-34 | `indice: number` | Função auxiliar `miniBruto`. |
-| `traco` | 113-113 | `x: number` | Função auxiliar `traco`. |
+| `traco` | 130-130 | `x: number` | Função auxiliar `traco`. |
 
 ### `settings-update.test.ts`
 
@@ -376,7 +380,10 @@ Sem funções nomeadas.
 
 ### `simulado-attempt.test.ts`
 
-Sem funções nomeadas.
+| Function | Lines | Parameters | Description |
+| --- | --- | --- | --- |
+| `registrar` | 77-80 | `_simulado: SimuladoCustom, indice: number` | Função auxiliar `registrar`. |
+| `registrar` | 113-116 | `_simulado: SimuladoCustom, indice: number, causa?: string` | Função auxiliar `registrar`. |
 
 ### `simulado-custom-hook.test.ts`
 

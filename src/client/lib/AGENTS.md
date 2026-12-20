@@ -42,8 +42,9 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `messageOf` | 37-39 | `value: unknown` | Função auxiliar `messageOf`. |
-| `abrirConversa` | 45-87 | `{ sessions, uiWorkspace, workspaces, cwd, texto, t = defaultT, }: AbrirConversaOptions` | Cria a conversa, manda o texto como mensagem da pessoa e abre a Conversa. |
+| `messageOf` | 39-41 | `value: unknown` | Função auxiliar `messageOf`. |
+| `abrirConversa` | 47-89 | `{ sessions, uiWorkspace, workspaces, cwd, texto, t = defaultT, }: AbrirConversaOptions` | Cria a conversa, manda o texto como mensagem da pessoa e abre a Conversa. |
+| `abrirChatDoSimuladoCustom` | 105-130 | `opcoes: AbrirChatSimuladoOptions` | Abre a conversa pedindo a montagem do simulado, avisando cada etapa pelo |
 
 ### `enunciado-ativo.ts`
 
@@ -159,22 +160,24 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `criarTentativa` | 29-31 | `none` | Começa uma tentativa nova na primeira questão. |
-| `selecionarAlternativa` | 40-49 | `tentativa: SimuladoCustomTentativa, indice: number, totalAlternativas: number` | Guarda a alternativa escolhida enquanto a questão ainda aceita troca. |
-| `confirmarResposta` | 58-72 | `tentativa: SimuladoCustomTentativa, simulado: SimuladoCustom` | Confere a alternativa escolhida e trava a questão. Sem escolha, não muda |
-| `avancarQuestao` | 80-94 | `tentativa: SimuladoCustomTentativa, totalQuestoes: number` | Avança para a questão seguinte ou fecha o simulado no resumo. |
-| `resumirTentativa` | 97-105 | `tentativa: SimuladoCustomTentativa` | Calcula acertos, total respondido e percentual inteiro. |
-| `tentativaIntacta` | 107-113 | `tentativa: SimuladoCustomTentativa \| null` | Função auxiliar `tentativaIntacta`. |
-| `tentativaDaSecao` | 124-139 | `secao: SecaoCustomSessao \| null, simulado: SimuladoCustom, atual: SimuladoCustomTentativa \| null` | Recupera a tentativa salva somente quando ela pertence ao simulado |
-| `letraAlternativa` | 142-145 | `indice: number` | Letra visível da alternativa (A, B, C...). |
+| `criarTentativa` | 30-32 | `none` | Começa uma tentativa nova na primeira questão. |
+| `selecionarAlternativa` | 41-50 | `tentativa: SimuladoCustomTentativa, indice: number, totalAlternativas: number` | Guarda a alternativa escolhida enquanto a questão ainda aceita troca. |
+| `confirmarResposta` | 59-73 | `tentativa: SimuladoCustomTentativa, simulado: SimuladoCustom` | Confere a alternativa escolhida e trava a questão. Sem escolha, não muda |
+| `marcarRespostaComoChute` | 79-89 | `tentativa: SimuladoCustomTentativa` | Vira a resposta certa recém-confirmada em erro marcado como chute. Fora |
+| `avancarQuestao` | 97-111 | `tentativa: SimuladoCustomTentativa, totalQuestoes: number` | Avança para a questão seguinte ou fecha o simulado no resumo. |
+| `resumirTentativa` | 114-122 | `tentativa: SimuladoCustomTentativa` | Calcula acertos, total respondido e percentual inteiro. |
+| `tentativaIntacta` | 124-130 | `tentativa: SimuladoCustomTentativa \| null` | Função auxiliar `tentativaIntacta`. |
+| `tentativaDaSecao` | 141-156 | `secao: SecaoCustomSessao \| null, simulado: SimuladoCustom, atual: SimuladoCustomTentativa \| null` | Recupera a tentativa salva somente quando ela pertence ao simulado |
+| `processarNovasRespostas` | 169-191 | `simulado: SimuladoCustom, tentativa: SimuladoCustomTentativa, processadas: number, simuladoProcessadoId: string, registrarQuestaoErrada: (simulado: SimuladoCustom, indice: number, causa?: string) => boolean` | Registra cada resposta errada nova uma única vez. Troca de simulado ou |
+| `letraAlternativa` | 194-197 | `indice: number` | Letra visível da alternativa (A, B, C...). |
 
 ### `simulado-review.ts`
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `idDoCartaoDoSimulado` | 25-27 | `simulado: SimuladoCustom, indice: number` | Identificador estável de um cartão de revisão para uma questão do simulado. |
-| `montarCartaoDoSimulado` | 39-72 | `simulado: SimuladoCustom, indice: number, at: string` | Monta o cartão de revisão com o texto que a questão tinha no simulado. |
-| `registrarRespostaDoSimulado` | 86-127 | `state: PanelState, simulado: SimuladoCustom, indice: number, correta: boolean, today: string, at: string` | Só a resposta errada entra na revisão. Acerto não cria cartão e não mexe em |
+| `idDoCartaoDoSimulado` | 26-28 | `simulado: SimuladoCustom, indice: number` | Identificador estável de um cartão de revisão para uma questão do simulado. |
+| `montarCartaoDoSimulado` | 40-74 | `simulado: SimuladoCustom, indice: number, at: string, causa: string = ''` | Monta o cartão de revisão com o texto que a questão tinha no simulado. |
+| `registrarRespostaDoSimulado` | 88-130 | `state: PanelState, simulado: SimuladoCustom, indice: number, correta: boolean, today: string, at: string, causa: string = ''` | Só a resposta errada entra na revisão. Acerto não cria cartão e não mexe em |
 
 ### `state-ops.ts`
 

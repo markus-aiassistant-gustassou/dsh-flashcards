@@ -146,6 +146,7 @@ export function RevisaoPanelView(props: RevisaoPanelViewProps): ReactElement {
             minimizado: custom.minimizado,
             alternarMinimizado: custom.alternarMinimizado,
             confirmar: custom.confirmar,
+            marcarChute: custom.marcarChute,
             avancar: custom.avancar,
             refazer: custom.refazer,
             fechar: custom.fechar,

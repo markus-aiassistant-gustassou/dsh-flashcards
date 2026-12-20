@@ -8,6 +8,7 @@ export type SimuladoCustomFase = 'respondendo' | 'corrigida' | 'resumo';
 export interface SimuladoCustomResposta {
   escolhida: number;
   correta: boolean;
+  chute?: boolean;
 }
 
 /** Tentativa em memória, sem gravação no estado de revisão. */
@@ -68,6 +69,22 @@ export function confirmarResposta(
     ...tentativa,
     fase: 'corrigida',
     respostas: tentativa.respostas.concat([{ escolhida, correta: escolhida === questao.correta }]),
+  };
+}
+
+/**
+ * Vira a resposta certa recém-confirmada em erro marcado como chute. Fora
+ * da fase corrigida, em resposta já errada ou já marcada, nada muda.
+ */
+export function marcarRespostaComoChute(tentativa: SimuladoCustomTentativa): SimuladoCustomTentativa {
+  if (tentativa.fase !== 'corrigida') return tentativa;
+  const atual = tentativa.respostas[tentativa.indice];
+  if (!atual || !atual.correta || atual.chute === true) return tentativa;
+  return {
+    ...tentativa,
+    respostas: tentativa.respostas.map((resposta, indice) => (
+      indice === tentativa.indice ? { ...resposta, correta: false, chute: true } : resposta
+    )),
   };
 }
 
@@ -136,6 +153,41 @@ export function tentativaDaSecao(
     fase: salva.fase,
     respostas: salva.respostas.map((resposta) => ({ ...resposta })),
   };
+}
+
+/** Contadores para o processamento de respostas novas do hook. */
+export interface ResultadoDoProcessamento {
+  readonly processadas: number;
+  readonly simuladoId: string;
+  readonly avisou: boolean;
+}
+
+/**
+ * Registra cada resposta errada nova uma única vez. Troca de simulado ou
+ * tentativa menor que o contador recomeça a contagem do zero.
+ */
+export function processarNovasRespostas(
+  simulado: SimuladoCustom,
+  tentativa: SimuladoCustomTentativa,
+  processadas: number,
+  simuladoProcessadoId: string,
+  registrarQuestaoErrada: (simulado: SimuladoCustom, indice: number, causa?: string) => boolean,
+): ResultadoDoProcessamento {
+  let contador = processadas;
+  let simuladoId = simuladoProcessadoId;
+  if (simuladoId !== simulado.id) {
+    simuladoId = simulado.id;
+    contador = 0;
+  }
+  if (tentativa.respostas.length < contador) contador = 0;
+  let avisou = false;
+  for (let indice = contador; indice < tentativa.respostas.length; indice += 1) {
+    const resposta = tentativa.respostas[indice];
+    if (resposta && !resposta.correta && registrarQuestaoErrada(simulado, indice, resposta.chute === true ? 'chute' : undefined)) {
+      avisou = true;
+    }
+  }
+  return { processadas: tentativa.respostas.length, simuladoId, avisou };
 }
 
 /** Letra visível da alternativa (A, B, C...). */

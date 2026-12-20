@@ -1,5 +1,7 @@
 import { defaultT, type Translator } from '../i18n.ts';
 import { isRecord } from '../../shared/state-types.ts';
+import { errorMessage } from './errors.ts';
+import { serviceOf } from './services.ts';
 
 interface SessionReference {
   ready: unknown;
@@ -84,4 +86,45 @@ export async function abrirConversa({
   }
   (uiWorkspace.openSession as UiWorkspaceService['openSession']).call(uiWorkspace, sessionId);
   return sessionId;
+}
+
+/** Opções para abrir a conversa que monta um simulado personalizado. */
+export interface AbrirChatSimuladoOptions {
+  appCtx: unknown;
+  workspaceRoot: string;
+  jaIniciando: boolean;
+  setNotice: (message: string) => void;
+  aoMudarIniciando: (iniciando: boolean) => void;
+  t?: Translator;
+}
+
+/**
+ * Abre a conversa pedindo a montagem do simulado, avisando cada etapa pelo
+ * aviso do painel. Sem pasta de estudos configurada, nada é aberto.
+ */
+export function abrirChatDoSimuladoCustom(opcoes: AbrirChatSimuladoOptions): void {
+  const t = typeof opcoes.t === 'function' ? opcoes.t : defaultT;
+  if (opcoes.jaIniciando) return;
+  if (opcoes.workspaceRoot === '') {
+    opcoes.setNotice(t('noticeCustomSimNoWorkspace'));
+    return;
+  }
+  const sessions = serviceOf(opcoes.appCtx, 'sessions');
+  const uiWorkspace = serviceOf(opcoes.appCtx, 'uiWorkspace');
+  const workspaces = serviceOf(opcoes.appCtx, 'workspaces');
+  opcoes.aoMudarIniciando(true);
+  opcoes.setNotice(t('noticeCustomSimChatOpening'));
+  void abrirConversa({
+    sessions,
+    uiWorkspace,
+    workspaces,
+    cwd: opcoes.workspaceRoot,
+    texto: t('promptCreateSimulado'),
+    t,
+  })
+    .then(() => opcoes.setNotice(t('noticeCustomSimChatOpened')))
+    .catch((error: unknown) => opcoes.setNotice(t('noticeCustomSimChatError', {
+      message: errorMessage(error) || t('noticeUnknownError'),
+    })))
+    .finally(() => opcoes.aoMudarIniciando(false));
 }

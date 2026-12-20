@@ -21,6 +21,7 @@ export const CAUSA_LABELS: Readonly<Record<Causa, string>> = Object.freeze({
   conceito: 'lacuna teorica',
   conta: 'conta ou distracao',
   leitura: 'leitura do enunciado',
+  chute: 'chute',
 });
 
 /** Cartao empacado: erros seguidos a partir deste numero. */
@@ -33,7 +34,7 @@ export const DAILY_LIMIT_MAX = config.daily.maxLimit;
 const MAX_STAGE = INTERVALS.length - 1;
 
 /** Dias ate voltar, por motivo de erro. Sem motivo, o comportamento antigo. */
-const ERRO_DIAS: Readonly<Record<Causa, number>> = Object.freeze({ conceito: 1, conta: 2, leitura: 2 });
+const ERRO_DIAS: Readonly<Record<Causa, number>> = Object.freeze({ conceito: 1, conta: 2, leitura: 2, chute: 1 });
 
 /**
  * @param {unknown} zone

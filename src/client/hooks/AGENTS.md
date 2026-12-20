@@ -157,7 +157,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useRevisaoPanel` | 59-146 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
+| `useRevisaoPanel` | 59-147 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
 
 ### `useRevisaoUiState.ts`
 
@@ -184,21 +184,22 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useSimuladoCustom` | 78-396 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
-| `restaurarDaSecao` | 94-115 | `secao: SecaoCustomSessao \| null, simulado: SimuladoCustom, atual: SimuladoCustomUiState` | Função auxiliar `restaurarDaSecao`. |
-| `carregar` | 117-185 | `none` | Função auxiliar `carregar`. |
-| `alternar` | 227-245 | `none` | Função auxiliar `alternar`. |
-| `fechar` | 247-249 | `none` | Função auxiliar `fechar`. |
-| `selecionar` | 251-260 | `indice: number` | Função auxiliar `selecionar`. |
-| `confirmar` | 262-269 | `none` | Função auxiliar `confirmar`. |
-| `avancar` | 271-280 | `none` | Função auxiliar `avancar`. |
-| `refazer` | 282-287 | `none` | Função auxiliar `refazer`. |
-| `iniciarChat` | 289-313 | `none` | Função auxiliar `iniciarChat`. |
-| `pedirGeracaoNovo` | 315-319 | `none` | Função auxiliar `pedirGeracaoNovo`. |
-| `cancelarGeracaoNovo` | 321-323 | `none` | Função auxiliar `cancelarGeracaoNovo`. |
-| `gerarNovoSimulado` | 330-367 | `none` | Função auxiliar `gerarNovoSimulado`. |
-| `aplicarSessaoSalva` | 369-374 | `secao: SecaoCustomSessao` | Função auxiliar `aplicarSessaoSalva`. |
-| `alternarMinimizado` | 376-378 | `none` | Função auxiliar `alternarMinimizado`. |
+| `useSimuladoCustom` | 79-399 | `options: UseSimuladoCustomOptions` | Carrega o simulado criado pelo chat, acompanha mudanças no arquivo do |
+| `restaurarDaSecao` | 95-116 | `secao: SecaoCustomSessao \| null, simulado: SimuladoCustom, atual: SimuladoCustomUiState` | Função auxiliar `restaurarDaSecao`. |
+| `carregar` | 118-186 | `none` | Função auxiliar `carregar`. |
+| `alternar` | 216-234 | `none` | Função auxiliar `alternar`. |
+| `fechar` | 236-238 | `none` | Função auxiliar `fechar`. |
+| `selecionar` | 240-249 | `indice: number` | Função auxiliar `selecionar`. |
+| `confirmar` | 251-258 | `none` | Função auxiliar `confirmar`. |
+| `marcarChute` | 265-284 | `none` | Função auxiliar `marcarChute`. |
+| `avancar` | 286-295 | `none` | Função auxiliar `avancar`. |
+| `refazer` | 297-302 | `none` | Função auxiliar `refazer`. |
+| `iniciarChat` | 304-315 | `none` | Função auxiliar `iniciarChat`. |
+| `pedirGeracaoNovo` | 317-321 | `none` | Função auxiliar `pedirGeracaoNovo`. |
+| `cancelarGeracaoNovo` | 323-325 | `none` | Função auxiliar `cancelarGeracaoNovo`. |
+| `gerarNovoSimulado` | 332-369 | `none` | Função auxiliar `gerarNovoSimulado`. |
+| `aplicarSessaoSalva` | 371-376 | `secao: SecaoCustomSessao` | Função auxiliar `aplicarSessaoSalva`. |
+| `alternarMinimizado` | 378-380 | `none` | Função auxiliar `alternarMinimizado`. |
 
 ### `useSimuladoEngine.ts`
 

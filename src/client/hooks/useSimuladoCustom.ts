@@ -1,12 +1,13 @@
 import { HOST_SIMULADO } from '../constants.ts';
-import { errorMessage } from '../lib/errors.ts';
 import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
-import { abrirConversa } from '../lib/chat.ts';
+import { abrirChatDoSimuladoCustom } from '../lib/chat.ts';
 import {
   avancarQuestao,
   confirmarResposta,
   criarTentativa,
+  marcarRespostaComoChute,
+  processarNovasRespostas,
   selecionarAlternativa,
   tentativaDaSecao,
   type SimuladoCustomTentativa,
@@ -14,7 +15,6 @@ import {
 import { normalizarSimuladoCustom, type SimuladoCustom } from '../../shared/simulado-custom.ts';
 import type { SecaoCustomSessao } from '../../shared/sessao-painel.ts';
 import { isRecord } from '../../shared/state-types.ts';
-import { serviceOf } from '../lib/services.ts';
 
 /** Estado do simulado personalizado que veio do chat. */
 export interface SimuladoCustomUiState {
@@ -34,6 +34,7 @@ export interface SimuladoCustomActions {
   fechar: () => void;
   selecionar: (indice: number) => void;
   confirmar: () => void;
+  marcarChute: () => void;
   avancar: () => void;
   refazer: () => void;
   iniciarChat: () => void;
@@ -53,7 +54,7 @@ export interface UseSimuladoCustomOptions {
   setNotice: (message: string) => void;
   miniSimuladoAtivo: boolean;
   fecharCaixaMini: () => void;
-  registrarQuestaoErrada: (simulado: SimuladoCustom, indice: number) => boolean;
+  registrarQuestaoErrada: (simulado: SimuladoCustom, indice: number, causa?: string) => boolean;
   sessaoInicial?: SecaoCustomSessao | null;
   t?: Translator;
 }
@@ -202,26 +203,14 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
       simuladoProcessadoRef.current = '';
       return;
     }
-    if (simuladoProcessadoRef.current !== simulado.id) {
-      simuladoProcessadoRef.current = simulado.id;
-      processadasRef.current = 0;
+    const resultado = processarNovasRespostas(
+      simulado, tentativa, processadasRef.current, simuladoProcessadoRef.current, registrarQuestaoErrada,
+    );
+    processadasRef.current = resultado.processadas;
+    simuladoProcessadoRef.current = resultado.simuladoId;
+    if (resultado.avisou) {
+      setUi((atual) => (atual.avisoRevisao ? atual : { ...atual, avisoRevisao: true }));
     }
-    let processadas = processadasRef.current;
-    if (tentativa.respostas.length < processadas) processadas = 0;
-    if (tentativa.respostas.length > processadas) {
-      let avisou = false;
-      for (let indice = processadas; indice < tentativa.respostas.length; indice += 1) {
-        const resposta = tentativa.respostas[indice];
-        if (resposta && !resposta.correta && registrarQuestaoErrada(simulado, indice)) {
-          avisou = true;
-        }
-      }
-      processadas = tentativa.respostas.length;
-      if (avisou) {
-        setUi((atual) => (atual.avisoRevisao ? atual : { ...atual, avisoRevisao: true }));
-      }
-    }
-    processadasRef.current = processadas;
   }, [ui.simulado, ui.tentativa]);
 
   const alternar = (): void => {
@@ -268,6 +257,32 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
     });
   };
 
+  /**
+   * Conta o acerto recém-confirmado como erro por chute: vira a resposta na
+   * tentativa e entra na revisão na hora, com o motivo chute. O efeito de
+   * respostas novas não repete o registro porque a quantidade não muda.
+   */
+  const marcarChute = (): void => {
+    const simulado = ui.simulado;
+    const tentativa = ui.tentativa;
+    if (!simulado || !tentativa) return;
+    const proxima = marcarRespostaComoChute(tentativa);
+    if (proxima === tentativa) return;
+    tocouRef.current = true;
+    const registrou = registrarQuestaoErrada(simulado, tentativa.indice, 'chute');
+    // A resposta do chute já entrou na revisão: o contador avança para ela
+    // não ser registrada outra vez pelo efeito de respostas novas.
+    if (simuladoProcessadoRef.current === simulado.id) {
+      processadasRef.current = Math.max(processadasRef.current, tentativa.indice + 1);
+    } else {
+      simuladoProcessadoRef.current = simulado.id;
+      processadasRef.current = tentativa.indice + 1;
+    }
+    setUi((atual) => (atual.tentativa === tentativa
+      ? { ...atual, tentativa: proxima, avisoRevisao: registrou || atual.avisoRevisao }
+      : atual));
+  };
+
   const avancar = (): void => {
     if (ui.tentativa) tocouRef.current = true;
     setUi((atual) => {
@@ -287,29 +302,16 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
   };
 
   const iniciarChat = (): void => {
-    if (ui.iniciandoChat) return;
-    if (workspaceRoot === '') {
-      setNotice(t('noticeCustomSimNoWorkspace'));
-      return;
-    }
-    const sessions = serviceOf(appCtx, 'sessions');
-    const uiWorkspace = serviceOf(appCtx, 'uiWorkspace');
-    const workspaces = serviceOf(appCtx, 'workspaces');
-    setUi((atual) => ({ ...atual, iniciandoChat: true }));
-    setNotice(t('noticeCustomSimChatOpening'));
-    abrirConversa({
-      sessions,
-      uiWorkspace,
-      workspaces,
-      cwd: workspaceRoot,
-      texto: t('promptCreateSimulado'),
+    abrirChatDoSimuladoCustom({
+      appCtx,
+      workspaceRoot,
+      jaIniciando: ui.iniciandoChat,
+      setNotice,
+      aoMudarIniciando: (iniciando) => setUi((atual) => (
+        atual.iniciandoChat === iniciando ? atual : { ...atual, iniciandoChat: iniciando }
+      )),
       t,
-    })
-      .then(() => setNotice(t('noticeCustomSimChatOpened')))
-      .catch((error: unknown) => setNotice(t('noticeCustomSimChatError', {
-        message: errorMessage(error) || t('noticeUnknownError'),
-      })))
-      .finally(() => setUi((atual) => ({ ...atual, iniciandoChat: false })));
+    });
   };
 
   const pedirGeracaoNovo = (): void => {
@@ -385,6 +387,7 @@ export function useSimuladoCustom(options: UseSimuladoCustomOptions): SimuladoCu
     fechar,
     selecionar,
     confirmar,
+    marcarChute,
     avancar,
     refazer,
     iniciarChat,

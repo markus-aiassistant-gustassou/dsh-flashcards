@@ -59,7 +59,7 @@ function multiLine(value: unknown, label: string, max: number): string {
  * Confere e limpa o que o agente mandou. A ferramenta so aceita um cartao
  * completo: sem pergunta ou sem resposta, nao entra na fila. A dica e
  * opcional, mas quando vem precisa caber na tela. O motivo do erro tambem e
- * opcional, e quando vem precisa ser um dos tres que o painel entende.
+ * opcional, e quando vem precisa ser um dos quatro que o painel entende.
  *
  * @param input
  */

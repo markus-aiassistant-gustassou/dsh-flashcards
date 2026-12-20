@@ -134,7 +134,7 @@ test('a janela aceita 30 e 60 e cai em 30 quando o valor é inválido', () => {
 test('adiantar muda só o vencimento e o carimbo, nunca o histórico', () => {
   const antes = {
     stage: 2, hits: 3, misses: 1, nextDue: '2026-12-20', at: '2026-12-01T10:00:00.000Z',
-    streak: 1, causas: { conceito: 1, conta: 0, leitura: 0 }, ultimaCausa: 'conceito',
+    streak: 1, causas: { conceito: 1, conta: 0, leitura: 0, chute: 0 }, ultimaCausa: 'conceito',
     answeredOn: '2026-12-01',
   };
   const depois = adiantarRecord(antes, HOJE, '2026-12-09T12:00:00.000Z');

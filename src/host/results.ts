@@ -12,6 +12,7 @@ export interface CauseCounts {
   conceito: number;
   conta: number;
   leitura: number;
+  chute: number;
 }
 
 /** Registro de placar de um tema. */
@@ -27,9 +28,9 @@ export interface ThemeRecord {
 
 function toCauseCounts(value: unknown): CauseCounts | undefined {
   if (!isRecord(value)) return undefined;
-  const { conceito, conta, leitura } = value;
+  const { conceito, conta, leitura, chute } = value;
   if (typeof conceito !== 'number' || typeof conta !== 'number' || typeof leitura !== 'number') return undefined;
-  return { conceito, conta, leitura };
+  return { conceito, conta, leitura, chute: typeof chute === 'number' ? chute : 0 };
 }
 
 function toThemeRecord(value: unknown): ThemeRecord | null {

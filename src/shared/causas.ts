@@ -6,7 +6,7 @@
 import { isRecord } from './state-types.ts';
 
 /** Motivos aceitos pelo painel e pelas ferramentas. Vazio significa "sem marcar". */
-export const CAUSAS = ['conceito', 'conta', 'leitura'] as const;
+export const CAUSAS = ['conceito', 'conta', 'leitura', 'chute'] as const;
 
 /** Motivo aceito para um erro. */
 export type Causa = (typeof CAUSAS)[number];
@@ -16,6 +16,7 @@ export interface Causas {
   conceito: number;
   conta: number;
   leitura: number;
+  chute: number;
 }
 
 function toCount(value: unknown): number {
@@ -25,7 +26,7 @@ function toCount(value: unknown): number {
 
 /** Contadores zerados, sempre na mesma ordem de chaves. */
 export function emptyCausas(): Causas {
-  return { conceito: 0, conta: 0, leitura: 0 };
+  return { conceito: 0, conta: 0, leitura: 0, chute: 0 };
 }
 
 /**

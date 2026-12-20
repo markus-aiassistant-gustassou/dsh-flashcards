@@ -181,7 +181,7 @@ test('os slots usam o namespace de locale e a interface segue o idioma do host',
   assert.doesNotMatch(espanhol, /Revisões por dia/);
 });
 
-test('revelado, o painel mostra os três motivos do erro', () => {
+test('revelado, o painel mostra os motivos do erro', () => {
   const textoRender = texto(montar(estadoVazio, { base: { revealed: true } }));
   assert.match(textoRender, /Errei por:/);
   assert.match(textoRender, /Lacuna/);

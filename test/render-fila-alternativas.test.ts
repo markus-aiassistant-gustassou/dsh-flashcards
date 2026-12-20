@@ -58,6 +58,46 @@ test('confirmar com a escolha errada mostra os motivos e esconde Acertei', () =>
   assert.equal(radios(arvore).every((radio) => radio.props.disabled === true), true);
 });
 
+test('acertando na fila do dia, Isso foi um chute aparece ao lado de Acertei', () => {
+  const arvore = montar(estadoVazio, { base: { revealed: true }, alternativa: { selecionada: 0 } });
+  const chute = acharBotao(arvore, 'Isso foi um chute');
+  assert.ok(chute, 'falta o botão Isso foi um chute depois do acerto');
+  assert.equal(typeof chute.props.onClick, 'function');
+  assert.equal(acharBotao(arvore, 'Chutei'), null, 'o motivo chute não deveria aparecer como botão de erro genérico');
+});
+
+test('errando na fila do dia, Isso foi um chute não aparece', () => {
+  const arvore = montar(estadoVazio, { base: { revealed: true }, alternativa: { selecionada: 1 } });
+  assert.equal(acharBotao(arvore, 'Isso foi um chute'), null);
+  assert.equal(acharBotao(arvore, 'Chutei'), null);
+  assert.ok(acharBotao(arvore, 'Lacuna'));
+  assert.ok(acharBotao(arvore, 'Conta'));
+  assert.ok(acharBotao(arvore, 'Enunciado'));
+});
+
+test('sem alternativas, revelado mostra Isso foi um chute ao lado de Acertei', () => {
+  const estado = {
+    ...estadoVazio,
+    cards: [{
+      id: 'v1',
+      numero: 'Variacao 1',
+      materia: 'Matemática',
+      tema: 'Combinatória',
+      tag: 'Análise combinatória - princípio multiplicativo',
+      pergunta: 'Uma senha com 3 consoantes distintas e 2 algarismos, quantas?',
+      resposta: '60',
+      dica: 'Separe as posições.',
+      dica2: 'Comece pelas consoantes.',
+      variacaoDe: 'q3',
+      at: '2026-12-09T12:00:00.000Z',
+      origem: 'chat',
+    }],
+  };
+  const arvore = montar(estado, { base: { revealed: true } });
+  assert.ok(acharBotao(arvore, 'Acertei'));
+  assert.ok(acharBotao(arvore, 'Isso foi um chute'), 'falta Isso foi um chute no cartão sem alternativas revelado');
+});
+
 test('Ver dicas continua mostrando as duas pistas sem confirmar a alternativa', () => {
   const arvore = montar(estadoVazio, { base: { hint: 1 }, alternativa: { selecionada: 0 } });
   const conteudo = texto(arvore);

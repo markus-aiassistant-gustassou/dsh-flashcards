@@ -244,3 +244,48 @@ test('com o simulado aberto, a fila do dia e as perguntas futuras somem', () => 
   assert.doesNotMatch(textoRender, /Perguntas futuras/);
   assert.match(textoRender, /Fechar simulado/);
 });
+
+test('acertando no simulado do chat, Isso foi um chute aparece para contar como erro', () => {
+  const arvore = montarCustom({
+    ...ABERTO,
+    tentativa: {
+      indice: 0,
+      selecionada: 2,
+      fase: 'corrigida',
+      respostas: [{ escolhida: 2, correta: true }],
+    },
+  });
+  const chute = acharBotao(arvore, 'Isso foi um chute');
+  assert.ok(chute, 'falta o botão Isso foi um chute depois do acerto');
+  assert.equal(typeof chute.props.onClick, 'function');
+});
+
+test('depois do chute, a tela conta como erro e esconde o botão', () => {
+  const arvore = montarCustom({
+    ...ABERTO,
+    avisoRevisao: true,
+    tentativa: {
+      indice: 0,
+      selecionada: 2,
+      fase: 'corrigida',
+      respostas: [{ escolhida: 2, correta: false, chute: true }],
+    },
+  });
+  const conteudo = texto(arvore);
+  assert.match(conteudo, /Contada como erro porque foi chute\./);
+  assert.match(conteudo, /enviada para a revisão diária/);
+  assert.equal(acharBotao(arvore, 'Isso foi um chute'), null);
+});
+
+test('no resumo, a resposta de chute aparece como erro com a letra certa', () => {
+  const arvore = montarCustom({
+    ...ABERTO,
+    tentativa: {
+      indice: 0,
+      selecionada: 2,
+      fase: 'resumo',
+      respostas: [{ escolhida: 2, correta: false, chute: true }],
+    },
+  });
+  assert.match(texto(arvore), /Chute, contada como erro \(certa: C\)/);
+});

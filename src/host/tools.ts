@@ -69,8 +69,8 @@ export function makeTools(
           },
           causa: {
             type: 'string',
-            enum: ['conceito', 'conta', 'leitura'],
-            description: 'Opcional: por que ele errou. conceito para lacuna teorica, conta para erro de conta ou distracao, leitura para enunciado entendido errado. Sem isso, o cartao guarda so a resolucao.',
+            enum: ['conceito', 'conta', 'leitura', 'chute'],
+            description: 'Opcional: por que ele errou. conceito para lacuna teorica, conta para erro de conta ou distracao, leitura para enunciado entendido errado, chute para acerto no chute contado como erro. Sem isso, o cartao guarda so a resolucao.',
           },
           referencia: { type: 'string', description: 'Opcional: prova, ano e numero da questao, ou o trecho da conversa.' },
           variacaoDe: { type: 'string', description: 'Opcional: o id do cartao original, quando esta dificuldade e uma variacao isomorfa criada para validar o conceito. A materia, o tema e a tag vem do original.' },

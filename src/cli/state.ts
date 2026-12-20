@@ -9,7 +9,7 @@
  *   node scripts/state.mjs temas
  *   node scripts/state.mjs add --materia Matemática --tema Porcentagem \
  *     [--tag "Matemática - Porcentagem"] --pergunta "..." --resposta "..." \
- *     [--dica "..."] [--dica2 "..."] [--causa conceito|conta|leitura] [--variacao <id>]
+ *     [--dica "..."] [--dica2 "..."] [--causa conceito|conta|leitura|chute] [--variacao <id>]
  *   node scripts/state.mjs resultado --tag "Química orgânica - funções oxigenadas" \
  *     [--acertos 2] [--erros 1]
  *   node scripts/state.mjs nivel --tag "Óptica geométrica - espelho plano" --nivel 4

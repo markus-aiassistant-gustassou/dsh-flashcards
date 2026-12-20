@@ -15,10 +15,10 @@ Sem funções nomeadas.
 | `dictionaryFrom` | 13-25 | `value: unknown, locale: string` | Função auxiliar `dictionaryFrom`. |
 | `interpolate` | 35-40 | `template: unknown, vars?: Record<string, unknown>` | Troca marcadores `{nome}` pelos valores recebidos. |
 | `makeTranslator` | 43-50 | `dictionary: Dictionary, fallback: Dictionary` | Cria um tradutor que cai no idioma reserva e, por fim, na propria chave. |
-| `causaTexto` | 79-82 | `t: Translator, causa: string, parte: CausePart` | Texto traduzido de uma causa de erro, ou vazio quando a causa nao existe. |
-| `areaTexto` | 93-95 | `t: Translator, area: string` | Texto traduzido de uma area de conhecimento. |
-| `contar` | 98-100 | `t: Translator, quantidade: number, chaveUm: string, chaveMuitos: string` | Traduz uma contagem escolhendo singular ou plural. |
-| `palavra` | 103-105 | `t: Translator, quantidade: number, chaveUm: string, chaveMuitos: string` | Traduz uma palavra escolhendo singular ou plural, sem marcador de quantidade. |
+| `causaTexto` | 85-88 | `t: Translator, causa: string, parte: CausePart` | Texto traduzido de uma causa de erro, ou vazio quando a causa nao existe. |
+| `areaTexto` | 99-101 | `t: Translator, area: string` | Texto traduzido de uma area de conhecimento. |
+| `contar` | 104-106 | `t: Translator, quantidade: number, chaveUm: string, chaveMuitos: string` | Traduz uma contagem escolhendo singular ou plural. |
+| `palavra` | 109-111 | `t: Translator, quantidade: number, chaveUm: string, chaveMuitos: string` | Traduz uma palavra escolhendo singular ou plural, sem marcador de quantidade. |
 
 ### `index.ts`
 

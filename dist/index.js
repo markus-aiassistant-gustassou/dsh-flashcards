@@ -5,7 +5,7 @@ import path14 from "node:path";
 import { promises as fs3 } from "node:fs";
 
 // src/shared/state-types.ts
-var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura"]);
+var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura", "chute"]);
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -20,14 +20,15 @@ function toCount(value) {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 function isCausa(value) {
-  return value === "conceito" || value === "conta" || value === "leitura";
+  return value === "conceito" || value === "conta" || value === "leitura" || value === "chute";
 }
 function asCausas(value) {
   const source = isRecord(value) ? value : {};
   return {
     conceito: toCount(source.conceito),
     conta: toCount(source.conta),
-    leitura: toCount(source.leitura)
+    leitura: toCount(source.leitura),
+    chute: toCount(source.chute)
   };
 }
 function asCardImage(value) {
@@ -586,13 +587,13 @@ async function savePreMigration(dir, text, at, options = {}) {
 }
 
 // src/shared/causas.ts
-var CAUSAS = ["conceito", "conta", "leitura"];
+var CAUSAS = ["conceito", "conta", "leitura", "chute"];
 function toCount2(value) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 function emptyCausas() {
-  return { conceito: 0, conta: 0, leitura: 0 };
+  return { conceito: 0, conta: 0, leitura: 0, chute: 0 };
 }
 function toCausas(value) {
   const out = emptyCausas();
@@ -1053,13 +1054,14 @@ var DEFAULT_TIME_ZONE = "America/Sao_Paulo";
 var CAUSA_LABELS = Object.freeze({
   conceito: "lacuna teorica",
   conta: "conta ou distracao",
-  leitura: "leitura do enunciado"
+  leitura: "leitura do enunciado",
+  chute: "chute"
 });
 var LEECH_AT = config.review.leechAt;
 var DAILY_LIMIT_DEFAULT = config.daily.defaultLimit;
 var DAILY_LIMIT_MAX = config.daily.maxLimit;
 var MAX_STAGE = INTERVALS.length - 1;
-var ERRO_DIAS = Object.freeze({ conceito: 1, conta: 2, leitura: 2 });
+var ERRO_DIAS = Object.freeze({ conceito: 1, conta: 2, leitura: 2, chute: 1 });
 function isValidTimeZone(zone) {
   if (typeof zone !== "string" || zone.trim() === "") return false;
   try {
@@ -3029,7 +3031,8 @@ function normalizarTentativa(bruto) {
   const selecionada = selecionadaBruta === null ? null : typeof selecionadaBruta === "number" && Number.isFinite(selecionadaBruta) && Math.floor(selecionadaBruta) >= 0 ? Math.floor(selecionadaBruta) : null;
   const respostas = (Array.isArray(bruto.respostas) ? bruto.respostas : []).filter((item) => isRecord(item)).map((item) => ({
     escolhida: typeof item.escolhida === "number" && Number.isFinite(item.escolhida) ? Math.floor(item.escolhida) : -1,
-    correta: item.correta === true
+    correta: item.correta === true,
+    ...item.chute === true ? { chute: true } : {}
   })).filter((item) => item.escolhida >= 0);
   return { indice, selecionada, fase: bruto.fase, respostas };
 }
@@ -3591,9 +3594,9 @@ async function submitDifficulty({ store, input, now = /* @__PURE__ */ new Date()
 var MAX_BATCH = config.themes.maxBatch;
 function toCauseCounts(value) {
   if (!isRecord(value)) return void 0;
-  const { conceito, conta, leitura } = value;
+  const { conceito, conta, leitura, chute } = value;
   if (typeof conceito !== "number" || typeof conta !== "number" || typeof leitura !== "number") return void 0;
-  return { conceito, conta, leitura };
+  return { conceito, conta, leitura, chute: typeof chute === "number" ? chute : 0 };
 }
 function toThemeRecord(value) {
   if (!isRecord(value)) return null;
@@ -3704,8 +3707,8 @@ function makeTools({
           },
           causa: {
             type: "string",
-            enum: ["conceito", "conta", "leitura"],
-            description: "Opcional: por que ele errou. conceito para lacuna teorica, conta para erro de conta ou distracao, leitura para enunciado entendido errado. Sem isso, o cartao guarda so a resolucao."
+            enum: ["conceito", "conta", "leitura", "chute"],
+            description: "Opcional: por que ele errou. conceito para lacuna teorica, conta para erro de conta ou distracao, leitura para enunciado entendido errado, chute para acerto no chute contado como erro. Sem isso, o cartao guarda so a resolucao."
           },
           referencia: { type: "string", description: "Opcional: prova, ano e numero da questao, ou o trecho da conversa." },
           variacaoDe: { type: "string", description: "Opcional: o id do cartao original, quando esta dificuldade e uma variacao isomorfa criada para validar o conceito. A materia, o tema e a tag vem do original." }

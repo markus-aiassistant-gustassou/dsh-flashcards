@@ -142,7 +142,8 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
                 : h('div', { style: estilos.motivo },
                     h('span', { style: estilos.muted }, t('simHowWasIt')),
                     botao(t('btnCorrect'), VERDE, () => marcarSimulado(true)),
-                    CAUSAS.map((causa) => h(primitives.Button, {
+                    botaoClaro(t('btnGuessed'), () => marcarSimulado(false, 'chute')),
+                    CAUSAS.filter((causa) => causa !== 'chute').map((causa) => h(primitives.Button, {
                       key: causa,
                       variant: 'outline',
                       size: 'sm',

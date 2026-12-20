@@ -224,7 +224,7 @@ test('grava e le de volta o mapa de temas', async () => {
         hits: 9,
         misses: 0,
         at: '2026-12-09T12:00:00.000Z',
-        causas: { conceito: 0, conta: 0, leitura: 0 },
+        causas: { conceito: 0, conta: 0, leitura: 0, chute: 0 },
       },
     };
     await store.write({ version: 2, progress: {}, cards: [], deleted: [], themes });

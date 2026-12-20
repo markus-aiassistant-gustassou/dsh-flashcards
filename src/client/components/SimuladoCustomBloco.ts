@@ -18,6 +18,7 @@ export interface SimuladoCustomBlocoProps {
   minimizado?: boolean;
   alternarMinimizado?: () => void;
   confirmar: () => void;
+  marcarChute: () => void;
   avancar: () => void;
   refazer: () => void;
   fechar: () => void;
@@ -117,12 +118,14 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
         simulado.questoes.map((questao, indice) => {
           const resposta = tentativa.respostas[indice];
           const linhaResposta = resposta
-            ? (resposta.correta
-              ? t('customSimAnswerRight', { letter: letraAlternativa(resposta.escolhida) })
-              : t('customSimAnswerWrong', {
-                letter: letraAlternativa(resposta.escolhida),
-                right: letraAlternativa(questao.correta),
-              }))
+            ? (resposta.chute === true
+              ? t('customSimAnswerGuessed', { right: letraAlternativa(questao.correta) })
+              : resposta.correta
+                ? t('customSimAnswerRight', { letter: letraAlternativa(resposta.escolhida) })
+                : t('customSimAnswerWrong', {
+                  letter: letraAlternativa(resposta.escolhida),
+                  right: letraAlternativa(questao.correta),
+                }))
             : '';
           return h('li', { key: 'custom-sim-resultado-' + indice, style: { marginTop: '10px' } },
             h('div', { style: { fontSize: '14px', lineHeight: 1.45, whiteSpace: 'pre-wrap' } },
@@ -180,9 +183,11 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
           h('div', {
             'aria-live': 'polite',
             style: { marginTop: '12px', fontWeight: 600, color: acertou ? VERDE : VERMELHO },
-          }, acertou
-            ? t('customSimCorrect')
-            : t('customSimWrong', { letter: letraAlternativa(questao.correta) })),
+          }, respostaAtual?.chute === true
+            ? t('customSimGuessedNotice')
+            : acertou
+              ? t('customSimCorrect')
+              : t('customSimWrong', { letter: letraAlternativa(questao.correta) })),
           !acertou && props.avisoRevisao
             ? h('div', { style: { ...estilos.muted, marginTop: '4px' } }, t('customSimToReview'))
             : null,
@@ -193,5 +198,6 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
                 ...renderizarTexto(questao.explicacao, katex))
             : null,
           h('div', { style: { ...estilos.linha, marginTop: '10px' } },
+            acertou ? botaoClaro(t('btnGuessed'), () => props.marcarChute()) : null,
             botao(ultima ? t('btnSeeResult') : t('btnNextQuestion'), AZUL, avancar))));
 }

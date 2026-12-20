@@ -71,6 +71,12 @@ const CAUSA_I18N: Record<string, { label: string; title: string; short: string; 
     short: 'causeReadingShort',
     plural: 'causeReadingPlural',
   },
+  chute: {
+    label: 'causeGuessLabel',
+    title: 'causeGuessTitle',
+    short: 'causeGuessShort',
+    plural: 'causeGuessPlural',
+  },
 };
 
 type CausePart = 'label' | 'title' | 'short' | 'plural';

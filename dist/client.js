@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   // src/shared/state-types.ts
-  var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura"]);
+  var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura", "chute"]);
   function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
   }
@@ -16,14 +16,15 @@
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
   function isCausa(value) {
-    return value === "conceito" || value === "conta" || value === "leitura";
+    return value === "conceito" || value === "conta" || value === "leitura" || value === "chute";
   }
   function asCausas(value) {
     const source = isRecord(value) ? value : {};
     return {
       conceito: toCount(source.conceito),
       conta: toCount(source.conta),
-      leitura: toCount(source.leitura)
+      leitura: toCount(source.leitura),
+      chute: toCount(source.chute)
     };
   }
   function asCardImage(value) {
@@ -474,13 +475,13 @@
   }
 
   // src/shared/causas.ts
-  var CAUSAS = ["conceito", "conta", "leitura"];
+  var CAUSAS = ["conceito", "conta", "leitura", "chute"];
   function toCount2(value) {
     const n = Number(value);
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
   function emptyCausas() {
-    return { conceito: 0, conta: 0, leitura: 0 };
+    return { conceito: 0, conta: 0, leitura: 0, chute: 0 };
   }
   function toCausas(value) {
     const out = emptyCausas();
@@ -1031,13 +1032,14 @@
   var CAUSA_LABELS = Object.freeze({
     conceito: "lacuna teorica",
     conta: "conta ou distracao",
-    leitura: "leitura do enunciado"
+    leitura: "leitura do enunciado",
+    chute: "chute"
   });
   var LEECH_AT = config.review.leechAt;
   var DAILY_LIMIT_DEFAULT = config.daily.defaultLimit;
   var DAILY_LIMIT_MAX = config.daily.maxLimit;
   var MAX_STAGE = INTERVALS.length - 1;
-  var ERRO_DIAS = Object.freeze({ conceito: 1, conta: 2, leitura: 2 });
+  var ERRO_DIAS = Object.freeze({ conceito: 1, conta: 2, leitura: 2, chute: 1 });
   function isValidTimeZone(zone) {
     if (typeof zone !== "string" || zone.trim() === "") return false;
     try {
@@ -2272,6 +2274,10 @@
     causeConceptPlural: "gaps",
     causeCountPlural: "arithmetic errors",
     causeReadingPlural: "reading errors",
+    causeGuessLabel: "Guessed",
+    causeGuessTitle: "Guess: I got it right without knowing, counts as a miss",
+    causeGuessShort: "guess",
+    causeGuessPlural: "guesses",
     levelAria: "Level {level} of {max}",
     sealMastered: "mastered",
     sealAttention: "needs attention",
@@ -2427,6 +2433,9 @@
     boardPromptLimitHeight: "Limit height",
     boardPromptShowAll: "Show all",
     boardFixedPromptRegion: "Question prompt, height limited",
+    btnGuessed: "That was a guess",
+    customSimGuessedNotice: "Counted as a miss because it was a guess.",
+    customSimAnswerGuessed: "Guess, counted as a miss (right: {right})",
     btnBoardUndo: "Undo",
     btnBoardClear: "Clear board",
     boardUnsupported: "This browser cannot draw on the board.",
@@ -2848,6 +2857,10 @@
     causeConceptPlural: "lagunas",
     causeCountPlural: "c\xE1lculos",
     causeReadingPlural: "lecturas",
+    causeGuessLabel: "Adivin\xE9",
+    causeGuessTitle: "Adivinaci\xF3n: acert\xE9 sin saber, cuenta como fallo",
+    causeGuessShort: "suposici\xF3n",
+    causeGuessPlural: "suposiciones",
     levelAria: "Nivel {level} de {max}",
     sealMastered: "dominado",
     sealAttention: "atenci\xF3n",
@@ -3003,6 +3016,9 @@
     boardPromptLimitHeight: "Limitar altura",
     boardPromptShowAll: "Mostrar entero",
     boardFixedPromptRegion: "Enunciado de la pregunta, con altura limitada",
+    btnGuessed: "Eso fue una suposici\xF3n",
+    customSimGuessedNotice: "Contada como fallo porque fue una suposici\xF3n.",
+    customSimAnswerGuessed: "Suposici\xF3n, contada como fallo (correcta: {right})",
     btnBoardUndo: "Deshacer",
     btnBoardClear: "Limpiar pizarr\xF3n",
     boardUnsupported: "Este navegador no permite dibujar en el pizarr\xF3n.",
@@ -3424,6 +3440,10 @@
     causeConceptPlural: "lacunas",
     causeCountPlural: "contas",
     causeReadingPlural: "leituras",
+    causeGuessLabel: "Chutei",
+    causeGuessTitle: "Chute: acertei sem saber, contada como erro",
+    causeGuessShort: "chute",
+    causeGuessPlural: "chutes",
     levelAria: "N\xEDvel {level} de {max}",
     sealMastered: "dominado",
     sealAttention: "aten\xE7\xE3o",
@@ -3579,6 +3599,9 @@
     boardPromptLimitHeight: "Limitar altura",
     boardPromptShowAll: "Mostrar inteiro",
     boardFixedPromptRegion: "Enunciado da quest\xE3o, com altura limitada",
+    btnGuessed: "Isso foi um chute",
+    customSimGuessedNotice: "Contada como erro porque foi chute.",
+    customSimAnswerGuessed: "Chute, contada como erro (certa: {right})",
     btnBoardUndo: "Desfazer",
     btnBoardClear: "Limpar quadro",
     boardUnsupported: "Este navegador n\xE3o permite desenhar no quadro.",
@@ -4000,6 +4023,10 @@
     causeConceptPlural: "\u77E5\u8BC6\u7F3A\u53E3",
     causeCountPlural: "\u8BA1\u7B97\u5931\u8BEF",
     causeReadingPlural: "\u5BA1\u9898\u5931\u8BEF",
+    causeGuessLabel: "\u8499\u5BF9",
+    causeGuessTitle: "\u8499\u7684\uFF1A\u4E0D\u4F1A\u5374\u7B54\u5BF9\uFF0C\u6309\u9519\u8BEF\u8BA1",
+    causeGuessShort: "\u8499",
+    causeGuessPlural: "\u8499\u7684",
     levelAria: "\u7B49\u7EA7{level}/{max}",
     sealMastered: "\u5DF2\u638C\u63E1",
     sealAttention: "\u9700\u5173\u6CE8",
@@ -4155,6 +4182,9 @@
     boardPromptLimitHeight: "\u9650\u5236\u9AD8\u5EA6",
     boardPromptShowAll: "\u5168\u90E8\u663E\u793A",
     boardFixedPromptRegion: "\u9898\u76EE\u9898\u5E72,\u9AD8\u5EA6\u53D7\u9650",
+    btnGuessed: "\u8FD9\u662F\u8499\u7684",
+    customSimGuessedNotice: "\u56E0\u731C\u6D4B\u800C\u6309\u9519\u8BEF\u8BA1\u3002",
+    customSimAnswerGuessed: "\u8499\u5BF9\uFF0C\u6309\u9519\u8BEF\u8BA1\uFF08\u6B63\u786E\u7B54\u6848\uFF1A{right}\uFF09",
     btnBoardUndo: "\u64A4\u9500",
     btnBoardClear: "\u6E05\u7A7A\u753B\u677F",
     boardUnsupported: "\u6B64\u6D4F\u89C8\u5668\u65E0\u6CD5\u5728\u753B\u677F\u4E0A\u7ED8\u56FE\u3002",
@@ -4539,6 +4569,12 @@
       title: "causeReadingTitle",
       short: "causeReadingShort",
       plural: "causeReadingPlural"
+    },
+    chute: {
+      label: "causeGuessLabel",
+      title: "causeGuessTitle",
+      short: "causeGuessShort",
+      plural: "causeGuessPlural"
     }
   };
   function causaTexto(t, causa, parte) {
@@ -5317,6 +5353,15 @@
       respostas: tentativa.respostas.concat([{ escolhida, correta: escolhida === questao.correta }])
     };
   }
+  function marcarRespostaComoChute(tentativa) {
+    if (tentativa.fase !== "corrigida") return tentativa;
+    const atual = tentativa.respostas[tentativa.indice];
+    if (!atual || !atual.correta || atual.chute === true) return tentativa;
+    return {
+      ...tentativa,
+      respostas: tentativa.respostas.map((resposta, indice) => indice === tentativa.indice ? { ...resposta, correta: false, chute: true } : resposta)
+    };
+  }
   function avancarQuestao(tentativa, totalQuestoes) {
     if (tentativa.fase !== "corrigida") return tentativa;
     if (tentativa.indice + 1 >= totalQuestoes) {
@@ -5352,6 +5397,23 @@
       fase: salva.fase,
       respostas: salva.respostas.map((resposta) => ({ ...resposta }))
     };
+  }
+  function processarNovasRespostas(simulado, tentativa, processadas, simuladoProcessadoId, registrarQuestaoErrada) {
+    let contador2 = processadas;
+    let simuladoId = simuladoProcessadoId;
+    if (simuladoId !== simulado.id) {
+      simuladoId = simulado.id;
+      contador2 = 0;
+    }
+    if (tentativa.respostas.length < contador2) contador2 = 0;
+    let avisou = false;
+    for (let indice = contador2; indice < tentativa.respostas.length; indice += 1) {
+      const resposta = tentativa.respostas[indice];
+      if (resposta && !resposta.correta && registrarQuestaoErrada(simulado, indice, resposta.chute === true ? "chute" : void 0)) {
+        avisou = true;
+      }
+    }
+    return { processadas: tentativa.respostas.length, simuladoId, avisou };
   }
   function letraAlternativa(indice) {
     if (indice >= 0 && indice < 26) return String.fromCharCode(65 + indice);
@@ -5930,6 +5992,12 @@
     return linhas.join("\n");
   }
 
+  // src/client/lib/services.ts
+  function serviceOf(ctx, name) {
+    if (!isRecord(ctx) || typeof ctx.get !== "function") return null;
+    return ctx.get.call(ctx, name);
+  }
+
   // src/client/lib/chat.ts
   function messageOf(value) {
     return isRecord(value) && typeof value.message === "string" ? value.message : "";
@@ -5974,6 +6042,29 @@
     }
     uiWorkspace.openSession.call(uiWorkspace, sessionId);
     return sessionId;
+  }
+  function abrirChatDoSimuladoCustom(opcoes) {
+    const t = typeof opcoes.t === "function" ? opcoes.t : defaultT;
+    if (opcoes.jaIniciando) return;
+    if (opcoes.workspaceRoot === "") {
+      opcoes.setNotice(t("noticeCustomSimNoWorkspace"));
+      return;
+    }
+    const sessions = serviceOf(opcoes.appCtx, "sessions");
+    const uiWorkspace = serviceOf(opcoes.appCtx, "uiWorkspace");
+    const workspaces = serviceOf(opcoes.appCtx, "workspaces");
+    opcoes.aoMudarIniciando(true);
+    opcoes.setNotice(t("noticeCustomSimChatOpening"));
+    void abrirConversa({
+      sessions,
+      uiWorkspace,
+      workspaces,
+      cwd: opcoes.workspaceRoot,
+      texto: t("promptCreateSimulado"),
+      t
+    }).then(() => opcoes.setNotice(t("noticeCustomSimChatOpened"))).catch((error) => opcoes.setNotice(t("noticeCustomSimChatError", {
+      message: errorMessage(error) || t("noticeUnknownError")
+    }))).finally(() => opcoes.aoMudarIniciando(false));
   }
 
   // src/client/lib/navigation.ts
@@ -7597,12 +7688,6 @@
     return { refreshSources, addDomain, removeDomain, allowBlockedHost, clearBlockedList };
   }
 
-  // src/client/lib/services.ts
-  function serviceOf(ctx, name) {
-    if (!isRecord(ctx) || typeof ctx.get !== "function") return null;
-    return ctx.get.call(ctx, name);
-  }
-
   // src/client/hooks/useReviewSession.ts
   function useReviewSession(options) {
     const { React } = getRuntime();
@@ -8609,26 +8694,18 @@
         simuladoProcessadoRef.current = "";
         return;
       }
-      if (simuladoProcessadoRef.current !== simulado.id) {
-        simuladoProcessadoRef.current = simulado.id;
-        processadasRef.current = 0;
+      const resultado = processarNovasRespostas(
+        simulado,
+        tentativa,
+        processadasRef.current,
+        simuladoProcessadoRef.current,
+        registrarQuestaoErrada
+      );
+      processadasRef.current = resultado.processadas;
+      simuladoProcessadoRef.current = resultado.simuladoId;
+      if (resultado.avisou) {
+        setUi((atual) => atual.avisoRevisao ? atual : { ...atual, avisoRevisao: true });
       }
-      let processadas = processadasRef.current;
-      if (tentativa.respostas.length < processadas) processadas = 0;
-      if (tentativa.respostas.length > processadas) {
-        let avisou = false;
-        for (let indice = processadas; indice < tentativa.respostas.length; indice += 1) {
-          const resposta = tentativa.respostas[indice];
-          if (resposta && !resposta.correta && registrarQuestaoErrada(simulado, indice)) {
-            avisou = true;
-          }
-        }
-        processadas = tentativa.respostas.length;
-        if (avisou) {
-          setUi((atual) => atual.avisoRevisao ? atual : { ...atual, avisoRevisao: true });
-        }
-      }
-      processadasRef.current = processadas;
     }, [ui.simulado, ui.tentativa]);
     const alternar = () => {
       if (ui.aberto) {
@@ -8670,6 +8747,22 @@
         return tentativa === atual.tentativa ? atual : { ...atual, tentativa };
       });
     };
+    const marcarChute = () => {
+      const simulado = ui.simulado;
+      const tentativa = ui.tentativa;
+      if (!simulado || !tentativa) return;
+      const proxima = marcarRespostaComoChute(tentativa);
+      if (proxima === tentativa) return;
+      tocouRef.current = true;
+      const registrou = registrarQuestaoErrada(simulado, tentativa.indice, "chute");
+      if (simuladoProcessadoRef.current === simulado.id) {
+        processadasRef.current = Math.max(processadasRef.current, tentativa.indice + 1);
+      } else {
+        simuladoProcessadoRef.current = simulado.id;
+        processadasRef.current = tentativa.indice + 1;
+      }
+      setUi((atual) => atual.tentativa === tentativa ? { ...atual, tentativa: proxima, avisoRevisao: registrou || atual.avisoRevisao } : atual);
+    };
     const avancar = () => {
       if (ui.tentativa) tocouRef.current = true;
       setUi((atual) => {
@@ -8683,26 +8776,14 @@
       setUi((atual) => atual.simulado ? { ...atual, tentativa: criarTentativa(), minimizado: false, avisoRevisao: false, confirmandoNovo: false } : atual);
     };
     const iniciarChat = () => {
-      if (ui.iniciandoChat) return;
-      if (workspaceRoot === "") {
-        setNotice(t("noticeCustomSimNoWorkspace"));
-        return;
-      }
-      const sessions = serviceOf(appCtx, "sessions");
-      const uiWorkspace = serviceOf(appCtx, "uiWorkspace");
-      const workspaces = serviceOf(appCtx, "workspaces");
-      setUi((atual) => ({ ...atual, iniciandoChat: true }));
-      setNotice(t("noticeCustomSimChatOpening"));
-      abrirConversa({
-        sessions,
-        uiWorkspace,
-        workspaces,
-        cwd: workspaceRoot,
-        texto: t("promptCreateSimulado"),
+      abrirChatDoSimuladoCustom({
+        appCtx,
+        workspaceRoot,
+        jaIniciando: ui.iniciandoChat,
+        setNotice,
+        aoMudarIniciando: (iniciando) => setUi((atual) => atual.iniciandoChat === iniciando ? atual : { ...atual, iniciandoChat: iniciando }),
         t
-      }).then(() => setNotice(t("noticeCustomSimChatOpened"))).catch((error) => setNotice(t("noticeCustomSimChatError", {
-        message: errorMessage(error) || t("noticeUnknownError")
-      }))).finally(() => setUi((atual) => ({ ...atual, iniciandoChat: false })));
+      });
     };
     const pedirGeracaoNovo = () => {
       setUi((atual) => atual.simulado && !atual.confirmandoNovo ? { ...atual, confirmandoNovo: true } : atual);
@@ -8763,6 +8844,7 @@
       fechar,
       selecionar,
       confirmar,
+      marcarChute,
       avancar,
       refazer,
       iniciarChat,
@@ -9004,7 +9086,8 @@
     const selecionada = selecionadaBruta === null ? null : typeof selecionadaBruta === "number" && Number.isFinite(selecionadaBruta) && Math.floor(selecionadaBruta) >= 0 ? Math.floor(selecionadaBruta) : null;
     const respostas = (Array.isArray(bruto.respostas) ? bruto.respostas : []).filter((item) => isRecord(item)).map((item) => ({
       escolhida: typeof item.escolhida === "number" && Number.isFinite(item.escolhida) ? Math.floor(item.escolhida) : -1,
-      correta: item.correta === true
+      correta: item.correta === true,
+      ...item.chute === true ? { chute: true } : {}
     })).filter((item) => item.escolhida >= 0);
     return { indice, selecionada, fase: bruto.fase, respostas };
   }
@@ -9374,7 +9457,7 @@
   function idDoCartaoDoSimulado(simulado, indice) {
     return "sim-" + simulado.id + "-q" + (indice + 1);
   }
-  function montarCartaoDoSimulado(simulado, indice, at) {
+  function montarCartaoDoSimulado(simulado, indice, at, causa = "") {
     const questao = simulado.questoes[indice];
     if (!questao) return null;
     const alternativaCorreta = questao.alternativas[questao.correta];
@@ -9399,12 +9482,12 @@
       referencia: ("Simulado: " + simulado.titulo + " - quest\xE3o " + (indice + 1)).slice(0, 200),
       origem: "chat",
       at,
-      causaOriginal: "",
+      causaOriginal: normalizeCause(causa),
       variacaoDe: "",
       imagem: null
     };
   }
-  function registrarRespostaDoSimulado(state, simulado, indice, correta, today, at) {
+  function registrarRespostaDoSimulado(state, simulado, indice, correta, today, at, causa = "") {
     const semMudanca = { state, incluido: false, criado: false };
     if (correta) return semMudanca;
     const questao = simulado.questoes[indice];
@@ -9422,14 +9505,14 @@
     if (existente) {
       card = normalizeCustomCards(withTagOverrides([existente], state.tags))[0] || null;
     } else {
-      card = montarCartaoDoSimulado(simulado, indice, at);
+      card = montarCartaoDoSimulado(simulado, indice, at, causa);
       if (!card) return semMudanca;
       base = { ...state, cards: [...state.cards || [], card] };
       criado = true;
     }
     if (!card) return semMudanca;
     return {
-      state: answerState(base, card, false, today, at, "", ""),
+      state: answerState(base, card, false, today, at, causa, ""),
       incluido: true,
       criado
     };
@@ -9485,14 +9568,15 @@
       miniSimuladoAtivo: sim.simulado !== null,
       fecharCaixaMini: () => sim.setCaixaSimulado(false),
       sessaoInicial: sessaoInicial?.custom ?? null,
-      registrarQuestaoErrada: (simulado, indice) => {
+      registrarQuestaoErrada: (simulado, indice, causa) => {
         const resultado = registrarRespostaDoSimulado(
           refs.stateRef.current,
           simulado,
           indice,
           false,
           display.today,
-          (/* @__PURE__ */ new Date()).toISOString()
+          (/* @__PURE__ */ new Date()).toISOString(),
+          causa
         );
         if (!resultado.incluido) return false;
         hostSync.commit(resultado.state);
@@ -10878,6 +10962,7 @@
     const confirmada = alternativas !== null && revealed && selecionada !== null;
     const acertou = confirmada && alternativas !== null && selecionada === alternativas.correta;
     const mostrarAcertei = !confirmada || acertou;
+    const mostrarChute = !confirmada || acertou;
     const mostrarMotivos = !confirmada || !acertou;
     const acoesRef = React.useRef(null);
     React.useEffect(() => {
@@ -11038,6 +11123,7 @@
             "data-acao-principal": "true",
             onClick: () => answer(true)
           }, t("btnCorrect")) : botao(t("btnCorrect"), VERDE, () => answer(true)) : null,
+          mostrarChute ? botaoClaro(t("btnGuessed"), () => answer(false, "chute")) : null,
           botaoClaro(enviando === "ajuda" ? t("btnOpeningConversation") : t("btnAskHelp"), aoPedirAjuda),
           botaoClaro(t("btnSnooze"), snooze),
           botaoQuadro
@@ -11046,7 +11132,7 @@
           "div",
           { style: estilos.motivo },
           h("span", { style: estilos.muted }, t("wrongFor")),
-          CAUSAS.map((causa, indice) => h(primitives.Button, {
+          CAUSAS.filter((causa) => causa !== "chute").map((causa, indice) => h(primitives.Button, {
             key: causa,
             variant: "outline",
             size: "sm",
@@ -12414,7 +12500,8 @@
           { style: estilos.motivo },
           h("span", { style: estilos.muted }, t("simHowWasIt")),
           botao(t("btnCorrect"), VERDE, () => marcarSimulado(true)),
-          CAUSAS.map((causa) => h(primitives.Button, {
+          botaoClaro(t("btnGuessed"), () => marcarSimulado(false, "chute")),
+          CAUSAS.filter((causa) => causa !== "chute").map((causa) => h(primitives.Button, {
             key: causa,
             variant: "outline",
             size: "sm",
@@ -12657,7 +12744,7 @@
           { style: { paddingLeft: "20px", margin: "10px 0 0" } },
           simulado.questoes.map((questao2, indice) => {
             const resposta = tentativa.respostas[indice];
-            const linhaResposta = resposta ? resposta.correta ? t("customSimAnswerRight", { letter: letraAlternativa(resposta.escolhida) }) : t("customSimAnswerWrong", {
+            const linhaResposta = resposta ? resposta.chute === true ? t("customSimAnswerGuessed", { right: letraAlternativa(questao2.correta) }) : resposta.correta ? t("customSimAnswerRight", { letter: letraAlternativa(resposta.escolhida) }) : t("customSimAnswerWrong", {
               letter: letraAlternativa(resposta.escolhida),
               right: letraAlternativa(questao2.correta)
             }) : "";
@@ -12734,7 +12821,7 @@
         h("div", {
           "aria-live": "polite",
           style: { marginTop: "12px", fontWeight: 600, color: acertou ? VERDE : VERMELHO }
-        }, acertou ? t("customSimCorrect") : t("customSimWrong", { letter: letraAlternativa(questao.correta) })),
+        }, respostaAtual?.chute === true ? t("customSimGuessedNotice") : acertou ? t("customSimCorrect") : t("customSimWrong", { letter: letraAlternativa(questao.correta) })),
         !acertou && props.avisoRevisao ? h("div", { style: { ...estilos.muted, marginTop: "4px" } }, t("customSimToReview")) : null,
         questao.explicacao ? h(
           "div",
@@ -12749,6 +12836,7 @@
         h(
           "div",
           { style: { ...estilos.linha, marginTop: "10px" } },
+          acertou ? botaoClaro(t("btnGuessed"), () => props.marcarChute()) : null,
           botao(ultima ? t("btnSeeResult") : t("btnNextQuestion"), AZUL, avancar)
         )
       )
@@ -12933,6 +13021,7 @@
           minimizado: custom.minimizado,
           alternarMinimizado: custom.alternarMinimizado,
           confirmar: custom.confirmar,
+          marcarChute: custom.marcarChute,
           avancar: custom.avancar,
           refazer: custom.refazer,
           fechar: custom.fechar,

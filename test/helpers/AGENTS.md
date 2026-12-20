@@ -136,11 +136,11 @@
 | `act` | 127-130 | `acao: (valor: HookState) => void` | Função auxiliar `act`. |
 | `settle` | 131-137 | `voltas = 10` | Função auxiliar `settle`. |
 | `carregarHook` | 143-147 | `none` | Função auxiliar `carregarHook`. |
-| `prepararSimuladoCustom` | 188-243 | `simuladoInicial: SimuladoCustom, retornoInicial = true, extras: PrepararExtras = {}` | Função auxiliar `prepararSimuladoCustom`. |
-| `mudarSimulado` | 238-238 | `simulado: SimuladoCustom` | Função auxiliar `mudarSimulado`. |
-| `mudarRetorno` | 239-239 | `valor: boolean` | Função auxiliar `mudarRetorno`. |
-| `mudarClearOk` | 240-240 | `valor: boolean` | Função auxiliar `mudarClearOk`. |
-| `restaurar` | 241-241 | `none` | Função auxiliar `restaurar`. |
+| `prepararSimuladoCustom` | 188-245 | `simuladoInicial: SimuladoCustom, retornoInicial = true, extras: PrepararExtras = {}` | Função auxiliar `prepararSimuladoCustom`. |
+| `mudarSimulado` | 240-240 | `simulado: SimuladoCustom` | Função auxiliar `mudarSimulado`. |
+| `mudarRetorno` | 241-241 | `valor: boolean` | Função auxiliar `mudarRetorno`. |
+| `mudarClearOk` | 242-242 | `valor: boolean` | Função auxiliar `mudarClearOk`. |
+| `restaurar` | 243-243 | `none` | Função auxiliar `restaurar`. |
 
 ### `store-worker.ts`
 

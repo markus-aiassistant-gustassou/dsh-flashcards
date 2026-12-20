@@ -194,7 +194,7 @@ export async function prepararSimuladoCustom(
   let simuladoAtual = simuladoInicial;
   let retorno = retornoInicial;
   let clearOk = true;
-  const chamadas: Array<{ id: string; indice: number }> = [];
+  const chamadas: Array<{ id: string; indice: number; causa?: string }> = [];
   const fetches: Array<{ url: string; method: string }> = [];
   const notices: string[] = [];
   const options: HookOptions = {
@@ -203,8 +203,10 @@ export async function prepararSimuladoCustom(
     setNotice: (message) => { notices.push(message); },
     miniSimuladoAtivo: false,
     fecharCaixaMini: () => {},
-    registrarQuestaoErrada: extras.registrarQuestaoErrada ?? ((simulado, indice) => {
-      chamadas.push({ id: simulado.id, indice });
+    registrarQuestaoErrada: extras.registrarQuestaoErrada ?? ((simulado, indice, causa) => {
+      const chamada: { id: string; indice: number; causa?: string } = { id: simulado.id, indice };
+      if (causa !== undefined) chamada.causa = causa;
+      chamadas.push(chamada);
       return retorno;
     }),
     sessaoInicial: extras.sessaoInicial ?? null,

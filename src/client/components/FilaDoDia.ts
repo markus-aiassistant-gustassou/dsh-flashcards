@@ -84,6 +84,7 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
   const confirmada = alternativas !== null && revealed && selecionada !== null;
   const acertou = confirmada && alternativas !== null && selecionada === alternativas.correta;
   const mostrarAcertei = !confirmada || acertou;
+  const mostrarChute = !confirmada || acertou;
   const mostrarMotivos = !confirmada || !acertou;
   const acoesRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -203,13 +204,14 @@ export function FilaDoDia(props: FilaDoDiaProps): ReactElement {
                     }, t('btnCorrect'))
                   : botao(t('btnCorrect'), VERDE, () => answer(true)))
               : null,
+            mostrarChute ? botaoClaro(t('btnGuessed'), () => answer(false, 'chute')) : null,
             botaoClaro(enviando === 'ajuda' ? t('btnOpeningConversation') : t('btnAskHelp'), aoPedirAjuda),
             botaoClaro(t('btnSnooze'), snooze),
             botaoQuadro),
           mostrarMotivos
             ? h('div', { style: estilos.motivo },
                 h('span', { style: estilos.muted }, t('wrongFor')),
-                CAUSAS.map((causa, indice) => h(primitives.Button, {
+                CAUSAS.filter((causa) => causa !== 'chute').map((causa, indice) => h(primitives.Button, {
                   key: causa,
                   variant: 'outline',
                   size: 'sm',

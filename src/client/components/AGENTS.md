@@ -86,7 +86,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `FilaDoDia` | 60-277 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
+| `FilaDoDia` | 60-279 | `props: FilaDoDiaProps` | Função auxiliar `FilaDoDia`. |
 
 ### `Fontes.ts`
 
@@ -184,7 +184,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanelView` | 38-393 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
+| `RevisaoPanelView` | 38-394 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
 
 ### `RumoProva.ts`
 
@@ -196,7 +196,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoBloco` | 32-167 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
+| `SimuladoBloco` | 32-168 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
 
 ### `SimuladoCaixa.ts`
 
@@ -208,8 +208,8 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoCustomBloco` | 39-197 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
-| `acoesDoSimulado` | 51-65 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
+| `SimuladoCustomBloco` | 40-203 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
+| `acoesDoSimulado` | 52-66 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
 
 ### `TemaCartaoLinha.ts`
 

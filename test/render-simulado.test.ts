@@ -61,6 +61,15 @@ test('revelado, o simulado pede a marcação', () => {
   assert.match(textoRender, /2:00/);
 });
 
+test('revelado, o mini simulado oferece Isso foi um chute ao lado de Acertei', () => {
+  const textoRender = texto(montar(estadoVazio, {
+    sim: { simulado: { ...SIM_ATIVO, fase: 'revelado', restante: 120 } },
+  }));
+  assert.match(textoRender, /Acertei/);
+  assert.match(textoRender, /Isso foi um chute/);
+  assert.equal(textoRender.includes('Chutei'), false, 'o chute não deveria aparecer também como motivo genérico');
+});
+
 test('marcado, o simulado oferece a próxima questão', () => {
   const textoRender = texto(montar(estadoVazio, {
     sim: {

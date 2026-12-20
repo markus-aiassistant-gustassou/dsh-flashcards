@@ -1,6 +1,7 @@
 import type { SimuladoCustom } from '../../shared/simulado-custom.ts';
 import { isHidden } from '../../shared/overrides.ts';
 import { defaultTag, normalizeTag, withTagOverrides } from '../../shared/themes.ts';
+import { normalizeCause } from '../../shared/causas.ts';
 import type { Flashcard, PanelState } from '../types.ts';
 import { normalizeCustomCards } from './card-utils.ts';
 import { letraAlternativa } from './simulado-attempt.ts';
@@ -40,6 +41,7 @@ export function montarCartaoDoSimulado(
   simulado: SimuladoCustom,
   indice: number,
   at: string,
+  causa: string = '',
 ): Flashcard | null {
   const questao = simulado.questoes[indice];
   if (!questao) return null;
@@ -65,7 +67,7 @@ export function montarCartaoDoSimulado(
     referencia: ('Simulado: ' + simulado.titulo + ' - questão ' + (indice + 1)).slice(0, 200),
     origem: 'chat',
     at,
-    causaOriginal: '',
+    causaOriginal: normalizeCause(causa),
     variacaoDe: '',
     imagem: null,
   };
@@ -90,6 +92,7 @@ export function registrarRespostaDoSimulado(
   correta: boolean,
   today: string,
   at: string,
+  causa: string = '',
 ): ResultadoDaRespostaDoSimulado {
   const semMudanca: ResultadoDaRespostaDoSimulado = { state, incluido: false, criado: false };
   if (correta) return semMudanca;
@@ -112,7 +115,7 @@ export function registrarRespostaDoSimulado(
     // sobrescrito: só a agenda muda com o novo erro.
     card = normalizeCustomCards(withTagOverrides([existente], state.tags))[0] || null;
   } else {
-    card = montarCartaoDoSimulado(simulado, indice, at);
+    card = montarCartaoDoSimulado(simulado, indice, at, causa);
     if (!card) return semMudanca;
     base = { ...state, cards: [...(state.cards || []), card] };
     criado = true;
@@ -120,7 +123,7 @@ export function registrarRespostaDoSimulado(
   if (!card) return semMudanca;
 
   return {
-    state: answerState(base, card, false, today, at, '', ''),
+    state: answerState(base, card, false, today, at, causa, ''),
     incluido: true,
     criado,
   };

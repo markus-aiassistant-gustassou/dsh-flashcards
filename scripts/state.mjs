@@ -4,7 +4,7 @@
 import { promises as fs3 } from "node:fs";
 
 // src/shared/state-types.ts
-var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura"]);
+var CAUSE_NAMES = Object.freeze(["conceito", "conta", "leitura", "chute"]);
 function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -19,14 +19,15 @@ function toCount(value) {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 function isCausa(value) {
-  return value === "conceito" || value === "conta" || value === "leitura";
+  return value === "conceito" || value === "conta" || value === "leitura" || value === "chute";
 }
 function asCausas(value) {
   const source = isRecord(value) ? value : {};
   return {
     conceito: toCount(source.conceito),
     conta: toCount(source.conta),
-    leitura: toCount(source.leitura)
+    leitura: toCount(source.leitura),
+    chute: toCount(source.chute)
   };
 }
 function asCardImage(value) {
@@ -606,13 +607,13 @@ async function listBackups(dir2) {
 }
 
 // src/shared/causas.ts
-var CAUSAS = ["conceito", "conta", "leitura"];
+var CAUSAS = ["conceito", "conta", "leitura", "chute"];
 function toCount2(value) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 function emptyCausas() {
-  return { conceito: 0, conta: 0, leitura: 0 };
+  return { conceito: 0, conta: 0, leitura: 0, chute: 0 };
 }
 function toCausas(value) {
   const out = emptyCausas();
@@ -1079,13 +1080,14 @@ var DEFAULT_TIME_ZONE = "America/Sao_Paulo";
 var CAUSA_LABELS = Object.freeze({
   conceito: "lacuna teorica",
   conta: "conta ou distracao",
-  leitura: "leitura do enunciado"
+  leitura: "leitura do enunciado",
+  chute: "chute"
 });
 var LEECH_AT = config.review.leechAt;
 var DAILY_LIMIT_DEFAULT = config.daily.defaultLimit;
 var DAILY_LIMIT_MAX = config.daily.maxLimit;
 var MAX_STAGE = INTERVALS.length - 1;
-var ERRO_DIAS = Object.freeze({ conceito: 1, conta: 2, leitura: 2 });
+var ERRO_DIAS = Object.freeze({ conceito: 1, conta: 2, leitura: 2, chute: 1 });
 function isValidTimeZone(zone) {
   if (typeof zone !== "string" || zone.trim() === "") return false;
   try {
@@ -2552,9 +2554,9 @@ function resolverVariacao(state, entrada) {
 var MAX_BATCH = config.themes.maxBatch;
 function toCauseCounts(value) {
   if (!isRecord(value)) return void 0;
-  const { conceito, conta, leitura } = value;
+  const { conceito, conta, leitura, chute } = value;
   if (typeof conceito !== "number" || typeof conta !== "number" || typeof leitura !== "number") return void 0;
-  return { conceito, conta, leitura };
+  return { conceito, conta, leitura, chute: typeof chute === "number" ? chute : 0 };
 }
 function toThemeRecord(value) {
   if (!isRecord(value)) return null;
