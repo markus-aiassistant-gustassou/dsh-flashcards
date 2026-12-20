@@ -85,7 +85,11 @@ test('com o quadro aberto, os controles aparecem e o botão vira fechar quadro',
   assert.equal(acharBotao(arvore, 'Abrir quadro'), null);
   assert.ok(acharBotao(arvore, 'Desfazer'));
   assert.ok(acharBotao(arvore, 'Limpar quadro'));
-  assert.ok(acharBotao(arvore, 'Fechar'));
+  assert.ok(acharBotao(arvore, 'Minimizar'));
+  const quadro = acharPorProp(arvore, 'data-quadro', '');
+  assert.ok(quadro, 'falta o quadro');
+  assert.equal(acharBotao(quadro, 'Fechar'), null, 'o botão Fechar do quadro não deveria existir');
+  assert.equal(acharPorProp(arvore, 'data-quadro-minimizado', ''), null, 'sem minimizar não há barrinha');
 });
 
 test('o quadro oferece limpar ao trocar de questão como botão desmarcado por padrão', () => {
@@ -111,7 +115,7 @@ test('o quadro oferece as cores do pincel e marca a cor escolhida', () => {
   assert.equal(acharBotao(arvore, 'Verde')?.props['aria-pressed'], false);
 });
 
-test('a fileira de escrever, limpar, desfazer e fechar fica acima do quadro e a de cores fica abaixo', () => {
+test('a fileira de escrever, limpar, desfazer, limpar quadro e minimizar fica acima do quadro e a de cores fica abaixo', () => {
   const arvore = montarComQuadro();
   const quadro = acharPorProp(arvore, 'data-quadro', '');
   assert.ok(quadro, 'falta o quadro');
@@ -119,7 +123,7 @@ test('a fileira de escrever, limpar, desfazer e fechar fica acima do quadro e a 
   const posicao = (marcador: string): number => ordem.indexOf(marcador);
   const canvas = posicao('(canvas)');
   assert.ok(canvas > 0, 'falta o canvas do quadro');
-  for (const rotulo of ['Escrever', 'Limpar ao trocar de questão', 'Desfazer', 'Limpar quadro', 'Fechar']) {
+  for (const rotulo of ['Escrever', 'Limpar ao trocar de questão', 'Desfazer', 'Limpar quadro', 'Minimizar']) {
     assert.ok(posicao(rotulo) >= 0, 'falta o botão: ' + rotulo);
     assert.ok(posicao(rotulo) < canvas, rotulo + ' deveria ficar acima do quadro');
   }
@@ -128,6 +132,19 @@ test('a fileira de escrever, limpar, desfazer e fechar fica acima do quadro e a 
     assert.ok(posicao(rotulo) > canvas, rotulo + ' deveria ficar abaixo do quadro');
   }
   assert.equal(posicao('Mover tela'), -1, 'o botão Mover tela não deveria existir');
+  assert.equal(posicao('Fechar'), -1, 'o botão Fechar do quadro não deveria existir');
+});
+
+test('minimizado, o quadro vira uma barrinha reabrível sem canvas', () => {
+  const arvore = montar(estadoVazio, { quadro: { aberto: true, minimizado: true } });
+  const barrinha = acharPorProp(arvore, 'data-quadro-minimizado', '');
+  assert.ok(barrinha, 'falta a barrinha do quadro minimizado');
+  assert.match(texto(barrinha), /Quadro de anotações/);
+  const reabrir = acharBotao(barrinha, 'Abrir quadro');
+  assert.ok(reabrir, 'falta o botão de reabrir na barrinha');
+  assert.equal(typeof reabrir.props.onClick, 'function');
+  assert.equal(acharTipo(arvore, 'canvas'), null, 'minimizado não deveria ter canvas');
+  assert.equal(acharBotao(barrinha, 'Minimizar'), null, 'a barrinha não precisa do botão Minimizar');
 });
 
 test('o canvas aceita toque sem rolar a página e tem rótulo acessível', () => {
@@ -229,22 +246,34 @@ test('o quadro aparece depois da questão ativa e antes das seções seguintes',
   assert.ok(futuras > quadro, 'o quadro deveria ficar antes das perguntas futuras');
 });
 
-test('o mini-simulado e o simulado do chat oferecem o quadro', () => {
+test('no mini-simulado e no simulado do chat, o quadro nasce minimizado em barrinha e sem botão próprio', () => {
   const mini = montar(estadoVazio, { sim: { simulado: SIM_ATIVO } });
-  assert.ok(acharBotao(mini, 'Abrir quadro'), 'falta o botão no mini-simulado');
-  const miniAberto = texto(montar(estadoVazio, {
+  const barrinhaMini = acharPorProp(mini, 'data-quadro-minimizado', '');
+  assert.ok(barrinhaMini, 'falta a barrinha do quadro no mini-simulado');
+  assert.ok(acharBotao(barrinhaMini, 'Abrir quadro'), 'falta reabrir na barrinha do mini-simulado');
+  assert.equal(acharTipo(mini, 'canvas'), null, 'o quadro deveria nascer minimizado no mini-simulado');
+  const miniExpandido = montar(estadoVazio, {
     sim: { simulado: SIM_ATIVO },
-    quadro: { aberto: true },
-  }));
-  assert.match(miniAberto, /Quadro de anotações/);
+    quadro: { aberto: true, minimizado: false },
+  });
+  assert.match(texto(miniExpandido), /Quadro de anotações/);
+  assert.equal(acharBotao(miniExpandido, 'Abrir quadro'), null, 'o mini-simulado não deveria ter botão de quadro');
+  assert.equal(acharBotao(miniExpandido, 'Fechar quadro'), null, 'o mini-simulado não deveria ter botão de fechar o quadro');
+  assert.ok(acharBotao(miniExpandido, 'Minimizar'), 'falta Minimizar com o quadro expandido no mini-simulado');
 
   const custom = montar(estadoVazio, { custom: CUSTOM_ABERTO });
-  assert.ok(acharBotao(custom, 'Abrir quadro'), 'falta o botão no simulado do chat');
-  const customAberto = texto(montar(estadoVazio, {
+  const barrinhaCustom = acharPorProp(custom, 'data-quadro-minimizado', '');
+  assert.ok(barrinhaCustom, 'falta a barrinha do quadro no simulado do chat');
+  assert.ok(acharBotao(barrinhaCustom, 'Abrir quadro'), 'falta reabrir na barrinha do simulado do chat');
+  assert.equal(acharTipo(custom, 'canvas'), null, 'o quadro deveria nascer minimizado no simulado do chat');
+  const customExpandido = montar(estadoVazio, {
     custom: CUSTOM_ABERTO,
-    quadro: { aberto: true },
-  }));
-  assert.match(customAberto, /Quadro de anotações/);
+    quadro: { aberto: true, minimizado: false },
+  });
+  assert.match(texto(customExpandido), /Quadro de anotações/);
+  assert.equal(acharBotao(customExpandido, 'Abrir quadro'), null, 'o simulado do chat não deveria ter botão de quadro');
+  assert.equal(acharBotao(customExpandido, 'Fechar quadro'), null, 'o simulado do chat não deveria ter botão de fechar o quadro');
+  assert.ok(acharBotao(customExpandido, 'Minimizar'), 'falta Minimizar com o quadro expandido no simulado do chat');
 });
 
 test('o quadro segue o idioma do host', () => {

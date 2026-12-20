@@ -2422,6 +2422,7 @@
     boardColorRed: "Red",
     boardColorGreen: "Green",
     boardToolWrite: "Write",
+    boardMinimize: "Minimize",
     btnBoardUndo: "Undo",
     btnBoardClear: "Clear board",
     boardUnsupported: "This browser cannot draw on the board.",
@@ -2993,6 +2994,7 @@
     boardColorRed: "Rojo",
     boardColorGreen: "Verde",
     boardToolWrite: "Escribir",
+    boardMinimize: "Minimizar",
     btnBoardUndo: "Deshacer",
     btnBoardClear: "Limpiar pizarr\xF3n",
     boardUnsupported: "Este navegador no permite dibujar en el pizarr\xF3n.",
@@ -3564,6 +3566,7 @@
     boardColorRed: "Vermelho",
     boardColorGreen: "Verde",
     boardToolWrite: "Escrever",
+    boardMinimize: "Minimizar",
     btnBoardUndo: "Desfazer",
     btnBoardClear: "Limpar quadro",
     boardUnsupported: "Este navegador n\xE3o permite desenhar no quadro.",
@@ -4135,6 +4138,7 @@
     boardColorRed: "\u7EA2\u8272",
     boardColorGreen: "\u7EFF\u8272",
     boardToolWrite: "\u4E66\u5199",
+    boardMinimize: "\u6700\u5C0F\u5316",
     btnBoardUndo: "\u64A4\u9500",
     btnBoardClear: "\u6E05\u7A7A\u753B\u677F",
     boardUnsupported: "\u6B64\u6D4F\u89C8\u5668\u65E0\u6CD5\u5728\u753B\u677F\u4E0A\u7ED8\u56FE\u3002",
@@ -8794,18 +8798,28 @@
     const [aberto, setAberto] = React.useState(inicial?.aberto ?? false);
     const [cor, setCor] = React.useState(inicial?.cor ?? "tinta");
     const [ferramenta, setFerramenta] = React.useState(inicial?.ferramenta ?? "escrever");
+    const [minimizado, setMinimizado] = React.useState(inicial?.minimizado ?? false);
     return {
       aberto,
-      alternar: () => setAberto((atual) => !atual),
-      fechar: () => setAberto(false),
+      alternar: () => {
+        if (!aberto) setMinimizado(false);
+        setAberto(!aberto);
+      },
       cor,
       selecionarCor: (escolhida) => setCor(escolhida),
       ferramenta,
       selecionarFerramenta: (escolhida) => setFerramenta(escolhida),
+      minimizado,
+      minimizar: () => setMinimizado(true),
+      expandir: () => {
+        setMinimizado(false);
+        setAberto(true);
+      },
       restaurar: (salvo) => {
         setAberto(salvo.aberto);
         setCor(salvo.cor);
         setFerramenta(salvo.ferramenta);
+        setMinimizado(salvo.minimizado);
       }
     };
   }
@@ -9012,6 +9026,7 @@
       aberto: bruto.aberto === true,
       cor: typeof bruto.cor === "string" && CORES_QUADRO.has(bruto.cor) ? bruto.cor : "tinta",
       ferramenta: typeof bruto.ferramenta === "string" && FERRAMENTAS_QUADRO.has(bruto.ferramenta) ? bruto.ferramenta : "escrever",
+      minimizado: bruto.minimizado === true,
       limparAoTrocar: bruto.limparAoTrocar === true,
       textoReconhecido: textoDe(bruto.textoReconhecido).slice(0, limites.maxTextoReconhecido),
       tracos: normalizarTracos(bruto.tracos, limites)
@@ -9112,7 +9127,7 @@
     const miniAtualRef = React.useRef(sim.simulado);
     const miniMinimizadoRef = React.useRef(sim.minimizado);
     const customAtualRef = React.useRef({ id: "", aberto: false, minimizado: false, tentativa: custom.tentativa });
-    const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
+    const prefsAtualRef = React.useRef({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
     const ultimoMiniRef = React.useRef(null);
     const ultimoCustomRef = React.useRef(null);
     const ultimaPrefsRef = React.useRef(null);
@@ -9127,7 +9142,7 @@
       minimizado: custom.minimizado,
       tentativa: custom.tentativa
     };
-    prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta };
+    prefsAtualRef.current = { aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado };
     const agendarEnvio = (doc) => {
       if (envioTimerRef.current !== null) clearTimeout(envioTimerRef.current);
       envioTimerRef.current = setTimeout(() => {
@@ -9159,6 +9174,7 @@
         aberto: prefsAtualRef.current.aberto,
         cor: prefsAtualRef.current.cor,
         ferramenta: prefsAtualRef.current.ferramenta,
+        minimizado: prefsAtualRef.current.minimizado,
         limparAoTrocar: false,
         textoReconhecido: "",
         tracos: []
@@ -9207,15 +9223,15 @@
       return void 0;
     }, [custom.tentativa, custom.aberto, custom.minimizado, custom.simulado ? custom.simulado.id : ""]);
     React.useEffect(() => {
-      const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
+      const assinatura = JSON.stringify({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
       if (ultimaPrefsRef.current === assinatura) return void 0;
       const primeiro = ultimaPrefsRef.current === null;
       ultimaPrefsRef.current = assinatura;
       if (primeiro) return void 0;
       prefsSujaRef.current = true;
-      salvarQuadro({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta });
+      salvarQuadro({ aberto: quadro.aberto, cor: quadro.cor, ferramenta: quadro.ferramenta, minimizado: quadro.minimizado });
       return void 0;
-    }, [quadro.aberto, quadro.cor, quadro.ferramenta]);
+    }, [quadro.aberto, quadro.cor, quadro.ferramenta, quadro.minimizado]);
     React.useEffect(() => {
       let cancelado = false;
       if (typeof fetch === "function") {
@@ -9240,7 +9256,7 @@
           const secQuadro = remoto.quadro;
           if (secQuadro) {
             if (secQuadro.salvoEm > (inicial?.quadro?.salvoEm ?? "") && !prefsSujaRef.current) {
-              quadro.restaurar({ aberto: secQuadro.aberto, cor: secQuadro.cor, ferramenta: secQuadro.ferramenta });
+              quadro.restaurar({ aberto: secQuadro.aberto, cor: secQuadro.cor, ferramenta: secQuadro.ferramenta, minimizado: secQuadro.minimizado });
             }
             setQuadroRemoto(secQuadro);
           }
@@ -9274,6 +9290,7 @@
           aberto: prefsAtualRef.current.aberto,
           cor: prefsAtualRef.current.cor,
           ferramenta: prefsAtualRef.current.ferramenta,
+          minimizado: prefsAtualRef.current.minimizado,
           limparAoTrocar: false,
           textoReconhecido: "",
           tracos: []
@@ -9283,6 +9300,7 @@
           aberto: prefsAtualRef.current.aberto,
           cor: prefsAtualRef.current.cor,
           ferramenta: prefsAtualRef.current.ferramenta,
+          minimizado: prefsAtualRef.current.minimizado,
           salvoEm: agora()
         });
         enviarDocumento(doc, true);
@@ -9478,7 +9496,8 @@
     const quadro = useQuadroState(secaoQuadroInicial ? {
       aberto: secaoQuadroInicial.aberto,
       cor: secaoQuadroInicial.cor,
-      ferramenta: secaoQuadroInicial.ferramenta
+      ferramenta: secaoQuadroInicial.ferramenta,
+      minimizado: secaoQuadroInicial.minimizado
     } : null);
     const sessao = useSessaoPainel({ sim, custom, quadro, inicialLocal: sessaoInicial });
     useHostPulse({
@@ -11834,7 +11853,7 @@
         }),
         botaoClaro(t("btnBoardUndo"), props.aoDesfazer),
         botaoClaro(t("btnBoardClear"), props.aoLimpar),
-        botaoClaro(t("btnClose"), props.aoFechar)
+        botaoClaro(t("boardMinimize"), props.aoMinimizar)
       ),
       suportado ? h(
         "div",
@@ -11975,6 +11994,24 @@
       tocouRef.current = true;
       reconhecimento.alterarTexto(texto3);
     };
+    const mostrarBarrinha = props.aberto && props.minimizado || !props.aberto && props.emSimulado;
+    if (mostrarBarrinha) {
+      return h(
+        "div",
+        {
+          "data-quadro-minimizado": "",
+          style: { ...estilos.caixa, marginTop: "12px" }
+        },
+        h(
+          "div",
+          {
+            style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }
+          },
+          h("div", { style: { ...estilos.subtitulo, marginBottom: 0 } }, t("boardTitle")),
+          botaoClaro(t("btnOpenBoard"), props.aoExpandir)
+        )
+      );
+    }
     if (!props.aberto) return null;
     return h(QuadroDeAnotacoes, {
       tracos: tracos.tracos,
@@ -11985,7 +12022,7 @@
       aoTerminarTraco: adicionarTraco,
       aoDesfazer: desfazerTraco,
       aoLimpar: limparTracos,
-      aoFechar: props.aoFechar,
+      aoMinimizar: props.aoMinimizar,
       limparAoTrocar,
       aoAlterarLimparAoTrocar: setLimparAoTrocar,
       reconhecimentoStatus: reconhecimento.status,
@@ -12076,10 +12113,6 @@
     } = props;
     const t = typeof props.t === "function" ? props.t : defaultT;
     if (!simulado) return null;
-    const botaoQuadro = botaoClaro(
-      props.quadroAberto ? t("btnCloseBoard") : t("btnOpenBoard"),
-      props.alternarQuadro
-    );
     const botaoMinimizar = typeof props.alternarMinimizado === "function" ? botaoClaro(t("btnMinimizeSim"), props.alternarMinimizado) : null;
     const resumoS = resumirSimulado(simulado, cards);
     const cardSimulado = simulado.fase !== "resumo" ? cards.find((candidato) => candidato.id === simulado.itens[simulado.indice]) || null : null;
@@ -12113,8 +12146,7 @@
           "div",
           { style: { ...estilos.linha, marginTop: "8px" } },
           botao(t("btnRestoreSim"), AZUL, () => props.alternarMinimizado?.()),
-          botaoClaro(t("btnClose"), fecharSimulado),
-          botaoQuadro
+          botaoClaro(t("btnClose"), fecharSimulado)
         )
       );
     }
@@ -12179,8 +12211,7 @@
           () => setLacunasVisiveis(true)
         ) : null,
         botao(t("btnShowAnswer"), AZUL, revelarSimulado),
-        botaoClaro(t("btnSkip"), pularSimulado),
-        botaoQuadro
+        botaoClaro(t("btnSkip"), pularSimulado)
       ) : h(
         "div",
         {},
@@ -12188,8 +12219,7 @@
         simulado.fase === "marcado" ? h(
           "div",
           { style: { ...estilos.linha, marginTop: "10px" } },
-          botao(simulado.indice + 1 >= simulado.itens.length ? t("btnShowSummary") : t("btnNextQuestion"), AZUL, proximaSimulado),
-          botaoQuadro
+          botao(simulado.indice + 1 >= simulado.itens.length ? t("btnShowSummary") : t("btnNextQuestion"), AZUL, proximaSimulado)
         ) : h(
           "div",
           { style: estilos.motivo },
@@ -12202,8 +12232,7 @@
             title: causaTexto(t, causa, "title"),
             onClick: () => marcarSimulado(false, causa)
           }, causaTexto(t, causa, "label"))),
-          botaoClaro(t("btnSkip"), pularSimulado),
-          botaoQuadro
+          botaoClaro(t("btnSkip"), pularSimulado)
         )
       )
     ) : h(
@@ -12356,10 +12385,6 @@
     } = props;
     const t = typeof props.t === "function" ? props.t : defaultT;
     const raizRef = React.useRef(null);
-    const botaoQuadro = botaoClaro(
-      props.quadroAberto ? t("btnCloseBoard") : t("btnOpenBoard"),
-      props.alternarQuadro
-    );
     const acoesDoSimulado = (mostrarRecomecar) => {
       if (props.confirmandoNovo) {
         return h(
@@ -12414,8 +12439,7 @@
           "div",
           { style: { ...estilos.linha, marginTop: "8px" } },
           botao(t("btnRestoreSim"), AZUL, () => props.alternarMinimizado?.()),
-          botaoClaro(t("btnClose"), fechar),
-          botaoQuadro
+          botaoClaro(t("btnClose"), fechar)
         )
       );
     }
@@ -12514,8 +12538,7 @@
           variant: "primary",
           disabled: tentativa.selecionada === null,
           onClick: confirmar
-        }, t("btnConfirmAnswer")),
-        botaoQuadro
+        }, t("btnConfirmAnswer"))
       ) : h(
         "div",
         {},
@@ -12537,8 +12560,7 @@
         h(
           "div",
           { style: { ...estilos.linha, marginTop: "10px" } },
-          botao(ultima ? t("btnSeeResult") : t("btnNextQuestion"), AZUL, avancar),
-          botaoQuadro
+          botao(ultima ? t("btnSeeResult") : t("btnNextQuestion"), AZUL, avancar)
         )
       )
     );
@@ -12687,8 +12709,6 @@
         setLacunasVisiveis: questions.setLacunasVisiveis,
         minimizado: sim.minimizado,
         alternarMinimizado: sim.alternarMinimizado,
-        quadroAberto: quadro.aberto,
-        alternarQuadro: quadro.alternar,
         t
       }) : customAberto ? h(SimuladoCustomBloco, {
         simulado: custom.simulado,
@@ -12704,8 +12724,6 @@
         refazer: custom.refazer,
         fechar: custom.fechar,
         iniciarChat: custom.iniciarChat,
-        quadroAberto: quadro.aberto,
-        alternarQuadro: quadro.alternar,
         avisoRevisao: custom.avisoRevisao,
         confirmandoNovo: custom.confirmandoNovo,
         pedirGeracaoNovo: custom.pedirGeracaoNovo,
@@ -12752,12 +12770,15 @@
       }),
       h(QuadroDaSessao, {
         aberto: quadro.aberto,
+        minimizado: quadro.minimizado,
+        emSimulado: Boolean(sim.simulado || customAberto),
         chaveQuestao,
         cor: quadro.cor,
         aoSelecionarCor: quadro.selecionarCor,
         ferramenta: quadro.ferramenta,
         aoSelecionarFerramenta: quadro.selecionarFerramenta,
-        aoFechar: quadro.fechar,
+        aoMinimizar: quadro.minimizar,
+        aoExpandir: quadro.expandir,
         sessaoQuadroInicial: sessao.inicialLocal?.quadro ?? null,
         sessaoQuadroRemota: sessao.quadroRemoto,
         aoSalvarSessaoQuadro: sessao.salvarQuadro,

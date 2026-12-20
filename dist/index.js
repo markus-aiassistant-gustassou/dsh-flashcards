@@ -3083,6 +3083,7 @@ function normalizarSecaoQuadro(bruto, limites) {
     aberto: bruto.aberto === true,
     cor: typeof bruto.cor === "string" && CORES_QUADRO.has(bruto.cor) ? bruto.cor : "tinta",
     ferramenta: typeof bruto.ferramenta === "string" && FERRAMENTAS_QUADRO.has(bruto.ferramenta) ? bruto.ferramenta : "escrever",
+    minimizado: bruto.minimizado === true,
     limparAoTrocar: bruto.limparAoTrocar === true,
     textoReconhecido: textoDe(bruto.textoReconhecido).slice(0, limites.maxTextoReconhecido),
     tracos: normalizarTracos(bruto.tracos, limites)

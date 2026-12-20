@@ -234,6 +234,7 @@
   "boardColorRed": "红色",
   "boardColorGreen": "绿色",
   "boardToolWrite": "书写",
+  "boardMinimize": "最小化",
   "btnBoardUndo": "撤销",
   "btnBoardClear": "清空画板",
   "boardUnsupported": "此浏览器无法在画板上绘图。",

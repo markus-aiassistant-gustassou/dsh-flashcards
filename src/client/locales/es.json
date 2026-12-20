@@ -234,6 +234,7 @@
   "boardColorRed": "Rojo",
   "boardColorGreen": "Verde",
   "boardToolWrite": "Escribir",
+  "boardMinimize": "Minimizar",
   "btnBoardUndo": "Deshacer",
   "btnBoardClear": "Limpiar pizarrón",
   "boardUnsupported": "Este navegador no permite dibujar en el pizarrón.",

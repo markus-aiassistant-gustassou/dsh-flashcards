@@ -94,6 +94,7 @@ test('o quadro guarda só cor e ferramenta conhecidas e pontos finitos presos à
       aberto: true,
       cor: 'roxa',
       ferramenta: 'borracha',
+      minimizado: true,
       limparAoTrocar: true,
       textoReconhecido: '123456789',
       tracos: [
@@ -103,6 +104,7 @@ test('o quadro guarda só cor e ferramenta conhecidas e pontos finitos presos à
   }, LIMITES);
   assert.equal(doc.quadro?.cor, 'tinta');
   assert.equal(doc.quadro?.ferramenta, 'escrever');
+  assert.equal(doc.quadro?.minimizado, true);
   assert.equal(doc.quadro?.textoReconhecido, '12345');
   assert.deepEqual(doc.quadro?.tracos[0]?.pontos, [{ x: 0.5, y: 0.5 }, { x: 1, y: 0 }]);
 });
@@ -122,6 +124,7 @@ test('os tetos de traços cortam a cópia em vez de deixar crescer', () => {
     },
   }, LIMITES);
   assert.equal(doc.quadro?.tracos.length, 2, 'no máximo dois traços');
+  assert.equal(doc.quadro?.minimizado, false, 'retrato antigo sem o campo nasce não minimizado');
   const total = doc.quadro?.tracos.reduce((soma, t) => soma + t.pontos.length, 0) ?? 0;
   assert.equal(total, 5, 'no máximo cinco pontos no total');
 });
@@ -151,7 +154,7 @@ test('a fusão escolhe a seção mais nova e no empate fica a local', () => {
     custom: { salvoEm: '2026-12-19T12:00:00.000Z', simuladoId: 'sim-b', aberto: true, tentativa: null },
     quadro: {
       salvoEm: '2026-12-19T14:00:00.000Z', chaveQuestao: 'dia:q1', aberto: true, cor: 'azul',
-      ferramenta: 'mover', limparAoTrocar: false, textoReconhecido: '', tracos: [],
+      ferramenta: 'mover', minimizado: true, limparAoTrocar: false, textoReconhecido: '', tracos: [],
     },
   }, LIMITES);
 
@@ -159,6 +162,7 @@ test('a fusão escolhe a seção mais nova e no empate fica a local', () => {
   assert.equal(fundido.mini?.estado?.indice, 1, 'mini local é mais novo');
   assert.equal(fundido.custom?.simuladoId, 'sim-a', 'custom local é mais novo');
   assert.equal(fundido.quadro?.cor, 'azul', 'quadro só existe no remoto');
+  assert.equal(fundido.quadro?.minimizado, true);
   assert.deepEqual(fundirSessaoPainel(null, null), documentoVazioSessao());
   assert.deepEqual(fundirSessaoPainel(local, null), local);
 });

@@ -22,8 +22,6 @@ export interface SimuladoCustomBlocoProps {
   refazer: () => void;
   fechar: () => void;
   iniciarChat: () => void;
-  quadroAberto: boolean;
-  alternarQuadro: () => void;
   avisoRevisao?: boolean;
   confirmandoNovo?: boolean;
   pedirGeracaoNovo?: () => void;
@@ -45,11 +43,6 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
   } = props;
   const t = typeof props.t === 'function' ? props.t : defaultT;
   const raizRef = React.useRef<HTMLDivElement | null>(null);
-  const botaoQuadro = botaoClaro(
-    props.quadroAberto ? t('btnCloseBoard') : t('btnOpenBoard'),
-    props.alternarQuadro,
-  );
-
   /**
    * Linha de ações do simulado: recomeçar o mesmo quando já houve resposta,
    * ou pedir a geração de um novo, com confirmação antes de descartar.
@@ -100,8 +93,7 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
         : null,
       h('div', { style: { ...estilos.linha, marginTop: '8px' } },
         botao(t('btnRestoreSim'), AZUL, () => props.alternarMinimizado?.()),
-        botaoClaro(t('btnClose'), fechar),
-        botaoQuadro));
+        botaoClaro(t('btnClose'), fechar)));
   }
 
   if (!tentativa) {
@@ -182,8 +174,7 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
             variant: 'primary',
             disabled: tentativa.selecionada === null,
             onClick: confirmar,
-          }, t('btnConfirmAnswer')),
-          botaoQuadro)
+          }, t('btnConfirmAnswer')))
       : h('div', {},
           h('div', {
             'aria-live': 'polite',
@@ -201,6 +192,5 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
                 ...renderizarTexto(questao.explicacao, katex))
             : null,
           h('div', { style: { ...estilos.linha, marginTop: '10px' } },
-            botao(ultima ? t('btnSeeResult') : t('btnNextQuestion'), AZUL, avancar),
-            botaoQuadro)));
+            botao(ultima ? t('btnSeeResult') : t('btnNextQuestion'), AZUL, avancar))));
 }

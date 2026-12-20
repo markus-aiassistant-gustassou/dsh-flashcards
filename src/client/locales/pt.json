@@ -234,6 +234,7 @@
   "boardColorRed": "Vermelho",
   "boardColorGreen": "Verde",
   "boardToolWrite": "Escrever",
+  "boardMinimize": "Minimizar",
   "btnBoardUndo": "Desfazer",
   "btnBoardClear": "Limpar quadro",
   "boardUnsupported": "Este navegador não permite desenhar no quadro.",

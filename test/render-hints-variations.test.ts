@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
+import { addDays } from '../src/shared/logic.ts';
 import { estadoVazio, HOJE, montar, montarTudo } from './helpers/render-panel.ts';
 import { acharBotao, clicar, texto } from './helpers/render-tree.ts';
 import { itemDe } from './helpers/test-access.ts';
@@ -95,7 +96,7 @@ test('cartão original mostra as variações que tem', () => {
   // A variação respondida com erro deixa o tema no nível 0, então o Q3
   // continua na frente da fila e o cartão original aparece.
   const estado = estadoComVariação({
-    v1: { answeredOn: '2026-12-09', nextDue: '2026-12-20', misses: 1 },
+    v1: { answeredOn: '2026-12-09', nextDue: addDays(HOJE, 1), misses: 1 },
   });
   const textoRender = texto(montar(estado));
   assert.match(textoRender, /Variacao 1 \(respondida\)/);

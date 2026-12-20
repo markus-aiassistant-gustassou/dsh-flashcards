@@ -8,16 +8,19 @@ export interface QuadroInicial {
   readonly aberto: boolean;
   readonly cor: CorDoQuadro;
   readonly ferramenta: FerramentaDoQuadro;
+  readonly minimizado: boolean;
 }
 
 export interface QuadroPanelState {
   aberto: boolean;
   alternar: () => void;
-  fechar: () => void;
   cor: CorDoQuadro;
   selecionarCor: (cor: CorDoQuadro) => void;
   ferramenta: FerramentaDoQuadro;
   selecionarFerramenta: (ferramenta: FerramentaDoQuadro) => void;
+  minimizado: boolean;
+  minimizar: () => void;
+  expandir: () => void;
   restaurar: (inicial: QuadroInicial) => void;
 }
 
@@ -27,18 +30,28 @@ export function useQuadroState(inicial: QuadroInicial | null = null): QuadroPane
   const [aberto, setAberto] = React.useState(inicial?.aberto ?? false);
   const [cor, setCor] = React.useState<CorDoQuadro>(inicial?.cor ?? 'tinta');
   const [ferramenta, setFerramenta] = React.useState<FerramentaDoQuadro>(inicial?.ferramenta ?? 'escrever');
+  const [minimizado, setMinimizado] = React.useState(inicial?.minimizado ?? false);
   return {
     aberto,
-    alternar: () => setAberto((atual) => !atual),
-    fechar: () => setAberto(false),
+    alternar: () => {
+      if (!aberto) setMinimizado(false);
+      setAberto(!aberto);
+    },
     cor,
     selecionarCor: (escolhida) => setCor(escolhida),
     ferramenta,
     selecionarFerramenta: (escolhida) => setFerramenta(escolhida),
+    minimizado,
+    minimizar: () => setMinimizado(true),
+    expandir: () => {
+      setMinimizado(false);
+      setAberto(true);
+    },
     restaurar: (salvo) => {
       setAberto(salvo.aberto);
       setCor(salvo.cor);
       setFerramenta(salvo.ferramenta);
+      setMinimizado(salvo.minimizado);
     },
   };
 }

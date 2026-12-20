@@ -121,12 +121,12 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `QuadroDaSessao` | 31-138 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
-| `aoSair` | 84-93 | `none` | Função auxiliar `aoSair`. |
-| `adicionarTraco` | 100-103 | `traco: TracoDoQuadro` | Função auxiliar `adicionarTraco`. |
-| `desfazerTraco` | 104-107 | `none` | Função auxiliar `desfazerTraco`. |
-| `limparTracos` | 108-111 | `none` | Função auxiliar `limparTracos`. |
-| `alterarTexto` | 112-115 | `texto: string` | Função auxiliar `alterarTexto`. |
+| `QuadroDaSessao` | 36-155 | `props: QuadroDaSessaoProps` | Mantém os traços vivos enquanto o painel está montado, mas fora do estado |
+| `aoSair` | 89-98 | `none` | Função auxiliar `aoSair`. |
+| `adicionarTraco` | 105-108 | `traco: TracoDoQuadro` | Função auxiliar `adicionarTraco`. |
+| `desfazerTraco` | 109-112 | `none` | Função auxiliar `desfazerTraco`. |
+| `limparTracos` | 113-116 | `none` | Função auxiliar `limparTracos`. |
+| `alterarTexto` | 117-120 | `texto: string` | Função auxiliar `alterarTexto`. |
 
 ### `QuadroDeAnotacoes.ts`
 
@@ -170,7 +170,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `RevisaoPanelView` | 35-388 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
+| `RevisaoPanelView` | 35-387 | `props: RevisaoPanelViewProps` | Função auxiliar `RevisaoPanelView`. |
 
 ### `RumoProva.ts`
 
@@ -182,7 +182,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoBloco` | 33-176 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
+| `SimuladoBloco` | 31-166 | `props: SimuladoBlocoProps` | Função auxiliar `SimuladoBloco`. |
 
 ### `SimuladoCaixa.ts`
 
@@ -194,8 +194,8 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoCustomBloco` | 40-206 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
-| `acoesDoSimulado` | 57-71 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
+| `SimuladoCustomBloco` | 38-196 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
+| `acoesDoSimulado` | 50-64 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
 
 ### `TemaCartaoLinha.ts`
 

@@ -123,7 +123,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useQuadroState` | 25-44 | `inicial: QuadroInicial \| null = null` | Guarda o quadro aberto e a ferramenta da sessão; os traços moram no componente do quadro. |
+| `useQuadroState` | 28-57 | `inicial: QuadroInicial \| null = null` | Guarda o quadro aberto e a ferramenta da sessão; os traços moram no componente do quadro. |
 
 ### `useQuadroTracos.ts`
 
@@ -157,7 +157,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `useRevisaoPanel` | 59-143 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
+| `useRevisaoPanel` | 59-144 | `props: RevisaoPanelHookProps` | Função auxiliar `useRevisaoPanel`. |
 
 ### `useRevisaoUiState.ts`
 
@@ -172,13 +172,13 @@
 | `useSessaoInicial` | 44-48 | `none` | Lê uma vez o retrato local, para os estados nascerem já restaurados. |
 | `agora` | 50-52 | `none` | Função auxiliar `agora`. |
 | `enviarDocumento` | 54-62 | `doc: SessaoPainelDocumento, keepalive = false` | Função auxiliar `enviarDocumento`. |
-| `useSessaoPainel` | 69-292 | `options: UseSessaoPainelOptions` | Grava cada seção na cópia local assim que muda e sincroniza com o servidor. |
+| `useSessaoPainel` | 69-295 | `options: UseSessaoPainelOptions` | Grava cada seção na cópia local assim que muda e sincroniza com o servidor. |
 | `agendarEnvio` | 94-100 | `doc: SessaoPainelDocumento` | Função auxiliar `agendarEnvio`. |
 | `salvarMini` | 102-109 | `estado: SimuladoState \| null, minimizado: boolean` | Função auxiliar `salvarMini`. |
 | `salvarCustom` | 111-118 | `secaoBase: Omit<SecaoCustomSessao, 'salvoEm'>` | Função auxiliar `salvarCustom`. |
-| `salvarQuadro` | 120-133 | `campos: CamposSessaoQuadro` | Função auxiliar `salvarQuadro`. |
-| `aoSumir` | 233-267 | `none` | Função auxiliar `aoSumir`. |
-| `aoEsconder` | 268-270 | `none` | Função auxiliar `aoEsconder`. |
+| `salvarQuadro` | 120-134 | `campos: CamposSessaoQuadro` | Função auxiliar `salvarQuadro`. |
+| `aoSumir` | 234-270 | `none` | Função auxiliar `aoSumir`. |
+| `aoEsconder` | 271-273 | `none` | Função auxiliar `aoEsconder`. |
 
 ### `useSimuladoCustom.ts`
 

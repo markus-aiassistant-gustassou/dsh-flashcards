@@ -5,17 +5,22 @@ import { useQuadroReconhecimento } from '../hooks/useQuadroReconhecimento.ts';
 import type { CorDoQuadro, FerramentaDoQuadro, TracoDoQuadro } from '../lib/quadro.ts';
 import { getRuntime } from '../runtime.ts';
 import type { CamposSessaoQuadro, SecaoQuadroSessao } from '../../shared/sessao-painel.ts';
+import { estilos } from '../styles.ts';
 import { QuadroDeAnotacoes } from './QuadroDeAnotacoes.ts';
 import type { ResultadoUsoNaExplicacao } from './ReconhecimentoDoQuadro.ts';
+import { botaoClaro } from './ui.ts';
 
 export interface QuadroDaSessaoProps {
   aberto: boolean;
+  minimizado: boolean;
+  emSimulado: boolean;
   chaveQuestao: string;
   cor: CorDoQuadro;
   ferramenta: FerramentaDoQuadro;
   aoSelecionarCor: (cor: CorDoQuadro) => void;
   aoSelecionarFerramenta: (ferramenta: FerramentaDoQuadro) => void;
-  aoFechar: () => void;
+  aoMinimizar: () => void;
+  aoExpandir: () => void;
   aoUsarTextoNaExplicacao?: (texto: string) => ResultadoUsoNaExplicacao;
   sessaoQuadroInicial?: SecaoQuadroSessao | null;
   sessaoQuadroRemota?: SecaoQuadroSessao | null;
@@ -114,6 +119,18 @@ export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null 
     reconhecimento.alterarTexto(texto);
   };
 
+  const mostrarBarrinha = (props.aberto && props.minimizado) || (!props.aberto && props.emSimulado);
+  if (mostrarBarrinha) {
+    return h('div', {
+      'data-quadro-minimizado': '',
+      style: { ...estilos.caixa, marginTop: '12px' },
+    },
+      h('div', {
+        style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' },
+      },
+        h('div', { style: { ...estilos.subtitulo, marginBottom: 0 } }, t('boardTitle')),
+        botaoClaro(t('btnOpenBoard'), props.aoExpandir)));
+  }
   if (!props.aberto) return null;
   return h(QuadroDeAnotacoes, {
     tracos: tracos.tracos,
@@ -124,7 +141,7 @@ export function QuadroDaSessao(props: QuadroDaSessaoProps): ReactElement | null 
     aoTerminarTraco: adicionarTraco,
     aoDesfazer: desfazerTraco,
     aoLimpar: limparTracos,
-    aoFechar: props.aoFechar,
+    aoMinimizar: props.aoMinimizar,
     limparAoTrocar,
     aoAlterarLimparAoTrocar: setLimparAoTrocar,
     reconhecimentoStatus: reconhecimento.status,

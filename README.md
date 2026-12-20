@@ -99,17 +99,19 @@ Regras: não existe lacuna dentro de lacuna, lacuna vazia e marcador sem fechame
 
 ## Quadro de anotações
 
-Quando estiver no celular sem papel e caneta, use o botão **Abrir quadro** no cartão do dia ou em qualquer questão de simulado, inclusive no simulado criado pelo chat. O quadro aparece logo abaixo da questão e aceita escrita com o dedo, caneta ou mouse. O botão muda para **Fechar quadro** enquanto o quadro está aberto.
+Quando estiver no celular sem papel e caneta, abra o quadro pelo botão **Abrir quadro** no cartão do dia; no mini-simulado e no simulado do chat, toque no **Abrir quadro** da barrinha minimizada abaixo da questão. O quadro aceita escrita com o dedo, caneta ou mouse. No cartão do dia, o botão muda para **Fechar quadro** enquanto o quadro está aberto ou minimizado.
 
 Na barra abaixo do quadro, escolha a cor do pincel entre **Tinta**, **Azul**, **Vermelho** e **Verde**. A cor vale para os próximos traços; cada traço guarda a cor em que foi feito, inclusive ao desfazer. **Tinta** acompanha a cor do texto do tema claro ou escuro.
 
-O quadro tem uma folha bem mais alta que a área visível, com rolagem própria. Com **Escrever** marcado, o toque desenha e não rola; desmarque **Escrever** e arraste para cima para descer pela folha. Os botões **Escrever**, **Limpar ao trocar de questão**, **Desfazer**, **Limpar quadro** e **Fechar** ficam sempre visíveis acima da folha, e as cores ficam abaixo dela. Os traços continuam no lugar ao rolar. No computador, a roda do mouse e a barra de rolagem também funcionam com **Escrever** marcado ou desmarcado.
+O quadro tem uma folha bem mais alta que a área visível, com rolagem própria. Com **Escrever** marcado, o toque desenha e não rola; desmarque **Escrever** e arraste para cima para descer pela folha. Os botões **Escrever**, **Limpar ao trocar de questão**, **Desfazer**, **Limpar quadro** e **Minimizar** ficam sempre visíveis acima da folha, e as cores ficam abaixo dela. Os traços continuam no lugar ao rolar. No computador, a roda do mouse e a barra de rolagem também funcionam com **Escrever** marcado ou desmarcado.
 
-Dentro do quadro, **Desfazer** tira o último traço, **Limpar quadro** apaga tudo e **Fechar** fecha o quadro. Por padrão, o desenho não é apagado ao trocar de questão, ao rolar o painel, ao girar o aparelho nem quando o cronômetro do simulado atualiza. Pressione **Limpar ao trocar de questão**, na barra superior do quadro, para apagar os traços quando a questão ativa mudar no cartão do dia, no mini-simulado ou no simulado do chat. Pressionar o botão não apaga o desenho na hora, só na próxima troca. Fechar e abrir o quadro mantém o desenho.
+Dentro do quadro, **Desfazer** tira o último traço, **Limpar quadro** apaga tudo e **Minimizar** recolhe o quadro para uma barrinha no mesmo lugar, mantendo o desenho para reabrir no botão **Abrir quadro** da barrinha. Por padrão, o desenho não é apagado ao trocar de questão, ao rolar o painel, ao girar o aparelho nem quando o cronômetro do simulado atualiza. Pressione **Limpar ao trocar de questão**, na barra superior do quadro, para apagar os traços quando a questão ativa mudar no cartão do dia, no mini-simulado ou no simulado do chat. Pressionar o botão não apaga o desenho na hora, só na próxima troca.
 
-O quadro é um rascunho da sessão aberta: fica só na memória do painel e não entra no arquivo de progresso, no backup nem na sincronização entre aparelhos. A cor, a ferramenta e a opção de limpar ao trocar de questão também valem só para a sessão. Recarregar a página começa um quadro vazio, com a tinta padrão e a limpeza automática desligada.
+O quadro é um rascunho da sessão aberta: fica só na memória do painel e não entra no arquivo de progresso, no backup nem na sincronização entre aparelhos. A cor, a ferramenta, o estado minimizado e a opção de limpar ao trocar de questão também valem só para a sessão. Recarregar a página começa um quadro vazio, com a tinta padrão e a limpeza automática desligada.
 
-Abaixo das cores, a seção **Texto reconhecido** começa fechada. Toque no título para abrir, converter a escrita em texto, corrigir, copiar ou usar o texto na explicação do cartão. Toque de novo no título para ocultar a seção. Fechar e abrir o quadro volta a seção fechada.
+No mini-simulado e no simulado do chat, o quadro aparece minimizado na barrinha como ponto de entrada, sem botão de quadro no bloco da questão. No cartão do dia, o botão **Abrir quadro** continua abrindo o quadro direto.
+
+Abaixo das cores, a seção **Texto reconhecido** começa fechada. Toque no título para abrir, converter a escrita em texto, corrigir, copiar ou usar o texto na explicação do cartão. Toque de novo no título para ocultar a seção. Minimizar e reabrir o quadro volta a seção fechada.
 
 ## Matemática nos cartões
 

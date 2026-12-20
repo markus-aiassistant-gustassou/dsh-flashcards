@@ -65,7 +65,7 @@ export interface QuadroDeAnotacoesProps {
   aoTerminarTraco: (traco: TracoDoQuadro) => void;
   aoDesfazer: () => void;
   aoLimpar: () => void;
-  aoFechar: () => void;
+  aoMinimizar: () => void;
   limparAoTrocar: boolean;
   aoAlterarLimparAoTrocar: (valor: boolean) => void;
   reconhecimentoStatus?: StatusReconhecimento;
@@ -330,7 +330,7 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
       }),
       botaoClaro(t('btnBoardUndo'), props.aoDesfazer),
       botaoClaro(t('btnBoardClear'), props.aoLimpar),
-      botaoClaro(t('btnClose'), props.aoFechar)),
+      botaoClaro(t('boardMinimize'), props.aoMinimizar)),
     suportado
       ? h('div', {
           'data-quadro-rolagem': '',

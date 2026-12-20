@@ -200,21 +200,21 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `documentoVazioSessao` | 139-141 | `none` | Documento vazio, sem nenhuma seção. |
-| `carimboDe` | 143-145 | `bruto: Record<string, unknown>` | Função auxiliar `carimboDe`. |
-| `numeroLimitado` | 147-150 | `value: unknown, minimo: number, teto: number, fallback: number` | Função auxiliar `numeroLimitado`. |
-| `textoDe` | 152-154 | `value: unknown` | Função auxiliar `textoDe`. |
-| `normalizarRespostaMini` | 156-165 | `bruto: unknown` | Função auxiliar `normalizarRespostaMini`. |
-| `normalizarMini` | 167-196 | `bruto: unknown` | Função auxiliar `normalizarMini`. |
-| `normalizarSecaoMini` | 198-201 | `bruto: unknown` | Função auxiliar `normalizarSecaoMini`. |
-| `normalizarTentativa` | 203-222 | `bruto: unknown` | Função auxiliar `normalizarTentativa`. |
-| `normalizarSecaoCustom` | 224-235 | `bruto: unknown` | Função auxiliar `normalizarSecaoCustom`. |
-| `pontoNormalizado` | 237-245 | `bruto: unknown` | Função auxiliar `pontoNormalizado`. |
-| `normalizarTracos` | 247-267 | `bruto: unknown, limites: LimitesSessao` | Função auxiliar `normalizarTracos`. |
-| `normalizarSecaoQuadro` | 269-281 | `bruto: unknown, limites: LimitesSessao` | Função auxiliar `normalizarSecaoQuadro`. |
-| `normalizeSessaoPainel` | 290-298 | `raw: unknown, limites: LimitesSessao` | Valida um retrato de sessão vindo de fora, seção por seção. |
-| `secaoMaisNova` | 300-304 | `local: T \| null, remoto: T \| null` | Função auxiliar `secaoMaisNova`. |
-| `fundirSessaoPainel` | 313-325 | `local: SessaoPainelDocumento \| null, remoto: SessaoPainelDocumento \| null` | Funde dois retratos escolhendo a seção mais nova de cada uma. |
+| `documentoVazioSessao` | 141-143 | `none` | Documento vazio, sem nenhuma seção. |
+| `carimboDe` | 145-147 | `bruto: Record<string, unknown>` | Função auxiliar `carimboDe`. |
+| `numeroLimitado` | 149-152 | `value: unknown, minimo: number, teto: number, fallback: number` | Função auxiliar `numeroLimitado`. |
+| `textoDe` | 154-156 | `value: unknown` | Função auxiliar `textoDe`. |
+| `normalizarRespostaMini` | 158-167 | `bruto: unknown` | Função auxiliar `normalizarRespostaMini`. |
+| `normalizarMini` | 169-198 | `bruto: unknown` | Função auxiliar `normalizarMini`. |
+| `normalizarSecaoMini` | 200-203 | `bruto: unknown` | Função auxiliar `normalizarSecaoMini`. |
+| `normalizarTentativa` | 205-224 | `bruto: unknown` | Função auxiliar `normalizarTentativa`. |
+| `normalizarSecaoCustom` | 226-237 | `bruto: unknown` | Função auxiliar `normalizarSecaoCustom`. |
+| `pontoNormalizado` | 239-247 | `bruto: unknown` | Função auxiliar `pontoNormalizado`. |
+| `normalizarTracos` | 249-269 | `bruto: unknown, limites: LimitesSessao` | Função auxiliar `normalizarTracos`. |
+| `normalizarSecaoQuadro` | 271-284 | `bruto: unknown, limites: LimitesSessao` | Função auxiliar `normalizarSecaoQuadro`. |
+| `normalizeSessaoPainel` | 293-301 | `raw: unknown, limites: LimitesSessao` | Valida um retrato de sessão vindo de fora, seção por seção. |
+| `secaoMaisNova` | 303-307 | `local: T \| null, remoto: T \| null` | Função auxiliar `secaoMaisNova`. |
+| `fundirSessaoPainel` | 316-328 | `local: SessaoPainelDocumento \| null, remoto: SessaoPainelDocumento \| null` | Funde dois retratos escolhendo a seção mais nova de cada uma. |
 
 ### `simulado-custom.ts`
 

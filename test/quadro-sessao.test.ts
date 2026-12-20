@@ -42,12 +42,15 @@ function mesmoDeps(
 
 const BASE_PROPS = {
   aberto: true,
+  minimizado: false,
+  emSimulado: false,
   chaveQuestao: 'dia:q1',
   cor: 'tinta',
   ferramenta: 'escrever',
   aoSelecionarCor: () => {},
   aoSelecionarFerramenta: () => {},
-  aoFechar: () => {},
+  aoMinimizar: () => {},
+  aoExpandir: () => {},
 };
 
 const Componente = QuadroDaSessao as unknown as (props: Record<string, unknown>) => ElementoFalso | null;
@@ -179,6 +182,14 @@ test('desligada, a limpeza ao trocar de questão preserva os traços', () => {
   elemento = quadro.atualizarProps({ chaveQuestao: 'dia:q2' });
   assert.ok(elemento);
   assert.equal((elemento.props.tracos as unknown[]).length, 1);
+});
+
+test('minimizado, a sessão devolve a barrinha em vez do quadro', () => {
+  const quadro = montarQuadro();
+  const elemento = quadro.render({ ...BASE_PROPS, minimizado: true });
+  assert.ok(elemento);
+  assert.equal(elemento.type, 'div');
+  assert.equal(elemento.props['data-quadro-minimizado'], '');
 });
 
 test('ligada, marcar a opção não apaga e a troca seguinte de questão apaga', () => {

@@ -25,8 +25,6 @@ export interface SimuladoBlocoProps {
   setLacunasVisiveis: (value: boolean) => void;
   minimizado?: boolean;
   alternarMinimizado?: () => void;
-  quadroAberto: boolean;
-  alternarQuadro: () => void;
   t?: Translator;
 }
 
@@ -38,10 +36,6 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
   } = props;
   const t = typeof props.t === 'function' ? props.t : defaultT;
   if (!simulado) return null;
-  const botaoQuadro = botaoClaro(
-    props.quadroAberto ? t('btnCloseBoard') : t('btnOpenBoard'),
-    props.alternarQuadro,
-  );
   const botaoMinimizar = typeof props.alternarMinimizado === 'function'
     ? botaoClaro(t('btnMinimizeSim'), props.alternarMinimizado)
     : null;
@@ -77,8 +71,7 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
       rotuloSimulado ? h('div', { style: estilos.muted }, rotuloSimulado) : null,
       h('div', { style: { ...estilos.linha, marginTop: '8px' } },
         botao(t('btnRestoreSim'), AZUL, () => props.alternarMinimizado?.()),
-        botaoClaro(t('btnClose'), fecharSimulado),
-        botaoQuadro));
+        botaoClaro(t('btnClose'), fecharSimulado)));
   }
 
   if (simulado.fase === 'resumo') {
@@ -139,14 +132,12 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
                     () => setLacunasVisiveis(true))
                 : null,
               botao(t('btnShowAnswer'), AZUL, revelarSimulado),
-              botaoClaro(t('btnSkip'), pularSimulado),
-              botaoQuadro)
+              botaoClaro(t('btnSkip'), pularSimulado))
           : h('div', {},
               h('div', { style: estilos.resposta }, ...renderizarTexto(cardSimulado.resposta, katex)),
               simulado.fase === 'marcado'
                 ? h('div', { style: { ...estilos.linha, marginTop: '10px' } },
-                    botao(simulado.indice + 1 >= simulado.itens.length ? t('btnShowSummary') : t('btnNextQuestion'), AZUL, proximaSimulado),
-                    botaoQuadro)
+                    botao(simulado.indice + 1 >= simulado.itens.length ? t('btnShowSummary') : t('btnNextQuestion'), AZUL, proximaSimulado))
                 : h('div', { style: estilos.motivo },
                     h('span', { style: estilos.muted }, t('simHowWasIt')),
                     botao(t('btnCorrect'), VERDE, () => marcarSimulado(true)),
@@ -157,8 +148,7 @@ export function SimuladoBloco(props: SimuladoBlocoProps): ReactElement | null {
                       title: causaTexto(t, causa, 'title'),
                       onClick: () => marcarSimulado(false, causa),
                     }, causaTexto(t, causa, 'label'))),
-                    botaoClaro(t('btnSkip'), pularSimulado),
-                    botaoQuadro)))
+                    botaoClaro(t('btnSkip'), pularSimulado))))
     : h('div', {},
         h('div', { style: estilos.muted }, t('simRemovedCard')),
         h('div', { style: { ...estilos.linha, marginTop: '8px' } }, botaoClaro(t('btnSkip'), pularSimulado)));

@@ -195,17 +195,17 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `mesmoDeps` | 34-41 | `anterior: readonly unknown[] \| undefined, atual: readonly unknown[] \| undefined` | Função auxiliar `mesmoDeps`. |
-| `criarHarness` | 56-155 | `none` | React mínimo com efeitos para observar a limpeza sem depender do painel inteiro. |
-| `createElement` | 64-66 | `type: unknown, props: Record<string, unknown> \| null, ...children: unknown[]` | Função auxiliar `createElement`. |
-| `useState` | 67-88 | `initial: unknown` | Função auxiliar `useState`. |
-| `useRef` | 89-99 | `initial: unknown` | Função auxiliar `useRef`. |
-| `useEffect` | 100-120 | `effect: () => unknown, deps?: readonly unknown[]` | Função auxiliar `useEffect`. |
-| `render` | 123-141 | `props: Record<string, unknown>` | Função auxiliar `render`. |
-| `atualizarProps` | 143-145 | `parciais: Record<string, unknown>` | Função auxiliar `atualizarProps`. |
-| `agir` | 147-152 | `acao: (elemento: ElementoFalso) => void` | Função auxiliar `agir`. |
-| `montarQuadro` | 157-161 | `none` | Função auxiliar `montarQuadro`. |
-| `adicionarTraco` | 163-170 | `harness: ReturnType<typeof montarQuadro>` | Função auxiliar `adicionarTraco`. |
-| `sessaoQuadro` | 221-233 | `parcial: Record<string, unknown>` | Função auxiliar `sessaoQuadro`. |
+| `criarHarness` | 59-158 | `none` | React mínimo com efeitos para observar a limpeza sem depender do painel inteiro. |
+| `createElement` | 67-69 | `type: unknown, props: Record<string, unknown> \| null, ...children: unknown[]` | Função auxiliar `createElement`. |
+| `useState` | 70-91 | `initial: unknown` | Função auxiliar `useState`. |
+| `useRef` | 92-102 | `initial: unknown` | Função auxiliar `useRef`. |
+| `useEffect` | 103-123 | `effect: () => unknown, deps?: readonly unknown[]` | Função auxiliar `useEffect`. |
+| `render` | 126-144 | `props: Record<string, unknown>` | Função auxiliar `render`. |
+| `atualizarProps` | 146-148 | `parciais: Record<string, unknown>` | Função auxiliar `atualizarProps`. |
+| `agir` | 150-155 | `acao: (elemento: ElementoFalso) => void` | Função auxiliar `agir`. |
+| `montarQuadro` | 160-164 | `none` | Função auxiliar `montarQuadro`. |
+| `adicionarTraco` | 166-173 | `harness: ReturnType<typeof montarQuadro>` | Função auxiliar `adicionarTraco`. |
+| `sessaoQuadro` | 232-244 | `parcial: Record<string, unknown>` | Função auxiliar `sessaoQuadro`. |
 
 ### `quadro.test.ts`
 
@@ -254,18 +254,18 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `estadoComVariação` | 19-38 | `progress: Record<string, unknown> = {}` | Função auxiliar `estadoComVariação`. |
-| `estadoSoComPista2` | 58-75 | `none` | Função auxiliar `estadoSoComPista2`. |
-| `create` | 157-157 | `opts: Record<string, unknown>` | Função auxiliar `create`. |
-| `retain` | 158-172 | `id: string` | Função auxiliar `retain`. |
-| `prompt` | 164-167 | `content: Array<{ text?: string }>` | Função auxiliar `prompt`. |
-| `release` | 170-170 | `none` | Função auxiliar `release`. |
-| `openSession` | 174-174 | `id: string` | Função auxiliar `openSession`. |
-| `create` | 194-194 | `none` | Função auxiliar `create`. |
-| `retain` | 195-209 | `none` | Função auxiliar `retain`. |
-| `prompt` | 201-204 | `none` | Função auxiliar `prompt`. |
-| `release` | 207-207 | `none` | Função auxiliar `release`. |
-| `openSession` | 211-211 | `none` | Função auxiliar `openSession`. |
+| `estadoComVariação` | 20-39 | `progress: Record<string, unknown> = {}` | Função auxiliar `estadoComVariação`. |
+| `estadoSoComPista2` | 59-76 | `none` | Função auxiliar `estadoSoComPista2`. |
+| `create` | 158-158 | `opts: Record<string, unknown>` | Função auxiliar `create`. |
+| `retain` | 159-173 | `id: string` | Função auxiliar `retain`. |
+| `prompt` | 165-168 | `content: Array<{ text?: string }>` | Função auxiliar `prompt`. |
+| `release` | 171-171 | `none` | Função auxiliar `release`. |
+| `openSession` | 175-175 | `id: string` | Função auxiliar `openSession`. |
+| `create` | 195-195 | `none` | Função auxiliar `create`. |
+| `retain` | 196-210 | `none` | Função auxiliar `retain`. |
+| `prompt` | 202-205 | `none` | Função auxiliar `prompt`. |
+| `release` | 208-208 | `none` | Função auxiliar `release`. |
+| `openSession` | 212-212 | `none` | Função auxiliar `openSession`. |
 
 ### `render-math-image.test.ts`
 
@@ -283,10 +283,10 @@ Sem funções nomeadas.
 | --- | --- | --- | --- |
 | `montarComQuadro` | 14-16 | `estado: unknown = estadoVazio, aberto = true` | Função auxiliar `montarComQuadro`. |
 | `ordemDosMarcadores` | 19-31 | `no: unknown, marcadores: string[] = []` | Textos e o canvas na ordem em que aparecem na árvore, para fixar a posição de cada fileira. |
-| `posicao` | 119-119 | `marcador: string` | Função auxiliar `posicao`. |
-| `preventDefault` | 195-195 | `none` | Função auxiliar `preventDefault`. |
-| `getBoundingClientRect` | 197-197 | `none` | Função auxiliar `getBoundingClientRect`. |
-| `setPointerCapture` | 198-198 | `none` | Função auxiliar `setPointerCapture`. |
+| `posicao` | 123-123 | `marcador: string` | Função auxiliar `posicao`. |
+| `preventDefault` | 212-212 | `none` | Função auxiliar `preventDefault`. |
+| `getBoundingClientRect` | 214-214 | `none` | Função auxiliar `getBoundingClientRect`. |
+| `setPointerCapture` | 215-215 | `none` | Função auxiliar `setPointerCapture`. |
 
 ### `render-simulado-custom.test.ts`
 
@@ -345,7 +345,7 @@ Sem funções nomeadas.
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
 | `miniBruto` | 18-34 | `indice: number` | Função auxiliar `miniBruto`. |
-| `traco` | 111-111 | `x: number` | Função auxiliar `traco`. |
+| `traco` | 113-113 | `x: number` | Função auxiliar `traco`. |
 
 ### `settings-update.test.ts`
 

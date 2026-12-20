@@ -234,6 +234,7 @@
   "boardColorRed": "Red",
   "boardColorGreen": "Green",
   "boardToolWrite": "Write",
+  "boardMinimize": "Minimize",
   "btnBoardUndo": "Undo",
   "btnBoardClear": "Clear board",
   "boardUnsupported": "This browser cannot draw on the board.",
