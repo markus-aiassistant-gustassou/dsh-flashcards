@@ -9,11 +9,6 @@ export type CorDoQuadro = 'tinta' | 'azul' | 'vermelho' | 'verde';
 /** Ferramentas do quadro: escrever ou rolar a folha. */
 export type FerramentaDoQuadro = 'escrever' | 'mover';
 
-export const FERRAMENTAS_DO_QUADRO: readonly FerramentaDoQuadro[] = Object.freeze([
-  'escrever',
-  'mover',
-]);
-
 /** Ordem em que as cores aparecem na barra do quadro. */
 export const CORES_DO_QUADRO: readonly CorDoQuadro[] = Object.freeze([
   'tinta',

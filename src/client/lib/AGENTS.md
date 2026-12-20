@@ -114,12 +114,12 @@ Sem funções nomeadas.
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `tokenDaCor` | 33-35 | `cor: CorDoQuadro` | Nome do token de tema que representa a cor escolhida. |
-| `pontoNoQuadro` | 50-63 | `clientX: number, clientY: number, retangulo: RetanguloDoQuadro` | Converte a posição do toque em ponto de 0 a 1 dentro do quadro, preso às bordas. |
-| `pontoNaTela` | 66-72 | `ponto: PontoDoQuadro, largura: number, altura: number` | Converte um ponto normalizado para a posição em pixels do canvas. |
-| `acrescentarTraco` | 75-80 | `tracos: readonly TracoDoQuadro[], traco: TracoDoQuadro` | Devolve uma lista nova com o traço acrescentado no fim. |
-| `desfazerUltimoTraco` | 83-87 | `tracos: readonly TracoDoQuadro[]` | Devolve uma lista nova sem o último traço. |
-| `chaveDaQuestaoAtiva` | 94-105 | `simulado: { semente: number; indice: number } \| null, customAberto: boolean, custom: { id: string; indice: number \| null }, diaId: string` | Identifica a questão visível para o quadro saber quando deve limpar. |
+| `tokenDaCor` | 28-30 | `cor: CorDoQuadro` | Nome do token de tema que representa a cor escolhida. |
+| `pontoNoQuadro` | 45-58 | `clientX: number, clientY: number, retangulo: RetanguloDoQuadro` | Converte a posição do toque em ponto de 0 a 1 dentro do quadro, preso às bordas. |
+| `pontoNaTela` | 61-67 | `ponto: PontoDoQuadro, largura: number, altura: number` | Converte um ponto normalizado para a posição em pixels do canvas. |
+| `acrescentarTraco` | 70-75 | `tracos: readonly TracoDoQuadro[], traco: TracoDoQuadro` | Devolve uma lista nova com o traço acrescentado no fim. |
+| `desfazerUltimoTraco` | 78-82 | `tracos: readonly TracoDoQuadro[]` | Devolve uma lista nova sem o último traço. |
+| `chaveDaQuestaoAtiva` | 89-100 | `simulado: { semente: number; indice: number } \| null, customAberto: boolean, custom: { id: string; indice: number \| null }, diaId: string` | Identifica a questão visível para o quadro saber quando deve limpar. |
 
 ### `reconhecimento-quadro.ts`
 

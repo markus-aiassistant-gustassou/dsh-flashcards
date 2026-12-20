@@ -52,8 +52,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `estiloDeEscolha` | 25-46 | `ativo: boolean` | Função auxiliar `estiloDeEscolha`. |
-| `ControlesDoQuadro` | 57-119 | `props: ControlesDoQuadroProps` | Barra de cores e ferramentas do quadro, com o estado ativo visível. |
+| `ControlesDoQuadro` | 26-69 | `props: ControlesDoQuadroProps` | Barra de cores do quadro, com o estado ativo visível. |
 
 ### `DashboardTemas.ts`
 
@@ -135,7 +134,7 @@
 | --- | --- | --- | --- |
 | `resolverCores` | 38-57 | `canvas: HTMLCanvasElement` | Função auxiliar `resolverCores`. |
 | `desenharTraco` | 80-104 | `ctx: CanvasRenderingContext2D, traco: TracoDoQuadro, largura: number, altura: number` | Função auxiliar `desenharTraco`. |
-| `QuadroDeAnotacoes` | 107-392 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
+| `QuadroDeAnotacoes` | 107-391 | `props: QuadroDeAnotacoesProps` | Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. |
 | `redesenhar` | 122-142 | `none` | Função auxiliar `redesenhar`. |
 | `ajustarTamanho` | 144-172 | `none` | Função auxiliar `ajustarTamanho`. |
 | `estenderTraco` | 206-237 | `event: ReactPointerEvent<HTMLCanvasElement>` | Função auxiliar `estenderTraco`. |
@@ -150,7 +149,7 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `ReconhecimentoDoQuadro` | 35-134 | `props: ReconhecimentoDoQuadroProps` | Caixa do texto convertido da escrita, editável e com os destinos possíveis. |
+| `ReconhecimentoDoQuadro` | 35-137 | `props: ReconhecimentoDoQuadroProps` | Texto convertido da escrita, editável e com os destinos possíveis, em seção recolhível. |
 | `copiar` | 42-52 | `none` | Função auxiliar `copiar`. |
 | `usarNaExplicacao` | 54-58 | `none` | Função auxiliar `usarNaExplicacao`. |
 | `mensagemAviso` | 60-68 | `none` | Função auxiliar `mensagemAviso`. |
@@ -224,6 +223,8 @@
 | `campoImagem` | 82-103 | `imagem: ImageMeta \| null, enviando: boolean, aoEscolher: () => void, aoRemover: () => void, t: Translator = defaultT` | Campo de imagem dos formularios, com previa e remocao. |
 | `corDaConstancia` | 106-116 | `count: number, maior: number` | Função auxiliar `corDaConstancia`. |
 | `pilula` | 118-126 | `rotulo: string, ativo: boolean, aoClicar: () => void, chave: string \| number` | Função auxiliar `pilula`. |
+| `estiloDeEscolha` | 128-149 | `ativo: boolean` | Função auxiliar `estiloDeEscolha`. |
+| `botaoAlternancia` | 152-162 | `rotulo: string, ativo: boolean, aoClicar: () => void` | Botão de alternância do quadro, com o estado pressionado visível. |
 
 ### `VariacoesProntas.ts`
 

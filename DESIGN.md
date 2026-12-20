@@ -997,3 +997,9 @@ A regra já existia desde 18 de dezembro, mas estava coberta por testes separado
 - Um histórico de simulados gerados, com data e placar.
 - Apagar o arquivo do simulado também pelo chat, sem precisar abrir o painel.
 - A matéria própria do simulado criado pelo chat, que hoje agrupa os cartões de erro em **Simulado**.
+
+## Atualização do quadro: ferramenta única e texto reconhecido recolhível (2026-12-19)
+
+O quadro tinha duas ferramentas lado a lado, **Escrever** e **Mover tela**, abaixo da folha, e a opção de limpeza era uma caixa de seleção na fileira superior. As duas ferramentas viraram uma alternância só: o botão **Escrever** subiu para a fileira superior e, desmarcado, a folha rola pelo gesto que antes pertencia à ferramenta de mover. O botão **Mover tela** saiu da tela. Internamente a ferramenta continua valendo escrever ou mover no retrato da sessão, então uma sessão salva rolar a folha abre com **Escrever** desmarcado, sem migração de formato.
+
+A opção **Limpar ao trocar de questão** deixou de ser caixa e virou botão de alternância com o estado pressionado visível, no mesmo padrão das cores. O comportamento não mudou: ligar não apaga na hora e a limpeza continua amarrada à troca da chave da questão ativa. A seção **Texto reconhecido** virou recolhível com detalhes e título clicável, fechada por padrão e aberta só pelo clique, sem salvar esse estado. Fechar durante a conversão não cancela o reconhecimento; o texto aparece na próxima abertura da seção.

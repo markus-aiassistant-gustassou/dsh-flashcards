@@ -21,7 +21,7 @@ import {
 import type { StatusReconhecimento } from '../hooks/useQuadroReconhecimento.ts';
 import { ControlesDoQuadro } from './ControlesDoQuadro.ts';
 import { ReconhecimentoDoQuadro, type ResultadoUsoNaExplicacao } from './ReconhecimentoDoQuadro.ts';
-import { botaoClaro } from './ui.ts';
+import { botaoAlternancia, botaoClaro } from './ui.ts';
 
 const ALTURA_DA_FOLHA = '1200px';
 const ALTURA_VISIVEL = 'clamp(320px, 60vh, 640px)';
@@ -105,7 +105,7 @@ function desenharTraco(
 
 /** Quadro de rascunho em memória: desenha com o dedo, caneta ou mouse. */
 export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
-  const { h, primitives, React } = getRuntime();
+  const { h, React } = getRuntime();
   const t = typeof props.t === 'function' ? props.t : defaultT;
   const raizRef = React.useRef<HTMLDivElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
@@ -322,10 +322,11 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
       h('div', { style: { ...estilos.subtitulo, marginBottom: 0 } }, t('boardTitle')),
       h('div', { style: estilos.muted }, t('boardHint'))),
     h('div', { style: { ...estilos.linha, marginBottom: '10px' } },
-      h(primitives.Checkbox, {
-        label: t('boardClearOnQuestionChange'),
-        checked: props.limparAoTrocar,
-        onChange: props.aoAlterarLimparAoTrocar,
+      botaoAlternancia(t('boardToolWrite'), props.ferramenta === 'escrever', () => {
+        props.aoSelecionarFerramenta(props.ferramenta === 'escrever' ? 'mover' : 'escrever');
+      }),
+      botaoAlternancia(t('boardClearOnQuestionChange'), props.limparAoTrocar, () => {
+        props.aoAlterarLimparAoTrocar(!props.limparAoTrocar);
       }),
       botaoClaro(t('btnBoardUndo'), props.aoDesfazer),
       botaoClaro(t('btnBoardClear'), props.aoLimpar),
@@ -373,8 +374,6 @@ export function QuadroDeAnotacoes(props: QuadroDeAnotacoesProps): ReactElement {
       h(ControlesDoQuadro, {
         cor: props.cor,
         aoSelecionarCor: props.aoSelecionarCor,
-        ferramenta: props.ferramenta,
-        aoSelecionarFerramenta: props.aoSelecionarFerramenta,
         t,
       })),
     props.aoConverterEscrita

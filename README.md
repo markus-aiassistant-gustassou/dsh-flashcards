@@ -103,11 +103,13 @@ Quando estiver no celular sem papel e caneta, use o botão **Abrir quadro** no c
 
 Na barra abaixo do quadro, escolha a cor do pincel entre **Tinta**, **Azul**, **Vermelho** e **Verde**. A cor vale para os próximos traços; cada traço guarda a cor em que foi feito, inclusive ao desfazer. **Tinta** acompanha a cor do texto do tema claro ou escuro.
 
-O quadro tem uma folha bem mais alta que a área visível, com rolagem própria. No celular, toque em **Mover tela** e arraste para cima para descer pela folha; em **Escrever**, o toque desenha e não rola. Os botões de cor, ferramenta, **Desfazer**, **Limpar quadro** e **Fechar** ficam sempre visíveis, e os traços continuam no lugar ao rolar. No computador, a roda do mouse e a barra de rolagem também funcionam em qualquer ferramenta.
+O quadro tem uma folha bem mais alta que a área visível, com rolagem própria. Com **Escrever** marcado, o toque desenha e não rola; desmarque **Escrever** e arraste para cima para descer pela folha. Os botões **Escrever**, **Limpar ao trocar de questão**, **Desfazer**, **Limpar quadro** e **Fechar** ficam sempre visíveis acima da folha, e as cores ficam abaixo dela. Os traços continuam no lugar ao rolar. No computador, a roda do mouse e a barra de rolagem também funcionam com **Escrever** marcado ou desmarcado.
 
-Dentro do quadro, **Desfazer** tira o último traço, **Limpar quadro** apaga tudo e **Fechar** fecha o quadro. Por padrão, o desenho não é apagado ao trocar de questão, ao rolar o painel, ao girar o aparelho nem quando o cronômetro do simulado atualiza. Marque **Limpar ao trocar de questão**, na barra superior do quadro, para apagar os traços quando a questão ativa mudar no cartão do dia, no mini-simulado ou no simulado do chat. Marcar a caixa não apaga o desenho na hora, só na próxima troca. Fechar e abrir o quadro mantém o desenho.
+Dentro do quadro, **Desfazer** tira o último traço, **Limpar quadro** apaga tudo e **Fechar** fecha o quadro. Por padrão, o desenho não é apagado ao trocar de questão, ao rolar o painel, ao girar o aparelho nem quando o cronômetro do simulado atualiza. Pressione **Limpar ao trocar de questão**, na barra superior do quadro, para apagar os traços quando a questão ativa mudar no cartão do dia, no mini-simulado ou no simulado do chat. Pressionar o botão não apaga o desenho na hora, só na próxima troca. Fechar e abrir o quadro mantém o desenho.
 
 O quadro é um rascunho da sessão aberta: fica só na memória do painel e não entra no arquivo de progresso, no backup nem na sincronização entre aparelhos. A cor, a ferramenta e a opção de limpar ao trocar de questão também valem só para a sessão. Recarregar a página começa um quadro vazio, com a tinta padrão e a limpeza automática desligada.
+
+Abaixo das cores, a seção **Texto reconhecido** começa fechada. Toque no título para abrir, converter a escrita em texto, corrigir, copiar ou usar o texto na explicação do cartão. Toque de novo no título para ocultar a seção. Fechar e abrir o quadro volta a seção fechada.
 
 ## Matemática nos cartões
 
@@ -596,7 +598,7 @@ Os testes cobrem a agenda (escada do acerto com sorteio fixo, erro por motivo, s
 - A variação é uma revisão normal: conta no teto do dia e move o nível do tema, inclusive para baixo quando você erra.
 - As pistas são duas camadas fixas. Não há uma terceira camada nem geração de pista na hora.
 - O painel não guarda a resposta escrita à mão. Por isso o "Destravar no chat" começa pedindo que você conte o que respondeu.
-- O quadro de anotações é só da sessão aberta e não é gravado no disco. Recarregar a página apaga o desenho. O conteúdo só é apagado automaticamente ao trocar de questão se **Limpar ao trocar de questão** estiver marcada; sem isso, use **Limpar quadro**.
+- O quadro de anotações é só da sessão aberta e não é gravado no disco. Recarregar a página apaga o desenho. O conteúdo só é apagado automaticamente ao trocar de questão se **Limpar ao trocar de questão** estiver pressionado; sem isso, use **Limpar quadro**.
 - "Pedir ajuda", "Gerar variação inédita" e "Destravar no chat" criam sessões de conversa no DSH, dentro da Pasta de estudos configurada. Elas ficam na lista até você arquivar.
 - O teto diário conta cartões respondidos, não toques: dois erros no mesmo cartão no mesmo dia contam uma revisão, mas somam dois motivos.
 - O botão "Liberar mais 5 hoje" vale só para a sessão aberta. Recarregar a página devolve o teto normal.

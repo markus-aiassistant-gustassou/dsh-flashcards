@@ -2411,7 +2411,7 @@
     btnOpenBoard: "Open board",
     btnCloseBoard: "Close board",
     boardTitle: "Notes board",
-    boardHint: "Write with your finger. Use Move screen to reach more space.",
+    boardHint: "Write with your finger. Turn Write off to scroll and reach more space.",
     boardCanvasLabel: "Board area for writing with your finger",
     boardCanvasMoveLabel: "Board area to scroll and reach more space",
     boardScrollLabel: "Board scrolling area",
@@ -2421,9 +2421,7 @@
     boardColorBlue: "Blue",
     boardColorRed: "Red",
     boardColorGreen: "Green",
-    boardToolGroup: "Tool",
     boardToolWrite: "Write",
-    boardToolMove: "Move screen",
     btnBoardUndo: "Undo",
     btnBoardClear: "Clear board",
     boardUnsupported: "This browser cannot draw on the board.",
@@ -2984,7 +2982,7 @@
     btnOpenBoard: "Abrir pizarr\xF3n",
     btnCloseBoard: "Cerrar pizarr\xF3n",
     boardTitle: "Pizarr\xF3n de notas",
-    boardHint: "Escribe con el dedo. Usa Mover pantalla para alcanzar m\xE1s espacio.",
+    boardHint: "Escribe con el dedo. Desmarca Escribir para desplazar y alcanzar m\xE1s espacio.",
     boardCanvasLabel: "\xC1rea del pizarr\xF3n para escribir con el dedo",
     boardCanvasMoveLabel: "\xC1rea del pizarr\xF3n para desplazarse y alcanzar m\xE1s espacio",
     boardScrollLabel: "\xC1rea de desplazamiento del pizarr\xF3n",
@@ -2994,9 +2992,7 @@
     boardColorBlue: "Azul",
     boardColorRed: "Rojo",
     boardColorGreen: "Verde",
-    boardToolGroup: "Herramienta",
     boardToolWrite: "Escribir",
-    boardToolMove: "Mover pantalla",
     btnBoardUndo: "Deshacer",
     btnBoardClear: "Limpiar pizarr\xF3n",
     boardUnsupported: "Este navegador no permite dibujar en el pizarr\xF3n.",
@@ -3557,7 +3553,7 @@
     btnOpenBoard: "Abrir quadro",
     btnCloseBoard: "Fechar quadro",
     boardTitle: "Quadro de anota\xE7\xF5es",
-    boardHint: "Escreva com o dedo. Use Mover tela para alcan\xE7ar mais espa\xE7o.",
+    boardHint: "Escreva com o dedo. Desmarque Escrever para rolar e alcan\xE7ar mais espa\xE7o.",
     boardCanvasLabel: "\xC1rea do quadro para escrever com o dedo",
     boardCanvasMoveLabel: "\xC1rea do quadro para rolar e alcan\xE7ar mais espa\xE7o",
     boardScrollLabel: "\xC1rea de rolagem do quadro",
@@ -3567,9 +3563,7 @@
     boardColorBlue: "Azul",
     boardColorRed: "Vermelho",
     boardColorGreen: "Verde",
-    boardToolGroup: "Ferramenta",
     boardToolWrite: "Escrever",
-    boardToolMove: "Mover tela",
     btnBoardUndo: "Desfazer",
     btnBoardClear: "Limpar quadro",
     boardUnsupported: "Este navegador n\xE3o permite desenhar no quadro.",
@@ -4130,7 +4124,7 @@
     btnOpenBoard: "\u6253\u5F00\u753B\u677F",
     btnCloseBoard: "\u5173\u95ED\u753B\u677F",
     boardTitle: "\u7B14\u8BB0\u753B\u677F",
-    boardHint: "\u7528\u624B\u6307\u4E66\u5199\u3002\u4F7F\u7528\u201C\u79FB\u52A8\u5C4F\u5E55\u201D\u53EF\u817E\u51FA\u66F4\u591A\u7A7A\u95F4\u3002",
+    boardHint: "\u7528\u624B\u6307\u4E66\u5199\u3002\u53D6\u6D88\u52FE\u9009\u4E66\u5199\u4EE5\u6EDA\u52A8\u5E76\u5230\u8FBE\u66F4\u591A\u7A7A\u95F4\u3002",
     boardCanvasLabel: "\u7528\u624B\u6307\u4E66\u5199\u7684\u753B\u677F\u533A\u57DF",
     boardCanvasMoveLabel: "\u753B\u677F\u533A\u57DF\uFF0C\u53EF\u62D6\u52A8\u4EE5\u6EDA\u52A8\u5230\u66F4\u591A\u7A7A\u95F4",
     boardScrollLabel: "\u753B\u677F\u6EDA\u52A8\u533A\u57DF",
@@ -4140,9 +4134,7 @@
     boardColorBlue: "\u84DD\u8272",
     boardColorRed: "\u7EA2\u8272",
     boardColorGreen: "\u7EFF\u8272",
-    boardToolGroup: "\u5DE5\u5177",
     boardToolWrite: "\u4E66\u5199",
-    boardToolMove: "\u79FB\u52A8\u5C4F\u5E55",
     btnBoardUndo: "\u64A4\u9500",
     btnBoardClear: "\u6E05\u7A7A\u753B\u677F",
     boardUnsupported: "\u6B64\u6D4F\u89C8\u5668\u65E0\u6CD5\u5728\u753B\u677F\u4E0A\u7ED8\u56FE\u3002",
@@ -8754,10 +8746,6 @@
   }
 
   // src/client/lib/quadro.ts
-  var FERRAMENTAS_DO_QUADRO = Object.freeze([
-    "escrever",
-    "mover"
-  ]);
   var CORES_DO_QUADRO = Object.freeze([
     "tinta",
     "azul",
@@ -9803,6 +9791,35 @@
       onClick: aoClicar,
       active: ativo,
       "aria-pressed": ativo
+    }, rotulo);
+  }
+  function estiloDeEscolha(ativo) {
+    return {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "6px",
+      padding: "5px 9px",
+      borderRadius: "999px",
+      cursor: "pointer",
+      fontSize: "12px",
+      fontWeight: ativo ? 600 : 400,
+      color: "inherit",
+      borderWidth: "1px",
+      borderStyle: "solid",
+      borderColor: ativo ? "var(--dsw-alias-state-business-primary)" : "var(--dsw-alias-border-l2, rgba(127,127,127,0.35))",
+      background: ativo ? "var(--dsw-alias-bg-layer-2, rgba(127,127,127,0.12))" : "transparent",
+      boxShadow: ativo ? "0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent)" : "none"
+    };
+  }
+  function botaoAlternancia(rotulo, ativo, aoClicar) {
+    const { h, primitives } = getRuntime();
+    return h(primitives.Pill, {
+      active: ativo,
+      "aria-label": rotulo,
+      "aria-pressed": ativo,
+      title: rotulo,
+      onClick: aoClicar,
+      style: estiloDeEscolha(ativo)
     }, rotulo);
   }
 
@@ -11379,28 +11396,6 @@
     vermelho: "boardColorRed",
     verde: "boardColorGreen"
   });
-  var NOMES_DAS_FERRAMENTAS = Object.freeze({
-    escrever: "boardToolWrite",
-    mover: "boardToolMove"
-  });
-  function estiloDeEscolha(ativo) {
-    return {
-      display: "inline-flex",
-      alignItems: "center",
-      gap: "6px",
-      padding: "5px 9px",
-      borderRadius: "999px",
-      cursor: "pointer",
-      fontSize: "12px",
-      fontWeight: ativo ? 600 : 400,
-      color: "inherit",
-      borderWidth: "1px",
-      borderStyle: "solid",
-      borderColor: ativo ? "var(--dsw-alias-state-business-primary)" : "var(--dsw-alias-border-l2, rgba(127,127,127,0.35))",
-      background: ativo ? "var(--dsw-alias-bg-layer-2, rgba(127,127,127,0.12))" : "transparent",
-      boxShadow: ativo ? "0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent)" : "none"
-    };
-  }
   function ControlesDoQuadro(props) {
     const { h, primitives } = getRuntime();
     const t = typeof props.t === "function" ? props.t : defaultT;
@@ -11433,19 +11428,6 @@
         nome
       );
     });
-    const botoesDeFerramenta = FERRAMENTAS_DO_QUADRO.map((ferramenta) => {
-      const ativo = props.ferramenta === ferramenta;
-      const nome = t(NOMES_DAS_FERRAMENTAS[ferramenta]);
-      return h(primitives.Pill, {
-        key: "ferramenta-" + ferramenta,
-        active: ativo,
-        "aria-label": nome,
-        "aria-pressed": ativo,
-        title: nome,
-        onClick: () => props.aoSelecionarFerramenta(ferramenta),
-        style: estiloDeEscolha(ativo)
-      }, nome);
-    });
     return h(
       "div",
       {
@@ -11460,12 +11442,7 @@
         role: "group",
         "aria-label": t("boardColorGroup"),
         style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }
-      }, botoesDeCor),
-      h("div", {
-        role: "group",
-        "aria-label": t("boardToolGroup"),
-        style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }
-      }, botoesDeFerramenta)
+      }, botoesDeCor)
     );
   }
 
@@ -11551,27 +11528,39 @@
         style: { marginTop: "10px" }
       },
       h(
-        "label",
-        { style: { display: "block" } },
-        h("div", { style: { ...estilos.muted, marginBottom: "4px" } }, t("boardOcrTitle")),
-        h("textarea", {
-          "aria-label": t("boardOcrTitle"),
-          value: props.texto,
-          rows: 3,
-          placeholder: t("boardOcrPlaceholder"),
-          disabled: convertendo,
-          onChange: (event) => props.aoAlterarTexto(event.target.value),
-          style: { ...estilos.entrada, resize: "vertical", fontFamily: "inherit" }
-        })
-      ),
-      convertendo ? h("div", { "aria-live": "polite", style: { ...estilos.muted, marginTop: "6px" } }, t("boardOcrWorking")) : null,
-      props.status === "pronto" && vazio ? h("div", { style: { ...estilos.muted, marginTop: "6px" } }, t("boardOcrNoText")) : null,
-      props.status === "erro" && props.codigoErro ? h("div", {
-        "aria-live": "polite",
-        style: { marginTop: "6px", color: "var(--dsw-alias-state-error-primary)" }
-      }, t(MENSAGENS_DE_ERRO[props.codigoErro])) : null,
-      avisoTexto ? h("div", { "aria-live": "polite", style: { ...estilos.muted, marginTop: "6px" } }, avisoTexto) : null,
-      h("div", { style: { ...estilos.linha, marginTop: "8px" } }, ...botoes)
+        "details",
+        {},
+        h(
+          "summary",
+          { style: { cursor: "pointer", fontSize: "13px", fontWeight: 600, color: TEXTO } },
+          t("boardOcrTitle")
+        ),
+        h(
+          "div",
+          { style: { marginTop: "6px" } },
+          h(
+            "label",
+            { style: { display: "block" } },
+            h("textarea", {
+              "aria-label": t("boardOcrTitle"),
+              value: props.texto,
+              rows: 3,
+              placeholder: t("boardOcrPlaceholder"),
+              disabled: convertendo,
+              onChange: (event) => props.aoAlterarTexto(event.target.value),
+              style: { ...estilos.entrada, resize: "vertical", fontFamily: "inherit" }
+            })
+          ),
+          convertendo ? h("div", { "aria-live": "polite", style: { ...estilos.muted, marginTop: "6px" } }, t("boardOcrWorking")) : null,
+          props.status === "pronto" && vazio ? h("div", { style: { ...estilos.muted, marginTop: "6px" } }, t("boardOcrNoText")) : null,
+          props.status === "erro" && props.codigoErro ? h("div", {
+            "aria-live": "polite",
+            style: { marginTop: "6px", color: "var(--dsw-alias-state-error-primary)" }
+          }, t(MENSAGENS_DE_ERRO[props.codigoErro])) : null,
+          avisoTexto ? h("div", { "aria-live": "polite", style: { ...estilos.muted, marginTop: "6px" } }, avisoTexto) : null,
+          h("div", { style: { ...estilos.linha, marginTop: "8px" } }, ...botoes)
+        )
+      )
     );
   }
 
@@ -11628,7 +11617,7 @@
     ctx.stroke();
   }
   function QuadroDeAnotacoes(props) {
-    const { h, primitives, React } = getRuntime();
+    const { h, React } = getRuntime();
     const t = typeof props.t === "function" ? props.t : defaultT;
     const raizRef = React.useRef(null);
     const canvasRef = React.useRef(null);
@@ -11837,10 +11826,11 @@
       h(
         "div",
         { style: { ...estilos.linha, marginBottom: "10px" } },
-        h(primitives.Checkbox, {
-          label: t("boardClearOnQuestionChange"),
-          checked: props.limparAoTrocar,
-          onChange: props.aoAlterarLimparAoTrocar
+        botaoAlternancia(t("boardToolWrite"), props.ferramenta === "escrever", () => {
+          props.aoSelecionarFerramenta(props.ferramenta === "escrever" ? "mover" : "escrever");
+        }),
+        botaoAlternancia(t("boardClearOnQuestionChange"), props.limparAoTrocar, () => {
+          props.aoAlterarLimparAoTrocar(!props.limparAoTrocar);
         }),
         botaoClaro(t("btnBoardUndo"), props.aoDesfazer),
         botaoClaro(t("btnBoardClear"), props.aoLimpar),
@@ -11890,8 +11880,6 @@
         h(ControlesDoQuadro, {
           cor: props.cor,
           aoSelecionarCor: props.aoSelecionarCor,
-          ferramenta: props.ferramenta,
-          aoSelecionarFerramenta: props.aoSelecionarFerramenta,
           t
         })
       ),

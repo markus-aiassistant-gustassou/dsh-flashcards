@@ -1,4 +1,4 @@
-import type { ChangeEvent, ReactElement } from 'react';
+import type { ChangeEvent, CSSProperties, ReactElement } from 'react';
 import { HOST_IMAGE } from '../constants.ts';
 import { defaultT, type Translator } from '../i18n.ts';
 import { getRuntime } from '../runtime.ts';
@@ -122,5 +122,41 @@ export function pilula(rotulo: string, ativo: boolean, aoClicar: () => void, cha
     onClick: aoClicar,
     active: ativo,
     'aria-pressed': ativo,
+  }, rotulo);
+}
+
+export function estiloDeEscolha(ativo: boolean): CSSProperties {
+  return {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '5px 9px',
+    borderRadius: '999px',
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: ativo ? 600 : 400,
+    color: 'inherit',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: ativo
+      ? 'var(--dsw-alias-state-business-primary)'
+      : 'var(--dsw-alias-border-l2, rgba(127,127,127,0.35))',
+    background: ativo ? 'var(--dsw-alias-bg-layer-2, rgba(127,127,127,0.12))' : 'transparent',
+    boxShadow: ativo
+      ? '0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 22%, transparent)'
+      : 'none',
+  };
+}
+
+/** Botão de alternância do quadro, com o estado pressionado visível. */
+export function botaoAlternancia(rotulo: string, ativo: boolean, aoClicar: () => void): ReactElement {
+  const { h, primitives } = getRuntime();
+  return h(primitives.Pill, {
+    active: ativo,
+    'aria-label': rotulo,
+    'aria-pressed': ativo,
+    title: rotulo,
+    onClick: aoClicar,
+    style: estiloDeEscolha(ativo),
   }, rotulo);
 }

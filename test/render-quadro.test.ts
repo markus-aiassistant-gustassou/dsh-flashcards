@@ -88,15 +88,16 @@ test('com o quadro aberto, os controles aparecem e o botão vira fechar quadro',
   assert.ok(acharBotao(arvore, 'Fechar'));
 });
 
-test('o quadro oferece limpar ao trocar de questão desmarcado por padrão', () => {
+test('o quadro oferece limpar ao trocar de questão como botão desmarcado por padrão', () => {
   const arvore = montarComQuadro();
   const quadro = acharPorProp(arvore, 'data-quadro', '');
   assert.ok(quadro, 'falta o quadro');
-  assert.match(texto(quadro), /Limpar ao trocar de questão/);
+  const botao = acharBotao(quadro, 'Limpar ao trocar de questão');
+  assert.ok(botao, 'falta o botão Limpar ao trocar de questão');
+  assert.equal(botao.props['aria-pressed'], false);
+  assert.equal(typeof botao.props.onClick, 'function');
   const caixas = acharTodos(quadro, (no) => no.type === 'input' && no.props.type === 'checkbox');
-  assert.equal(caixas.length, 1);
-  assert.equal(caixas[0]?.props.checked, false);
-  assert.equal(typeof caixas[0]?.props.onChange, 'function');
+  assert.equal(caixas.length, 0);
 });
 
 test('o quadro oferece as cores do pincel e marca a cor escolhida', () => {
@@ -110,7 +111,7 @@ test('o quadro oferece as cores do pincel e marca a cor escolhida', () => {
   assert.equal(acharBotao(arvore, 'Verde')?.props['aria-pressed'], false);
 });
 
-test('a fileira de desfazer, limpar e fechar fica acima do quadro e a de cores e ferramentas fica abaixo', () => {
+test('a fileira de escrever, limpar, desfazer e fechar fica acima do quadro e a de cores fica abaixo', () => {
   const arvore = montarComQuadro();
   const quadro = acharPorProp(arvore, 'data-quadro', '');
   assert.ok(quadro, 'falta o quadro');
@@ -118,14 +119,15 @@ test('a fileira de desfazer, limpar e fechar fica acima do quadro e a de cores e
   const posicao = (marcador: string): number => ordem.indexOf(marcador);
   const canvas = posicao('(canvas)');
   assert.ok(canvas > 0, 'falta o canvas do quadro');
-  for (const rotulo of ['Limpar ao trocar de questão', 'Desfazer', 'Limpar quadro', 'Fechar']) {
+  for (const rotulo of ['Escrever', 'Limpar ao trocar de questão', 'Desfazer', 'Limpar quadro', 'Fechar']) {
     assert.ok(posicao(rotulo) >= 0, 'falta o botão: ' + rotulo);
     assert.ok(posicao(rotulo) < canvas, rotulo + ' deveria ficar acima do quadro');
   }
-  for (const rotulo of ['Tinta', 'Azul', 'Escrever', 'Mover tela']) {
+  for (const rotulo of ['Tinta', 'Azul', 'Vermelho', 'Verde']) {
     assert.ok(posicao(rotulo) >= 0, 'falta o botão: ' + rotulo);
     assert.ok(posicao(rotulo) > canvas, rotulo + ' deveria ficar abaixo do quadro');
   }
+  assert.equal(posicao('Mover tela'), -1, 'o botão Mover tela não deveria existir');
 });
 
 test('o canvas aceita toque sem rolar a página e tem rótulo acessível', () => {
@@ -168,14 +170,13 @@ test('a área de rolagem do quadro pode receber foco e mostra o foco visível', 
   assert.match(css, /\[data-flashcards-panel\] \[data-quadro-rolagem\]:focus-visible\{/);
 });
 
-test('Mover tela marca a ferramenta ativa e deixa o toque rolar sem desenhar', () => {
+test('com Escrever desmarcado, o toque rola a folha sem desenhar', () => {
   const arvore = montar(estadoVazio, { quadro: { aberto: true, ferramenta: 'mover' } });
   const escrever = acharBotao(arvore, 'Escrever');
-  const mover = acharBotao(arvore, 'Mover tela');
   assert.ok(escrever, 'falta o botão Escrever');
-  assert.ok(mover, 'falta o botão Mover tela');
   assert.equal(escrever.props['aria-pressed'], false);
-  assert.equal(mover.props['aria-pressed'], true);
+  assert.equal(typeof escrever.props.onClick, 'function');
+  assert.equal(acharBotao(arvore, 'Mover tela'), null, 'o botão Mover tela não deveria existir');
 
   const canvas = acharTipo(arvore, 'canvas');
   assert.ok(canvas, 'falta o canvas do quadro');
@@ -194,7 +195,7 @@ test('Mover tela marca a ferramenta ativa e deixa o toque rolar sem desenhar', (
     preventDefault() { impediu = true; },
     currentTarget: {
       getBoundingClientRect() { return { left: 0, top: 0, width: 200, height: 1200 }; },
-      setPointerCapture() { throw new Error('não deveria capturar o toque em Mover tela'); },
+      setPointerCapture() { throw new Error('não deveria capturar o toque com Escrever desmarcado'); },
     },
   };
   (canvas.props.onPointerDown as (evento: unknown) => void)(evento);
@@ -204,9 +205,8 @@ test('Mover tela marca a ferramenta ativa e deixa o toque rolar sem desenhar', (
 test('em Escrever o canvas continua desenhando e não rola a página', () => {
   const arvore = montar(estadoVazio, { quadro: { aberto: true, ferramenta: 'escrever' } });
   const escrever = acharBotao(arvore, 'Escrever');
-  const mover = acharBotao(arvore, 'Mover tela');
   assert.equal(escrever?.props['aria-pressed'], true);
-  assert.equal(mover?.props['aria-pressed'], false);
+  assert.equal(acharBotao(arvore, 'Mover tela'), null, 'o botão Mover tela não deveria existir');
   const canvas = acharTipo(arvore, 'canvas');
   assert.ok(canvas, 'falta o canvas do quadro');
   const estilo = canvas.props.style as Record<string, unknown>;
