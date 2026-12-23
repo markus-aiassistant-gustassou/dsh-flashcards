@@ -46,16 +46,24 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
   const t = typeof props.t === 'function' ? props.t : defaultT;
   const raizRef = React.useRef<HTMLDivElement | null>(null);
   /**
+   * Confirmação antes de descartar o simulado atual: descartar apaga no
+   * servidor, mas os cartões de questões erradas já estão na revisão.
+   */
+  const confirmacaoDeNovo = (): ReactElement => (
+    h('div', { style: { marginTop: '10px' } },
+      h('div', { style: estilos.meta }, t('customSimNewConfirmBody')),
+      h('div', { style: { ...estilos.linha, marginTop: '8px' } },
+        botao(t('btnNewCustomSimConfirm'), VERMELHO, () => props.gerarNovoSimulado?.()),
+        botaoClaro(t('btnCancel'), () => props.cancelarGeracaoNovo?.())))
+  );
+
+  /**
    * Linha de ações do simulado: recomeçar o mesmo quando já houve resposta,
    * ou pedir a geração de um novo, com confirmação antes de descartar.
    */
   const acoesDoSimulado = (mostrarRecomecar: boolean): ReactElement => {
     if (props.confirmandoNovo) {
-      return h('div', { style: { marginTop: '10px' } },
-        h('div', { style: estilos.meta }, t('customSimNewConfirmBody')),
-        h('div', { style: { ...estilos.linha, marginTop: '8px' } },
-          botao(t('btnNewCustomSimConfirm'), VERMELHO, () => props.gerarNovoSimulado?.()),
-          botaoClaro(t('btnCancel'), () => props.cancelarGeracaoNovo?.())));
+      return confirmacaoDeNovo();
     }
     return h('div', { style: { ...estilos.linha, marginTop: '10px' } },
       mostrarRecomecar ? botaoClaro(t('btnRestartSim'), refazer) : null,
@@ -113,7 +121,6 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
         total: resumo.total,
         percent: resumo.percentual,
       })),
-      acoesDoSimulado(false),
       h('ol', { style: { paddingLeft: '20px', margin: '10px 0 0' } },
         simulado.questoes.map((questao, indice) => {
           const resposta = tentativa.respostas[indice];
@@ -139,9 +146,15 @@ export function SimuladoCustomBloco(props: SimuladoCustomBlocoProps): ReactEleme
               },
             }, linhaResposta));
         })),
-      h('div', { style: { ...estilos.linha, marginTop: '12px' } },
-        botao(t('btnRetry'), AZUL, refazer),
-        botaoClaro(t('btnClose'), fechar)));
+      props.confirmandoNovo
+        ? confirmacaoDeNovo()
+        : h('div', { style: { ...estilos.linha, marginTop: '12px' } },
+            botao(t('btnRetry'), AZUL, refazer),
+            botaoClaro(t('btnNewCustomSim'), () => props.pedirGeracaoNovo?.()),
+            typeof props.alternarMinimizado === 'function'
+              ? botaoClaro(t('btnMinimizeSim'), props.alternarMinimizado)
+              : null,
+            botaoClaro(t('btnClose'), fechar)));
   }
 
   const questao = simulado.questoes[tentativa.indice];

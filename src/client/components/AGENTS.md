@@ -208,8 +208,9 @@
 
 | Function | Lines | Parameters | Description |
 | --- | --- | --- | --- |
-| `SimuladoCustomBloco` | 40-203 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
-| `acoesDoSimulado` | 52-66 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
+| `SimuladoCustomBloco` | 40-216 | `props: SimuladoCustomBlocoProps` | Bloco do simulado personalizado: caixa vazia, questão com alternativas, |
+| `confirmacaoDeNovo` | 52-58 | `none` | Função auxiliar `confirmacaoDeNovo`. |
+| `acoesDoSimulado` | 64-74 | `mostrarRecomecar: boolean` | Função auxiliar `acoesDoSimulado`. |
 
 ### `TemaCartaoLinha.ts`
 

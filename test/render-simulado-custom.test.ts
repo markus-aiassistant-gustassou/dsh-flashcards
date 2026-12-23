@@ -212,7 +212,7 @@ test('confirmando a geração, a tela pede a confirmação antes de descartar', 
   assert.equal(acharBotao(arvore, 'Gerar novo simulado'), null);
 });
 
-test('no resumo, gerar novo continua disponível sem duplicar o tentar de novo', () => {
+test('no resumo, gerar novo fica no rodapé, uma vez só, sem duplicar o tentar de novo', () => {
   const arvore = montarCustom({
     ...ABERTO,
     tentativa: {
@@ -225,9 +225,36 @@ test('no resumo, gerar novo continua disponível sem duplicar o tentar de novo',
       ],
     },
   });
-  assert.ok(acharBotao(arvore, 'Gerar novo simulado'));
+  const lista = botoes(arvore).map((botao) => texto(botao));
+  assert.equal(lista.filter((rotulo) => rotulo === 'Gerar novo simulado').length, 1);
   assert.equal(acharBotao(arvore, 'Recomeçar simulado'), null);
   assert.ok(acharBotao(arvore, 'Tentar de novo'));
+  assert.ok(acharBotao(arvore, 'Fechar'));
+  assert.ok(
+    lista.indexOf('Gerar novo simulado') > lista.indexOf('Tentar de novo'),
+    'gerar novo deveria ficar no rodapé, depois do tentar de novo',
+  );
+});
+
+test('no resumo, confirmar a geração troca o rodapé pela confirmação', () => {
+  const arvore = montarCustom({
+    ...ABERTO,
+    confirmandoNovo: true,
+    tentativa: {
+      indice: 1,
+      selecionada: 0,
+      fase: 'resumo',
+      respostas: [
+        { escolhida: 2, correta: true },
+        { escolhida: 0, correta: false },
+      ],
+    },
+  });
+  assert.match(texto(arvore), /Descartar o simulado atual e criar outro no chat\?/);
+  assert.ok(acharBotao(arvore, 'Descartar e criar outro'));
+  assert.ok(acharBotao(arvore, 'Cancelar'));
+  assert.equal(acharBotao(arvore, 'Gerar novo simulado'), null);
+  assert.equal(acharBotao(arvore, 'Tentar de novo'), null);
 });
 
 test('sem simulado, nenhum botão de gerar novo ou recomeçar aparece', () => {

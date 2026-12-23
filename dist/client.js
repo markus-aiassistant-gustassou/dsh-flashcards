@@ -12661,19 +12661,20 @@
     } = props;
     const t = typeof props.t === "function" ? props.t : defaultT;
     const raizRef = React.useRef(null);
+    const confirmacaoDeNovo = () => h(
+      "div",
+      { style: { marginTop: "10px" } },
+      h("div", { style: estilos.meta }, t("customSimNewConfirmBody")),
+      h(
+        "div",
+        { style: { ...estilos.linha, marginTop: "8px" } },
+        botao(t("btnNewCustomSimConfirm"), VERMELHO, () => props.gerarNovoSimulado?.()),
+        botaoClaro(t("btnCancel"), () => props.cancelarGeracaoNovo?.())
+      )
+    );
     const acoesDoSimulado = (mostrarRecomecar) => {
       if (props.confirmandoNovo) {
-        return h(
-          "div",
-          { style: { marginTop: "10px" } },
-          h("div", { style: estilos.meta }, t("customSimNewConfirmBody")),
-          h(
-            "div",
-            { style: { ...estilos.linha, marginTop: "8px" } },
-            botao(t("btnNewCustomSimConfirm"), VERMELHO, () => props.gerarNovoSimulado?.()),
-            botaoClaro(t("btnCancel"), () => props.cancelarGeracaoNovo?.())
-          )
-        );
+        return confirmacaoDeNovo();
       }
       return h(
         "div",
@@ -12738,7 +12739,6 @@
           total: resumo.total,
           percent: resumo.percentual
         })),
-        acoesDoSimulado(false),
         h(
           "ol",
           { style: { paddingLeft: "20px", margin: "10px 0 0" } },
@@ -12767,10 +12767,12 @@
             );
           })
         ),
-        h(
+        props.confirmandoNovo ? confirmacaoDeNovo() : h(
           "div",
           { style: { ...estilos.linha, marginTop: "12px" } },
           botao(t("btnRetry"), AZUL, refazer),
+          botaoClaro(t("btnNewCustomSim"), () => props.pedirGeracaoNovo?.()),
+          typeof props.alternarMinimizado === "function" ? botaoClaro(t("btnMinimizeSim"), props.alternarMinimizado) : null,
           botaoClaro(t("btnClose"), fechar)
         )
       );
