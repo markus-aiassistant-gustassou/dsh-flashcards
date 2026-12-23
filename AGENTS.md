@@ -35,6 +35,16 @@ npm run check
 - Testes usam pastas temporárias e nunca o estado real do estudante.
 - Depois de alterar `src/client`, rode o build e recarregue a página. Depois de alterar `src/host`, `src/shared` ou `src/cli`, rode o build e desligue e ligue o plugin no DSH.
 
+## Lições de operação
+
+Regras movidas do AGENTS.md global em 23 de dezembro de 2026.
+
+- Para verificar o painel sem alterar o progresso real, não abra nem clique no painel. Use inspeção passiva e confirme que o mtime de `~/.dsh/storages/dsh-flashcards/state.json` não mudou. (LRN-20261209-012)
+- Ao mudar o texto de pergunta ou resposta de um cartão de base, edite `src/client/lib/cards.ts` (`RAW_CARDS`) e os testes que repetem o literal. Rode o build e avise que a atualização exige recarregar a página. (LRN-20261210-006)
+- Ao rodar build, teste ou git do plugin, defina o workdir para a raiz deste repositório. Se o build falhar, interrompa antes de validar ao vivo e confirme que `dist/` foi regenerado. (LRN-20261217-006)
+- Em teste Node direto, defina `globalThis.__PACKAGE_VERSION__` antes de importar dinamicamente módulos do client que alcancem `constants.ts`, ou teste pelo bundle. Não importe o módulo de forma estática antes disso. (LRN-20261218-004)
+- Em botão de seleção com estilo inline no React, declare `borderWidth`, `borderStyle`, `borderColor` e `boxShadow` de forma explícita nos dois estados. Nunca combine o shorthand `border` na base com `borderColor` apenas no estado ativo. (LRN-20261213-004)
+
 ## Índices por pasta
 
 - [src/shared/AGENTS.md](src/shared/AGENTS.md)
